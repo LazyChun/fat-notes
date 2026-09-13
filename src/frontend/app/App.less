@@ -1,0 +1,13 @@
+.box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  // Do not use resize: both (was leftover from debugging); window resizing is handled by the native frame (winNative)
+  .title {
+    display: flex;
+    justify-content: space-between;
+  }
+}
