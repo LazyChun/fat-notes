@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+__pycache__/
+docs/Output
+tmp*
+update
+update_files
+_static_ffmpeg_bin/
+plugins
+extensions
+cache
+fatSearch
+fatAi
+debug.log
+.dbg
+package-lock.json

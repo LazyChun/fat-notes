@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "jsx": "react",
+    "target": "esnext",
+    "allowJs": true,
+    "module": "esnext",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noImplicitAny": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "outDir": "dist",
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "components": ["src/frontend/components/index"],
+      "reducers/*": ["src/frontend/reducers/*"],
+      "utils": ["src/frontend/utils/index"],
+      "enums": ["src/frontend/enums/index"],
+      "hooks": ["src/frontend/hooks/index"],
+      "contexts": ["src/frontend/contexts/index"],
+      "@/*": ["src/frontend/*"]
+    }
+  },
+  "lib": ["webworker"],
+  "include": ["src/**/*", "typings.d.ts"]
+}
