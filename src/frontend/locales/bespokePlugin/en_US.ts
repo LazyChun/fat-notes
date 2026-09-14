@@ -1,0 +1,56 @@
+/**
+ * bespokePlugin 模块国际化文案
+ */
+export default {
+  "bespokePlugin.page.title": "Bespoke Plugins",
+  "bespokePlugin.action.create": "New Plugin",
+  "bespokePlugin.action.build": "Build",
+  "bespokePlugin.action.build.hint": "Bundle the plugin via Module Federation",
+  "bespokePlugin.action.delete": "Delete",
+  "bespokePlugin.action.edit": "Edit",
+  "bespokePlugin.create.title": "Create Bespoke Plugin",
+  "bespokePlugin.create.success": "Plugin created",
+  "bespokePlugin.create.failed": "Failed to create plugin",
+  "bespokePlugin.edit.title": "Edit Bespoke Plugin",
+  "bespokePlugin.edit.success": "Plugin updated",
+  "bespokePlugin.edit.failed": "Failed to update plugin",
+  "bespokePlugin.build.success": "Build succeeded",
+  "bespokePlugin.build.failed": "Build failed",
+  "bespokePlugin.delete.confirm.title": "Confirm delete",
+  "bespokePlugin.delete.confirm.content":
+    "The plugin and its artifacts will be removed. Continue?",
+  "bespokePlugin.delete.success": "Plugin deleted",
+  "bespokePlugin.delete.failed": "Failed to delete plugin",
+  "bespokePlugin.column.name": "Name",
+  "bespokePlugin.column.version": "Version",
+  "bespokePlugin.column.source": "Source",
+  "bespokePlugin.column.active": "Active",
+  "bespokePlugin.column.actions": "Actions",
+  "bespokePlugin.field.id": "Plugin ID",
+  "bespokePlugin.field.id.invalid":
+    "Only lowercase letters, digits and hyphens are allowed",
+  "bespokePlugin.field.name": "Plugin Name",
+  "bespokePlugin.field.description": "Description",
+  "bespokePlugin.field.icon": "Icon",
+  "bespokePlugin.field.icon.placeholder": "Select icon",
+  "bespokePlugin.search.placeholder": "Search plugin name or ID",
+  "bespokePlugin.source.local": "Local",
+  "bespokePlugin.source.remote": "Remote",
+  "bespokePlugin.lastUpdatedTime": "Updated",
+  "bespokePlugin.lastBuildTime": "Built",
+  "bespokePlugin.version": "Version",
+  "bespokePlugin.notBuilt": "Not Built",
+  "bespokePlugin.empty": 'No plugins yet, click "New" in the top right',
+  "bespokePlugin.field.devMode": "Dev Mode",
+  "bespokePlugin.field.devMode.hint":
+    "When enabled, the plugin is loaded from the dev directory and auto-refreshes on file changes",
+  "bespokePlugin.field.devPath": "Dev Directory (dist)",
+  "bespokePlugin.field.devPath.placeholder":
+    "Select the plugin's dist directory",
+  "bespokePlugin.action.selectFolder": "Select Folder",
+  "bespokePlugin.action.reload": "Reload",
+  "bespokePlugin.tag.dev": "DEV",
+  "bespokePlugin.devPath.invalid":
+    "Invalid dev directory. Please select an existing dist folder.",
+  "bespokePlugin.reload.success": "Plugin reloaded",
+};

@@ -35,6 +35,10 @@ declare module "@module-federation/runtime" {
   export function loadRemote<T = unknown>(id: string): Promise<T>;
 }
 
+// 全局简写类型（协议文件中使用）
+type ReactNode = React.ReactNode;
+type Key = React.Key;
+
 interface Window {
   $: FatGlobalApi | null;
   i18n: I18nFn;
@@ -72,7 +76,7 @@ interface FatGlobalApi {
   };
 
   /** Write to the clipboard, optionally with a success hint */
-  copy: (info?: string, successMsg?: string) => Promise;
+  copy: (info?: string, successMsg?: string) => Promise<void>;
 
   /** Show a confirm dialog; resolves to whether the user confirmed */
   confirm: (
@@ -82,7 +86,7 @@ interface FatGlobalApi {
       okText?: string;
       cancelText?: string;
     },
-  ) => Promise;
+  ) => Promise<boolean>;
   /** Success notification */
   success: (info: string) => void;
   /** Error notification */

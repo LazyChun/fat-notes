@@ -1,0 +1,43 @@
+/**
+ * components 模块国际化文案
+ */
+export default {
+  "components.validateRules": "校验规则",
+  "components.validateRules.add": "添加规则",
+  "components.validateRules.addCustom": "添加自定义规则",
+  "components.validateRules.edit": "编辑规则",
+  "components.validateRules.field.name": "名称",
+  "components.validateRules.field.name.placeholder": "请输入规则名称",
+  "components.validateRules.field.name.required": "请输入规则名称",
+  "components.validateRules.field.description": "描述",
+  "components.validateRules.field.description.placeholder":
+    "请输入描述（可选）",
+  "components.validateRules.field.errorMessage": "报错提示",
+  "components.validateRules.field.errorMessage.placeholder":
+    "请输入报错提示（可选）",
+  "components.validateRules.field.validateFn": "校验函数",
+  "components.validateRules.field.validateFn.placeholder": "请输入校验函数内容",
+  "components.validateRules.field.validateFn.required": "请输入校验函数内容",
+  "components.validateRules.filter.keyword": "按名称/描述/报错提示过滤",
+  "components.icons": "图标管理",
+  "components.icons.add": "添加图标",
+  "components.icons.edit": "编辑图标",
+  "components.icons.field.name": "图标名称",
+  "components.icons.field.name.placeholder": "请输入图标名称",
+  "components.icons.field.name.required": "请输入图标名称",
+  "components.icons.field.name.duplicate": "图标名称不能重复",
+  "components.icons.field.icon": "图标",
+  "components.icons.field.description": "描述",
+  "components.icons.field.description.placeholder": "请输入描述（可选）",
+  "components.icons.field.type": "类型",
+  "components.icons.field.type.required": "请选择类型",
+  "components.icons.type.builtin": "内置",
+  "components.icons.type.custom": "自定义",
+  "components.icons.filter.keyword": "按名称/描述过滤",
+  "components.icons.filter.name": "按名称过滤",
+  "components.icons.filter.description": "按描述过滤",
+  "components.icons.filter.type.all": "全部类型",
+  "components.icons.upload": "上传SVG/图片",
+  "components.icons.upload.tip": "拖拽到此处或点击选择文件",
+  "components.icons.upload.success": "上传成功",
+};

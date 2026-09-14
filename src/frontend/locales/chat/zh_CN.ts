@@ -1,0 +1,33 @@
+/**
+ * chat 模块国际化文案
+ */
+export default {
+  "chat.header.title": "Chat",
+  "chat.header.clearHistory": "清空对话历史",
+  "chat.header.history": "历史会话",
+  "chat.header.closeSidebar": "关闭侧边栏",
+  "chat.history.title": "历史会话",
+  "chat.history.newChat": "新建对话",
+  "chat.history.empty": "暂无历史会话",
+  "chat.empty.title": "AI 智能助手",
+  "chat.empty.desc": "AI 回复可能存在偏差，请谨慎参考",
+  "chat.thinking": "思考中...",
+  "chat.input.placeholder": "请描述你的问题... (Enter 发送，Shift+Enter 换行)",
+  "chat.input.selectModel": "选择模型",
+  "chat.input.send": "发送",
+  "chat.input.stop": "停止",
+  "chat.input.newChat": "新建对话",
+  "chat.input.uploadImage": "上传图片",
+  "chat.thinkingStep.title": "思考过程",
+  "chat.thinkingStep.steps": "步",
+  "chat.thinkingStep.thinking": "💭 思考",
+  "chat.thinkingStep.toolCall": "🔧 调用工具",
+  "chat.thinkingStep.toolResult": "📊 工具结果",
+  "chat.thinkingStep.iteration": "第 {n} 轮",
+  "chat.thinkingStep.unknownTool": "未知工具",
+  "chat.thinkingStep.tool": "工具",
+  "chat.thinkingStep.result": "结果",
+  "chat.retry": "重新提问",
+  "chat.delete.confirm": "确定要删除这条消息吗？",
+  "chat.context.addToChat": "加入 AI 对话框",
+};
