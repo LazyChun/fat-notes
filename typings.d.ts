@@ -110,6 +110,7 @@ interface Resp<T> {
 /** Return type of the i18n helper */
 interface I18nFn {
   text: (id?: string, values?: Record<string, string | number>) => string;
+  locale: string;
 }
 
 declare let $: FatGlobalApi;

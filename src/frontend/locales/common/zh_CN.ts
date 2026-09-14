@@ -170,7 +170,7 @@ export default {
   "common.main.menu.hide": "隐藏",
   "common.data.empty": "暂无数据",
   "common.item": "共 {total} 条",
-  "common.i18n.empty": "国际化id未定义",
+  "common.i18n.error": "国际化错误",
   "common.bool.true": "是",
   "common.bool.false": "否",
   "common.bool.open": "开启",

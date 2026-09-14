@@ -39,7 +39,7 @@ namespace Unit {
     // 精度
     precision?: number;
     // 大数据转换
-    numberConversion?: boolean;
+    valueConversion?: boolean;
     // 是否自动进位
     autoCarryOverOfUnits?: boolean;
     // 单位与数字之间的分割符号

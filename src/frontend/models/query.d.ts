@@ -116,4 +116,17 @@ namespace Query {
     // 维度
     dimensions?: FieldDimension[];
   }
+
+  // 查询返回数据
+  export interface QueryData {
+    queryId: string;
+    queryName: string;
+    // 数据查询状态  正常情况为200
+    status: number;
+    // 数据集
+    frames: FrameData[];
+  }
+
+  // Block返回数据结构
+  type BlockDataResp = QueryData[];
 }

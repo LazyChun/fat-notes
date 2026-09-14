@@ -17,15 +17,15 @@ namespace EventAction {
     // 类型 relate-联动 drill-下钻
     type: "relate" | "drill" | string;
     // 发出组件
-    fromWidgetId: string;
+    fromBlockId: string;
     // 接收组件
-    toWidgetId: string;
+    toBlockId: string;
     // 事件id
     actionId: string;
     // 携带参数
     params: Action.ActionData;
     // 控制线
-    pipeLines?: Widget.Pipeline[];
+    pipeLines?: Block.Pipeline[];
   }
 
   export interface PluginLogEntry {

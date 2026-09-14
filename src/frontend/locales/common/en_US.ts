@@ -81,7 +81,7 @@ export default {
   "common.cron.textInput.placeholder": "Enter cron expression",
   "common.data.empty": "No Data",
   "common.item": "共{total}条",
-  "common.i18n.empty": "i18n undefined",
+  "common.i18n.error": "i18n error",
   "common.bool.true": "True",
   "common.bool.false": "False",
   "common.ok": "Ok",

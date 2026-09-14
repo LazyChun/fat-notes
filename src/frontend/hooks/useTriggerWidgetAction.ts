@@ -1,0 +1,170 @@
+import { useCallback, useContext } from "react";
+import { action, block } from "utils";
+import { useSafeState } from "ahooks";
+import { ActionExecContext, MsgContext, TimeContext } from "contexts";
+import { keysIn } from "lodash";
+
+interface UseTriggerBlockActionsProps {
+  blockItem: Block.Item;
+  inConfig?: boolean;
+  dimValues?: Record<string, string>;
+}
+
+type TriggerEventLike = {
+  stopPropagation?: () => void;
+  preventDefault?: () => void;
+};
+
+const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
+  const { blockItem: item, inConfig, dimValues } = props;
+  const { clientId } = useContext(MsgContext);
+  const { startTime, endTime } = useContext(TimeContext);
+  const actionExec = useContext(ActionExecContext);
+  const [execLoading, setExecLoading] = useSafeState(false);
+
+  const buildParams = useCallback(
+    (tDimValues?: Record<string, string>): Action.ActionData => {
+      const dimValues = tDimValues || props.dimValues || {};
+      let dimensions: Query.FieldDimension[] = [];
+      if (block.isTriggerBlock(item.type)) {
+        dimensions = action
+          .getTriggerBlockOutDimensions(item.type)
+          .map((dim) => {
+            const value = dimValues?.[dim] || "";
+            return {
+              dsColId: dim,
+              name: dim,
+              value: value,
+              dsItemId: "",
+              dsTableId: "",
+              dbColName: "",
+            };
+          });
+      } else if (block.isFlowBlock(item.type)) {
+        const dims = keysIn(dimValues);
+        dimensions = dims.map((dim) => {
+          const value = dimValues?.[dim] || "";
+          return {
+            dsColId: dim,
+            name: dim,
+            value: value,
+            dsItemId: "",
+            dsTableId: "",
+            dbColName: "",
+          };
+        });
+      }
+
+      return {
+        startTime,
+        endTime,
+        startTimestamp: startTime,
+        endTimestamp: endTime,
+        serieId: item.id,
+        mValue: 0,
+        dValue: undefined,
+        mUnit: "",
+        xValue: 0,
+        dimensions,
+      };
+    },
+    [endTime, item.id, startTime, dimValues],
+  );
+
+  const getExecutableActions = useCallback(
+    (trigger: string) => {
+      const actions = item.actions || [];
+      if (actions.length === 0) return [];
+      return actions.filter((a) => {
+        if (!a.enable || a.validError) return false;
+        if (a.actionId === "drill") return false;
+        if (!["relate", "update", "delete", "linkTo"].includes(a.actionId)) {
+          return false;
+        }
+        if (a.trigger) return a.trigger === trigger;
+        return trigger === "onClick";
+      });
+    },
+    [item.actions],
+  );
+
+  const executeAction = useCallback(
+    async (a: Block.Action, params: Action.ActionData) => {
+      if (a.actionId === "linkTo") {
+        const linkUrl = a.link?.url;
+        if (!linkUrl) return;
+        switch (a.link?.displayWay) {
+          case "inBrowser":
+            $.open(linkUrl);
+            break;
+          case "currentPage":
+            $.push(linkUrl);
+            break;
+          case "newPage":
+            break;
+          case "drawer":
+            break;
+          case "modal":
+            break;
+        }
+        return;
+      }
+
+      const resp = await $.post("app/action/executeAction", {
+        blockId: item.id,
+        boardId: item.boardId,
+        action: a,
+        clientId,
+        params,
+        boardPath: actionExec?.boardPath,
+        renderedBlockIds: actionExec?.renderedBlockIds,
+      });
+      if (!resp.isOk) {
+        $.error(resp.message);
+      }
+    },
+    [
+      actionExec?.boardPath,
+      actionExec?.renderedBlockIds,
+      clientId,
+      item.boardId,
+      item.id,
+    ],
+  );
+
+  const handleTrigger = useCallback(
+    async (
+      trigger: "onClick" | "onDbClick" | string,
+      e?: TriggerEventLike | null,
+      tDimValues?: Record<string, string>,
+    ) => {
+      if (inConfig) return;
+
+      const actions = getExecutableActions(trigger);
+      if (actions.length === 0) return;
+      if (execLoading) return;
+
+      e?.stopPropagation?.();
+      e?.preventDefault?.();
+
+      setExecLoading(true);
+      const params = buildParams(tDimValues);
+      for (const a of actions) {
+        await executeAction(a, params);
+      }
+      setExecLoading(false);
+    },
+    [
+      buildParams,
+      executeAction,
+      execLoading,
+      getExecutableActions,
+      inConfig,
+      setExecLoading,
+    ],
+  );
+
+  return { handleTrigger, execLoading, setExecLoading };
+};
+
+export default useTriggerBlockActions;
