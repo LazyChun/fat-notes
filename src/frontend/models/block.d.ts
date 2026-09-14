@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 01:57:11
+ * @Last Modified time: 2026-09-14 11:27:57
  */
 namespace Block {
   export interface Instance extends FatNode.Node {
@@ -12,6 +12,8 @@ namespace Block {
     title?: string;
     showTitle?: boolean;
     boardId: string;
+    // 查询配置
+    reqParams: ReqParams;
     // 公共配置
     commonOptions: CommonOptions;
     // 卡片私有配置
@@ -238,5 +240,152 @@ namespace Block {
     operator?: string;
     // 过滤值
     value?: string;
+  }
+
+  export interface Query {
+    id: string;
+    // A,B,C
+    refId: string;
+    type: "query" | "expression" | string;
+    // 查询模式 metric-指标(默认) table-数据表查询 在type为query时有效
+    queryMode: "metric" | "table" | "none" | string;
+    // 是否显示
+    show: boolean;
+    // 数据源 如果值为expression,则为表达式 其他情况下为数据源id
+    dbSource?: string;
+    // 数据项配置
+    dataConfig?: DataConfig;
+    // 数据表查询配置 仅 queryMode === "table" 时使用
+    tableConfig?: TableConfig;
+    // 表达式配置
+    expressionConfig?: ExpressionConfig;
+  }
+
+  // 数据项配置
+  export interface DataConfig {
+    // 数据源项
+    dsTableId: string;
+    // 分组 为dsTable的维度列id
+    groups?: string[];
+    // 过滤条件
+    filters: Filter[];
+    // 数据处理函数
+    funcs: DataFunction[];
+    // 最小间隔
+    interval?: number;
+    // 最小间隔单位
+    intervalUnit?: string;
+    // 查询类型
+    queryType: "range" | "instant" | string;
+  }
+
+  // 数据表查询配置
+  export interface TableConfig {
+    // 名称项（x轴）列 dsColumnId
+    nameColId?: string;
+    // 值项列 dsColumnId 当 valueAgg=count 时可为空
+    valueColId?: string;
+    // 值项聚合方式 none-无(仅数值列) count sum avg min max
+    valueAgg?: TableValueAgg;
+    // 分组列 dsColumnId 列表
+    groups?: string[];
+    // 过滤条件 复用 Filter 结构
+    filters?: Filter[];
+    // 排序
+    orderBy?: TableOrderBy[];
+    // 限制返回条数
+    limit?: number;
+  }
+
+  // 数据表查询排序项
+  export interface TableOrderBy {
+    id: string;
+    // 排序列 dsColumnId
+    colId: string;
+    // 排序方向
+    direction: "asc" | "desc" | string;
+  }
+
+  export interface DataFunction {
+    id: string;
+    //  函数id  比如说ln log 等
+    funcId: string;
+    // 函数类型 聚合函数 range函数等
+    type:
+      | "aggregate"
+      | "range"
+      | "instant"
+      | "binary"
+      | "trigonometric"
+      | "time"
+      | string;
+    // 函数值
+    value?: string;
+    // 当前维度列表类型 all - 全部可选维度  custom-自定义  none-无维度
+    dimensionsType?: "all" | "custom" | "none" | string;
+    // 函数维度  topK等函数要用 数据源的columnId
+    dimensions?: FuncLabel[];
+    // 其他值 JSON格式化值 用建值对区分功能 如 {range:133} 代表范围值133
+    otherValues?: object;
+  }
+
+  export interface FuncLabel {
+    id: string;
+    dsColumnId?: string;
+  }
+
+  export interface FuncLabelPlus extends FuncLabel {
+    queryId?: string;
+  }
+
+  // 表达式配置
+  export interface ExpressionConfig {
+    // 表达式类型 math-数学 condition-条件
+    type: "math" | "condition" | string;
+    // 数值表达式值 type为math时必填
+    mathValue?: string;
+    // 条件表达式
+    conditionsValue?: ExpressionCondition[];
+  }
+
+  // 条件表达式值 type为condition时必填
+  export interface ExpressionCondition {
+    id: string;
+    // 所有条件
+    items: ExpressionConditionItem[];
+    // 如果trueValue falseValue不填，此过滤条件忽略
+    // 符合条件后展示值 默认为1
+    trueValue?: string;
+    // 数据聚合方式 当value为 A B 等数据项时展示 默认为avg
+    trueValueAggregation?: string;
+    // 不符合条件的展示值 如果不填，展示原值
+    falseValue?: string;
+    // 数据聚合方式 当value为 A B 等数据项时展示 默认为avg
+    falseValueAggregation?: string;
+  }
+
+  export interface ExpressionConditionItem {
+    id: string;
+    // and-且 or-或  第一个when 当
+    relation: string;
+    // 查询id 不能是自己，不能循环引用
+    queryId: string;
+    // 聚合方式 "value"
+    aggregation: string;
+    // 比较操作符 >= = 等
+    operator: string;
+    // 比较值
+    compareValue?: string;
+  }
+
+  // 查询配置
+  export interface ReqParams {
+    queries: Query[];
+    // 最大数据量
+    maxDataLimit?: number;
+    // 最小间隔
+    interval?: number;
+    // 最小间隔单位
+    intervalUnit?: string;
   }
 }

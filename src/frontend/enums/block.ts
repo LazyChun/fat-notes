@@ -2,9 +2,9 @@
  * @Author: lazychun
  * @Date: 2026-09-14 11:05:48
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 11:08:05
+ * @Last Modified time: 2026-09-14 11:09:54
  */
-import { basic } from "utils";
+
 // 基础组件类型
 export enum BlockType {
   text = "text",
