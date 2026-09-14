@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-09-14 16:25:13
  */
 namespace Block {
+  export type Item = Instance;
   export interface Instance extends FatNode.Node {
     id: string;
     layout: Layout;
