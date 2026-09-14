@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 16:06:40
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 16:30:56
+ * @Last Modified time: 2026-09-14 18:23:44
  */
 namespace AppState {
   export interface PluginConfig {
@@ -21,7 +21,7 @@ namespace AppState {
     /** Extracted menus from menuBar widgets */
     menus: FrameState.Menu[];
     /** Blocks inside mainPanel wBox */
-    mainPanels: Blocksboard.BlockItem[];
+    mainPanelBlocks: Blocksboard.BlockItem[];
     /** Blocks inside primarySidebar wBox */
     primarySidebarBlocks: Blocksboard.BlockItem[];
     /** Blocks inside statusBar wBox */
