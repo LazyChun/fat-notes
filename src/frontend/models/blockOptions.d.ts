@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 01:52:33
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 01:53:24
+ * @Last Modified time: 2026-09-14 10:39:37
  */
 
 namespace BlockOptions {
@@ -91,6 +91,7 @@ namespace BlockOptions {
     // 颜色选择器
     colorPicker?: ColorPicker;
     cascader?: Cascader;
+    [string]: object;
   }
 
   export interface Text {
