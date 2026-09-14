@@ -1,0 +1,166 @@
+/*
+ * @Author: lazychun
+ * @Date: 2026-09-14 22:57:56
+ * @Last Modified by: lazychun
+ * @Last Modified time: 2026-09-14 23:39:58
+ */
+import { BlockType } from "enums";
+import { cloneDeep, get, omit } from "lodash";
+import { ReactNode } from "react";
+import { tree, block } from "utils";
+
+// 将事件转换为tree结构
+const actionsToTreeNode = (actions: Block.Action[]) => {
+  const aList = cloneDeep(actions);
+  const actionNodes: BlockAction.ActionTreeNode[] = tree.listToTree(aList);
+  return actionNodes;
+};
+
+// 将actionTreeNode转换为actions
+const treeNodeToActions = (actionNodes: BlockAction.ActionTreeNode[]) => {
+  const actionList: Block.Action[] = tree.treeToList(actionNodes);
+  return actionList.map((item) => {
+    return omit(item, "children");
+  });
+};
+
+// 转换为数结构的action
+const toTreeData = (
+  nodes: BlockAction.ActionTreeNode[],
+  searchValue: string,
+  renderTitle: (node: BlockAction.ActionTreeNode) => ReactNode,
+) => {
+  const titleNodes = tree.traverseTree<BlockAction.ActionTreeNode>(
+    nodes,
+    (node: BlockAction.ActionTreeNode) => {
+      node.title = renderTitle(node);
+    },
+  );
+  return tree.filterTreeNode<BlockAction.ActionTreeNode>(titleNodes, (node) => {
+    const actionName = get(node, "name") || "";
+    return String(actionName)
+      .toLowerCase()
+      .includes(searchValue?.toLowerCase() || "");
+  });
+};
+
+const getActionIdsByBlockType = (type: string) => {
+  let ids: string[] = [];
+  // 有联动的卡片
+  if (
+    [
+      BlockType.button,
+      BlockType.input,
+      BlockType.select,
+      BlockType.mulitSelect,
+      BlockType.radio,
+      BlockType.checkbox,
+      BlockType.switch,
+      BlockType.slider,
+      BlockType.rate,
+      BlockType.think,
+    ].find((item) => item.valueOf() === type)
+  ) {
+    ids.push("relate");
+  }
+  // 有下钻的卡片
+  if ([].find((item) => item.valueOf() === type)) {
+    ids.push("drill");
+  }
+  // 有更新的卡片
+  if ([].find((item) => item.valueOf() === type)) {
+    ids.push("update");
+  }
+  // 有过滤的卡片
+  if ([].find((item) => item.valueOf() === type)) {
+    ids.push("filter");
+  }
+  // 有删除数据的卡片
+  if ([BlockType.table].find((item) => item.valueOf() === type)) {
+    ids.push("delete");
+  }
+  if ([BlockType.button].find((item) => item.valueOf() === type)) {
+    ids.push("linkTo");
+  }
+  return ids;
+};
+
+// 判断有没有子事件能使用
+const hasChildrenEnable = (actionId: string, actions: Block.Action[]) => {
+  const children = actions.filter((a) => a.parentId === actionId) || [];
+  if (children.find((c) => c.enable)) {
+    return true;
+  }
+  for (const c in children) {
+    if (hasChildrenEnable(c, actions)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+// 获取触发类卡片联动输出维度
+const getTriggerBlockOutDimensions = (blockType: string): string[] => {
+  if (block.isTriggerBlock(blockType)) {
+    const dims: string[] = [];
+    if (blockType === BlockType.button) {
+      // 按钮文本
+      dims.push("text");
+      // 按钮变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.input) {
+      // 输入值
+      dims.push("value");
+      // 输入框变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.select) {
+      // 选中值
+      dims.push("value");
+      // 选择框变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.mulitSelect) {
+      // 选中值
+      dims.push("values");
+      // 多选框变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.radio) {
+      // 选中值
+      dims.push("value");
+      // 单选变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.checkbox) {
+      // 选中值
+      dims.push("values");
+      // 多选变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.switch) {
+      // 选中状态
+      dims.push("value");
+      // 开关变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.slider) {
+      // 当前值
+      dims.push("value");
+      // 滑动条变量名
+      dims.push("varName");
+    } else if (blockType === BlockType.rate) {
+      // 评分值
+      dims.push("value");
+      // 评分变量名
+      dims.push("varName");
+    }
+    // 触发时间
+    dims.push("triggerDate");
+    return dims;
+  }
+  return [];
+};
+
+export default {
+  actionsToTreeNode,
+  treeNodeToActions,
+  toTreeData,
+  getActionIdsByBlockType,
+  hasChildrenEnable,
+  getTriggerBlockOutDimensions,
+};

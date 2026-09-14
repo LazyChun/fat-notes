@@ -1,0 +1,625 @@
+/*
+ * @Author: lazychun
+ * @Date: 2026-09-14 22:40:43
+ * @Last Modified by: lazychun
+ * @Last Modified time: 2026-09-14 22:44:13
+ */
+import { chunk, pick, uniq } from "lodash";
+import { BlockType, DEFAULT_BLOCK_SIZE, IconType } from "enums";
+import { getAllBlockTypes, getBlockType } from "@/pluginSdk/registry";
+// 新增卡片id
+const ADD_CARD_ID = "ADD_CARD_ID";
+
+const BOARD_EDIT_KEYS = ["id", "name", "type", "blocks"];
+
+const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
+  {
+    id: "table",
+    type: BlockType.table,
+    name: "block.name.table",
+    iconUrl: "",
+    iconType: IconType.BLOCK_TABLE,
+    category: "chart",
+  },
+  {
+    id: "candlestick",
+    type: BlockType.candlestick,
+    name: "block.name.candlestick",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CANDLE,
+    category: "chart",
+  },
+  {
+    id: "radar",
+    type: BlockType.radar,
+    name: "block.name.radar",
+    iconUrl: "",
+    iconType: IconType.BLOCK_RADAR,
+    category: "chart",
+  },
+  {
+    id: "heat",
+    type: BlockType.heat,
+    name: "block.name.heat",
+    iconUrl: "",
+    iconType: IconType.BLOCK_HEAT,
+    category: "chart",
+  },
+  {
+    id: "group",
+    type: BlockType.group,
+    name: "block.name.group",
+    iconUrl: "",
+    iconType: IconType.BLOCK_GROUP,
+    category: "layout",
+  },
+  {
+    id: "blockPanel",
+    type: BlockType.blockPanel,
+    name: "block.name.blockPanel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_PANEL,
+    category: "layout",
+  },
+
+  {
+    id: "tabs",
+    type: BlockType.tabs,
+    name: "block.name.tabs",
+    iconUrl: "",
+    iconType: IconType.BLOCK_TABS,
+    category: "layout",
+  },
+  {
+    id: "scene",
+    type: BlockType.scene,
+    name: "block.name.scene",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SCENE,
+    category: "layout",
+  },
+  {
+    id: "splitter",
+    type: BlockType.splitter,
+    name: "block.name.splitter",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SPLITTER,
+    category: "layout",
+  },
+  {
+    id: "think",
+    type: BlockType.think,
+    name: "block.name.think",
+    iconUrl: "",
+    iconType: IconType.BLOCK_THINK,
+    category: "ai",
+  },
+  {
+    id: "functionPanel",
+    type: BlockType.functionPanel,
+    name: "block.name.functionPanel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_FUNCTION_PANEL,
+    category: "window",
+  },
+  {
+    id: "dbSource",
+    type: BlockType.dbSource,
+    name: "block.name.dbSource",
+    iconUrl: "",
+    iconType: IconType.BLOCK_DB_SOURCE,
+    category: "data",
+  },
+  {
+    id: "spider",
+    type: BlockType.spider,
+    name: "block.name.spider",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SPIDER,
+    category: "data",
+  },
+  {
+    id: "etlDag",
+    type: BlockType.etlDag,
+    name: "block.name.etlDag",
+    iconUrl: "",
+    iconType: IconType.BLOCK_ETL_DAG,
+    category: "data",
+  },
+  {
+    id: "in",
+    type: BlockType.in,
+    name: "block.name.in",
+    iconUrl: "",
+    iconType: IconType.BLOCK_IN,
+    category: "data",
+  },
+  {
+    id: "out",
+    type: BlockType.out,
+    name: "block.name.out",
+    iconUrl: "",
+    iconType: IconType.BLOCK_OUT,
+    category: "data",
+  },
+  {
+    id: "filter",
+    type: BlockType.filter,
+    name: "block.name.filter",
+    iconUrl: "",
+    iconType: IconType.BLOCK_FILTER,
+    category: "filter",
+  },
+  {
+    id: "timeFilter",
+    type: BlockType.timeFilter,
+    name: "block.name.timeFilter",
+    iconUrl: "",
+    iconType: IconType.BLOCK_TIME_FILTER,
+    category: "filter",
+  },
+  {
+    id: "variable",
+    type: BlockType.variable,
+    name: "block.name.variable",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VARIABLE,
+    category: "filter",
+  },
+  {
+    id: "form",
+    type: BlockType.form,
+    name: "block.name.form",
+    iconUrl: "",
+    iconType: IconType.BLOCK_FORM,
+    category: "form",
+  },
+  {
+    id: "input",
+    type: BlockType.input,
+    name: "block.name.input",
+    iconUrl: "",
+    iconType: IconType.BLOCK_INPUT,
+    category: "form",
+  },
+  {
+    id: "button",
+    type: BlockType.button,
+    name: "block.name.button",
+    iconUrl: "",
+    iconType: IconType.BLOCK_BUTTON,
+    category: "form",
+  },
+  {
+    id: "datePicker",
+    type: BlockType.datePicker,
+    name: "block.name.datePicker",
+    iconUrl: "",
+    iconType: IconType.BLOCK_DATE_PICKER,
+    category: "form",
+  },
+  {
+    id: "switch",
+    type: BlockType.switch,
+    name: "block.name.switch",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SWITCH,
+    category: "form",
+  },
+  {
+    id: "radio",
+    type: BlockType.radio,
+    name: "block.name.radio",
+    iconUrl: "",
+    iconType: IconType.BLOCK_RADIO,
+    category: "form",
+  },
+  {
+    id: "checkbox",
+    type: BlockType.checkbox,
+    name: "block.name.checkbox",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CHECKBOX,
+    category: "form",
+  },
+  {
+    id: "slider",
+    type: BlockType.slider,
+    name: "block.name.slider",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SLIDER,
+    category: "form",
+  },
+  {
+    id: "select",
+    type: BlockType.select,
+    name: "block.name.select",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SELECT,
+    category: "form",
+  },
+  {
+    id: "mulitSelect",
+    type: BlockType.mulitSelect,
+    name: "block.name.mulitSelect",
+    iconUrl: "",
+    iconType: IconType.BLOCK_MULIT_SELECT,
+    category: "form",
+  },
+  {
+    id: "autoComplete",
+    type: BlockType.autoComplete,
+    name: "block.name.autoComplete",
+    iconUrl: "",
+    iconType: IconType.BLOCK_AUTO_COMPLETE,
+    category: "form",
+  },
+  {
+    id: "cascader",
+    type: BlockType.cascader,
+    name: "block.name.cascader",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CASCADER,
+    category: "form",
+  },
+  {
+    id: "rate",
+    type: BlockType.rate,
+    name: "block.name.rate",
+    iconUrl: "",
+    iconType: IconType.BLOCK_RATE,
+    category: "form",
+  },
+  {
+    id: "colorPicker",
+    type: BlockType.colorPicker,
+    name: "block.name.colorPicker",
+    iconUrl: "",
+    iconType: IconType.BLOCK_COLOR_PICKER,
+    category: "form",
+  },
+  {
+    id: "modal",
+    type: BlockType.modal,
+    name: "block.name.modal",
+    iconUrl: "",
+    iconType: IconType.BLOCK_MODAL,
+    category: "modal",
+  },
+  {
+    id: "drawer",
+    type: BlockType.drawer,
+    name: "block.name.drawer",
+    iconUrl: "",
+    iconType: IconType.BLOCK_DRAWER,
+    category: "modal",
+  },
+  {
+    id: "message",
+    type: BlockType.message,
+    name: "block.name.message",
+    iconUrl: "",
+    iconType: IconType.BLOCK_MESSAGE,
+    category: "modal",
+  },
+  {
+    id: "notification",
+    type: BlockType.notification,
+    name: "block.name.notification",
+    iconUrl: "",
+    iconType: IconType.BLOCK_NOTIFICATION,
+    category: "modal",
+  },
+  {
+    id: "text",
+    type: BlockType.text,
+    name: "block.name.text",
+    iconUrl: "",
+    iconType: IconType.BLOCK_TEXT,
+    category: "other",
+  },
+  {
+    id: "markdown",
+    type: BlockType.markdown,
+    name: "block.name.markdown",
+    iconUrl: "",
+    iconType: IconType.BLOCK_MARKDOWN,
+    category: "other",
+  },
+  {
+    id: "richText",
+    type: BlockType.rickText,
+    name: "block.name.richText",
+    iconUrl: "",
+    iconType: IconType.BLOCK_RICH_TEXT,
+    category: "other",
+  },
+  {
+    id: "pic",
+    type: BlockType.pic,
+    name: "block.name.pic",
+    iconUrl: "",
+    iconType: IconType.BLOCK_IMAGE,
+    category: "other",
+  },
+  {
+    id: "iframe",
+    type: BlockType.iframe,
+    name: "block.name.iframe",
+    iconUrl: "",
+    iconType: IconType.BLOCK_IFRAME,
+    category: "other",
+  },
+  {
+    id: "excel",
+    type: BlockType.excel,
+    name: "block.name.excel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_EXCEL,
+    category: "office",
+  },
+  {
+    id: "word",
+    type: BlockType.word,
+    name: "block.name.word",
+    iconUrl: "",
+    iconType: IconType.BLOCK_WORD,
+    category: "office",
+  },
+  {
+    id: "ppt",
+    type: BlockType.ppt,
+    name: "block.name.ppt",
+    iconUrl: "",
+    iconType: IconType.BLOCK_PPT,
+    category: "office",
+  },
+  {
+    id: "pdf",
+    type: BlockType.pdf,
+    name: "block.name.pdf",
+    iconUrl: "",
+    iconType: IconType.BLOCK_PDF,
+    category: "office",
+  },
+  {
+    id: "qrcode",
+    type: BlockType.qrcode,
+    name: "block.name.qrcode",
+    iconUrl: "",
+    iconType: IconType.BLOCK_QRCODE,
+    category: "other",
+  },
+  {
+    id: "clock",
+    type: BlockType.clock,
+    name: "block.name.clock",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CLOCK,
+    category: "other",
+  },
+  {
+    id: "screenTask",
+    type: BlockType.screenTask,
+    name: "block.name.screenTask",
+    iconUrl: "",
+    iconType: IconType.BLOCK_SCREEN_TASK,
+    category: "other",
+  },
+];
+
+const PLUGIN_BLOCK_TYPES: Block.BlockTypeItem[] = [
+  {
+    id: "mainPanel",
+    type: BlockType.mainPanel,
+    name: "block.name.mainPanel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VSCODE_MAIN_PANEL,
+    category: "plugin",
+  },
+  {
+    id: "secondaryPanel",
+    type: BlockType.secondaryPanel,
+    name: "block.name.secondaryPanel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VSCODE_SECONDARY_PANEL,
+    category: "plugin",
+  },
+  {
+    id: "primarySidebar",
+    type: BlockType.primarySidebar,
+    name: "block.name.primarySidebar",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VSCODE_SIDEBAR,
+    category: "plugin",
+  },
+  {
+    id: "statusBar",
+    type: BlockType.statusBar,
+    name: "block.name.statusBar",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VSCODE_STATUS_BAR,
+    category: "plugin",
+  },
+  {
+    id: "menuBar",
+    type: BlockType.menuBar,
+    name: "block.name.menuBar",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VSCODE_MENU_BAR,
+    category: "plugin",
+  },
+];
+
+const getUsedBoardIds = (
+  splitPanels: WorkFrame.SplitPanel[],
+  activePanelId: string,
+) => {
+  let usedBoardIds: string[] = [];
+  const activePanel = splitPanels.find((panel) => panel.id === activePanelId);
+  const activedTabBoardIds = splitPanels
+    .map((panel) => {
+      const activeTab = panel.tabs.find((tab) => tab.id === panel.activeTabId);
+      return activeTab?.boardId;
+    })
+    .filter((id) => id);
+  if (activePanel) {
+    const activeTab = activePanel.tabs.find(
+      (tab) => tab.id === activePanel.activeTabId,
+    );
+    if (activeTab) {
+      usedBoardIds.push(activeTab.boardId);
+    }
+  }
+  usedBoardIds = uniq(usedBoardIds.concat(activedTabBoardIds));
+  splitPanels.forEach((panel) => {
+    const boardIds = panel.tabs.map((tab) => tab.boardId).filter((id) => id);
+    usedBoardIds = usedBoardIds.concat(boardIds);
+  });
+  usedBoardIds = uniq(usedBoardIds);
+  return usedBoardIds;
+};
+
+const chunkBoards = (boards: Blocksboard.Details[], usedBoardIds: string[]) => {
+  const boardIds = boards.map((b) => b.id);
+  const newUsedBoardIds = chunk(usedBoardIds, 50)[0];
+  const newBoardIds = chunk(uniq(newUsedBoardIds.concat(boardIds)), 50)[0];
+  const newBoards = boards.filter((b) => {
+    return newBoardIds.includes(b.id);
+  });
+  return newBoards;
+};
+
+// 获取board编辑参数
+const getEditParams = (board: Blocksboard.Details) => {
+  const params = pick(board, BOARD_EDIT_KEYS);
+  return { ...params, type: params.type || "dashboard" };
+};
+
+// 获取卡片类型数组
+const getBlockTypes = (options?: { includePlugin?: boolean }) => {
+  const dynamicPluginBlocks = getAllBlockTypes().map((def) => ({
+    id: def.type,
+    type: def.type as any, // Cast to BlockType
+    name: def.title,
+    iconUrl: def.iconUrl,
+    iconType: def.icon as any,
+    category: def.category || "plugin",
+  }));
+
+  if (options?.includePlugin) {
+    return SYS_BLOCK_TYPES.concat(PLUGIN_BLOCK_TYPES, dynamicPluginBlocks);
+  }
+  return SYS_BLOCK_TYPES.concat(dynamicPluginBlocks);
+};
+
+// 新增卡片id
+const newCardId = () => {
+  return ADD_CARD_ID;
+};
+
+// 获取组件最小宽度
+const getBlockMinW = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.minW !== undefined) {
+      return pluginBlock.defaultSize.minW;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.minW || 1;
+  }
+  return 1;
+};
+
+// 获取组件最小高度
+const getBlockMinH = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.minH !== undefined) {
+      return pluginBlock.defaultSize.minH;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.minH || 2;
+  }
+  return 2;
+};
+
+// 获取组件默认宽度
+const getBlockW = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.w !== undefined) {
+      return pluginBlock.defaultSize.w;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.w || 1;
+  }
+  return 1;
+};
+
+// 获取组件默认高度
+const getBlockH = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.h !== undefined) {
+      return pluginBlock.defaultSize.h;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.h || 2;
+  }
+  return 2;
+};
+
+// 获取组件最大高度
+const getBlockMaxH = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.maxH !== undefined) {
+      return pluginBlock.defaultSize.maxH;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.maxH || undefined;
+  }
+  return undefined;
+};
+
+// 获取组件最大宽度
+const getBlockMaxW = (blockType?: BlockType | string) => {
+  if (blockType) {
+    const pluginBlock = getBlockType(blockType as string);
+    if (pluginBlock?.defaultSize?.maxW !== undefined) {
+      return pluginBlock.defaultSize.maxW;
+    }
+    return DEFAULT_BLOCK_SIZE[blockType]?.maxW || 24;
+  }
+  return 24;
+};
+
+// 是否时可设置大小的组件
+const isResizableBlock = (cardType?: BlockType | string) => {
+  if (
+    cardType &&
+    [BlockType.statusBar].map((item) => item.toString()).includes(cardType)
+  ) {
+    return false;
+  }
+  return true;
+};
+
+const getGroupGridMinH = (item: Block.Item) => {
+  if (item.options?.group?.expand) {
+    return getBlockH(BlockType.group);
+  }
+  return getBlockMinH(BlockType.group);
+};
+
+export default {
+  getUsedBoardIds,
+  chunkBoards,
+  getEditParams,
+  getBlockTypes,
+  newCardId,
+  getBlockMaxH,
+  getBlockMaxW,
+  getBlockMinH,
+  getBlockMinW,
+  getBlockW,
+  getBlockH,
+  getGroupGridMinH,
+  isResizableBlock,
+};

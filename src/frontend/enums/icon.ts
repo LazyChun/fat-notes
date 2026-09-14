@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-14 11:05:35
- * @Last Modified by:   lazychun
- * @Last Modified time: 2026-09-14 11:05:35
+ * @Last Modified by: lazychun
+ * @Last Modified time: 2026-09-14 22:44:38
  */
 enum IconType {
   // 关闭图标
@@ -115,8 +115,9 @@ enum IconType {
   TAG = "tag",
   REPLACE_ALL = "replaceAll",
   REPLACE = "replace",
+  BLOCK_GROUP = "blockGroup",
   BLOCK_CANDLE = "blockCandle",
-  BLOCK_Panel = "blockPanel",
+  BLOCK_PANEL = "blockPanel",
   BLOCK_EXCEL = "blockExcel",
   BLOCK_FILTER = "blockFilter",
   BLOCK_IFRAME = "blockIframe",

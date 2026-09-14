@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 16:25:13
+ * @Last Modified time: 2026-09-14 23:59:00
  */
 namespace Block {
   export type Item = Instance;
@@ -98,6 +98,8 @@ namespace Block {
     w?: number;
     h?: number;
   }
+
+  export type Position = Layout;
 
   // 下钻配置
   export interface DrillPayload {
@@ -388,5 +390,106 @@ namespace Block {
     interval?: number;
     // 最小间隔单位
     intervalUnit?: string;
+  }
+
+  export interface FlowStyle {
+    line: FlowLineStyle;
+    card: FlowCardStyle;
+    // 运行状态样式
+    running: FlowRunningStyle;
+  }
+
+  export interface FlowLineStyle {
+    // 连线路径 manhattan-曼哈顿 smooth-平滑
+    routeType: "manhattan" | "smooth" | string;
+    // 连线颜色
+    color: string;
+    // 连线样式 solid-实线 dash-虚线
+    lineStyle: "solid" | "dash" | string;
+    // hover时连线颜色
+    hoverColor: string;
+    // hover时连线样式 none-时连线样式和lineStyle保持一致
+    hoverStyle: "none" | "solid" | "dash" | string;
+    // 输出点大小
+    fromDotSize: number;
+    // 输出点形状
+    fromDotShape: "circle" | "square" | string;
+    // 输出点颜色
+    fromDotColor: string;
+    // 输出点hover大小
+    fromDotHoverSize: number;
+    // 输出点hover颜色
+    fromDotHoverColor: string;
+    // 输入点大小
+    toDotSize: number;
+    // 输入点形状
+    toDotShape: "circle" | "square" | string;
+    // 输入点颜色
+    toDotColor: string;
+    // 输入点hover大小
+    toDotHoverSize: number;
+    // 输入点hover颜色
+    toDotHoverColor: string;
+  }
+
+  export interface FlowTypeItem extends BlockTypeItem {
+    // 组件类型
+    type: LogicFlow.NodeType | string;
+    // 主题颜色
+    color: string;
+    // 主题
+    theme: "light" | "dark" | string;
+    // 节点默认描述 国际化文案
+    defaultDescription: string;
+    // 默认宽度
+    width: number;
+    // 默认高度
+    height: number;
+  }
+
+  // 组件类型单项
+  export interface BlockTypeItem {
+    // 组件类型单项id
+    id: string;
+    // 组件类型
+    type: string;
+    // 组件类型单项名称
+    name: string;
+    // 图标类型
+    iconType: IconType;
+    // 图标url
+    iconUrl?: string;
+    // 所属分类 modal-弹框 chart-图表 layout-布局 ai-AI data-数据 filter-过滤 form-表单 other-其他
+    category: string;
+  }
+
+  export interface FlowToolbar {
+    // 是否展示工具栏
+    show: boolean;
+    // 展示模式  hover-鼠标移入时展示 normal-常态化展示
+    showMode: "hover" | "normal" | string;
+    // 位置
+    position: "top" | "bottom" | "left" | "right" | string;
+    // 背景颜色
+    bgColor: string;
+    // 开启边框阴影
+    showShadow: boolean;
+    // 阴影
+    boxShadow?: string;
+    // 圆角
+    radius: FrameBorderRadius;
+    // 边宽
+    border: FrameBorder[];
+    // 内边距
+    padding: FramePadding;
+  }
+
+  // 新建卡片时的网格布局
+  export interface GridLayout {
+    i: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
   }
 }

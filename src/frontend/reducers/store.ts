@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 17:39:17
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 17:40:10
+ * @Last Modified time: 2026-09-15 00:41:29
  */
 import { configureStore } from "@reduxjs/toolkit";
 import frameReducer from "./frame/frameSlice";
@@ -37,6 +37,12 @@ import outputReducer from "./frame/outputSlice";
 import workspaceReducer from "./frame/workspaceSlice";
 import assetReducer from "./asset/assetSlice";
 import runReducer from "./run/runSlice";
+import quickInputReducer from "./block/quickInputSlice";
+import dsReducer from "./block/dsSlice";
+import blockReducer from "./block/blockSlice";
+import blockActionReducer from "./block/blockActionSlice";
+import blockEditReducer from "./block/blockEditSlice";
+import blockModalReducer from "./blockModal/blockModalSlice";
 
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
@@ -45,6 +51,7 @@ const store = configureStore({
     frame: frameReducer,
     settings: settingsReducer,
     ai: aiReducer,
+    quickInput: quickInputReducer,
     systemData: systemDataReducer,
     componentConf: componentConfReducer,
     auth: authReducer,
@@ -74,6 +81,11 @@ const store = configureStore({
     workspace: workspaceReducer,
     asset: assetReducer,
     run: runReducer,
+    ds: dsReducer,
+    block: blockReducer,
+    blockAction: blockActionReducer,
+    blockEdit: blockEditReducer,
+    blockModal: blockModalReducer,
   },
   middleware: (getDefaultMiddlewar) =>
     getDefaultMiddlewar({

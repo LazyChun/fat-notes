@@ -22,7 +22,7 @@
       "enums": ["src/frontend/enums/index"],
       "hooks": ["src/frontend/hooks/index"],
       "contexts": ["src/frontend/contexts/index"],
-      "pluginSdk": ["src/frontend/pluginSdk/index"],
+      "pluginSdk": ["src/frontend/pluginSdk"],
       "@/*": ["src/frontend/*"]
     }
   },

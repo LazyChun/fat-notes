@@ -1,0 +1,708 @@
+/*
+ * Central contribution registry for bespoke plugins.
+ *
+ * Each plugin's `activate(sdk)` may register UI contributions (activity bar
+ * items, sidebar views, panel tabs, footer items, route pages, block types,
+ * commands, menus, event listeners). This module stores them in module-local
+ * Maps and exposes listen/dispose hooks so <PluginSlot/> components can
+ * render the contents reactively.
+ */
+
+import type {
+  ActivityBarItemDef,
+  Disposable,
+  FooterItemDef,
+  MenuItemDef,
+  PanelTabDef,
+  RoutePageDef,
+  RouteSnapshot,
+  SidebarViewDef,
+  SidebarSlot,
+  BlockDisplayConfigDef,
+  BlockTypeDef,
+  SettingsPageDef,
+  WorkbenchPageDef,
+} from "./types";
+
+export type SlotKey =
+  | "activityBar"
+  | "primarySidebar"
+  | "secondarySidebar"
+  | "panel"
+  | "footer"
+  | "route"
+  | "blockType"
+  | "blockDisplayConfig"
+  | "settingsPage"
+  | "menu";
+
+type Listener = () => void;
+
+interface OwnedDef {
+  pluginId: string;
+  order: number;
+}
+
+/** Contributions tagged with their owning pluginId so we can dispose-by-plugin. */
+const activityBarItems = new Map<
+  string,
+  OwnedDef & { def: ActivityBarItemDef }
+>();
+const primarySidebarViews = new Map<
+  string,
+  OwnedDef & { def: SidebarViewDef }
+>();
+const secondarySidebarViews = new Map<
+  string,
+  OwnedDef & { def: SidebarViewDef }
+>();
+const panelTabs = new Map<string, OwnedDef & { def: PanelTabDef }>();
+const footerItems = new Map<string, OwnedDef & { def: FooterItemDef }>();
+const routePages = new Map<string, OwnedDef & { def: RoutePageDef }>();
+const blockTypes = new Map<string, OwnedDef & { def: BlockTypeDef }>();
+const blockDisplayConfigs = new Map<
+  string,
+  OwnedDef & { def: BlockDisplayConfigDef }
+>();
+const settingsPages = new Map<string, OwnedDef & { def: SettingsPageDef }>();
+const workbenchPages = new Map<string, OwnedDef & { def: WorkbenchPageDef }>();
+/**
+ * Plugins currently requesting the secondary sidebar to be hidden.
+ * Keyed by `${pluginId}:${uniqueToken}` so a single plugin can register
+ * multiple independent hide requests and dispose them individually.
+ */
+const hideSecondarySidebarRequests = new Set<string>();
+/**
+ * Plugins currently requesting the bottom panel to be hidden.
+ * Same keying scheme as `hideSecondarySidebarRequests`.
+ */
+const hidePanelRequests = new Set<string>();
+const commandHandlers = new Map<
+  string,
+  {
+    pluginId: string;
+    handler: (...args: unknown[]) => unknown | Promise<unknown>;
+  }
+>();
+const menus = new Map<
+  string,
+  Array<{ pluginId: string; items: MenuItemDef[] }>
+>();
+const eventListeners = new Map<
+  string,
+  Array<{ pluginId: string; cb: (payload: unknown) => void }>
+>();
+
+const listeners = new Set<Listener>();
+let orderCounter = 0;
+
+/**
+ * Stable per-registration key stamped onto every contribution def we return.
+ *
+ * Why not just use `def.id` as the React key? In dev-mode hot-reload, the
+ * plugin is unloaded and re-loaded with the *same* logical id — but the new
+ * `render()` closure may close over freshly-loaded component functions. If
+ * React kept the old ErrorBoundary subtree around (same key), it could end
+ * up reusing the previous element identity and never actually re-rendering
+ * the new component's output. Bumping `orderCounter` on every registration
+ * produces a brand-new key whenever a contribution is re-registered, which
+ * forces React to unmount & remount the contribution's subtree cleanly.
+ */
+export const REG_KEY: unique symbol = Symbol.for("fatNotes.pluginRegKey");
+
+/** Retrieve the stable per-registration key attached to a contribution def. */
+export function getRegKey(def: unknown): string | undefined {
+  if (!def || typeof def !== "object") return undefined;
+  const v = (def as Record<symbol, unknown>)[REG_KEY];
+  return typeof v === "string" ? v : undefined;
+}
+
+/** Attach a unique regKey to a (shallow-copied) def so the host can use it as a React key. */
+function tagDef<T extends object>(
+  def: T,
+  pluginId: string,
+  order: number,
+  idHint: string,
+): T {
+  const copy: T & Record<symbol, string> = { ...def } as T &
+    Record<symbol, string>;
+  (copy as Record<symbol, string>)[REG_KEY] = `${pluginId}:${order}:${idHint}`;
+  return copy;
+}
+
+function notify() {
+  listeners.forEach((l) => {
+    try {
+      l();
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+export function subscribe(l: Listener): Disposable {
+  listeners.add(l);
+  return {
+    dispose() {
+      listeners.delete(l);
+    },
+  };
+}
+
+/* ------------------- Activity Bar ------------------- */
+export function registerActivityBarItem(
+  pluginId: string,
+  def: ActivityBarItemDef,
+): Disposable {
+  const order = orderCounter++;
+  activityBarItems.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      activityBarItems.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getActivityBarItems(): ActivityBarItemDef[] {
+  return Array.from(activityBarItems.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+export function getActivityBarItemsWithPluginId(): Array<{
+  item: ActivityBarItemDef;
+  pluginId: string;
+}> {
+  return Array.from(activityBarItems.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => ({ item: x.def, pluginId: x.pluginId }));
+}
+
+export function getActivityBarItemWithPluginId(
+  id: string,
+): { item: ActivityBarItemDef; pluginId: string } | undefined {
+  const entry = activityBarItems.get(id);
+  if (!entry) return undefined;
+  return { item: entry.def, pluginId: entry.pluginId };
+}
+
+/* ------------------- Sidebar Views ------------------- */
+export function registerSidebarView(
+  pluginId: string,
+  slot: SidebarSlot,
+  def: SidebarViewDef,
+): Disposable {
+  const map = slot === "primary" ? primarySidebarViews : secondarySidebarViews;
+  const order = orderCounter++;
+  map.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      map.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getPrimarySidebarView(id: string): SidebarViewDef | undefined {
+  return primarySidebarViews.get(id)?.def;
+}
+
+export function getPluginPrimarySidebarViewId(pluginId: string): string {
+  return `${pluginId}.primarySidebar`;
+}
+
+export function getPluginPrimarySidebarView(
+  pluginId: string,
+): SidebarViewDef | undefined {
+  return getPrimarySidebarView(getPluginPrimarySidebarViewId(pluginId));
+}
+
+export function getSecondarySidebarViews(): SidebarViewDef[] {
+  return Array.from(secondarySidebarViews.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+/* ------------------- Panel Tabs ------------------- */
+export function registerPanelTab(
+  pluginId: string,
+  def: PanelTabDef,
+): Disposable {
+  const order = orderCounter++;
+  panelTabs.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      panelTabs.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getPanelTabs(): PanelTabDef[] {
+  return Array.from(panelTabs.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+/* ------------------- Footer Items ------------------- */
+export function registerFooterItem(
+  pluginId: string,
+  def: FooterItemDef,
+): Disposable {
+  const order = orderCounter++;
+  footerItems.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      footerItems.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getFooterItems(): FooterItemDef[] {
+  return Array.from(footerItems.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+/* ------------------- Route Pages ------------------- */
+export function registerRoutePage(
+  pluginId: string,
+  def: RoutePageDef,
+): Disposable {
+  const order = orderCounter++;
+  routePages.set(def.path, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.path),
+  });
+  notify();
+  return {
+    dispose() {
+      routePages.delete(def.path);
+      notify();
+    },
+  };
+}
+
+export function getRoutePages(): RoutePageDef[] {
+  return Array.from(routePages.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+/* ------------------- Block Types ------------------- */
+export function registerBlockType(
+  pluginId: string,
+  def: BlockTypeDef,
+): Disposable {
+  const order = orderCounter++;
+  blockTypes.set(def.type, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.type),
+  });
+  notify();
+  return {
+    dispose() {
+      blockTypes.delete(def.type);
+      notify();
+    },
+  };
+}
+
+export function getBlockType(type: string): BlockTypeDef | undefined {
+  return blockTypes.get(type)?.def;
+}
+
+export function getAllBlockTypes(): BlockTypeDef[] {
+  return Array.from(blockTypes.values()).map((x) => x.def);
+}
+
+/* ------------------- Block Display Configs ------------------- */
+export function registerBlockDisplayConfig(
+  pluginId: string,
+  def: BlockDisplayConfigDef,
+): Disposable {
+  const order = orderCounter++;
+  blockDisplayConfigs.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      blockDisplayConfigs.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getBlockDisplayConfigs(
+  blockType?: string,
+): BlockDisplayConfigDef[] {
+  return Array.from(blockDisplayConfigs.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def)
+    .filter((x) => {
+      if (!blockType) return x.blockType === "*";
+      return x.blockType === blockType || x.blockType === "*";
+    });
+}
+
+/* ------------------- Settings Pages ------------------- */
+export function registerSettingsPage(
+  pluginId: string,
+  def: SettingsPageDef,
+): Disposable {
+  const order = orderCounter++;
+  settingsPages.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      settingsPages.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getSettingsPage(id: string): SettingsPageDef | undefined {
+  return settingsPages.get(id)?.def;
+}
+
+export function getAllSettingsPages(): SettingsPageDef[] {
+  return Array.from(settingsPages.values()).map((x) => x.def);
+}
+
+export function getAllSettingsPagesWithPluginId(): Array<{
+  pluginId: string;
+  def: SettingsPageDef;
+}> {
+  return Array.from(settingsPages.values()).map((x) => ({
+    pluginId: x.pluginId,
+    def: x.def,
+  }));
+}
+
+/* ------------------- Workbench Pages ------------------- */
+export function registerWorkbenchPage(
+  pluginId: string,
+  def: WorkbenchPageDef,
+): Disposable {
+  const order = orderCounter++;
+  workbenchPages.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      workbenchPages.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getWorkbenchPages(): WorkbenchPageDef[] {
+  return Array.from(workbenchPages.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.def);
+}
+
+/* ------------------- Hide Secondary Sidebar ------------------- */
+let hideSecondarySidebarCounter = 0;
+
+export function registerHideSecondarySidebar(pluginId: string): Disposable {
+  hideSecondarySidebarCounter += 1;
+  const key = `${pluginId}:${hideSecondarySidebarCounter}`;
+  hideSecondarySidebarRequests.add(key);
+  notify();
+  return {
+    dispose() {
+      if (hideSecondarySidebarRequests.delete(key)) {
+        notify();
+      }
+    },
+  };
+}
+
+export function shouldHideSecondarySidebar(): boolean {
+  return hideSecondarySidebarRequests.size > 0;
+}
+
+/* ------------------- Hide Panel ------------------- */
+let hidePanelCounter = 0;
+
+export function registerHidePanel(pluginId: string): Disposable {
+  hidePanelCounter += 1;
+  const key = `${pluginId}:${hidePanelCounter}`;
+  hidePanelRequests.add(key);
+  notify();
+  return {
+    dispose() {
+      if (hidePanelRequests.delete(key)) {
+        notify();
+      }
+    },
+  };
+}
+
+export function shouldHidePanel(): boolean {
+  return hidePanelRequests.size > 0;
+}
+
+/* ------------------- Commands ------------------- */
+export function registerCommand(
+  pluginId: string,
+  id: string,
+  handler: (...args: unknown[]) => unknown | Promise<unknown>,
+): Disposable {
+  commandHandlers.set(id, { pluginId, handler });
+  return {
+    dispose() {
+      commandHandlers.delete(id);
+    },
+  };
+}
+
+export async function executeCommand<T = unknown>(
+  id: string,
+  ...args: unknown[]
+): Promise<T> {
+  const entry = commandHandlers.get(id);
+  if (!entry) {
+    throw new Error(`Command not found: ${id}`);
+  }
+  return (await entry.handler(...args)) as T;
+}
+
+/* ------------------- Menus ------------------- */
+export function registerMenu(
+  pluginId: string,
+  target: string,
+  items: MenuItemDef[],
+): Disposable {
+  const list = menus.get(target) || [];
+  const entry = { pluginId, items };
+  list.push(entry);
+  menus.set(target, list);
+  notify();
+  return {
+    dispose() {
+      const curr = menus.get(target) || [];
+      menus.set(
+        target,
+        curr.filter((x) => x !== entry),
+      );
+      notify();
+    },
+  };
+}
+
+export function getMenuItems(target: string): MenuItemDef[] {
+  const list = menus.get(target) || [];
+  return list.flatMap((x) => x.items);
+}
+
+/* ------------------- Events ------------------- */
+export function addEventListener(
+  pluginId: string,
+  name: string,
+  cb: (payload: unknown) => void,
+): Disposable {
+  const list = eventListeners.get(name) || [];
+  const entry = { pluginId, cb };
+  list.push(entry);
+  eventListeners.set(name, list);
+  return {
+    dispose() {
+      const curr = eventListeners.get(name) || [];
+      eventListeners.set(
+        name,
+        curr.filter((x) => x !== entry),
+      );
+    },
+  };
+}
+
+export function emitEvent(name: string, payload?: unknown): void {
+  const list = eventListeners.get(name) || [];
+  list.forEach((entry) => {
+    try {
+      entry.cb(payload);
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+/* ------------------- Router (in-memory) ------------------- */
+//
+// A single in-memory router shared across all bespoke plugins. Plugins
+// register route pages via `registerRoutePage` (informational — gives the
+// host visibility for breadcrumbs / global nav). Navigation goes through
+// `navigate`/`replace`/`back`, which mutate a history stack and notify
+// subscribers. Each plugin's WorkbenchPage reads `getCurrent()` to decide
+// which of its own route pages to render.
+
+interface HistoryEntry extends RouteSnapshot {
+  /** PluginId that pushed the entry, for diagnostics only. */
+  pluginId?: string;
+}
+
+const routeHistory: HistoryEntry[] = [
+  { path: "", params: {}, pluginId: undefined },
+];
+const routeChangeListeners = new Set<(snapshot: RouteSnapshot) => void>();
+
+function currentRouteEntry(): HistoryEntry {
+  return routeHistory[routeHistory.length - 1];
+}
+
+function emitRouteChange(entry: HistoryEntry): void {
+  const snapshot: RouteSnapshot = { path: entry.path, params: entry.params };
+  routeChangeListeners.forEach((cb) => {
+    try {
+      cb(snapshot);
+    } catch {
+      /* ignore */
+    }
+  });
+  // Route changes also count as a registry change — `subscribe()` listeners
+  // (e.g. PluginSlot) re-render and pick up the new current path.
+  notify();
+}
+
+export function routerNavigate(
+  pluginId: string,
+  path: string,
+  params?: Record<string, unknown>,
+): void {
+  const next: HistoryEntry = {
+    path: String(path || ""),
+    params: params && typeof params === "object" ? { ...params } : {},
+    pluginId,
+  };
+  // If the new entry matches the current top, just replace params to avoid
+  // growing the stack with duplicate nav calls.
+  const top = currentRouteEntry();
+  if (top.path === next.path) {
+    top.params = next.params;
+    top.pluginId = pluginId;
+    emitRouteChange(top);
+    return;
+  }
+  routeHistory.push(next);
+  emitRouteChange(next);
+}
+
+export function routerReplace(
+  pluginId: string,
+  path: string,
+  params?: Record<string, unknown>,
+): void {
+  const next: HistoryEntry = {
+    path: String(path || ""),
+    params: params && typeof params === "object" ? { ...params } : {},
+    pluginId,
+  };
+  routeHistory[routeHistory.length - 1] = next;
+  emitRouteChange(next);
+}
+
+export function routerBack(): void {
+  if (routeHistory.length <= 1) return;
+  routeHistory.pop();
+  emitRouteChange(currentRouteEntry());
+}
+
+export function routerGetCurrent(): RouteSnapshot {
+  const entry = currentRouteEntry();
+  return { path: entry.path, params: entry.params };
+}
+
+export function routerSubscribe(
+  cb: (snapshot: RouteSnapshot) => void,
+): Disposable {
+  routeChangeListeners.add(cb);
+  return {
+    dispose() {
+      routeChangeListeners.delete(cb);
+    },
+  };
+}
+
+/* ------------------- Dispose by plugin ------------------- */
+export function disposePlugin(pluginId: string): void {
+  const filter = <V extends OwnedDef>(map: Map<string, V>) => {
+    for (const [k, v] of Array.from(map.entries())) {
+      if (v.pluginId === pluginId) map.delete(k);
+    }
+  };
+  filter(activityBarItems);
+  filter(primarySidebarViews);
+  filter(secondarySidebarViews);
+  filter(panelTabs);
+  filter(footerItems);
+  filter(routePages);
+  filter(blockTypes);
+  filter(blockDisplayConfigs);
+  filter(settingsPages);
+  filter(workbenchPages);
+
+  for (const [k, v] of Array.from(commandHandlers.entries())) {
+    if (v.pluginId === pluginId) commandHandlers.delete(k);
+  }
+  for (const [k, v] of Array.from(menus.entries())) {
+    menus.set(
+      k,
+      v.filter((x) => x.pluginId !== pluginId),
+    );
+  }
+  for (const [k, v] of Array.from(eventListeners.entries())) {
+    eventListeners.set(
+      k,
+      v.filter((x) => x.pluginId !== pluginId),
+    );
+  }
+  // Drop any outstanding hide-secondary-sidebar requests owned by this plugin.
+  for (const key of Array.from(hideSecondarySidebarRequests)) {
+    if (key.startsWith(`${pluginId}:`)) {
+      hideSecondarySidebarRequests.delete(key);
+    }
+  }
+  // Drop any outstanding hide-panel requests owned by this plugin.
+  for (const key of Array.from(hidePanelRequests)) {
+    if (key.startsWith(`${pluginId}:`)) {
+      hidePanelRequests.delete(key);
+    }
+  }
+  notify();
+}

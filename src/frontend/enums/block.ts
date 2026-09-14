@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 11:05:48
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 11:09:54
+ * @Last Modified time: 2026-09-14 22:12:31
  */
 
 // 基础组件类型
@@ -15,6 +15,8 @@ export enum BlockType {
   markdown = "markdown",
   // 评分
   rate = "rate",
+  // 分组
+  group = "group",
   // IFrame
   iframe = "iframe",
   // Excel
@@ -478,5 +480,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     h: 8,
     minW: 1,
     minH: 2,
+  },
+  [BlockType.group]: {
+    w: 24,
+    h: 32,
+    minW: 24,
+    maxW: 24,
+    minH: 6,
   },
 };

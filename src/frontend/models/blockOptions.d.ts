@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 01:52:33
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 10:39:37
+ * @Last Modified time: 2026-09-14 22:52:12
  */
 
 namespace BlockOptions {
@@ -91,6 +91,8 @@ namespace BlockOptions {
     // 颜色选择器
     colorPicker?: ColorPicker;
     cascader?: Cascader;
+    group?: Group;
+    // 分组
     [string]: object;
   }
 
@@ -1310,5 +1312,18 @@ namespace BlockOptions {
   export interface BlockRel {
     // 组件id
     id: string;
+  }
+
+  // 分组组件
+  export interface Group {
+    expand: boolean;
+    expandedH?: number;
+    box: ItemsBox;
+    // 头部样式
+    headerStyle: {
+      bgColor?: string;
+      radius: FrameBorderRadius;
+      border: FrameBorder[];
+    };
   }
 }
