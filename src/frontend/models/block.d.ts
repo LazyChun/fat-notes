@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 11:27:57
+ * @Last Modified time: 2026-09-14 16:25:13
  */
 namespace Block {
   export interface Instance extends FatNode.Node {
@@ -209,7 +209,7 @@ namespace Block {
     // 指标展示小数位数  如果没配置，展示默认指标位数  10000进位等 默认开启
     precision?: number;
     // 数字转换
-    conversion?: boolean;
+    valueConversion?: boolean;
     // 自定义单位
     customUnit?: string;
     // 英文单位
