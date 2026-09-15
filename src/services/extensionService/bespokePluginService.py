@@ -1,0 +1,1575 @@
+"""
+高级插件（Bespoke Plugin）服务
+
+目录约定：
+- 源码工程目录：  <workspace>/bespokePlugins/<id>/               (用户开发工程，通过 CLI 脚手架创建)
+- 本地构建产物：  extensions/bespokePlugins/local/<id>/dist/    (build 后拷贝过来，供 host 加载)
+- 远程已安装：    extensions/bespokePlugins/remote/<id>/dist/   (从服务器下载安装的产物)
+- 本地索引：      extensions/bespokePlugins/bespokePlugins.json (已构建插件注册表)
+- 安装索引：      extensions/bespokePlugins/install.json        (由 extensionInstallService 维护)
+"""
+
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from d_types import Resp
+from services import configService, fileService
+from utils import fTime
+
+bespokePluginApp = APIRouter()
+
+
+# ----------------------- Path helpers -----------------------
+
+
+def _src_root() -> str:
+    """源码工程根目录（用户工作区下 bespokePlugins/）"""
+    path = configService.get_bespoke_plugins_path()
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _src_dir(plugin_id: str) -> str:
+    return os.path.normpath(os.path.join(_src_root(), plugin_id))
+
+
+def _src_manifest_path(plugin_id: str) -> str:
+    return os.path.normpath(os.path.join(_src_dir(plugin_id), "plugin.json"))
+
+
+def _src_index_path() -> str:
+    return os.path.normpath(os.path.join(_src_root(), "bespokePlugins.json"))
+
+
+def _built_root() -> str:
+    path = configService.get_extension_bespoke_plugins_path()
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _built_local_dir(plugin_id: str) -> str:
+    return os.path.normpath(os.path.join(_built_root(), "local", plugin_id))
+
+
+def _built_remote_dir(plugin_id: str) -> str:
+    return os.path.normpath(os.path.join(_built_root(), "remote", plugin_id))
+
+
+def _built_index_path() -> str:
+    return os.path.normpath(os.path.join(_built_root(), "bespokePlugins.json"))
+
+
+def _install_index_path() -> str:
+    return os.path.normpath(os.path.join(_built_root(), "install.json"))
+
+
+# ----------------------- Backend packaging -----------------------
+
+
+def _force_rmtree(path: str, retries: int = 5, delay: float = 0.2) -> bool:
+    """Robust rmtree. Clears read-only bits and retries — on Windows, a just-terminated
+    subprocess may keep its cwd directory transiently locked."""
+    def _onerror(func, p, exc_info):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except Exception:
+            pass
+
+    for _ in range(max(1, retries)):
+        if not os.path.exists(path):
+            return True
+        try:
+            shutil.rmtree(path, onerror=_onerror)
+        except Exception:
+            pass
+        if not os.path.exists(path):
+            return True
+        time.sleep(delay)
+    return not os.path.exists(path)
+
+
+def _copy_backend_filtered(src: str, dst: str) -> None:
+    """Recursively copy a backend source tree, skipping cache/venv/vendor artifacts."""
+    os.makedirs(dst, exist_ok=True)
+    for name in os.listdir(src):
+        if name in ("__pycache__", "vendor", ".venv") or name.endswith(".pyc"):
+            continue
+        s = os.path.join(src, name)
+        d = os.path.join(dst, name)
+        if os.path.isdir(s):
+            _copy_backend_filtered(s, d)
+        else:
+            try:
+                shutil.copy2(s, d)
+            except Exception:
+                pass
+
+
+def _locate_backend_source(dev_path: str) -> Optional[str]:
+    """Locate the plugin project's backend/ directory.
+
+    devPath normally points at <plugin_project>/dist, while backend/ lives at
+    the plugin project root. Try the parent first, then devPath itself.
+    """
+    parent = os.path.dirname(dev_path.rstrip(os.sep + ("/" if os.sep != "/" else "")))
+    for candidate in (os.path.join(parent, "backend"), os.path.join(dev_path, "backend")):
+        if os.path.isdir(candidate):
+            return candidate
+    return None
+
+
+def _read_project_manifest(dev_path: str) -> Optional[Dict[str, Any]]:
+    """Read plugin.json directly from the plugin project (parent of devPath, then devPath).
+    Returns None if not found or unreadable. Used so the build honors the user's latest
+    backend config even if the FatNotes-stored manifest is out of sync."""
+    if not dev_path:
+        return None
+    parent = os.path.dirname(dev_path.rstrip(os.sep + ("/" if os.sep != "/" else "")))
+    for candidate in (os.path.join(parent, "plugin.json"), os.path.join(dev_path, "plugin.json")):
+        if os.path.isfile(candidate):
+            try:
+                with open(candidate, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                continue
+    return None
+
+
+def _resolve_requirements_path(plugin_root: str, backend_src: str, req_rel: str) -> str:
+    """Resolve requirements file path. req_rel is relative to plugin project root
+    (e.g. 'backend/requirements.txt'). Fall back to <backend_src>/requirements.txt."""
+    req_rel = _safe(req_rel) or "backend/requirements.txt"
+    candidate = os.path.normpath(os.path.join(plugin_root, req_rel))
+    if os.path.isfile(candidate):
+        return candidate
+    return os.path.normpath(os.path.join(backend_src, "requirements.txt"))
+
+
+def _pack_backend_to_target(
+    dev_path: str,
+    target_dist: str,
+    manifest: Dict[str, Any],
+    logs: List[str],
+) -> None:
+    """Pack plugin backend into <target_dist>/backend based on plugin.json[backend].
+
+    Mirrors `fn-ext pack-backend`:
+    - Copies .py files from <plugin_project>/backend/ into <target_dist>/backend/
+    - depsStrategy == 'vendor': pip install -r requirements.txt --target <backend>/vendor
+    - depsStrategy == 'install': copy requirements.txt into <target_dist>/backend/
+    """
+    backend_conf = manifest.get("backend") or {}
+    if not backend_conf.get("enabled"):
+        logs.append("[backend] disabled in plugin.json; skip packing")
+        return
+
+    backend_src = _locate_backend_source(dev_path)
+    if not backend_src:
+        logs.append("[backend] backend/ directory not found; skip packing")
+        return
+
+    plugin_root = os.path.dirname(backend_src)
+    target_backend = os.path.join(target_dist, "backend")
+    if os.path.exists(target_backend):
+        _force_rmtree(target_backend)
+    os.makedirs(target_backend, exist_ok=True)
+
+    logs.append(f"[backend] copy {backend_src} -> {target_backend}")
+    _copy_backend_filtered(backend_src, target_backend)
+
+    deps_strategy = _safe(backend_conf.get("depsStrategy")) or "vendor"
+    req_path = _resolve_requirements_path(
+        plugin_root, backend_src, backend_conf.get("requirements") or ""
+    )
+
+    if deps_strategy == "vendor":
+        if not os.path.isfile(req_path):
+            logs.append(f"[backend] depsStrategy=vendor; no requirements at {req_path}")
+            return
+        try:
+            with open(req_path, "r", encoding="utf-8") as f:
+                content = f.read()
+        except Exception:
+            content = ""
+        has_deps = any(
+            line.strip() and not line.strip().startswith("#")
+            for line in content.splitlines()
+        )
+        if not has_deps:
+            logs.append("[backend] requirements.txt has no dependencies; skip vendor install")
+            return
+
+        vendor_dir = os.path.join(target_backend, "vendor")
+        os.makedirs(vendor_dir, exist_ok=True)
+        python_cmd = shutil.which("python") or shutil.which("python3") or sys.executable or "python"
+        cmd = [
+            python_cmd, "-m", "pip", "install",
+            "-r", req_path,
+            "--target", vendor_dir,
+            "--no-compile",
+            "--quiet",
+        ]
+        logs.append(f"[backend] pip install -> {vendor_dir}")
+        creation_flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+        try:
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=300,
+                creationflags=creation_flags,
+            )
+            if result.returncode != 0:
+                logs.append(f"[backend] pip install failed: {(result.stderr or '').strip()[-800:]}")
+            else:
+                logs.append("[backend] vendor dependencies installed")
+        except subprocess.TimeoutExpired:
+            logs.append("[backend] pip install timeout (300s)")
+        except Exception as e:
+            logs.append(f"[backend] pip install error: {e}")
+    elif deps_strategy == "install":
+        if os.path.isfile(req_path):
+            try:
+                shutil.copy2(req_path, os.path.join(target_backend, "requirements.txt"))
+                logs.append("[backend] copied requirements.txt for host-side install")
+            except Exception as e:
+                logs.append(f"[backend] failed to copy requirements.txt: {e}")
+        else:
+            logs.append(f"[backend] depsStrategy=install; no requirements at {req_path}")
+    else:
+        logs.append(f"[backend] unknown depsStrategy '{deps_strategy}'; skip deps step")
+
+
+# ----------------------- Utilities -----------------------
+
+
+def _safe(v: Optional[str]) -> str:
+    return str(v or "").strip()
+
+
+def _read_json_list(path: str) -> List[Dict[str, Any]]:
+    try:
+        data = fileService.read_json_to_dict(path, True)
+    except FileNotFoundError:
+        return []
+    except Exception:
+        return []
+    if isinstance(data, list):
+        return [x for x in data if isinstance(x, dict)]
+    return []
+
+
+def _write_json_list(path: str, items: List[Dict[str, Any]]) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fileService.write_json(path, items)
+
+
+def _read_json_dict(path: str) -> Dict[str, Any]:
+    try:
+        data = fileService.read_json_to_dict(path, True)
+    except FileNotFoundError:
+        return {}
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _write_json_dict(path: str, data: Dict[str, Any]) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fileService.write_json(path, data or {})
+
+
+def _read_manifest(plugin_id: str) -> Dict[str, Any]:
+    manifest_path = _src_manifest_path(plugin_id)
+    try:
+        data = fileService.read_json_to_dict(manifest_path, True)
+    except FileNotFoundError:
+        return {}
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _write_manifest(plugin_id: str, manifest: Dict[str, Any]) -> None:
+    manifest_path = _src_manifest_path(plugin_id)
+    os.makedirs(os.path.dirname(manifest_path), exist_ok=True)
+    fileService.write_json(manifest_path, manifest)
+
+
+# ----------------------- Runtime Config -----------------------
+
+# Serialize read-modify-write of confs/bespokePlugins.json across hostCall requests. - AgentCode
+_runtime_conf_lock = threading.RLock()
+
+
+def _runtime_conf_path() -> str:
+    return configService.get_bespoke_plugins_conf_path()
+
+
+def _read_runtime_conf_all() -> Dict[str, Any]:
+    return _read_json_dict(_runtime_conf_path())
+
+
+def _write_runtime_conf_all(conf: Dict[str, Any]) -> None:
+    _write_json_dict(_runtime_conf_path(), conf)
+
+
+def get_bespoke_plugin_conf(plugin_id: str) -> Dict[str, Any]:
+    pid = _safe(plugin_id)
+    if not pid:
+        return {}
+    with _runtime_conf_lock:
+        all_conf = _read_runtime_conf_all()
+        data = all_conf.get(pid)
+        return data if isinstance(data, dict) else {}
+
+
+def set_bespoke_plugin_conf(
+    plugin_id: str,
+    conf: Optional[Dict[str, Any]],
+    merge: bool = True,
+) -> Dict[str, Any]:
+    pid = _safe(plugin_id)
+    if not pid:
+        return {}
+    incoming = conf if isinstance(conf, dict) else {}
+    with _runtime_conf_lock:
+        all_conf = _read_runtime_conf_all()
+        if merge:
+            base = all_conf.get(pid)
+            # Top-level shallow merge: callers replace whole keys (e.g. weight/timescale). - AgentCode
+            merged: Dict[str, Any] = dict(base) if isinstance(base, dict) else {}
+            merged.update(incoming)
+            all_conf[pid] = merged
+        else:
+            all_conf[pid] = dict(incoming)
+        _write_runtime_conf_all(all_conf)
+        result = all_conf.get(pid)
+        return result if isinstance(result, dict) else {}
+
+
+def remove_bespoke_plugin_conf(plugin_id: str) -> None:
+    pid = _safe(plugin_id)
+    if not pid:
+        return
+    with _runtime_conf_lock:
+        all_conf = _read_runtime_conf_all()
+        if pid in all_conf:
+            all_conf.pop(pid, None)
+            _write_runtime_conf_all(all_conf)
+
+
+# ----------------------- Scaffold generator -----------------------
+
+# 最小可运行的插件工程模板。真实生产环境下通过 fat-notes-extension-cli 创建；
+# 为保证"无 CLI 也可跑通"，后端也内置一份骨架生成逻辑。
+
+
+def _write_text(path: str, content: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def _scaffold_project(
+    plugin_id: str,
+    name: str,
+    description: str,
+    icon: Optional[str],
+    dev_path: Optional[str] = None,
+    dev_mode: bool = False,
+    mf_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    now = fTime.now()
+    src_dir = _src_dir(plugin_id)
+    safe_mf_name = _safe(mf_name) or ("plugin_" + plugin_id.replace("-", "_"))
+
+    manifest: Dict[str, Any] = {
+        "id": plugin_id,
+        "name": name,
+        "displayName": name,
+        "description": description or "",
+        "icon": icon or "",
+        "version": "0.0.1",
+        "engines": {"fat-notes": ">=1.0.0"},
+        "mfName": safe_mf_name,
+        "main": "dist/remoteEntry.js",
+        "exposeKey": "./plugin",
+        "activationEvents": ["onStartup"],
+        "contributes": {
+            "activityBar": [],
+            "primarySidebarViews": [],
+            "secondarySidebarTabs": [],
+            "panelTabs": [],
+            "footerItems": [],
+            "routes": [],
+            "widgetTypes": [],
+            "blockTypes": [],
+            "commands": [],
+            "menus": {},
+        },
+        "devMode": bool(dev_mode),
+        "devPath": _normalize_dev_path(dev_path),
+        "createTime": now,
+        "lastUpdatedTime": now,
+    }
+    _write_manifest(plugin_id, manifest)
+
+    # package.json for development
+    pkg = {
+        "name": f"bespoke-plugin-{plugin_id[:8]}",
+        "private": True,
+        "version": "0.0.1",
+        "scripts": {
+            "build": "fat-notes-plugin build",
+            "dev": "fat-notes-plugin dev",
+        },
+        "devDependencies": {
+            "fat-notes-extension-cli": "^0.0.1",
+        },
+    }
+    _write_text(os.path.join(src_dir, "package.json"), json.dumps(pkg, indent=2, ensure_ascii=False))
+
+    # minimal src/index.tsx activate stub
+    index_tsx = (
+        "import * as React from 'react'\n"
+        "import type { FatNotesPluginSDK, Disposable } from 'fat-notes-sdk'\n"
+        "\n"
+        "const disposables: Disposable[] = []\n"
+        "\n"
+        "export async function activate(sdk: FatNotesPluginSDK) {\n"
+        "  disposables.push(\n"
+        "    sdk.contributions.registerSidebarView('primary', {\n"
+        "      id: 'hello.view',\n"
+        "      title: 'Hello',\n"
+        f"      render: () => React.createElement('div', null, 'Hello from {name}!')\n"
+        "    })\n"
+        "  )\n"
+        "}\n"
+        "\n"
+        "export function deactivate() {\n"
+        "  disposables.forEach(d => d.dispose())\n"
+        "  disposables.length = 0\n"
+        "}\n"
+    )
+    _write_text(os.path.join(src_dir, "src", "index.tsx"), index_tsx)
+
+    # README
+    readme = (
+        f"# {name}\n\n{description or ''}\n\n"
+        "## Development\n\n"
+        "```\nnpm install\nnpm run dev\n```\n\n"
+        "## Build\n\n"
+        "```\nnpm run build\n```\n"
+    )
+    _write_text(os.path.join(src_dir, "README.md"), readme)
+
+    return manifest
+
+
+# ----------------------- Inputs -----------------------
+
+
+class CreateBespokePluginInput(BaseModel):
+    name: str
+    description: Optional[str] = None
+    icon: Optional[str] = None
+    devPath: Optional[str] = None
+    devMode: Optional[bool] = False
+
+
+class UpdateBespokePluginInput(BaseModel):
+    id: str
+    name: str
+    description: Optional[str] = None
+    icon: Optional[str] = None
+
+
+class DeleteBespokePluginInput(BaseModel):
+    id: str
+
+
+class BuildBespokePluginInput(BaseModel):
+    pluginId: str
+    # 允许前端传入要执行的命令（默认 npm run build）
+    useCli: Optional[bool] = True
+
+
+class ToggleBespokePluginActiveInput(BaseModel):
+    pluginId: str
+    active: bool
+
+
+class UpdateBespokePluginDevInput(BaseModel):
+    pluginId: str
+    devMode: Optional[bool] = None
+    devPath: Optional[str] = None
+
+
+class SetBespokePluginConfigInput(BaseModel):
+    pluginId: str
+    config: Optional[Dict[str, Any]] = None
+    merge: Optional[bool] = True
+
+
+class SetBespokePluginBoardConfigInput(BaseModel):
+    pluginId: str
+    uniqueKey: str
+    config: Optional[Dict[str, Any]] = None
+    merge: Optional[bool] = True
+
+
+class SetBespokePluginBoardDependenciesInput(BaseModel):
+    pluginId: str
+    uniqueKey: str
+    dependencies: Optional[List[Dict[str, Any]]] = None
+    merge: Optional[bool] = True
+
+
+# ----------------------- Dev helpers -----------------------
+
+
+def _normalize_dev_path(dev_path: Optional[str]) -> str:
+    v = _safe(dev_path)
+    if not v:
+        return ""
+    try:
+        return os.path.normpath(v)
+    except Exception:
+        return v
+
+
+_UUID_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+
+
+def _read_manifest_from_dev_path(dev_path: str) -> Dict[str, Any]:
+    """Locate and read the plugin's own ``plugin.json`` for a given dev directory.
+
+    The user typically points ``devPath`` at the plugin project's ``dist/``
+    folder (that's where ``remoteEntry.js`` lives), while ``plugin.json`` is
+    at the project root. We look in ``dev_path`` first, then its parent.
+    Returns an empty dict when nothing usable is found.
+    """
+    if not dev_path:
+        return {}
+    candidates = [
+        os.path.join(dev_path, "plugin.json"),
+        os.path.join(os.path.dirname(dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))), "plugin.json"),
+    ]
+    for p in candidates:
+        try:
+            if not os.path.isfile(p):
+                continue
+            data = fileService.read_json_to_dict(p, True)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            continue
+    return {}
+
+
+def _extract_id_and_mf(manifest: Dict[str, Any]) -> Dict[str, str]:
+    """Extract a plugin id and the matching MF name from an existing manifest.
+
+    - ``id`` must be a UUID v4; anything else is rejected so we fall back to
+      generating a fresh UUID (old slug-style ids would never match the
+      host-expected ``plugin_<uuid_underscored>`` and would break loading).
+    - ``mfName`` is preferred from the manifest; otherwise derived from id.
+    """
+    if not isinstance(manifest, dict):
+        return {}
+    pid = _safe(manifest.get("id"))
+    if not pid or not _UUID_RE.match(pid):
+        return {}
+    mf = _safe(manifest.get("mfName")) or _safe(manifest.get("container"))
+    if not mf:
+        mf = "plugin_" + pid.replace("-", "_")
+    return {"id": pid, "mfName": mf}
+
+
+def _dev_plugin_version_ns(dev_path: str) -> int:
+    """Compute a cache-busting version for a dev plugin.
+
+    Returns the maximum ``mtime_ns`` across:
+      * all files under ``dev_path`` (the plugin's dist folder, where
+        ``remoteEntry.js`` lives), and
+      * all files under the sibling ``backend/`` folder (if present).
+
+    This ensures the module-federation ``refreshKey`` (injected as ``?t=``
+    on the remote entry URL) changes whenever **either** the frontend dist
+    **or** the plugin backend source files change, triggering an automatic
+    hot-reload of the plugin in dev mode.
+    """
+    if not dev_path:
+        return 0
+    roots: List[str] = []
+    try:
+        if os.path.isdir(dev_path):
+            roots.append(dev_path)
+        parent = os.path.dirname(
+            dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
+        )
+        backend_dir = os.path.join(parent, "backend")
+        if os.path.isdir(backend_dir):
+            roots.append(backend_dir)
+    except Exception:
+        return 0
+
+    # Dirs we never want to walk (generated / cache / vendored deps).
+    skip_dirs = {"__pycache__", "node_modules", "vendor", ".git"}
+    max_mtime = 0
+    for root in roots:
+        try:
+            for dirpath, dirnames, filenames in os.walk(root):
+                dirnames[:] = [d for d in dirnames if d not in skip_dirs]
+                for fn in filenames:
+                    try:
+                        st = os.stat(os.path.join(dirpath, fn))
+                        m = int(
+                            getattr(
+                                st,
+                                "st_mtime_ns",
+                                int(st.st_mtime * 1_000_000_000),
+                            )
+                        )
+                        if m > max_mtime:
+                            max_mtime = m
+                    except Exception:
+                        continue
+        except Exception:
+            continue
+    return max_mtime
+
+
+# Backward-compat alias (older callers may still reference the old name).
+_dev_remote_entry_mtime_ns = _dev_plugin_version_ns
+
+
+def get_dev_path(plugin_id: str) -> Dict[str, Any]:
+    """Return dict with {devMode, devPath} for a plugin or empty fields.
+
+    Resolution order mirrors list_active_bespoke_plugins(): the src index
+    (bespokePlugins.json) takes precedence and the manifest is a fallback.
+    This keeps the static-file route in sync with the plugin listing so the
+    dev remoteEntry.js can always be served when the listing says it is
+    active.
+    """
+    pid = _safe(plugin_id)
+    if not pid:
+        return {"devMode": False, "devPath": ""}
+    manifest = _read_manifest(pid)
+    manifest_dict = manifest if isinstance(manifest, dict) else {}
+    dev_mode = bool(manifest_dict.get("devMode"))
+    dev_path = _safe(manifest_dict.get("devPath"))
+    # Prefer src-index entry over the manifest when available.
+    try:
+        src_items = _read_json_list(_src_index_path())
+        for it in src_items:
+            if _safe(str(it.get("id") or "")) != pid:
+                continue
+            if "devMode" in it:
+                dev_mode = bool(it.get("devMode"))
+            if "devPath" in it:
+                dev_path = _normalize_dev_path(it.get("devPath"))
+            break
+    except Exception:
+        pass
+    return {"devMode": dev_mode, "devPath": dev_path}
+
+
+# ----------------------- Board confs path -----------------------
+
+
+def _safe_board_key(unique_key: Optional[str]) -> str:
+    key = _safe(unique_key)
+    if not key:
+        return ""
+    # Keep folder names filesystem-safe and stable across OS.
+    return re.sub(r"[^a-zA-Z0-9._-]", "_", key)
+
+
+def _get_bespoke_plugin_project_root(plugin_id: str) -> str:
+    """Resolve plugin project root for bespoke plugin boards persistence.
+
+    Priority:
+    1) devPath (if points to project root or dist/)
+    2) source workspace plugin dir (`<workspace>/bespokePlugins/<id>`)
+    """
+    pid = _safe(plugin_id)
+    info = get_dev_path(pid)
+    dev_path = _normalize_dev_path(info.get("devPath"))
+    if dev_path and os.path.isdir(dev_path):
+        if os.path.isfile(os.path.join(dev_path, "plugin.json")):
+            return dev_path
+        parent = os.path.dirname(
+            dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
+        )
+        if parent and os.path.isfile(os.path.join(parent, "plugin.json")):
+            return parent
+    return _src_dir(pid)
+
+
+def _get_bespoke_plugin_board_dir(plugin_id: str, unique_key: str) -> str:
+    root = _get_bespoke_plugin_project_root(plugin_id)
+    key = _safe_board_key(unique_key)
+    return os.path.normpath(os.path.join(root, "confs", "boards", key))
+
+
+def _get_bespoke_plugin_board_conf_path(plugin_id: str, unique_key: str) -> str:
+    return os.path.normpath(
+        os.path.join(_get_bespoke_plugin_board_dir(plugin_id, unique_key), "file.json")
+    )
+
+
+def _get_bespoke_plugin_board_dependencies_path(plugin_id: str, unique_key: str) -> str:
+    return os.path.normpath(
+        os.path.join(
+            _get_bespoke_plugin_board_dir(plugin_id, unique_key), "dependencies.json"
+        )
+    )
+
+
+def is_bespoke_plugin(plugin_id: str) -> bool:
+    pid = _safe(plugin_id)
+    if not pid:
+        return False
+    if _read_manifest(pid):
+        return True
+    return any(
+        os.path.isdir(path)
+        for path in (_src_dir(pid), _built_local_dir(pid), _built_remote_dir(pid))
+    )
+
+
+def get_bespoke_plugin_board_file_path(plugin_id: str, unique_key: str) -> str:
+    return _get_bespoke_plugin_board_conf_path(plugin_id, unique_key)
+
+
+def get_bespoke_plugin_board_dependencies_file_path(
+    plugin_id: str, unique_key: str
+) -> str:
+    return _get_bespoke_plugin_board_dependencies_path(plugin_id, unique_key)
+
+
+def get_bespoke_plugin_board_conf(plugin_id: str, unique_key: str) -> Dict[str, Any]:
+    key = _safe_board_key(unique_key)
+    if not key:
+        return {}
+    return _read_json_dict(_get_bespoke_plugin_board_conf_path(plugin_id, key))
+
+
+def set_bespoke_plugin_board_conf(
+    plugin_id: str,
+    unique_key: str,
+    conf: Optional[Dict[str, Any]],
+    merge: bool = True,
+) -> Dict[str, Any]:
+    key = _safe_board_key(unique_key)
+    if not key:
+        return {}
+    incoming = conf if isinstance(conf, dict) else {}
+    path = _get_bespoke_plugin_board_conf_path(plugin_id, key)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if merge:
+        base = _read_json_dict(path)
+        merged: Dict[str, Any] = dict(base) if isinstance(base, dict) else {}
+        merged.update(incoming)
+        fileService.write_json(path, merged)
+        return merged
+    data = dict(incoming)
+    fileService.write_json(path, data)
+    return data
+
+
+def get_bespoke_plugin_board_dependencies(
+    plugin_id: str, unique_key: str
+) -> List[Dict[str, Any]]:
+    key = _safe_board_key(unique_key)
+    if not key:
+        return []
+    items = _read_json_list(_get_bespoke_plugin_board_dependencies_path(plugin_id, key))
+    return [it for it in items if isinstance(it, dict)]
+
+
+def set_bespoke_plugin_board_dependencies(
+    plugin_id: str,
+    unique_key: str,
+    dependencies: Optional[List[Dict[str, Any]]],
+    merge: bool = True,
+) -> List[Dict[str, Any]]:
+    key = _safe_board_key(unique_key)
+    if not key:
+        return []
+    incoming = [
+        dict(it)
+        for it in (dependencies or [])
+        if isinstance(it, dict) and _safe(it.get("id")) and _safe(it.get("type"))
+    ]
+    path = _get_bespoke_plugin_board_dependencies_path(plugin_id, key)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not merge:
+        fileService.write_json_to_file(path, incoming)
+        return incoming
+    base = _read_json_list(path)
+    merged_map: Dict[str, Dict[str, Any]] = {}
+    for item in base:
+        if not isinstance(item, dict):
+            continue
+        dep_id = _safe(item.get("id"))
+        dep_type = _safe(item.get("type"))
+        if not dep_id or not dep_type:
+            continue
+        merged_map[f"{dep_id}:{dep_type}"] = dict(item)
+    for item in incoming:
+        dep_id = _safe(item.get("id"))
+        dep_type = _safe(item.get("type"))
+        dep_ver = _safe(item.get("version"))
+        if not dep_ver:
+            item.pop("version", None)
+        merged_map[f"{dep_id}:{dep_type}"] = {
+            **merged_map.get(f"{dep_id}:{dep_type}", {}),
+            **item,
+        }
+    merged = list(merged_map.values())
+    fileService.write_json(path, merged)
+    return merged
+
+
+# ----------------------- Endpoints -----------------------
+
+
+@bespokePluginApp.get("/listBespokePlugins")
+async def list_bespoke_plugins():
+    """列出源码工程中的所有高级插件（开发视角）"""
+    index_path = _src_index_path()
+    items = _read_json_list(index_path)
+    # Build a quick lookup of built items so we can surface active/buildTime
+    # alongside the source-list view used by the customization page.
+    built_items = _read_json_list(_built_index_path())
+    built_by_id: Dict[str, Dict[str, Any]] = {}
+    for b in built_items:
+        bid = _safe(str(b.get("id") or ""))
+        if bid:
+            built_by_id[bid] = b
+    # Ensure devMode/devPath fields are surfaced from manifest when missing in index.
+    for it in items:
+        pid = _safe(str(it.get("id") or ""))
+        if not pid:
+            continue
+        if "devMode" not in it or "devPath" not in it:
+            m = _read_manifest(pid)
+            if isinstance(m, dict):
+                it.setdefault("devMode", bool(m.get("devMode")))
+                it.setdefault("devPath", _safe(m.get("devPath")))
+        # Surface build/active info from the built index so the UI can show
+        # the correct switch state and last build time without an extra round
+        # trip per card.
+        built = built_by_id.get(pid)
+        if built is not None:
+            it["active"] = bool(built.get("active"))
+            it["isBuilt"] = True
+            if built.get("buildTime"):
+                it["lastBuildTime"] = built.get("buildTime")
+        else:
+            it.setdefault("active", False)
+            it.setdefault("isBuilt", False)
+    items.sort(
+        key=lambda x: str(x.get("lastUpdatedTime") or x.get("createTime") or ""),
+        reverse=True,
+    )
+    return Resp.ok(items)
+
+
+@bespokePluginApp.get("/getBespokePlugin/{plugin_id}")
+async def get_bespoke_plugin(plugin_id: str):
+    pid = _safe(plugin_id)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    detail = _read_manifest(pid)
+    if not detail:
+        raise HTTPException(status_code=404, detail="插件不存在")
+    detail["id"] = pid
+    return Resp.ok(detail)
+
+
+@bespokePluginApp.post("/createBespokePlugin")
+async def create_bespoke_plugin(input: CreateBespokePluginInput):
+    name = _safe(input.name)
+    description = _safe(input.description)
+    icon = _safe(input.icon) or None
+    dev_path = _normalize_dev_path(input.devPath)
+    dev_mode = bool(input.devMode) and bool(dev_path)
+    if not name:
+        raise HTTPException(status_code=400, detail="插件名称不能为空")
+    if dev_path and not os.path.isdir(dev_path):
+        raise HTTPException(status_code=400, detail="开发目录无效或不存在")
+
+    # If the user points us at an existing plugin project (created via the
+    # scaffold CLI), reuse its id + mfName from plugin.json. This is what
+    # keeps the Module Federation name on both ends aligned — otherwise the
+    # host expects `plugin_<uuid_underscored>` while the plugin's build
+    # exposes its own slug-based global and MF fails with
+    # "remoteEntryExports is undefined".
+    existing_manifest: Dict[str, Any] = {}
+    existing: Dict[str, str] = {}
+    if dev_path:
+        existing_manifest = _read_manifest_from_dev_path(dev_path)
+        existing = _extract_id_and_mf(existing_manifest)
+
+    if existing.get("id"):
+        plugin_id = existing["id"]
+        mf_name = existing["mfName"]
+    else:
+        plugin_id = str(uuid.uuid4())
+        mf_name = "plugin_" + plugin_id.replace("-", "_")
+
+    src_dir = _src_dir(plugin_id)
+    if os.path.exists(src_dir):
+        raise HTTPException(status_code=409, detail="插件目录已存在")
+
+    try:
+        os.makedirs(src_dir, exist_ok=True)
+        manifest = _scaffold_project(
+            plugin_id, name, description, icon, dev_path, dev_mode, mf_name=mf_name
+        )
+
+        index_path = _src_index_path()
+        items = _read_json_list(index_path)
+        new_item = {
+            "id": plugin_id,
+            "name": name,
+            "description": description or None,
+            "icon": icon,
+            "version": manifest.get("version") or "0.0.1",
+            "devMode": dev_mode,
+            "devPath": dev_path,
+            "createTime": manifest.get("createTime"),
+            "lastUpdatedTime": manifest.get("lastUpdatedTime"),
+        }
+        items.append(new_item)
+        _write_json_list(index_path, items)
+        return Resp.ok(new_item)
+    except HTTPException:
+        raise
+    except Exception as e:
+        try:
+            fileService.remove(src_dir, True)
+        except Exception:
+            pass
+        raise HTTPException(status_code=500, detail=f"创建高级插件失败: {e}")
+
+
+@bespokePluginApp.post("/updateBespokePlugin")
+async def update_bespoke_plugin(input: UpdateBespokePluginInput):
+    pid = _safe(input.id)
+    name = _safe(input.name)
+    description = _safe(input.description)
+    icon = _safe(input.icon) or None
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not name:
+        raise HTTPException(status_code=400, detail="插件名称不能为空")
+
+    manifest = _read_manifest(pid)
+    if not manifest:
+        raise HTTPException(status_code=404, detail="插件不存在")
+
+    now = fTime.now()
+    manifest["id"] = pid
+    manifest["name"] = name
+    manifest["displayName"] = name
+    manifest["description"] = description or ""
+    manifest["icon"] = icon or ""
+    manifest["lastUpdatedTime"] = now
+    _write_manifest(pid, manifest)
+
+    index_path = _src_index_path()
+    items = _read_json_list(index_path)
+    updated = False
+    for it in items:
+        if _safe(str(it.get("id") or "")) == pid:
+            it["name"] = name
+            it["description"] = description or None
+            it["icon"] = icon
+            it["lastUpdatedTime"] = now
+            updated = True
+            break
+    if not updated:
+        items.append(
+            {
+                "id": pid,
+                "name": name,
+                "description": description or None,
+                "icon": icon,
+                "version": manifest.get("version") or "0.0.1",
+                "createTime": manifest.get("createTime") or now,
+                "lastUpdatedTime": now,
+            }
+        )
+    _write_json_list(index_path, items)
+    return Resp.ok(manifest)
+
+
+@bespokePluginApp.post("/deleteBespokePlugin")
+async def delete_bespoke_plugin(input: DeleteBespokePluginInput):
+    pid = _safe(input.id)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+
+    # Remove from source index
+    index_path = _src_index_path()
+    items = _read_json_list(index_path)
+    remained = [it for it in items if _safe(str(it.get("id") or "")) != pid]
+    if len(remained) == len(items):
+        # not in index but still try remove directory
+        pass
+    _write_json_list(index_path, remained)
+
+    # Remove source dir
+    src_dir = _src_dir(pid)
+    if os.path.exists(src_dir):
+        try:
+            fileService.remove(src_dir, True)
+        except Exception:
+            raise HTTPException(status_code=500, detail="删除插件源码目录失败")
+
+    # Remove built local dir
+    built_dir = _built_local_dir(pid)
+    if os.path.exists(built_dir):
+        try:
+            fileService.remove(built_dir, True)
+        except Exception:
+            pass
+
+    # Remove from built index
+    built_index_path = _built_index_path()
+    built_items = _read_json_list(built_index_path)
+    next_built = [it for it in built_items if _safe(str(it.get("id") or "")) != pid]
+    if len(next_built) != len(built_items):
+        _write_json_list(built_index_path, next_built)
+
+    # Remove runtime config
+    remove_bespoke_plugin_conf(pid)
+
+    return Resp.ok({"id": pid})
+
+
+@bespokePluginApp.post("/buildBespokePlugin")
+async def build_bespoke_plugin(input: BuildBespokePluginInput):
+    pid = _safe(input.pluginId)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+
+    src_dir = _src_dir(pid)
+    if not os.path.exists(src_dir):
+        raise HTTPException(status_code=404, detail="插件源码不存在")
+
+    manifest = _read_manifest(pid)
+    if not manifest:
+        raise HTTPException(status_code=404, detail="插件清单不存在")
+
+    # Stop any running plugin backend subprocess before rebuilding.
+    # On Windows the subprocess's cwd (= <target_dist>/backend) locks the directory,
+    # preventing rmtree/overwrite. Also, the running process caches the old main.py
+    # in memory, so without a stop the next invocation would still run stale code.
+    early_logs: List[str] = []
+    try:
+        from services.extensionService.pluginBackendService import stop_plugin_backend
+        stop_plugin_backend(pid)
+        # Give Windows a brief moment to release the cwd / file handles.
+        time.sleep(0.3)
+    except Exception as e:
+        early_logs.append(f"[backend] stop previous subprocess failed: {e}")
+
+    # 构建策略：直接使用开发模式指定的目录作为构建产物。
+    # 用户在自己的工程里已执行 `fat-notes-plugin build` 生成 dist，
+    # 这里只需将其拷贝到 extensions/bespokePlugins/local/<id>/dist/。
+    dev_info = get_dev_path(pid)
+    dev_path = _safe(dev_info.get("devPath"))
+    build_logs: List[str] = []
+    if early_logs:
+        build_logs.extend(early_logs)
+
+    if not dev_path:
+        raise HTTPException(
+            status_code=400,
+            detail="未配置开发目录。请在插件卡片上选择本地 dist 目录后再构建。",
+        )
+    if not os.path.isdir(dev_path):
+        raise HTTPException(
+            status_code=400,
+            detail=f"开发目录不存在: {dev_path}",
+        )
+
+    remote_entry = os.path.join(dev_path, "remoteEntry.js")
+    if not os.path.exists(remote_entry):
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                f"开发目录中未找到 remoteEntry.js: {dev_path}。"
+                "请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。"
+            ),
+        )
+
+    src_dist = dev_path
+
+    # 将最新的 manifest 同步回插件工程 dist 下，方便 host 读取
+    try:
+        shutil.copy2(_src_manifest_path(pid), os.path.join(src_dist, "plugin.json"))
+    except Exception:
+        pass
+
+    # Copy dist/ into extensions/bespokePlugins/local/<id>/dist/
+    target_local_dir = _built_local_dir(pid)
+    target_dist = os.path.normpath(os.path.join(target_local_dir, "dist"))
+    os.makedirs(target_local_dir, exist_ok=True)
+    if os.path.exists(target_dist):
+        _force_rmtree(target_dist)
+    try:
+        # dirs_exist_ok=True is a safety net: if Windows still held a lock and
+        # _force_rmtree couldn't fully remove target_dist, copytree can still
+        # overwrite the remaining files in place rather than raising.
+        shutil.copytree(src_dist, target_dist, dirs_exist_ok=True)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"拷贝构建产物失败: {e}")
+
+    # Also copy the manifest next to dist/
+    try:
+        shutil.copy2(_src_manifest_path(pid), os.path.join(target_local_dir, "plugin.json"))
+    except Exception:
+        pass
+
+    # Prefer the plugin project's own plugin.json for backend config so the
+    # user's latest backend settings (depsStrategy, enabled, etc.) are honored
+    # even if the FatNotes-stored manifest hasn't been re-imported.
+    pack_manifest = _read_project_manifest(dev_path) or manifest
+
+    # Pack plugin backend into <target_dist>/backend according to plugin.json[backend]
+    # (Equivalent to `fn-ext pack-backend`; the plugin's backend/ lives at the
+    # plugin project root, so `npm run build` alone does not produce dist/backend.)
+    try:
+        _pack_backend_to_target(dev_path, target_dist, pack_manifest, build_logs)
+    except Exception as e:
+        build_logs.append(f"[backend] pack failed: {e}")
+
+    now = fTime.now()
+    built_index_path = _built_index_path()
+    built_items = _read_json_list(built_index_path)
+    found = False
+    for it in built_items:
+        if _safe(str(it.get("id") or "")) == pid:
+            it["name"] = manifest.get("name") or it.get("name") or ""
+            it["description"] = manifest.get("description") or it.get("description") or ""
+            it["icon"] = manifest.get("icon") or it.get("icon") or ""
+            it["version"] = manifest.get("version") or it.get("version") or "0.0.1"
+            it["localPath"] = f"bespokePlugins/local/{pid}"
+            it["buildTime"] = now
+            it["manifest"] = manifest
+            if "active" not in it:
+                it["active"] = True
+            found = True
+            break
+    if not found:
+        built_items.append(
+            {
+                "id": pid,
+                "name": manifest.get("name") or "",
+                "description": manifest.get("description") or "",
+                "icon": manifest.get("icon") or "",
+                "version": manifest.get("version") or "0.0.1",
+                "localPath": f"bespokePlugins/local/{pid}",
+                "createTime": manifest.get("createTime") or now,
+                "buildTime": now,
+                "manifest": manifest,
+                "active": True,
+            }
+        )
+    _write_json_list(built_index_path, built_items)
+
+    return Resp.ok({"success": True, "active": True, "logs": "\n".join(build_logs)[-4000:]})
+
+
+@bespokePluginApp.get("/getBespokePluginBuildStatus/{plugin_id}")
+async def get_bespoke_plugin_build_status(plugin_id: str):
+    pid = _safe(plugin_id)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    items = _read_json_list(_built_index_path())
+    for it in items:
+        if _safe(str(it.get("id") or "")) == pid:
+            return Resp.ok({"isBuilt": True, "active": it.get("active", False)})
+    return Resp.ok({"isBuilt": False, "active": False})
+
+
+@bespokePluginApp.post("/toggleBespokePluginActive")
+async def toggle_bespoke_plugin_active(input: ToggleBespokePluginActiveInput):
+    pid = _safe(input.pluginId)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    built_index_path = _built_index_path()
+    items = _read_json_list(built_index_path)
+    found = False
+    for it in items:
+        if _safe(str(it.get("id") or "")) == pid:
+            it["active"] = bool(input.active)
+            found = True
+            break
+    if not found:
+        # also check install.json (installed remote plugin)
+        install_path = _install_index_path()
+        install_items = _read_json_list(install_path)
+        for it in install_items:
+            if _safe(str(it.get("extensionId") or "")) == pid:
+                it["active"] = bool(input.active)
+                found = True
+                break
+        if found:
+            _write_json_list(install_path, install_items)
+        else:
+            raise HTTPException(status_code=404, detail="未找到已构建/已安装的插件")
+    else:
+        _write_json_list(built_index_path, items)
+    return Resp.ok({"success": True, "active": bool(input.active)})
+
+
+@bespokePluginApp.get("/listActiveBespokePlugins")
+async def list_active_bespoke_plugins():
+    """列出所有激活的高级插件（本地已构建 + 已安装远程），返回前端加载所需的元信息。"""
+    results: List[Dict[str, Any]] = []
+    included_ids: set = set()
+
+    # Dev-mode plugins (from src index) take the highest precedence: they are
+    # loaded directly from the developer's dist folder, even when not yet built.
+    src_items = _read_json_list(_src_index_path())
+    for it in src_items:
+        pid = _safe(str(it.get("id") or ""))
+        if not pid:
+            continue
+        manifest = _read_manifest(pid)
+        dev_mode = bool(
+            it.get("devMode")
+            if "devMode" in it
+            else (manifest.get("devMode") if isinstance(manifest, dict) else False)
+        )
+        dev_path = _normalize_dev_path(
+            it.get("devPath")
+            if "devPath" in it
+            else (manifest.get("devPath") if isinstance(manifest, dict) else "")
+        )
+        if not dev_mode or not dev_path or not os.path.isdir(dev_path):
+            continue
+        # Prefer the plugin project's own plugin.json (at dev_path or its parent)
+        # so that edits like `backend.enabled` are picked up live without needing
+        # to re-import the plugin into the workspace registry.
+        dev_manifest = _read_manifest_from_dev_path(dev_path)
+        if isinstance(dev_manifest, dict) and dev_manifest:
+            manifest = dev_manifest
+        mtime = _dev_remote_entry_mtime_ns(dev_path)
+        # Put the dev version in the path so webpack chunk URLs also change - AgentCode
+        entry_rel = f"/extensions/bespokePluginsDev/{pid}/__fat_dev_{mtime}/remoteEntry.js?t={mtime}"
+        results.append(
+            {
+                "id": pid,
+                "name": it.get("name") or (manifest or {}).get("name") or "",
+                "description": it.get("description") or (manifest or {}).get("description") or "",
+                "icon": it.get("icon") or (manifest or {}).get("icon") or "",
+                "version": it.get("version") or (manifest or {}).get("version") or "",
+                "active": True,
+                "source": "local",
+                "dev": True,
+                "devMode": True,
+                "devPath": dev_path,
+                "entryUrl": entry_rel,
+                "mfName": (manifest or {}).get("mfName") or f"plugin_{pid.replace('-', '_')}",
+                "exposeKey": (manifest or {}).get("exposeKey") or "./plugin",
+                "manifest": manifest or {},
+                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+            }
+        )
+        included_ids.add(pid)
+
+    # Local built (developer plugins)
+    local_items = _read_json_list(_built_index_path())
+    for it in local_items:
+        if it.get("active") is not True:
+            continue
+        pid = _safe(str(it.get("id") or ""))
+        if not pid or pid in included_ids:
+            continue
+        # manifest may be embedded or stored next to dist
+        manifest = it.get("manifest")
+        if not isinstance(manifest, dict):
+            manifest_path = os.path.join(_built_local_dir(pid), "plugin.json")
+            try:
+                manifest = fileService.read_json_to_dict(manifest_path, True)
+            except Exception:
+                manifest = {}
+        entry_rel = f"/extensions/bespokePlugins/local/{pid}/dist/remoteEntry.js"
+        results.append(
+            {
+                "id": pid,
+                "name": it.get("name") or (manifest or {}).get("name") or "",
+                "description": it.get("description") or (manifest or {}).get("description") or "",
+                "icon": it.get("icon") or (manifest or {}).get("icon") or "",
+                "version": it.get("version") or (manifest or {}).get("version") or "",
+                "active": True,
+                "source": "local",
+                "dev": False,
+                "devMode": False,
+                "devPath": "",
+                "entryUrl": entry_rel,
+                "mfName": (manifest or {}).get("mfName") or f"plugin_{pid.replace('-', '_')}",
+                "exposeKey": (manifest or {}).get("exposeKey") or "./plugin",
+                "manifest": manifest or {},
+                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+            }
+        )
+        included_ids.add(pid)
+
+    # Installed remote
+    install_items = _read_json_list(_install_index_path())
+    for it in install_items:
+        if it.get("active") is not True:
+            continue
+        pid = _safe(str(it.get("extensionId") or ""))
+        if not pid or pid in included_ids:
+            continue
+        manifest_path = os.path.join(_built_remote_dir(pid), "plugin.json")
+        try:
+            manifest = fileService.read_json_to_dict(manifest_path, True)
+        except Exception:
+            manifest = {}
+        if not isinstance(manifest, dict):
+            manifest = {}
+        entry_rel = f"/extensions/bespokePlugins/remote/{pid}/dist/remoteEntry.js"
+        results.append(
+            {
+                "id": pid,
+                "name": manifest.get("name") or "",
+                "description": manifest.get("description") or "",
+                "icon": manifest.get("icon") or "",
+                "version": it.get("version") or manifest.get("version") or "",
+                "active": True,
+                "source": "remote",
+                "dev": False,
+                "devMode": False,
+                "devPath": "",
+                "entryUrl": entry_rel,
+                "mfName": manifest.get("mfName") or f"plugin_{pid.replace('-', '_')}",
+                "exposeKey": manifest.get("exposeKey") or "./plugin",
+                "manifest": manifest,
+                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+            }
+        )
+
+    return Resp.ok(results)
+
+
+@bespokePluginApp.post("/updateBespokePluginDev")
+async def update_bespoke_plugin_dev(input: UpdateBespokePluginDevInput):
+    pid = _safe(input.pluginId)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    manifest = _read_manifest(pid)
+    if not manifest:
+        raise HTTPException(status_code=404, detail="插件不存在")
+
+    # Preserve existing values when input field is None.
+    current_dev_path = _safe(manifest.get("devPath"))
+    current_dev_mode = bool(manifest.get("devMode"))
+
+    if input.devPath is None:
+        new_dev_path = current_dev_path
+    else:
+        new_dev_path = _normalize_dev_path(input.devPath)
+        if new_dev_path and not os.path.isdir(new_dev_path):
+            raise HTTPException(status_code=400, detail="开发目录无效或不存在")
+
+    if input.devMode is None:
+        new_dev_mode = current_dev_mode
+    else:
+        new_dev_mode = bool(input.devMode)
+
+    # Cannot enable devMode without a valid devPath.
+    if new_dev_mode and not new_dev_path:
+        raise HTTPException(status_code=400, detail="开发模式需要指定有效的开发目录")
+
+    now = fTime.now()
+    manifest["devMode"] = new_dev_mode
+    manifest["devPath"] = new_dev_path
+    manifest["lastUpdatedTime"] = now
+
+    # Sync mfName from the plugin's own plugin.json when available so that
+    # Module Federation will resolve against the name that the plugin's
+    # webpack build actually exposes. This keeps us tolerant of plugins whose
+    # UUID was assigned by a different FatNotes install or whose mfName was
+    # hand-edited.
+    if new_dev_path:
+        dev_manifest = _read_manifest_from_dev_path(new_dev_path)
+        dev_mf = _safe(dev_manifest.get("mfName")) or _safe(
+            dev_manifest.get("container")
+        )
+        if dev_mf:
+            manifest["mfName"] = dev_mf
+
+    _write_manifest(pid, manifest)
+
+    # Persist to src index
+    index_path = _src_index_path()
+    items = _read_json_list(index_path)
+    updated = False
+    for it in items:
+        if _safe(str(it.get("id") or "")) == pid:
+            it["devMode"] = new_dev_mode
+            it["devPath"] = new_dev_path
+            it["lastUpdatedTime"] = now
+            updated = True
+            break
+    if updated:
+        _write_json_list(index_path, items)
+
+    return Resp.ok(
+        {
+            "id": pid,
+            "devMode": new_dev_mode,
+            "devPath": new_dev_path,
+            "lastUpdatedTime": now,
+        }
+    )
+
+
+@bespokePluginApp.get("/getDevPluginVersion/{plugin_id}")
+async def get_dev_plugin_version(plugin_id: str):
+    pid = _safe(plugin_id)
+    if not pid:
+        return Resp.ok({"version": 0})
+    info = get_dev_path(pid)
+    dev_path = info.get("devPath") or ""
+    if not info.get("devMode") or not dev_path:
+        return Resp.ok({"version": 0})
+    return Resp.ok({"version": _dev_plugin_version_ns(dev_path)})
+
+
+@bespokePluginApp.get("/getActiveBespokePlugin/{plugin_id}")
+async def get_active_bespoke_plugin(plugin_id: str):
+    """Return a single active plugin in the same shape as
+    ``/listActiveBespokePlugins``.
+
+    This is used by the frontend's ``refreshBespokePlugin`` thunk to
+    re-fetch a fresh ``entryUrl`` (with an updated ``?t=<version>`` cache
+    buster) after a dev-mode rebuild, so Module Federation bypasses the
+    browser's cached ``remoteEntry.js``.
+    """
+    pid = _safe(plugin_id)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    all_active = await list_active_bespoke_plugins()
+    # list_active_bespoke_plugins already returns Resp.ok(list); unwrap it.
+    data = None
+    if isinstance(all_active, dict):
+        data = all_active.get("data")
+    else:
+        data = getattr(all_active, "data", None)
+    if not isinstance(data, list):
+        return Resp.ok(None)
+    for item in data:
+        if _safe(str(item.get("id") or "")) == pid:
+            return Resp.ok(item)
+    return Resp.ok(None)
+
+
+@bespokePluginApp.get("/getBespokePluginConfig/{plugin_id}")
+async def get_bespoke_plugin_config(plugin_id: str):
+    pid = _safe(plugin_id)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    return Resp.ok(get_bespoke_plugin_conf(pid))
+
+
+@bespokePluginApp.post("/setBespokePluginConfig")
+async def set_bespoke_plugin_config(input: SetBespokePluginConfigInput):
+    pid = _safe(input.pluginId)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    data = set_bespoke_plugin_conf(
+        pid,
+        input.config if isinstance(input.config, dict) else {},
+        bool(input.merge if input.merge is not None else True),
+    )
+    return Resp.ok(data)
+
+
+@bespokePluginApp.get("/getBespokePluginBoardConfig/{plugin_id}/{unique_key}")
+async def get_bespoke_plugin_board_config(plugin_id: str, unique_key: str):
+    pid = _safe(plugin_id)
+    key = _safe_board_key(unique_key)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not key:
+        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+    return Resp.ok(get_bespoke_plugin_board_conf(pid, key))
+
+
+@bespokePluginApp.post("/setBespokePluginBoardConfig")
+async def set_bespoke_plugin_board_config(input: SetBespokePluginBoardConfigInput):
+    pid = _safe(input.pluginId)
+    key = _safe_board_key(input.uniqueKey)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not key:
+        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+    data = set_bespoke_plugin_board_conf(
+        pid,
+        key,
+        input.config if isinstance(input.config, dict) else {},
+        bool(input.merge if input.merge is not None else True),
+    )
+    return Resp.ok(data)
+
+
+@bespokePluginApp.get("/getBespokePluginBoardDependencies/{plugin_id}/{unique_key}")
+async def get_bespoke_plugin_board_dependencies_endpoint(plugin_id: str, unique_key: str):
+    pid = _safe(plugin_id)
+    key = _safe_board_key(unique_key)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not key:
+        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+    return Resp.ok(get_bespoke_plugin_board_dependencies(pid, key))
+
+
+@bespokePluginApp.post("/setBespokePluginBoardDependencies")
+async def set_bespoke_plugin_board_dependencies_endpoint(
+    input: SetBespokePluginBoardDependenciesInput,
+):
+    pid = _safe(input.pluginId)
+    key = _safe_board_key(input.uniqueKey)
+    if not pid:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not key:
+        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+    data = set_bespoke_plugin_board_dependencies(
+        pid,
+        key,
+        input.dependencies if isinstance(input.dependencies, list) else [],
+        bool(input.merge if input.merge is not None else True),
+    )
+    return Resp.ok(data)

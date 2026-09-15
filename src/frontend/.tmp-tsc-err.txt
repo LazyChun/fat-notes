@@ -1,0 +1,343 @@
+﻿components/frame/ActionsModal/ActionsModal.tsx(25,11): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/ActionsModal.tsx(25,42): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/components/ActionOptions/components/DrillAction/components/DrillDimensions/DrillDimensions.tsx(30,11): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/components/ActionOptions/components/DrillAction/components/DrillDimensions/DrillDimensions.tsx(30,36): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/components/ActionOptions/components/LinkAction/components/LinkTargetSelector/components/UrlInput/components/UrlParams/components/UrlParam/UrlParam.tsx(2,30): error TS2307: Cannot find module '@/utils/url' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/LinkAction/components/LinkTargetSelector/components/UrlInput/components/UrlParams/UrlParams.tsx(4,30): error TS2307: Cannot find module '@/utils/url' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/index.ts(1,26): error TS2307: Cannot find module './RelateBlocks/RelateBlocks' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/AddRelateWidget/AddRelateWidget.tsx(97,37): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/AddRelateWidget/AddRelateWidget.tsx(99,22): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/index.ts(1,28): error TS2307: Cannot find module './AddRelateBlock/AddRelateBlock' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/index.ts(2,29): error TS2307: Cannot find module './RelateBlockItem/RelateBlockItem' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/index.ts(1,27): error TS2307: Cannot find module './BlockSelector/BlockSelector' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/index.ts(2,25): error TS2307: Cannot find module './BlockDelete/BlockDelete' or its corresponding type declarations.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/RelatePipeline/components/ToAnchor/ToAnchor.tsx(62,18): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/RelatePipeline/RelatePipeline.tsx(24,19): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/RelatePipeline/RelatePipeline.tsx(24,42): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/WidgetSelector/WidgetSelector.tsx(101,26): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/WidgetSelector/WidgetSelector.tsx(102,25): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/WidgetSelector/WidgetSelector.tsx(129,24): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/components/RelateWidgetItem/components/WidgetSelector/WidgetSelector.tsx(130,23): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/RelateWidgets.tsx(48,39): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/ActionsModal/components/ActionOptions/components/RelateAction/components/RelateWidgets/RelateWidgets.tsx(54,57): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FilePreviewDrawer/components/FilePreviewBoard/FilePreviewBoard.tsx(5,10): error TS2305: Module '"components"' has no exported member 'Block'.
+components/frame/AddBlockSidebar/components/Files/components/FilePreviewDrawer/components/FilePreviewBoard/FilePreviewBoard.tsx(37,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/AddBlockSidebar/components/Files/components/FilePreviewDrawer/components/FilePreviewBoard/FilePreviewBoard.tsx(83,16): error TS2339: Property 'removeBlock' does not exist on type 'GridStack'.
+components/frame/AddBlockSidebar/components/Files/components/FilePreviewDrawer/components/FilePreviewBoard/FilePreviewBoard.tsx(95,16): error TS2339: Property 'makeBlock' does not exist on type 'GridStack'.
+components/frame/AddBlockSidebar/components/Files/components/FilePreviewDrawer/components/FilePreviewBoard/FilePreviewBoard.tsx(124,26): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(30,38): error TS2339: Property 'trend' does not exist on type 'typeof BlockType'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(31,38): error TS2339: Property 'trend' does not exist on type 'typeof BlockType'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(32,25): error TS2339: Property 'trend' does not exist on type 'typeof BlockType'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(35,51): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(36,51): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(38,24): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(38,46): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(41,24): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/Files/components/FileTreeItem/FileTreeItem.tsx(41,46): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/AddBlockSidebar/components/index.ts(1,28): error TS2307: Cannot find module './AddBlockHeader/AddBlockHeader' or its corresponding type declarations.
+components/frame/AddBlockSidebar/components/index.ts(2,24): error TS2307: Cannot find module './BlockMenus/BlockMenus' or its corresponding type declarations.
+components/frame/AddBlockSidebar/components/WidgetMenus/components/index.ts(1,27): error TS2307: Cannot find module './BlockMenuItem/BlockMenuItem' or its corresponding type declarations.
+components/frame/AddBlockSidebar/components/WidgetMenus/components/index.ts(2,28): error TS2307: Cannot find module './BlockMenuGroup/BlockMenuGroup' or its corresponding type declarations.
+components/frame/BlockConfig/components/DataConfig/components/index.ts(1,27): error TS2307: Cannot find module './BlockSelector/BlockSelector' or its corresponding type declarations.
+components/frame/BlockConfig/components/DisplayConfig/components/CandlestickDisplay/components/CandlestickCustomLines/CandlestickCustomLines.tsx(140,66): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/CandlestickDisplay/components/CandlestickQueryMapping/CandlestickQueryMapping.tsx(79,62): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/BoxBordersWidth/components/WidthItem/WidthItem.tsx(55,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/ChartSort/ChartSort.tsx(13,60): error TS2339: Property 'chartSort' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/ColorationSelector/ColorationSelector.tsx(19,60): error TS2339: Property 'coloration' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/ColorationSelector/ColorationSelector.tsx(67,56): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/CustomPrecision/CustomPrecision.tsx(15,60): error TS2339: Property 'precision' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/GraphTheme/GraphTheme.tsx(39,46): error TS2339: Property 'graphTheme' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/index.ts(4,23): error TS2307: Cannot find module './BlockName/BlockName' or its corresponding type declarations.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendMarkStyle/LegendMarkStyle.tsx(17,61): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendOrient/LegendOrient.tsx(16,61): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendPosition/LegendPosition.tsx(35,52): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendStyle/LegendStyle.tsx(15,61): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendText/LegendText.tsx(18,61): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/LegendDisplay/components/LegendValue/LegendValue.tsx(16,52): error TS2339: Property 'legend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/CustomPrecision/CustomPrecision.tsx(31,24): error TS2339: Property 'precision' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/NumericalConversion/NumericalConversion.tsx(42,26): error TS2339: Property 'numberConversion' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/QueryFormat/components/QueryDimensionAliases/QueryDimensionAliases.tsx(65,7): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/QueryFormat/QueryFormat.tsx(43,53): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/QueryFormat/QueryFormat.tsx(107,45): error TS2339: Property 'numberConversion' does not exist on type 'QueryFormat'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/components/QueryFormat/QueryFormat.tsx(118,37): error TS2339: Property 'numberConversion' does not exist on type 'QueryFormat'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/QueryFormatsDisplay/QueryFormatsDisplay.tsx(52,7): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/RelateLabelDisplay/RelateLabelDisplay.tsx(24,24): error TS2339: Property 'score' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/ShowCount/ShowCount.tsx(14,60): error TS2339: Property 'showCount' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/TooltipDisplay/components/TooltipFont/TooltipFont.tsx(18,61): error TS2339: Property 'tooltip' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/TooltipDisplay/components/TooltipOpen/TooltipOpen.tsx(17,61): error TS2339: Property 'tooltip' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/TooltipDisplay/components/TooltipShadow/TooltipShadow.tsx(13,53): error TS2339: Property 'tooltip' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/TooltipDisplay/components/TooltipTypeSelector/TooltipTypeSelector.tsx(18,52): error TS2339: Property 'tooltip' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/TooltipDisplay/components/TooltipTypeSelector/TooltipTypeSelector.tsx(22,61): error TS2339: Property 'tooltip' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/VMLegendDisplay/components/VMLegendPosition/VMLegendPosition.tsx(19,52): error TS2339: Property 'vLegend' does not exist on type 'CommonOptions'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/WidgetName/WidgetName.tsx(60,28): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/WidgetName/WidgetName.tsx(61,29): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/WidgetName/WidgetName.tsx(67,31): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/Common/WidgetName/WidgetName.tsx(70,35): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DialDisplay/components/DialGraphType/DialGraphType.tsx(14,55): error TS2339: Property 'dial' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DialDisplay/components/DialRange/DialRange.tsx(14,55): error TS2339: Property 'dial' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionDisplayValues/DistributionDisplayValues.tsx(15,55): error TS2339: Property 'distribution' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionDisplayValues/DistributionDisplayValues.tsx(20,49): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionDisplayValues/DistributionDisplayValues.tsx(51,45): error TS7006: Parameter 'd' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionLabel/DistributionLabel.tsx(16,56): error TS2339: Property 'distribution' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(10,14): error TS2305: Module '"utils"' has no exported member 'number'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(29,55): error TS2339: Property 'distribution' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(44,54): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(48,41): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(48,59): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(55,22): error TS7006: Parameter 'range' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(58,20): error TS7006: Parameter 'range' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(67,20): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(67,37): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(75,21): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(81,18): error TS7006: Parameter 'r' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(82,15): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(91,67): error TS2339: Property 'value' does not exist on type 'unknown'.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(106,8): error TS7006: Parameter 'r' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(118,35): error TS7006: Parameter 'r' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(134,35): error TS7006: Parameter 'r' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(136,35): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(342,28): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionRange/DistributionRange.tsx(344,28): error TS2551: Property 'value' does not exist on type '{ toString: () => string; charAt: (pos: number) => string; charCodeAt: (index: number) => number; concat: (...strings: string[]) => string; indexOf: (searchString: string, position?: number) => number; ... 46 more ...; [Symbol.iterator]: () => StringIterator<...>; }'. Did you mean 'valueOf'?
+components/frame/BlockConfig/components/DisplayConfig/components/DistributionDisplay/components/DistributionYType/DistributionYType.tsx(14,56): error TS2339: Property 'distribution' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/HoneyDisplay/components/HoneyShowDimensions/HoneyShowDimensions.tsx(15,46): error TS2339: Property 'honeycomb' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/HoneyDisplay/HoneyDisplay.tsx(27,55): error TS2339: Property 'honeycomb' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/HoneyDisplay/HoneyDisplay.tsx(41,30): error TS2339: Property 'honeycomb' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberDisplayValues/NumberDisplayValues.tsx(16,48): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberDisplayValues/NumberDisplayValues.tsx(21,49): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberDisplayValues/NumberDisplayValues.tsx(37,45): error TS7006: Parameter 'd' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberGraph/NumberGraph.tsx(14,55): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberPrefixDisplay/components/PrefixColor/PrefixColor.tsx(16,55): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberPrefixDisplay/components/PrefixColor/PrefixColor.tsx(21,46): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberPrefixDisplay/components/PrefixPosition/PrefixPosition.tsx(15,46): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/NumberDisplay/components/NumberPrefixDisplay/components/PrefixText/PrefixText.tsx(14,55): error TS2339: Property 'number' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/RadarDisplay/components/MetricMaxValuesDisplay/components/MetricMaxValue/MetricMaxValue.tsx(29,57): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/components/RankBarYAlign/RankBarYAlign.tsx(14,55): error TS2339: Property 'rank' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/components/RankDisplayValues/RankDisplayValues.tsx(17,57): error TS2339: Property 'rank' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/components/RankDisplayValues/RankDisplayValues.tsx(21,49): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/components/RankDisplayValues/RankDisplayValues.tsx(37,45): error TS7006: Parameter 'd' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/components/RankGraphType/RankGraphType.tsx(14,55): error TS2339: Property 'rank' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/RankDisplay/RankDisplay.tsx(23,55): error TS2339: Property 'rank' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/RatioDisplay/components/RatioGraphType/RatioGraphType.tsx(16,55): error TS2551: Property 'ratio' does not exist on type 'Instance'. Did you mean 'radio'?
+components/frame/BlockConfig/components/DisplayConfig/components/RatioDisplay/components/RatioGraphType/RatioGraphType.tsx(19,55): error TS2551: Property 'ratio' does not exist on type 'Instance'. Did you mean 'radio'?
+components/frame/BlockConfig/components/DisplayConfig/components/RatioDisplay/components/RatioShowLabel/RatioShowLabel.tsx(14,55): error TS2551: Property 'ratio' does not exist on type 'Instance'. Did you mean 'radio'?
+components/frame/BlockConfig/components/DisplayConfig/components/ScoreDisplay/ScoreDisplay.tsx(34,44): error TS2339: Property 'score' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/SplitterDisplay/components/SplitterPanels/SplitterPanels.tsx(47,30): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...items: ConcatArray<SplitterPanel>[]): SplitterPanel[]', gave the following error.
+    Argument of type 'SplitterPanel' is not assignable to parameter of type 'ConcatArray<SplitterPanel>'.
+      Type 'SplitterPanel' is missing the following properties from type 'ConcatArray<SplitterPanel>': length, join, slice
+  Overload 2 of 2, '(...items: (SplitterPanel | ConcatArray<SplitterPanel>)[]): SplitterPanel[]', gave the following error.
+    Argument of type 'SplitterPanel' is not assignable to parameter of type 'SplitterPanel | ConcatArray<SplitterPanel>'.
+      Property 'box' is missing in type 'Block.SplitterPanel' but required in type 'BlockOptions.SplitterPanel'.
+components/frame/BlockConfig/components/DisplayConfig/components/SplitterDisplay/components/SplitterPanels/SplitterPanels.tsx(82,15): error TS2741: Property 'wBox' is missing in type 'BlockOptions.SplitterPanel' but required in type 'Block.SplitterPanel'.
+components/frame/BlockConfig/components/DisplayConfig/components/TabsDisplay/components/TabItems/TabItems.tsx(14,61): error TS2551: Property 'wBoxs' does not exist on type 'Tabs'. Did you mean 'boxs'?
+components/frame/BlockConfig/components/DisplayConfig/components/TabsDisplay/components/TabItems/TabItems.tsx(19,35): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TabsDisplay/components/TabItems/TabItems.tsx(33,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TabsDisplay/components/TabItems/TabItems.tsx(66,24): error TS7006: Parameter 'box' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TabsDisplay/components/TabItems/TabItems.tsx(66,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TextDisplay/components/TextContent/TextContent.tsx(5,19): error TS2305: Module '"hooks"' has no exported member 'useBlockInputBindings'.
+components/frame/BlockConfig/components/DisplayConfig/components/TextDisplay/components/TextContent/TextContent.tsx(30,27): error TS7006: Parameter 'v' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/AreaFills/AreaFills.tsx(15,43): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/AreaFills/AreaFills.tsx(26,31): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/AreaFills/AreaFills.tsx(41,34): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/AreaFills/AreaFills.tsx(48,23): error TS7006: Parameter 'areaFill' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/AreaFills/components/AddAreaFill/AddAreaFill.tsx(21,44): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/GraphType/GraphType.tsx(39,40): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/LineType/LineType.tsx(28,42): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/LineType/LineType.tsx(42,47): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/components/AddMark/AddMark.tsx(21,40): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/components/Mark/Mark.tsx(17,55): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/components/Mark/Mark.tsx(23,27): error TS7006: Parameter 'm' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/components/Mark/Mark.tsx(37,30): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/Marks.tsx(13,39): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/Marks/Marks.tsx(16,19): error TS7006: Parameter 'mark' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/components/QueryGraph/QueryGraph.tsx(49,55): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(17,45): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(19,47): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(21,47): error TS7006: Parameter 'g' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(41,7): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(43,24): error TS7006: Parameter 'g' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(51,40): error TS7006: Parameter 'g' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(68,46): error TS7006: Parameter 'g' implicitly has an 'any' type.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/QueryGraphs/QueryGraphs.tsx(75,13): error TS2741: Property 'base' is missing in type 'Instance' but required in type 'Properties'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/RightYAxisDisplay/RightYAxisDisplay.tsx(24,45): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/RightYAxisDisplay/RightYAxisDisplay.tsx(26,52): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/RightYAxisDisplay/RightYAxisDisplay.tsx(80,28): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/components/RightYAxisDisplay/RightYAxisDisplay.tsx(97,30): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/BlockConfig/components/DisplayConfig/components/TrendDisplay/TrendDisplay.tsx(42,37): error TS2339: Property 'trend' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(99,59): error TS2339: Property 'trend' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(102,59): error TS2339: Property 'container' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(150,59): error TS2339: Property 'rank' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(153,59): error TS2551: Property 'ratio' does not exist on type 'typeof BlockType'. Did you mean 'radio'?
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(156,59): error TS2339: Property 'honeycomb' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(159,59): error TS2339: Property 'distribution' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(165,59): error TS2339: Property 'dial' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(174,59): error TS2339: Property 'number' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/DisplayConfig/DisplayConfig.tsx(237,59): error TS2339: Property 'score' does not exist on type 'typeof BlockType'.
+components/frame/BlockConfig/components/index.ts(1,31): error TS2307: Cannot find module './BlockConfigHeader/BlockConfigHeader' or its corresponding type declarations.
+components/frame/BlockConfig/components/index.ts(4,26): error TS2307: Cannot find module './BlockDisplay/BlockDisplay' or its corresponding type declarations.
+components/frame/BlockConfig/components/WidgetConfigHeader/WidgetConfigHeader.tsx(65,46): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockConfig/components/WidgetDisplay/WidgetDisplay.tsx(4,10): error TS2305: Module '"components"' has no exported member 'Block'.
+components/frame/BlockConfig/WidgetConfig.tsx(59,36): error TS2345: Argument of type 'string' is not assignable to parameter of type 'BlockType'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/base/VarSelector/components/VarCustomPanel/VarCustomPanel.tsx(92,19): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/base/VarSelector/components/VarCustomPanel/VarCustomPanel.tsx(92,29): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/base/VarsOutputs/components/VarOutput/VarOutput.tsx(104,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/base/VarValue/components/VarRefButton/VarRefButton.tsx(50,25): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/base/VarValue/components/VarRefButton/VarRefButton.tsx(51,25): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockFlow/components/FlowEditDrawer/components/index.ts(14,33): error TS2307: Cannot find module './BlockFlowEditHeader/BlockFlowEditHeader' or its corresponding type declarations.
+components/frame/BlockFlow/components/index.ts(4,42): error TS2307: Cannot find module './BlockFlowNode/BlockFlowNode' or its corresponding type declarations.
+components/frame/BlockFlow/components/WidgetFlowNode/components/IterationNode/IterationNode.tsx(3,23): error TS2307: Cannot find module '../../../../BlockFlow' or its corresponding type declarations.
+components/frame/BlockFlow/components/WidgetFlowNode/components/LoopNode/LoopNode.tsx(3,23): error TS2307: Cannot find module '../../../../BlockFlow' or its corresponding type declarations.
+components/frame/BlockFlow/WidgetFlow.tsx(599,35): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockFlow/WidgetFlow.tsx(604,16): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockFlow/WidgetFlow.tsx(606,54): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockFlow/WidgetFlow.tsx(707,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlockModal/WidgetModal.tsx(19,23): error TS2307: Cannot find module '../../blocks/BlocksBox/BlocksBox' or its corresponding type declarations.
+components/frame/BlockModal/WidgetModal.tsx(136,43): error TS2694: Namespace 'BlockOptions' has no exported member 'BlockOptions'.
+components/frame/BlockModal/WidgetModal.tsx(141,45): error TS2561: Object literal may only specify known properties, but 'wBox' does not exist in type 'Modal'. Did you mean to write 'box'?
+components/frame/BlockModal/WidgetModal.tsx(150,43): error TS2694: Namespace 'BlockOptions' has no exported member 'BlockOptions'.
+components/frame/BlockModal/WidgetModal.tsx(155,47): error TS2561: Object literal may only specify known properties, but 'wBox' does not exist in type 'Drawer'. Did you mean to write 'box'?
+components/frame/BlockModal/WidgetModal.tsx(164,43): error TS2694: Namespace 'BlockOptions' has no exported member 'BlockOptions'.
+components/frame/BlockModal/WidgetModal.tsx(178,43): error TS2694: Namespace 'BlockOptions' has no exported member 'BlockOptions'.
+components/frame/BlockModal/WidgetModal.tsx(278,36): error TS7006: Parameter 'wBox' implicitly has an 'any' type.
+components/frame/BlockModal/WidgetModal.tsx(424,36): error TS7006: Parameter 'wBox' implicitly has an 'any' type.
+components/frame/BlockModal/WidgetModal.tsx(520,21): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(521,21): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(623,37): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(627,38): error TS2551: Property 'wBox' does not exist on type 'Modal'. Did you mean 'box'?
+components/frame/BlockModal/WidgetModal.tsx(629,36): error TS7006: Parameter 'wBox' implicitly has an 'any' type.
+components/frame/BlockModal/WidgetModal.tsx(697,21): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(698,21): error TS2339: Property 'defaultName' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(789,35): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlockModal/WidgetModal.tsx(792,37): error TS2551: Property 'wBox' does not exist on type 'Drawer'. Did you mean 'box'?
+components/frame/BlockModal/WidgetModal.tsx(795,34): error TS7006: Parameter 'wBox' implicitly has an 'any' type.
+components/frame/BlocksBoard/components/index.ts(2,28): error TS2307: Cannot find module './BlockRightMenu/BlockRightMenu' or its corresponding type declarations.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(42,29): error TS2551: Property 'wBoxs' does not exist on type 'Tabs'. Did you mean 'boxs'?
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(44,30): error TS2551: Property 'wBoxs' does not exist on type 'Scene'. Did you mean 'boxs'?
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(96,30): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(97,30): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(127,30): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(127,46): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(130,11): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(130,41): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(133,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(241,7): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/components/LinklinesMask/LinklinesMask.tsx(243,33): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(24,10): error TS2305: Module '"components"' has no exported member 'Block'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(55,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(85,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(114,9): error TS2353: Object literal may only specify known properties, and 'acceptBlocks' does not exist in type 'GridStackOptions'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(158,21): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(160,32): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(171,34): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(172,34): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(175,36): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(202,27): error TS2551: Property 'transferWBox' does not exist on type '{ createNewBlock: (layout: GridLayout, type: string, boardId: string) => Instance; getPanelStyle: (item: Instance) => CSSProperties; ... 39 more ...; getBoxBlocks: (blocks: Instance[], box: ItemsBox) => Instance[]; }'. Did you mean 'transferBox'?
+components/frame/BlocksBoard/WidgetsBoard.tsx(202,60): error TS7006: Parameter 'prevWBox' implicitly has an 'any' type.
+components/frame/BlocksBoard/WidgetsBoard.tsx(204,43): error TS7006: Parameter 'w' implicitly has an 'any' type.
+components/frame/BlocksBoard/WidgetsBoard.tsx(212,38): error TS2339: Property 'pos' does not exist on type 'Instance | { options: Instance; pos: { x: any; y: any; w: any; h: any; }; id: string; layout: Layout; type: string; title?: string; showTitle?: boolean; boardId: string; reqParams: ReqParams; ... 7 more ...; parentId?: string; }'.
+  Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(213,38): error TS2339: Property 'pos' does not exist on type 'Instance | { options: Instance; pos: { x: any; y: any; w: any; h: any; }; id: string; layout: Layout; type: string; title?: string; showTitle?: boolean; boardId: string; reqParams: ReqParams; ... 7 more ...; parentId?: string; }'.
+  Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(214,38): error TS2339: Property 'pos' does not exist on type 'Instance | { options: Instance; pos: { x: any; y: any; w: any; h: any; }; id: string; layout: Layout; type: string; title?: string; showTitle?: boolean; boardId: string; reqParams: ReqParams; ... 7 more ...; parentId?: string; }'.
+  Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(215,38): error TS2339: Property 'pos' does not exist on type 'Instance | { options: Instance; pos: { x: any; y: any; w: any; h: any; }; id: string; layout: Layout; type: string; title?: string; showTitle?: boolean; boardId: string; reqParams: ReqParams; ... 7 more ...; parentId?: string; }'.
+  Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(222,13): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(222,41): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(277,16): error TS2339: Property 'removeBlock' does not exist on type 'GridStack'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(283,39): error TS2551: Property 'transferWBox' does not exist on type '{ createNewBlock: (layout: GridLayout, type: string, boardId: string) => Instance; getPanelStyle: (item: Instance) => CSSProperties; ... 39 more ...; getBoxBlocks: (blocks: Instance[], box: ItemsBox) => Instance[]; }'. Did you mean 'transferBox'?
+components/frame/BlocksBoard/WidgetsBoard.tsx(286,14): error TS7006: Parameter 'prevWBox' implicitly has an 'any' type.
+components/frame/BlocksBoard/WidgetsBoard.tsx(289,18): error TS7006: Parameter 'w' implicitly has an 'any' type.
+components/frame/BlocksBoard/WidgetsBoard.tsx(293,50): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/frame/BlocksBoard/WidgetsBoard.tsx(333,63): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(334,63): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(344,25): error TS2339: Property 'pos' does not exist on type '{ id: string; boardId: string; layout: Layout; type: string; title?: string; showTitle?: boolean; reqParams: ReqParams; commonOptions: CommonOptions; options: Instance; ... 6 more ...; parentId?: string; }'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(345,27): error TS2339: Property 'pos' does not exist on type '{ id: string; boardId: string; layout: Layout; type: string; title?: string; showTitle?: boolean; reqParams: ReqParams; commonOptions: CommonOptions; options: Instance; ... 6 more ...; parentId?: string; }'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(346,27): error TS2339: Property 'pos' does not exist on type '{ id: string; boardId: string; layout: Layout; type: string; title?: string; showTitle?: boolean; reqParams: ReqParams; commonOptions: CommonOptions; options: Instance; ... 6 more ...; parentId?: string; }'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(474,16): error TS2339: Property 'removeBlock' does not exist on type 'GridStack'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(488,16): error TS2339: Property 'makeBlock' does not exist on type 'GridStack'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(494,20): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(548,33): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(548,46): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(548,59): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(548,72): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(569,23): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(683,30): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/BlocksBoard/WidgetsBoard.tsx(731,37): error TS2339: Property 'name' does not exist on type 'Instance'.
+components/frame/DatabasePage/components/common/EditStaticColumnModal/EditStaticColumnModal.tsx(153,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/DatabasePage/components/FatSql/components/EditColumnModal/EditColumnModal.tsx(95,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ExtensionsPage/components/CustomApp/CustomApp.tsx(55,14): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ExtensionsPage/components/CustomApp/CustomApp.tsx(65,44): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ExtensionsPage/components/CustomApp/CustomApp.tsx(69,36): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/ExtensionsPage/components/CustomApp/CustomApp.tsx(124,38): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/FatAgentChat/components/ChatMessageList/components/AgentMessageBubble/components/MarkdownRenderer/MarkdownRenderer.tsx(77,9): error TS2322: Type '{ children: string; remarkPlugins: ((options?: Options) => undefined)[]; rehypePlugins: ((options?: Readonly<Options>) => (tree: Root, file: VFile) => undefined)[]; className: string; components: { ...; }; }' is not assignable to type 'IntrinsicAttributes & Readonly<Options>'.
+  Property 'className' does not exist on type 'IntrinsicAttributes & Readonly<Options>'.
+components/frame/Footer/Footer.tsx(32,13): error TS2322: Type '{ widgets: BlockItem[]; boardId: string; minHeight: number; className: string; }' is not assignable to type 'IntrinsicAttributes & PluginBlockBoxProps'.
+  Property 'widgets' does not exist on type 'IntrinsicAttributes & PluginBlockBoxProps'.
+components/frame/FuncsPage/components/FuncBoard/FuncBoard.tsx(3,10): error TS2305: Module '"components"' has no exported member 'Block'.
+components/frame/FuncsPage/components/FuncBoard/FuncBoard.tsx(72,14): error TS2339: Property 'removeBlock' does not exist on type 'GridStack'.
+components/frame/FuncsPage/components/FuncBoard/FuncBoard.tsx(82,14): error TS2339: Property 'makeBlock' does not exist on type 'GridStack'.
+components/frame/FuncsPage/components/FuncBoard/FuncBoard.tsx(89,25): error TS2339: Property 'pos' does not exist on type 'Instance'.
+components/frame/FuncsPage/FuncsPage.tsx(9,21): error TS2305: Module '"enums"' has no exported member 'DEFAULT_WIDGET_SIZE'.
+components/frame/FuncsPage/FuncsPage.tsx(58,12): error TS2352: Conversion of type '{ id: string; boardId: string; type: BlockType; name: string; pos: { w: any; h: any; x: number; y: number; }; reqParams: { queries: { id: string; name: string; type: string; show: true; dataConfig: { dsTableId: string; filters: Block.Filter[]; funcs: Block.DataFunction[]; queryType: string; }; }[]; }; showTitle: boo...' to type 'Instance' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ id: string; boardId: string; type: BlockType; name: string; pos: { w: any; h: any; x: number; y: number; }; reqParams: { queries: { id: string; name: string; type: string; show: true; dataConfig: { dsTableId: string; filters: Filter[]; funcs: DataFunction[]; queryType: string; }; }[]; }; showTitle: boolean; option...' is missing the following properties from type 'Instance': layout, commonOptions
+components/frame/Header/components/Center/components/Search/componets/SearchPanel/SearchPanel.tsx(62,13): error TS2339: Property 'warn' does not exist on type 'FatGlobalApi'.
+components/frame/Header/components/Center/components/Search/componets/SearchPanel/SearchPanel.tsx(72,13): error TS2339: Property 'warn' does not exist on type 'FatGlobalApi'.
+components/frame/Header/components/Left/components/Menus/componets/Menu/components/MenuButton/MenuButton.tsx(30,28): error TS2339: Property 'textField' does not exist on type 'I18nFn'.
+components/frame/Header/components/Left/components/Menus/componets/Menu/Menu.tsx(32,17): error TS2339: Property 'textField' does not exist on type 'I18nFn'.
+components/frame/InitFrame/InitFrame.tsx(175,15): error TS2304: Cannot find name 'Nullish'.
+components/frame/LocalPkgs/LocalPkgsModal.tsx(2,22): error TS2307: Cannot find module '../../basic/FatModal/FatModal' or its corresponding type declarations.
+components/frame/PrimarySideBar/components/ExtensionsManage/components/ExtensionsCatalogs/components/PluginCatalogItemMenu/PluginCatalogItemMenu.tsx(24,7): error TS2554: Expected 2-3 arguments, but got 4.
+components/frame/PrimarySideBar/components/FilesManage/components/FilesCollapse/FilesCollapse.tsx(35,9): error TS2322: Type 'Key[]' is not assignable to type 'string | number | (string | number)[]'.
+  Type 'Key[]' is not assignable to type '(string | number)[]'.
+    Type 'Key' is not assignable to type 'string | number'.
+      Type 'bigint' is not assignable to type 'string | number'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/index.ts(1,29): error TS2307: Cannot find module './BlockResultItem/BlockResultItem' or its corresponding type declarations.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(34,41): error TS2339: Property 'blockType' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(35,13): error TS2339: Property 'blockType' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(54,27): error TS2339: Property 'blockId' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(67,21): error TS2339: Property 'blockName' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(78,27): error TS2339: Property 'blockName' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/components/ResultItem/components/WidgetResultItem/WidgetResultItem.tsx(81,23): error TS2339: Property 'blockName' does not exist on type 'ContentSearchResult'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/SearchResults.tsx(64,41): error TS2339: Property 'blockId' does not exist on type 'WritableNonArrayDraft<ContentSearchResult>'.
+components/frame/PrimarySideBar/components/SearchManage/components/SearchResults/SearchResults.tsx(66,42): error TS2339: Property 'blockId' does not exist on type 'WritableNonArrayDraft<ContentSearchResult>'.
+components/frame/QueriesSelector/components/AddExpression/AddExpression.tsx(21,7): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'Query'.
+components/frame/QueriesSelector/components/AddQuery/AddQuery.tsx(22,7): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'Query'.
+components/frame/Query/components/ExpressionInput/components/ConditionsExpression/components/Condition/components/DisplayValue/DisplayValue.tsx(53,54): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/Query/components/ExpressionInput/components/ConditionsExpression/components/Condition/components/DisplayValue/DisplayValue.tsx(60,53): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/Query/components/ExpressionInput/components/ConditionsExpression/components/ConditionItem/ConditionItem.tsx(114,28): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/Query/components/FuncOperations/components/FuncDetail/components/common/FuncSelect/FuncSelect.tsx(51,22): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/FuncOperations/components/FuncDetail/components/common/LabelSelector/LabelSelector.tsx(33,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/FuncOperations/components/FuncDetail/components/FuncHeader/FuncHeader.tsx(39,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/MetricSelector/components/MetricSelect/MetricSelect.tsx(26,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/query.ts(18,5): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'Query'.
+components/frame/Query/components/QueryHeader/components/DsSelector/DsSelector.tsx(38,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/QueryHeader/components/QueryCopy/QueryCopy.tsx(18,7): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'Query'.
+components/frame/Query/components/QueryHeader/components/QueryName/QueryName.tsx(12,56): error TS2339: Property 'name' does not exist on type 'Query'.
+components/frame/Query/components/TableQueryConfig/components/GroupFields/GroupFields.tsx(23,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/TableQueryConfig/components/NameField/NameField.tsx(28,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/TableQueryConfig/components/TableSelect/TableSelect.tsx(27,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/Query/components/TableQueryConfig/components/ValueField/ValueField.tsx(53,9): error TS2339: Property 'refreshKey' does not exist on type 'FatGlobalApi'.
+components/frame/RunPage/components/RunningTab/RunningTab.tsx(51,27): error TS2339: Property 'blocks_json' does not exist on type 'RunRecord'.
+components/frame/RunPage/components/RunningTab/RunningTab.tsx(158,34): error TS2339: Property 'blocks_json' does not exist on type 'RunRecord'.
+components/frame/RunPage/components/RunningTab/RunningTab.tsx(159,20): error TS2339: Property 'blocks_json' does not exist on type 'RunRecord'.
+components/frame/WorkPages/components/PageTabs/components/TabsActions/components/index.ts(1,22): error TS2307: Cannot find module './AddBlock/AddBlock' or its corresponding type declarations.
+components/frame/WorkPages/components/PageTabs/components/TabsActions/components/RunAction/RunAction.tsx(14,3): error TS2614: Module '"reducers/run/runSlice"' has no exported member 'onCheckBoardFlowBlocks'. Did you mean to use 'import onCheckBoardFlowBlocks from "reducers/run/runSlice"' instead?
+components/index.ts(74,25): error TS2307: Cannot find module './frame/BlocksBoard/BlocksBoard' or its corresponding type declarations.
+components/index.ts(76,29): error TS2307: Cannot find module './frame/AddBlockSidebar/AddBlockSidebar' or its corresponding type declarations.
+components/index.ts(77,25): error TS2306: File 'D:/works/myworks/fat-notes-core/src/frontend/components/frame/BlockConfig/BlockConfig.tsx' is not a module.
+components/index.ts(83,24): error TS2307: Cannot find module './frame/BlockModal/BlockModal' or its corresponding type declarations.
+components/index.ts(86,26): error TS2307: Cannot find module './frame/BlockActions/BlockActions' or its corresponding type declarations.
+components/index.ts(87,23): error TS2307: Cannot find module './frame/BlockFlow/BlockFlow' or its corresponding type declarations.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(12,23): error TS2307: Cannot find module '../../blocks/BlocksBox/BlocksBox' or its corresponding type declarations.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(13,25): error TS2306: File 'D:/works/myworks/fat-notes-core/src/frontend/components/frame/BlockConfig/BlockConfig.tsx' is not a module.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(224,30): error TS2694: Namespace 'Block' has no exported member 'ItemsBox'.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(249,20): error TS2694: Namespace 'Block' has no exported member 'ItemsBox'.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(258,15): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(259,18): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/plugin/PluginBlockBox/PluginBlockBox.tsx(260,61): error TS7006: Parameter 'item' implicitly has an 'any' type.
+components/plugin/PluginSlot/PluginSlot.tsx(36,24): error TS2307: Cannot find module '../../blocks/BlockFrame/BlockFrame' or its corresponding type declarations.
+pluginSdk/sdkFactory.ts(94,19): error TS2307: Cannot find module '@/components/blocks/Trend/Trend' or its corresponding type declarations.
+pluginSdk/sdkFactory.ts(922,39): error TS2339: Property 'properties' does not exist on type 'Instance'.
+pluginSdk/sdkFactory.ts(923,18): error TS2339: Property 'name' does not exist on type 'Instance'.
+pluginSdk/sdkFactory.ts(924,18): error TS2339: Property 'properties' does not exist on type 'Instance'.

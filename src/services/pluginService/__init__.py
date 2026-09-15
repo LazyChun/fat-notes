@@ -1,0 +1,1 @@
+from .pluginService import ensure_ffmpeg_installed

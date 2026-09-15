@@ -1,1 +1,583 @@
-# the main entry
+import sys
+import asyncio
+
+# 确保在导入任何可能初始化事件循环的库之前设置策略
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
+import uvicorn.server
+import uuid
+import os
+import webview
+import webview.window
+from services import configService, updateService, pluginService
+from time import sleep
+from webview import Window
+from fastapi import FastAPI,staticfiles
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+import webview.localization
+import multiprocessing
+import signal
+import sys
+import subprocess
+import ctypes
+from ctypes import wintypes
+from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest
+from webview.platforms.winforms import BrowserView
+from utils import winNative
+from d_types import Resp
+import socket
+import requests
+from services.layoutService.layoutService import  layoutApp
+from services.blocksboardService.blocksboardService import blocksApp
+from services.bookService.bookService import bookApp
+from services.blockService.blockService import blockApp
+from services.messageService import msgApp
+from services.dbService import dbApp
+from services.dsService import dsApp
+from services.queryService import queryApp
+from services.mutationService import mutationApp
+from services.unitService import unitApp
+from services.actionService.actionService import actionApp
+from services.flowService.flowService import flowApp
+from services.fileRefService.fileRefService import fileRefApp
+from services.ocrService.ocrService import init_ocr_engines, ocrApp
+from services.aiService.aiService import aiApp, init_ai_conf
+from services.ttsService.ttsService import ttsApp
+from services.asrService.asrService import asrApp
+from services.mcpService.mcpService import mcpApp
+from services.knowledgeBaseService.knowledgeBaseService import knowledgeBaseApp
+from services.memoryService.memoryService import memoryApp
+from services.skillService.skillService import skillApp
+from services.agentService.agentService import agentApp
+from services.brainService.fatAgentService import fatAgentService
+from services.localPkgsService.localPkgsService import localPkgsApp
+from services.authService.authService import authApp
+from services.systemService import systemService
+from services.systemService.systemService import systemApp
+from services.serverService.serverService import serverApp
+from services.systemDataService.systemDataService import systemDataApp
+from services.componentConfService.componentConfService import componentConfApp
+from services.funcService.funcService import funcApp
+from services.extensionService import extensionApp
+from services.extensionService import bespokePluginApp
+from services.extensionService import pluginBackendApp
+from services.searchService.searchService import searchApp
+from services.cacheService.cacheService import cacheApp
+from services.terminalService import terminalApp
+from services.assetService.assetService import assetApp, start_asset_watchers, stop_asset_watchers
+from services.gitService.gitService import gitApp
+from services.runService.runService import runApp
+#后端fastApi服务器
+app = FastAPI()
+# 允许跨域
+app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+
+#ui服务器
+uiServer = Bottle()
+
+app.include_router(layoutApp,prefix='/app/layout',tags=["布局配置"])
+app.include_router(blocksApp,prefix='/app/board',tags=["组件面板"])
+app.include_router(blockApp,prefix='/app/block',tags=["块"])
+app.include_router(bookApp,prefix='/app/book',tags=["书籍"])
+app.include_router(msgApp,prefix='/app/msg',tags=["即时消息"])
+app.include_router(dbApp,prefix='/app/db',tags=["数据库"])
+app.include_router(dsApp,prefix='/app/ds',tags=["数据源"])
+app.include_router(queryApp,prefix='/app/query',tags=["数据查询"])
+app.include_router(mutationApp,prefix='/app/mutation',tags=["数据更新"])
+app.include_router(unitApp,prefix='/app/unit',tags=["单位管理"])
+app.include_router(actionApp,prefix="/app/action",tags=["事件处理"])
+app.include_router(flowApp,prefix="/app/flow",tags=["工作流"])
+app.include_router(fileRefApp,prefix="/app/fileRef",tags=["文件引用"])
+app.include_router(ocrApp,prefix="/app/ocr",tags=["文字识别"])
+app.include_router(mcpApp,prefix="/app/mcp",tags=["MCP"])
+app.include_router(knowledgeBaseApp,prefix="/app/ai",tags=["知识库"])
+app.include_router(aiApp,prefix="/app/ai",tags=["AI"])
+app.include_router(ttsApp,prefix="/app/tts",tags=["TTS"])
+app.include_router(asrApp,prefix="/app/asr",tags=["ASR"])
+app.include_router(memoryApp,prefix="/app/ai",tags=["AI"])
+app.include_router(skillApp,prefix="/app/ai",tags=["AI"])
+app.include_router(agentApp,prefix="/app/ai",tags=["AI"])
+app.include_router(localPkgsApp,prefix="/app/localPkgs",tags=["本地包"])
+app.include_router(authApp,prefix="/auth",tags=["认证"])
+app.include_router(assetApp,prefix="/app/asset",tags=["资源管理"])
+app.include_router(serverApp,prefix="/app/server",tags=["Server"])
+app.include_router(systemApp,prefix="/app/system",tags=["系统"])
+app.include_router(systemDataApp,prefix="/app/systemData",tags=["系统数据"])
+app.include_router(componentConfApp,prefix="/app/componentConf",tags=["组件配置"])
+app.include_router(funcApp,prefix="/app/func",tags=["功能"])
+app.include_router(extensionApp,prefix="/app/extension",tags=["扩展中心"])
+app.include_router(bespokePluginApp,prefix="/app/bespokePlugin",tags=["高级插件"])
+app.include_router(pluginBackendApp,prefix="/app/pluginBackend",tags=["插件后端"])
+app.include_router(searchApp,prefix="/app/search",tags=["搜索"])
+app.include_router(cacheApp,prefix="/app/cache",tags=["缓存"])
+app.include_router(terminalApp,prefix="/app/terminal",tags=["终端"])
+app.include_router(fatAgentService,prefix="/app/agent",tags=["AI Agent"])
+app.include_router(gitApp,prefix='/app/git',tags=["Git"])
+app.include_router(runApp,prefix='/app/run',tags=["运行管理"])
+
+@app.on_event("startup")
+async def init_services_on_startup():
+  print("init_services_on_startup triggered")
+  # 确保当前工作区基础目录结构存在（首次启动/工作区目录缺失时自动初始化）
+  try:
+      configService.ensure_workspace_folders(configService.get_last_closed_folder())
+  except Exception as _e:
+      print(f"ensure_workspace_folders failed: {_e}")
+  try:
+      init_ocr_engines()
+      init_ai_conf()
+      await asyncio.to_thread(pluginService.ensure_ffmpeg_installed)
+      await asyncio.to_thread(start_asset_watchers)
+      # 异步启动更新检查，不阻塞主线程
+      loop = asyncio.get_running_loop()
+      # Register the running loop with the plugin backend service so plugin
+      # stdout/stderr logs captured in subprocess reader threads can be
+      # broadcast to connected frontend clients via the /app/msg WebSocket.
+      try:
+          from services.extensionService import pluginBackendService as _pbs
+          _pbs.set_main_loop(loop)
+      except Exception as _e:
+          print(f"set_main_loop failed: {_e}")
+      # 延迟5秒执行，避免启动竞争，且确保日志可见
+      loop.call_later(5, lambda: loop.run_in_executor(None, updateService.load_last_version_file))
+      # 启动 run 定时调度器
+      try:
+          from services.runService.runService import start_scheduler
+          await start_scheduler()
+      except Exception as _e:
+          print(f"start_scheduler failed: {_e}")
+  except Exception as e:
+      print(f"init_services_on_startup error: {e}")
+
+@app.on_event("shutdown")
+async def shutdown_services():
+  try:
+      await asyncio.to_thread(stop_asset_watchers)
+      from services.runService.runService import stop_scheduler
+      await stop_scheduler()
+  except Exception as e:
+      print(f"shutdown_services error: {e}")
+
+@app.get("/")
+def read_root():
+  return {"Hello": "World"}
+
+# 是否时开发模式
+isDev = os.getenv('PY_MODE') == 'dev'
+
+# index html绝对路径
+absolute_path = os.path.abspath('dist/static/web/')
+if(isDev == False):
+   absolute_path = os.path.abspath('_internal/dist/static/web/')
+# 兜底: 打包目录不存在(如未设 PY_MODE=dev 直接启动)时退回开发目录, 避免首页 404
+if not os.path.isfile(os.path.join(absolute_path, 'index.html')):
+   absolute_path = os.path.abspath('dist/static/web/')
+absolute_path_index = os.path.abspath('dist/static/web/index.html')
+
+# fastApi进程名称
+fast_api_process_name = "[fat_note_server]"
+
+# 运行时实际使用的后端端口（start_application 启动时解析，被占用时自动切换；用于注入到前端页面）
+runtime_server_port = configService.DEFAULT_SERVER_PORT
+
+
+# 监听窗口事件
+def reload(window:Window):
+    indexHtmlContent = ''
+    while True:
+        # 这里可以添加检测到新内容的逻辑，例如检测文件修改时间等
+        sleep(2)  # 假设每2秒检查一次
+        try:
+         with open(absolute_path_index,'r') as f:
+            content = f.read()
+            if indexHtmlContent and indexHtmlContent != content:
+                # 如果发现有新内容
+                
+                #window.load_url(url+"?refresh="+ str(uuid.uuid4()))    # 加载新的网页内容
+                window.load_url("/"+"?refresh="+ str(uuid.uuid4()))    # 加载新的网页内容
+            indexHtmlContent = content
+        except:
+           print("load page error, retry...")
+
+# 检查端口是否可用
+def is_port_available(port):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.bind(('127.0.0.1', port))
+            return True
+        except:
+            return False
+
+# 从指定端口开始查找可用端口（连续尝试均失败时由系统随机分配）
+def find_available_port(start_port):
+    for port in range(start_port, start_port + 200):
+        if is_port_available(port):
+            return port
+    # 兜底：由系统随机分配可用端口
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+# 检查FastAPI服务器是否就绪
+def wait_for_server(port, timeout=30):
+    """等待FastAPI服务器启动完成"""
+    import time
+    start_time = time.time()
+    url = f"http://127.0.0.1:{port}/"
+    
+    while time.time() - start_time < timeout:
+        try:
+            response = requests.get(url, timeout=1)
+            if response.status_code == 200:
+                print(f"FastAPI server is ready on port {port}")
+                return True
+        except:
+            pass
+        sleep(0.1)
+    
+    print(f"Warning: FastAPI server did not respond within {timeout} seconds")
+    return False
+
+# 启动fastApi
+def start_fast_api(port):
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+        
+    if(isDev):
+      uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True, loop="asyncio")
+    else:
+      uvicorn.run(app,host="127.0.0.1", port= port, loop="asyncio")
+
+# 返回注入了后端端口信息的 index.html（前端通过 window.__FAT_SERVER_PORT__ 读取实际端口）
+def serve_index_html():
+  try:
+      with open(os.path.join(absolute_path, 'index.html'), 'r', encoding='utf-8') as f:
+          html = f.read()
+      inject_script = f"<script>window.__FAT_SERVER_PORT__ = {runtime_server_port};</script>"
+      if '</head>' in html:
+          html = html.replace('</head>', inject_script + '</head>', 1)
+      else:
+          html = inject_script + html
+      return html
+  except Exception as e:
+      print(f"serve index html with port inject failed: {e}")
+      return static_file('index.html',root=absolute_path)
+
+# 首页路由
+@uiServer.route('/')
+def home():
+  return serve_index_html()
+
+# 隐藏窗口
+@uiServer.route('/minimizeWindow/<windowUid>')
+def hideWindow(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd:
+      winNative.minimize(hwnd)
+      return Resp.ok()
+   win = findWindow(windowUid)
+   if win is not None:
+      win.minimize()
+      return Resp.ok()
+   print(f"[ERROR] hideWindow: hwnd={hwnd}, window not found for uid={windowUid}")
+   return Resp.fail("window not found")
+
+# 最大化窗口（原生最大化，自动适配工作区，不遮挡任务栏）
+@uiServer.route('/maximizeWindow/<windowUid>')
+def fullWindow(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd:
+      winNative.maximize(hwnd)
+      return Resp.ok()
+   win = findWindow(windowUid)
+   if win is not None:
+      win.maximize()
+      return Resp.ok()
+   print(f"[ERROR] maximizeWindow: hwnd={hwnd}, window not found for uid={windowUid}")
+   return Resp.fail("window not found")
+
+# 还原窗口
+@uiServer.route('/restore/<windowUid>')
+def restoreWindow(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd:
+      winNative.restore(hwnd)
+      return Resp.ok()
+   win = findWindow(windowUid)
+   if win is not None:
+      win.restore()
+      return Resp.ok()
+   print(f"[ERROR] restoreWindow: hwnd={hwnd}, window not found for uid={windowUid}")
+   return Resp.fail("window not found")
+
+# 查询窗口状态（前端同步最大化/还原按钮图标）
+@uiServer.route('/windowState/<windowUid>')
+def windowState(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd:
+      return Resp.ok({
+         "maximized": winNative.is_maximized(hwnd),
+         "minimized": winNative.is_minimized(hwnd),
+      })
+   return Resp.ok({"maximized": False, "minimized": False})
+
+# 查找窗口（优先从 BrowserView.instances 获取，兼容多线程/多进程场景）
+def findWindow(windowUid:str):
+  # 方式1: 遍历 webview.windows
+  for win in webview.windows:
+       if getattr(win, "uid", None) == windowUid:
+         return win
+  # 单窗口兜底: uid 不匹配时返回唯一窗口
+  if len(webview.windows) == 1:
+     return webview.windows[0]
+  # 方式2: 从 BrowserView.instances 获取 (Bottle 线程中 webview.windows 可能不可用)
+  try:
+      instances = winNative.BrowserView.instances if winNative.BrowserView else {}
+      if windowUid in instances:
+          return instances[windowUid]
+      if len(instances) == 1:
+          return next(iter(instances.values()))
+  except Exception as e:
+      print(f"findWindow via BrowserView failed: {e}")
+  return None
+
+# 窗口诊断 (排查窗口路由问题)
+@uiServer.route('/winDebug')
+def winDebug():
+   return Resp.ok({
+      "windows": [getattr(w, "uid", "?") for w in webview.windows],
+      "instances": list(winNative.BrowserView.instances.keys()) if winNative.BrowserView else None,
+      "hwnd": winNative.get_hwnd("master"),
+   })
+
+systemService.register_ui_routes(uiServer, findWindow, Resp, bRequest)
+
+# 选择文件夹
+@uiServer.route('/selectFolder/<windowUid>')
+def selectFolder(windowUid:str):
+   win = findWindow(windowUid)
+   if win is None:
+      return {"code": 300, "message": "窗口不存在", "data": {}, "isOk": False}
+   result = win.create_file_dialog(webview.FOLDER_DIALOG)
+   if result and len(result) > 0:
+      return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
+   return {"code": 200, "message": "success", "data": {}, "isOk": True}
+
+@uiServer.route('/selectFile/<windowUid>')
+def selectFile(windowUid:str):
+   win = findWindow(windowUid)
+   if win is None:
+      return {"code": 300, "message": "窗口不存在", "data": {}, "isOk": False}
+   result = win.create_file_dialog(webview.OPEN_DIALOG)
+   if result and len(result) > 0:
+      return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
+   return {"code": 200, "message": "success", "data": {}, "isOk": True}
+  
+     
+      
+# 扩展插件静态文件（优先于通用捕获路由）
+# 允许浏览器通过 /extensions/<path> 加载高级插件的 remoteEntry.js 及其他 chunk
+@uiServer.route('/extensions/bespokePluginsDev/<plugin_id>/<sub_path:path>')
+def bespokePluginDevStaticFiles(plugin_id: str, sub_path: str):
+    # 开发模式下，直接从用户配置的 devPath 目录加载插件产物（dist/）。
+    try:
+        from services.extensionService.bespokePluginService import get_dev_path
+    except Exception:
+        return Resp.fail("dev service unavailable")
+    info = get_dev_path(plugin_id)
+    if not info.get("devMode"):
+        return Resp.fail("dev mode disabled")
+    devRoot = info.get("devPath") or ""
+    if not devRoot or not os.path.isdir(devRoot):
+        return Resp.fail("dev path not found")
+    normalized = sub_path.replace('/', os.sep).replace('\\', os.sep)
+    parts = [p for p in normalized.split(os.sep) if p and p != '.']
+    # Strip virtual cache-busting path segments before resolving the real dev file - AgentCode
+    if parts and parts[0].startswith("__fat_dev_"):
+        parts.pop(0)
+    if not parts:
+        return Resp.fail("path required")
+    fName = parts.pop()
+    subRoot = os.path.normpath(os.path.join(devRoot, *parts)) if parts else devRoot
+    # 安全检查：防止跳出 dev 目录
+    try:
+        if os.path.commonpath([os.path.abspath(devRoot), os.path.abspath(subRoot)]) != os.path.abspath(devRoot):
+            return Resp.fail("forbidden")
+    except Exception:
+        return Resp.fail("forbidden")
+    response = static_file(fName, root=subRoot)
+    # Dev plugin assets must always be revalidated because chunk names can be stable - AgentCode
+    try:
+        response.set_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        response.set_header("Pragma", "no-cache")
+        response.set_header("Expires", "0")
+    except Exception:
+        pass
+    return response
+
+
+@uiServer.route('/extensions/<ext_path:path>')
+def extensionStaticFiles(ext_path: str):
+    rootPath = configService.get_extensions_path()
+    normalized = ext_path.replace('/', os.sep).replace('\\', os.sep)
+    parts = [p for p in normalized.split(os.sep) if p]
+    if not parts:
+        return Resp.fail("path required")
+    fName = parts.pop()
+    subRoot = os.path.normpath(os.path.join(rootPath, *parts)) if parts else rootPath
+    # 安全检查：防止跳出 extensions 目录
+    try:
+        if os.path.commonpath([os.path.abspath(rootPath), os.path.abspath(subRoot)]) != os.path.abspath(rootPath):
+            return Resp.fail("forbidden")
+    except Exception:
+        return Resp.fail("forbidden")
+    return static_file(fName, root=subRoot)
+
+# 静态文件路径
+@uiServer.route('/<filename:path>')
+def staticFiles(filename:str):
+  if filename == "index.html":
+      return serve_index_html()
+  pathSplits = filename.split("/")
+  fName = pathSplits.pop()
+  rootPath = absolute_path+"\\"+"\\".join(pathSplits,)
+  return static_file(fName,root= rootPath)
+
+# 关闭应用
+@uiServer.route('/closeApplication')
+def closeApplication():
+   for win in webview.windows:
+       win.destroy()
+   if not isDev:
+    updateService.close_update()
+    sys.exit()
+
+# 重启应用（切换工作区等需要全量重载的场景使用）
+@uiServer.route('/restartApplication')
+def restartApplication():
+   do_restart_application()
+
+def do_restart_application():
+   global fastApiProcess
+   for win in webview.windows:
+       try:
+           win.destroy()
+       except Exception:
+           pass
+   # 终止FastAPI子进程，释放端口后再重启，避免新实例端口漂移
+   if fastApiProcess is not None:
+       try:
+           fastApiProcess.terminate()
+           fastApiProcess.join(timeout=5)
+       except Exception:
+           pass
+       fastApiProcess = None
+   if not isDev:
+       try:
+           updateService.close_update()
+       except Exception:
+           pass
+   # 替换当前进程映像重启应用；打包(frozen)场景 sys.executable 即exe自身
+   python = sys.executable
+   if getattr(sys, 'frozen', False):
+       args = [python] + sys.argv[1:]
+   else:
+       args = [python, os.path.abspath(sys.argv[0])] + sys.argv[1:]
+   try:
+       os.execv(python, args)
+   except Exception as e:
+       print(f"restartApplication execv failed: {e}, fallback to exit")
+       sys.exit()    
+
+# 获取文件
+@uiServer.route('/getFile/<filename:path>')
+def getFile(filename:str):
+   rootPath = absolute_path+"\\"
+   return static_file(filename,root= rootPath)
+
+def handleMainExit(fastApiProcess:multiprocessing.Process):
+   fastApiProcess.close()
+   sys.exit()
+
+
+# 启动程序
+# FastAPI子进程句柄（全局保存，供重启应用时终止释放端口）
+fastApiProcess = None
+
+def start_application():
+   global runtime_server_port, fastApiProcess
+   if __name__ == "__main__":
+     # 防止打包成exe后，程序在多进程下重复启动
+     multiprocessing.freeze_support()
+     updated = sys.argv[1] if len(sys.argv)>1 else None
+     if updated != "success":
+          print("updated==================AGGGG",updated,sys.argv)
+          # 启动更新
+          updateNow = updateService.open_update()
+          print("updateNow==================AGGGG",updateNow)
+          # 如果需要立刻更新，则不再往下执行
+          if updateNow:
+            return
+
+
+     # 解析后端服务端口：配置为 -1 表示自动（使用默认端口）；端口被占用时自动切换可用端口
+     configured_port = configService.get_server_port()
+     desired_port = configService.DEFAULT_SERVER_PORT if configured_port <= 0 else configured_port
+     if is_port_available(desired_port):
+        actual_port = desired_port
+     else:
+        actual_port = find_available_port(desired_port + 1)
+        print(f"[port] 端口 {desired_port} 已被占用, 自动使用端口 {actual_port} 启动")
+     runtime_server_port = actual_port
+     # 通过环境变量把实际端口传递给 FastAPI 子进程（供后端服务读取）
+     os.environ["FAT_SERVER_PORT"] = str(actual_port)
+     os.environ["FAT_SERVER_DESIRED_PORT"] = str(desired_port)
+
+     # 解析UI服务器端口：配置为 -1 表示自动（使用默认端口）；端口被占用时自动切换可用端口
+     configured_ui_port = configService.get_ui_port()
+     desired_ui_port = configService.DEFAULT_UI_SERVER_PORT if configured_ui_port <= 0 else configured_ui_port
+     if is_port_available(desired_ui_port):
+        ui_port = desired_ui_port
+     else:
+        ui_port = find_available_port(desired_ui_port + 1)
+        print(f"[port] UI服务器端口 {desired_ui_port} 已被占用, 自动使用端口 {ui_port} 启动")
+     # 通过环境变量把实际端口传递给 FastAPI 子进程（供 portInfo 接口读取）
+     os.environ["FAT_UI_PORT"] = str(ui_port)
+     os.environ["FAT_UI_DESIRED_PORT"] = str(desired_ui_port)
+
+     # 启动fastApi服务
+     fastApiProcess = multiprocessing.Process(target=start_fast_api,args=(actual_port,),name=fast_api_process_name)
+     if not isDev:
+       fastApiProcess.daemon = True
+       # 启动更新进程
+       updateService.start()
+     fastApiProcess.start()
+     #signal.signal(signal.SIGTERM,lambda signum, frame: handleMainExit(fastApiProcess))
+     signal.signal(signal.SIGTERM,lambda signum, frame: sys.exit())
+
+     # 等待FastAPI服务器启动完成
+     # print("Waiting for FastAPI server to start...")
+     # wait_for_server(actual_port)
+
+     # 创建启动窗口 (frameless + winNative 原生边框方案, 拖拽走 WebView2 app-region)
+     winNative.prepare()
+     window = webview.create_window('FatNotes',url=uiServer, width=1220,height=806, min_size=(960,600), frameless= True, resizable=True, draggable=False,easy_drag=False, http_port=ui_port)
+     # 窗口显示后应用原生窗口样式 (任务栏最小化/Aero Snap/边框resize/拖拽移动)
+     window.events.shown += lambda: winNative.apply(window)
+
+     if isDev:
+       webview.start(reload,window, debug=True)
+     else:
+       webview.start(args=(window,), debug=False)
+
+
+def restart_application():
+    # 重启应用：终止子进程后通过 execv 替换进程映像，避免旧FastAPI进程占用端口
+    do_restart_application()
+
+# 启动应用程序
+start_application()
+
+#second_window = webview.create_window('Second window', 'https://woot.fi')

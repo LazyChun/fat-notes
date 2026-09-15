@@ -1,0 +1,323 @@
+import os
+import tempfile
+import zipfile
+from typing import Any, Dict, List, Optional
+from d_types import ExtensionInput
+from fastapi import HTTPException
+
+from d_types import Resp
+from services import configService, fileService
+
+# 获取插件安装路径
+def get_install_path(extension_type:str):
+    if extension_type == "app":
+        return configService.get_extension_apps_path()
+    elif extension_type == "skill":
+        return configService.get_extension_skills_path()
+    elif extension_type == "mcpTool":
+        return configService.get_extension_mcp_tools_path()
+    elif extension_type == "mcpServer":
+        return configService.get_extension_mcp_servers_path()
+    elif extension_type == "func":
+        return configService.get_extension_functions_path()
+    elif extension_type == "workFlow":
+        return configService.get_extension_workflows_path()
+    elif extension_type == "bespokePlugin":
+        return configService.get_extension_bespoke_plugins_path()
+    else:
+        raise ValueError(f"Unknown extension type: {extension_type}")
+
+# 安装信息路径
+def get_install_info_path(extension_type:str):
+    return os.path.normpath(os.path.join(get_install_path(extension_type), "install.json"))
+
+
+def _safe_text(v: Optional[str]) -> str:
+    return str(v or "").strip()
+
+
+def _extract_zip_to_dir(zip_path: str, target_dir: str) -> None:
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(target_dir)
+
+
+def _is_path_inside(parent_path: str, candidate_path: str) -> bool:
+    parent = os.path.abspath(parent_path)
+    candidate = os.path.abspath(candidate_path)
+    try:
+        return os.path.commonpath([parent, candidate]) == parent
+    except Exception:
+        return False
+
+
+def _read_install_info(install_info_path: str) -> List[Dict[str, Any]]:
+    try:
+        data = fileService.read_json_to_dict(install_info_path, True)
+        if isinstance(data, list):
+            return [item for item in data if isinstance(item, dict)]
+    except Exception:
+        pass
+    return []
+
+
+def _write_install_info(install_info_path: str, install_info: List[Dict[str, Any]]) -> None:
+    os.makedirs(os.path.dirname(install_info_path), exist_ok=True)
+    fileService.write_json(install_info_path, install_info)
+
+
+def _upsert_install_info(
+    install_info_path: str,
+    extension_id: str,
+    extension_type: str,
+    version_id: str,
+    version: str,
+    install_path: str,
+) -> None:
+    install_info = _read_install_info(install_info_path)
+    found = False
+    for item in install_info:
+        if item.get("extensionId") == extension_id:
+            item["extensionType"] = extension_type
+            item["versionId"] = version_id
+            item["version"] = version
+            item["installPath"] = install_path
+            item["active"] = True
+            found = True
+            break
+
+    if not found:
+        install_info.append(
+            {
+                "extensionId": extension_id,
+                "extensionType": extension_type,
+                "versionId": version_id,
+                "version": version,
+                "installPath": install_path,
+                "active": True,
+            }
+        )
+
+    _write_install_info(install_info_path, install_info)
+
+# 安装插件
+def install_extension(input: ExtensionInput.IntallExtensionInput):
+    extension_id = _safe_text(input.extensionId)
+    download_url = _safe_text(input.downloadUrl)
+    extension_type = _safe_text(input.extensionType)
+    version_id = _safe_text(input.versionId)
+    version = _safe_text(input.version)
+
+    if not extension_id:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not download_url:
+        raise HTTPException(status_code=400, detail="下载地址不能为空")
+    if not extension_type:
+        raise HTTPException(status_code=400, detail="插件类型不能为空")
+
+    try:
+        install_path = get_install_path(extension_type)
+        install_info_path = get_install_info_path(extension_type)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    target_dir = os.path.normpath(os.path.join(install_path, "remote", extension_id))
+    if not _is_path_inside(install_path, target_dir):
+        raise HTTPException(status_code=400, detail="插件安装路径非法")
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_zip_path = os.path.normpath(os.path.join(tmp_dir, f"{extension_id}.zip"))
+        download_result = fileService.download_open_file(download_url, tmp_zip_path)
+        if not download_result or not os.path.exists(tmp_zip_path):
+            raise HTTPException(status_code=500, detail="插件下载失败")
+
+        if os.path.exists(target_dir):
+            fileService.remove(target_dir, True)
+        os.makedirs(target_dir, exist_ok=True)
+        _extract_zip_to_dir(tmp_zip_path, target_dir)
+
+    try:
+        _upsert_install_info(
+            install_info_path=install_info_path,
+            extension_id=extension_id,
+            extension_type=extension_type,
+            version_id=version_id,
+            version=version,
+            install_path=target_dir,
+        )
+    except Exception:
+        raise HTTPException(status_code=500, detail="插件安装成功，但保存安装信息失败")
+
+    return Resp.ok(
+        {
+            "success": True,
+            "extensionId": extension_id,
+            "extensionType": extension_type,
+            "versionId": version_id,
+            "version": version,
+            "installPath": target_dir,
+        }
+    )
+
+# 卸载插件
+def uninstall_extension(input: ExtensionInput.UninstallExtensionInput):
+    extension_id = _safe_text(input.extensionId)
+    extension_type = _safe_text(input.extensionType)
+
+    if not extension_id:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+    if not extension_type:
+        raise HTTPException(status_code=400, detail="插件类型不能为空")
+
+    try:
+        install_path = get_install_path(extension_type)
+        install_info_path = get_install_info_path(extension_type)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    install_info = _read_install_info(install_info_path)
+    remained_install_info: List[Dict[str, Any]] = []
+    removed_items: List[Dict[str, Any]] = []
+    for item in install_info:
+        if item.get("extensionId") == extension_id:
+            removed_items.append(item)
+            continue
+        remained_install_info.append(item)
+
+    candidate_remove_paths: List[str] = []
+    for item in removed_items:
+        item_install_path = _safe_text(str(item.get("installPath") or ""))
+        if item_install_path:
+            candidate_remove_paths.append(os.path.normpath(item_install_path))
+
+    default_install_path = os.path.normpath(os.path.join(install_path, "remote", extension_id))
+    candidate_remove_paths.append(default_install_path)
+
+    removed_paths: List[str] = []
+    for remove_path in candidate_remove_paths:
+        if not _is_path_inside(install_path, remove_path):
+            continue
+        if os.path.exists(remove_path):
+            fileService.remove(remove_path, True)
+            removed_paths.append(remove_path)
+
+    if removed_items:
+        _write_install_info(install_info_path, remained_install_info)
+
+    if not removed_items and not removed_paths:
+        raise HTTPException(status_code=404, detail="插件不存在或未安装")
+
+    return Resp.ok(
+        {
+            "success": True,
+            "extensionId": extension_id,
+            "extensionType": extension_type,
+            "removedInstallInfo": len(removed_items) > 0,
+            "removedPaths": removed_paths,
+        }
+    )
+
+# 获取插件安装信息
+def get_install_info(input: ExtensionInput.GetInstallExtensionInfoInput):
+    extension_type = _safe_text(input.extensionType)
+    extension_types = [
+        _safe_text(item)
+        for item in (input.extensionTypes or [])
+        if _safe_text(item)
+    ]
+    extension_id = _safe_text(input.extensionId)
+
+    # 兼容旧参数 extensionType，支持新参数 extensionTypes 批量查询
+    if extension_type and extension_type not in extension_types:
+        extension_types.append(extension_type)
+    if not extension_types:
+        raise HTTPException(status_code=400, detail="插件类型不能为空")
+
+    seen = set()
+    normalized_extension_types: List[str] = []
+    for item in extension_types:
+        if item in seen:
+            continue
+        seen.add(item)
+        normalized_extension_types.append(item)
+
+    install_info_by_type: Dict[str, List[Dict[str, Any]]] = {}
+    for item_type in normalized_extension_types:
+        try:
+            install_info_path = get_install_info_path(item_type)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+        install_info = _read_install_info(install_info_path)
+        if extension_id:
+            install_info = [
+                item
+                for item in install_info
+                if _safe_text(str(item.get("extensionId") or "")) == extension_id
+            ]
+        install_info_by_type[item_type] = install_info
+
+    return Resp.ok(
+        {
+            "success": True,
+            "extensionTypes": normalized_extension_types,
+            "extensionId": extension_id or None,
+            "installInfoByType": install_info_by_type,
+        }
+    )
+
+
+def toggle_extension_active(input: ExtensionInput.ToggleExtensionActiveInput):
+    extension_type = _safe_text(input.extensionType)
+    extension_id = _safe_text(input.extensionId)
+    active = bool(input.active)
+
+    if not extension_type:
+        raise HTTPException(status_code=400, detail="插件类型不能为空")
+    if not extension_id:
+        raise HTTPException(status_code=400, detail="插件ID不能为空")
+
+    try:
+        install_info_path = get_install_info_path(extension_type)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    install_info = _read_install_info(install_info_path)
+    target_item: Optional[Dict[str, Any]] = None
+    for item in install_info:
+        item_extension_id = _safe_text(str(item.get("extensionId") or ""))
+        if item_extension_id != extension_id:
+            continue
+        item["active"] = active
+        target_item = item
+        break
+
+    if target_item is None:
+        raise HTTPException(status_code=404, detail="插件不存在或未安装")
+
+    _write_install_info(install_info_path, install_info)
+    return Resp.ok(
+        {
+            "success": True,
+            "extensionId": extension_id,
+            "extensionType": extension_type,
+            "active": active,
+        }
+    )
+
+
+# 更新插件
+def update_extension(input: ExtensionInput.UpdateExtensionInput):
+    # 复用安装流程：同 extensionId/type 会先删除旧目录再解压新版本并更新 install.json
+    install_result = install_extension(input)
+    data = install_result.get("data", {}) if isinstance(install_result, dict) else {}
+    return Resp.ok(
+        {
+            "success": True,
+            "updated": True,
+            "extensionId": data.get("extensionId"),
+            "extensionType": data.get("extensionType"),
+            "versionId": data.get("versionId"),
+            "version": data.get("version"),
+            "installPath": data.get("installPath"),
+        }
+    )

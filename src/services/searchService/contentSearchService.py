@@ -1,0 +1,198 @@
+# 内容搜索服务
+import os
+import re
+import json
+import fnmatch
+from typing import List, Dict, Any
+from fastapi import APIRouter
+from pydantic import BaseModel
+from d_types import Resp
+from services import configService, fileService
+from services.blocksboardService.blocksboardService import get_book_path
+from utils import block as blockUtils
+
+contentSearchApp = APIRouter()
+
+class ContentSearchInput(BaseModel):
+    keyword: str
+    filesInclude: str = ""
+    filesExclude: str = ""
+    matchCase: bool = False
+    useRegex: bool = False
+    matchWholeWord: bool = False
+
+def compile_file_filter(pattern_text: str, label: str):
+    """
+    文件过滤规则支持三种写法：
+    1. 正则显式模式：re:xxx 或 /xxx/
+    2. 通配符模式：包含 * 或 ?，如 *.json、note-??.json
+    3. 兼容旧行为：其他情况按正则处理
+    """
+    pattern_text = (pattern_text or "").strip()
+    if not pattern_text:
+        return None
+
+    # 显式正则：re:...
+    if pattern_text.startswith("re:"):
+        regex_text = pattern_text[3:]
+        try:
+            return re.compile(regex_text)
+        except Exception:
+            raise ValueError(f"{label}正则表达式错误")
+
+    # 显式正则：/.../
+    if len(pattern_text) >= 2 and pattern_text.startswith("/") and pattern_text.endswith("/"):
+        regex_text = pattern_text[1:-1]
+        try:
+            return re.compile(regex_text)
+        except Exception:
+            raise ValueError(f"{label}正则表达式错误")
+
+    # 通配符：* 和 ?
+    if "*" in pattern_text or "?" in pattern_text:
+        wildcard_regex = fnmatch.translate(pattern_text)
+        return re.compile(wildcard_regex)
+
+    # 兼容旧行为：默认按正则处理
+    try:
+        return re.compile(pattern_text)
+    except Exception:
+        raise ValueError(
+            f"{label}格式错误，可使用通配符(*, ?)或正则(re:xxx 或 /xxx/)"
+        )
+
+def extract_rich_text_content(nodes) -> str:
+    """提取富文本节点中的纯文本"""
+    if not isinstance(nodes, list):
+        return ""
+    text_parts = []
+    for node in nodes:
+        if isinstance(node, dict):
+            if "text" in node:
+                text_parts.append(str(node["text"]))
+            if "children" in node:
+                text_parts.append(extract_rich_text_content(node["children"]))
+    return "".join(text_parts)
+
+@contentSearchApp.post("/content", response_model=Resp)
+async def search_content(input: ContentSearchInput):
+    keyword = input.keyword
+    if not keyword:
+        return Resp.ok([])
+
+    if input.matchWholeWord and not input.useRegex:
+        # Use regex to match whole words
+        keyword = r'\b' + re.escape(keyword) + r'\b'
+    elif not input.useRegex:
+        # Escape string if not regex
+        keyword = re.escape(keyword)
+
+    flags = 0
+    if not input.matchCase:
+        flags = re.IGNORECASE
+
+    try:
+        pattern = re.compile(keyword, flags)
+    except Exception:
+        return Resp.fail("正则表达式错误")
+
+    try:
+        include_pattern = compile_file_filter(input.filesInclude, "包含文件")
+        exclude_pattern = compile_file_filter(input.filesExclude, "排除文件")
+    except ValueError as e:
+        return Resp.fail(str(e))
+
+    book_path = get_book_path()
+    fat_files_path = os.path.join(book_path, "fatFiles")
+    
+    if not os.path.exists(fat_files_path):
+        return Resp.ok([])
+
+    results = []
+
+    # 遍历所有板文件
+    for filename in os.listdir(fat_files_path):
+        if not filename.endswith(".json"):
+            continue
+            
+        board_id = filename[:-5]
+        file_path = os.path.join(fat_files_path, filename)
+        
+        try:
+            board_data = fileService.read_json_to_dict(file_path)
+            if not isinstance(board_data, dict):
+                continue
+                
+            board_name = str(board_data.get("name", "") or "")
+            # 文件过滤仅匹配“文件名维度”，不匹配任何内容字段
+            file_name_candidates = [
+                board_name,   # 用户可见文件名
+                board_id,     # 文件 id（不含后缀）
+                filename,     # 真实文件名（含 .json）
+            ]
+            if include_pattern and not any(include_pattern.search(name) for name in file_name_candidates):
+                continue
+            if exclude_pattern and any(exclude_pattern.search(name) for name in file_name_candidates):
+                continue
+            widgets = blockUtils.get_blocks(blockUtils.normalize_board(board_data) or board_data)
+            
+            for w in widgets:
+                if not isinstance(w, dict):
+                    continue
+                    
+                w_id = w.get("id")
+                w_type = w.get("type", "")
+                name = blockUtils.get_title(w)
+                defaultTitle = str(w.get("defaultTitle") or "")
+                
+                # 提取不同类型的文本内容
+                options = blockUtils.get_options(w)
+                markdown_content = str(options.get("markdown", {}).get("content", ""))
+                text_content = str(options.get("text", {}).get("content", ""))
+                
+                rich_text_nodes = options.get("richText", {}).get("content", [])
+                rich_text_content = extract_rich_text_content(rich_text_nodes)
+                
+                ai_marks_desc = str(w.get("aiMarks", {}).get("description", ""))
+                
+                matched_fields = []
+                
+                def check_and_add(text: str, field_name: str):
+                    if not text:
+                        return
+                    matches = list(pattern.finditer(text))
+                    if matches:
+                        # 提取匹配行的上下文，仿照vscode
+                        lines = text.split('\n')
+                        for i, line in enumerate(lines):
+                            line_matches = list(pattern.finditer(line))
+                            if line_matches:
+                                matched_fields.append({
+                                    "field": field_name,
+                                    "line": i + 1,
+                                    "text": line,
+                                    "matches": [{"start": m.start(), "end": m.end()} for m in line_matches]
+                                })
+                
+                check_and_add(name, "title")
+                check_and_add(defaultTitle, "defaultTitle")
+                check_and_add(markdown_content, "markdown.content")
+                check_and_add(text_content, "text.content")
+                check_and_add(rich_text_content, "richText.content")
+                check_and_add(ai_marks_desc, "aiMarks.description")
+                
+                if matched_fields:
+                    results.append({
+                        "boardId": board_id,
+                        "boardName": board_name,
+                        "widgetId": w_id,
+                        "widgetType": w_type,
+                        "widgetName": name or defaultTitle or w_type,
+                        "matchedFields": matched_fields
+                    })
+                    
+        except Exception as e:
+            print(f"搜索文件出错: {file_path}, 错误: {e}")
+            continue
+
+    return Resp.ok(results)

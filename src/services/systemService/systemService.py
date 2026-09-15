@@ -1,0 +1,446 @@
+import sys
+import time
+import ctypes
+import subprocess
+import json
+import os
+import threading
+import queue
+from ctypes import wintypes
+from typing import Optional, Dict, Any, Callable
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from d_types import Resp
+from services import configService
+
+# 系统级 API
+systemApp = APIRouter()
+
+
+class SetServerPortReq(BaseModel):
+    port: int
+
+
+class SwitchWorkspaceReq(BaseModel):
+    path: str
+
+
+class RemoveRecentWorkspaceReq(BaseModel):
+    path: str
+
+
+def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
+    """构造单个端口的信息段。
+
+    configured: 用户配置值（-1 表示自动）
+    defaultPort: 默认端口
+    desired: 本次启动解析后的期望端口
+    actual: 本次启动实际使用的端口
+    portSwitched: 期望端口被占用，启动时自动切换了端口
+    pendingRestart: 配置在启动后被修改过，重启应用后生效
+    """
+    try:
+        desired = int(os.environ.get(desired_env) or runtime_port)
+    except (TypeError, ValueError):
+        desired = runtime_port
+    resolved = default_port if configured <= 0 else configured
+    return {
+        "configured": configured,
+        "defaultPort": default_port,
+        "desired": desired,
+        "actual": runtime_port,
+        "portSwitched": runtime_port != desired,
+        "pendingRestart": resolved != desired,
+    }
+
+
+@systemApp.get("/portInfo")
+def get_port_info():
+    """启动端口信息（server: 后端服务端口, ui: UI服务器端口）"""
+    return Resp.ok({
+        "server": _port_section(
+            configService.get_server_port(),
+            configService.DEFAULT_SERVER_PORT,
+            "FAT_SERVER_DESIRED_PORT",
+            configService.get_runtime_server_port(),
+        ),
+        "ui": _port_section(
+            configService.get_ui_port(),
+            configService.DEFAULT_UI_SERVER_PORT,
+            "FAT_UI_DESIRED_PORT",
+            configService.get_runtime_ui_port(),
+        ),
+    })
+
+
+@systemApp.post("/setServerPort")
+def set_server_port(req: SetServerPortReq):
+    """设置后端服务启动端口（-1 表示自动），重启应用后生效"""
+    if req.port != -1 and not (1 <= req.port <= 65535):
+        return Resp.fail("端口无效，需为 1-65535 或 -1（自动）")
+    configService.set_server_port(req.port)
+    return Resp.ok({"port": req.port})
+
+
+@systemApp.post("/setUiPort")
+def set_ui_port(req: SetServerPortReq):
+    """设置UI服务器启动端口（-1 表示自动），重启应用后生效"""
+    if req.port != -1 and not (1 <= req.port <= 65535):
+        return Resp.fail("端口无效，需为 1-65535 或 -1（自动）")
+    configService.set_ui_port(req.port)
+    return Resp.ok({"port": req.port})
+
+
+@systemApp.get("/workspace")
+def get_workspace_info():
+    """获取当前工作区与最近打开的工作区列表"""
+    return Resp.ok({
+        "folder": configService.get_last_closed_folder(),
+        "recents": configService.get_recent_opened_folders(),
+    })
+
+
+@systemApp.post("/switchWorkspace")
+def switch_workspace(req: SwitchWorkspaceReq):
+    """切换工作区（重启应用后生效），并维护最近打开列表"""
+    path = os.path.normpath(req.path or "")
+    if not path or not os.path.isdir(path):
+        return Resp.fail("目录不存在: " + (req.path or ""))
+    current = configService.get_last_closed_folder()
+    if os.path.normcase(path) == os.path.normcase(current):
+        return Resp.ok({"folder": path, "switched": False})
+    configService.set_last_closed_folder(path)
+    return Resp.ok({"folder": path, "switched": True})
+
+
+@systemApp.post("/removeRecentWorkspace")
+def remove_recent_workspace(req: RemoveRecentWorkspaceReq):
+    """从最近打开列表中移除指定工作区"""
+    configService.remove_recent_opened_folder(req.path or "")
+    return Resp.ok(True)
+
+def _get_cursor_pos_win() -> tuple[int, int]:
+    pt = wintypes.POINT()
+    ctypes.windll.user32.GetCursorPos(ctypes.byref(pt))
+    return int(pt.x), int(pt.y)
+
+_picker_process: Optional[subprocess.Popen] = None
+_picker_stdout_queue: Optional[queue.Queue] = None
+_picker_stdout_thread: Optional[threading.Thread] = None
+_picker_lock = threading.Lock()
+
+def _restore_window_focus(win: Any, hidden: bool) -> None:
+    try:
+        if hidden and hasattr(win, "show"):
+            win.show()
+    except Exception:
+        pass
+    try:
+        win.restore()
+    except Exception:
+        pass
+    for method_name in ("bring_to_front", "focus", "activate"):
+        try:
+            m = getattr(win, method_name, None)
+            if callable(m):
+                m()
+        except Exception:
+            pass
+
+def _reset_picker_locked():
+    global _picker_process, _picker_stdout_queue, _picker_stdout_thread
+    if _picker_process is not None:
+        try:
+            _picker_process.kill()
+        except Exception:
+            pass
+    _picker_process = None
+    _picker_stdout_queue = None
+    _picker_stdout_thread = None
+
+def _ensure_picker_locked() -> Optional[subprocess.Popen]:
+    global _picker_process, _picker_stdout_queue, _picker_stdout_thread
+
+    if _picker_process is not None and _picker_process.poll() is not None:
+        _reset_picker_locked()
+
+    if _picker_process is None:
+        try:
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            script_path = os.path.join(current_dir, "picker_gui.py")
+            _picker_process = subprocess.Popen(
+                [sys.executable, script_path],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                bufsize=1,
+                creationflags=0x08000000,
+            )
+            _picker_stdout_queue = queue.Queue()
+
+            def stdout_reader(proc: subprocess.Popen, q: queue.Queue):
+                try:
+                    if proc.stdout is None:
+                        return
+                    while True:
+                        line = proc.stdout.readline()
+                        if line == "":
+                            return
+                        q.put(line)
+                except Exception:
+                    return
+
+            _picker_stdout_thread = threading.Thread(
+                target=stdout_reader,
+                args=(_picker_process, _picker_stdout_queue),
+                daemon=True,
+            )
+            _picker_stdout_thread.start()
+        except Exception as e:
+            print(f"Failed to start picker process: {e}")
+            _reset_picker_locked()
+            return None
+
+    return _picker_process
+
+def _drain_queue(q: queue.Queue):
+    while True:
+        try:
+            q.get_nowait()
+        except Exception:
+            return
+
+def pick_screen_pos(win: Any, timeout_s: float = 60.0) -> Optional[Dict[str, int]]:
+    if not win:
+        return None
+    try:
+        timeout_s = float(timeout_s)
+    except Exception:
+        timeout_s = 60.0
+    if timeout_s <= 0:
+        timeout_s = 60.0
+
+    if sys.platform != "win32":
+        return None
+
+    try:
+        hidden = False
+        try:
+            if hasattr(win, "hide"):
+                win.hide()
+                hidden = True
+            else:
+                win.minimize()
+        except Exception:
+            try:
+                win.minimize()
+            except Exception:
+                pass
+        time.sleep(0.2)
+
+        with _picker_lock:
+            proc = _ensure_picker_locked()
+            q = _picker_stdout_queue
+            if proc is None or q is None or proc.stdin is None:
+                _reset_picker_locked()
+                return None
+            _drain_queue(q)
+            try:
+                proc.stdin.write("PICK\n")
+                proc.stdin.flush()
+            except Exception:
+                _reset_picker_locked()
+                return None
+
+        try:
+            line = q.get(timeout=timeout_s)
+        except Exception:
+            with _picker_lock:
+                _reset_picker_locked()
+            return None
+
+        if not line or not line.strip():
+            return None
+
+        try:
+            res = json.loads(line.strip())
+            # Check for error from picker
+            if isinstance(res, dict) and "error" in res:
+                print(f"Picker reported error: {res['error']}")
+                return None
+            return res
+        except json.JSONDecodeError:
+            return None
+            
+    finally:
+        _restore_window_focus(win, bool(locals().get("hidden")))
+
+def pick_screen_region(win: Any, timeout_s: float = 60.0) -> Optional[Dict[str, int]]:
+    if not win:
+        return None
+    try:
+        timeout_s = float(timeout_s)
+    except Exception:
+        timeout_s = 60.0
+    if timeout_s <= 0:
+        timeout_s = 60.0
+
+    if sys.platform != "win32":
+        return None
+
+    try:
+        hidden = False
+        try:
+            if hasattr(win, "hide"):
+                win.hide()
+                hidden = True
+            else:
+                win.minimize()
+        except Exception:
+            try:
+                win.minimize()
+            except Exception:
+                pass
+        time.sleep(0.2)
+
+        with _picker_lock:
+            proc = _ensure_picker_locked()
+            q = _picker_stdout_queue
+            if proc is None or q is None or proc.stdin is None:
+                _reset_picker_locked()
+                return None
+            _drain_queue(q)
+            try:
+                proc.stdin.write("REGION\n")
+                proc.stdin.flush()
+            except Exception:
+                _reset_picker_locked()
+                return None
+
+        try:
+            line = q.get(timeout=timeout_s)
+        except Exception:
+            with _picker_lock:
+                _reset_picker_locked()
+            return None
+
+        if not line or not line.strip():
+            return None
+
+        try:
+            res = json.loads(line.strip())
+            if isinstance(res, dict) and "error" in res:
+                print(f"Picker reported error: {res['error']}")
+                return None
+            return res
+        except json.JSONDecodeError:
+            return None
+    finally:
+        _restore_window_focus(win, bool(locals().get("hidden")))
+
+def pick_screen_color(win: Any, timeout_s: float = 60.0) -> Optional[Dict[str, str]]:
+    if not win:
+        return None
+    try:
+        timeout_s = float(timeout_s)
+    except Exception:
+        timeout_s = 60.0
+    if timeout_s <= 0:
+        timeout_s = 60.0
+
+    if sys.platform != "win32":
+        return None
+
+    try:
+        hidden = False
+        try:
+            if hasattr(win, "hide"):
+                win.hide()
+                hidden = True
+            else:
+                win.minimize()
+        except Exception:
+            try:
+                win.minimize()
+            except Exception:
+                pass
+        time.sleep(0.2)
+
+        with _picker_lock:
+            proc = _ensure_picker_locked()
+            q = _picker_stdout_queue
+            if proc is None or q is None or proc.stdin is None:
+                _reset_picker_locked()
+                return None
+            _drain_queue(q)
+            try:
+                proc.stdin.write("COLOR\n")
+                proc.stdin.flush()
+            except Exception:
+                _reset_picker_locked()
+                return None
+
+        try:
+            line = q.get(timeout=timeout_s)
+        except Exception:
+            with _picker_lock:
+                _reset_picker_locked()
+            return None
+
+        if not line or not line.strip():
+            return None
+
+        try:
+            res = json.loads(line.strip())
+            if isinstance(res, dict) and "error" in res:
+                print(f"Picker reported error: {res['error']}")
+                return None
+            if isinstance(res, dict) and res.get("color"):
+                return {"color": str(res["color"])}
+            return None
+        except json.JSONDecodeError:
+            return None
+    finally:
+        _restore_window_focus(win, bool(locals().get("hidden")))
+
+def register_ui_routes(
+    ui_server: Any,
+    find_window: Callable[[str], Any],
+    resp: Any,
+    bottle_request: Any,
+) -> None:
+    @ui_server.route("/pickScreenPos/<windowUid>")
+    def pickScreenPos(windowUid: str):
+        win = find_window(windowUid)
+        if win is None:
+            return resp.fail("window not found")
+        timeout_raw = bottle_request.query.get("timeout") or "60"
+        pos = pick_screen_pos(win, timeout_raw)
+        if not pos:
+            return resp.fail("cancel")
+        return resp.ok(pos)
+
+    @ui_server.route("/pickScreenRegion/<windowUid>")
+    def pickScreenRegion(windowUid: str):
+        win = find_window(windowUid)
+        if win is None:
+            return resp.fail("window not found")
+        timeout_raw = bottle_request.query.get("timeout") or "60"
+        region = pick_screen_region(win, timeout_raw)
+        if not region:
+            return resp.fail("cancel")
+        return resp.ok(region)
+
+    @ui_server.route("/pickScreenColor/<windowUid>")
+    def pickScreenColor(windowUid: str):
+        win = find_window(windowUid)
+        if win is None:
+            return resp.fail("window not found")
+        timeout_raw = bottle_request.query.get("timeout") or "60"
+        picked = pick_screen_color(win, timeout_raw)
+        if not picked:
+            return resp.fail("cancel")
+        return resp.ok(picked)
