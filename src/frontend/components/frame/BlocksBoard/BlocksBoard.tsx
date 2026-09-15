@@ -1,0 +1,763 @@
+import React, { useEffect, useMemo, useRef, useCallback } from "react";
+import AutoSizer from "react-virtualized-auto-sizer";
+import { GridStack, GridStackNode } from "gridstack";
+import "gridstack/dist/gridstack.min.css";
+import styles from "./BlocksBoard.less";
+import { useAppSelector, useAppDispatch } from "reducers/store";
+import {
+  onNewBlock,
+  onQuickAddDroppedBlock,
+  onShowAdd,
+} from "reducers/block/blockEditSlice";
+import { onOpenQuickInput } from "reducers/block/quickInputSlice";
+import {
+  onUpdateBlocks,
+  onEditBoard,
+  onHoverBlock,
+  onCancelHover,
+  onSaveBoard,
+} from "reducers/board/boardSlice";
+import { clearRouteParams } from "reducers/router/routerSlice";
+import { useBoardDetail } from "hooks";
+import { board as boardUtils, block } from "utils";
+import classNames from "classnames";
+import { Block as FBlock } from "components";
+import { flatMap, isEqual, last } from "lodash";
+import { LinklinesMask, BlockRightMenu, QuickInput } from "./components";
+import { useEventListener } from "ahooks";
+import { BlockType } from "enums";
+
+// 栅格布局等分
+const COLS_SPLIT = 24;
+
+// 仪表Margin
+const LAYOUT_MARGIN: [number, number] = [2, 2];
+
+// 仪表行高
+const ROW_HEIGHT = 8;
+
+interface BlocksBoardProps {
+  panel: WorkFrameState.SplitPanel;
+}
+
+interface _BlocksBoardProps extends BlocksBoardProps {
+  panelHeight: number;
+}
+
+// 组件面板
+const _BlocksBoard = (props: _BlocksBoardProps) => {
+  const { panel, panelHeight } = props;
+  const boardId = useMemo(() => {
+    const activeTab = panel?.tabs?.find(
+      (item) => item.id === panel?.activeTabId,
+    );
+    return activeTab?.boardId;
+  }, [$.toKey(panel)]);
+
+  const { board } = useBoardDetail({ boardId: boardId });
+  const boards = useAppSelector((state) => state.board.boards);
+  const draggingBlockId = useAppSelector((state) => {
+    let draggingId = state.board.draggingBlockId || "";
+    if (draggingId.startsWith(boardId)) {
+      return last(draggingId.split("_")) || "";
+    }
+    return draggingId;
+  }, isEqual);
+  const blocks = board?.blocks || [];
+  const dispatch = useAppDispatch();
+
+  const gridRef = useRef<GridStack | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
+  const boardsRef = useRef(boards);
+  boardsRef.current = boards;
+  // 标记：位置变更来自 GridStack 拖拽/缩放，不需要反向同步
+  const skipPositionSync = useRef(false);
+  // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）
+  const gridRemovedIdsRef = useRef<Set<string>>(new Set());
+  const draggingOutIdRef = useRef<string | null>(null);
+  const prevBoardBlocksRef = useRef<Block.Item[]>([]);
+
+  // 所有可显示在board上的卡片
+  const boardBlocks = useMemo(() => {
+    return block.filterBoardBlocks(blocks);
+  }, [$.toKey(blocks)]);
+
+  // 保存仪表
+  const handleSaveBoard = () => {
+    dispatch(onSaveBoard({ id: boardId }));
+  };
+
+  // 所有的连接线
+  const allLinklines = useMemo(() => {
+    return flatMap(blocks.map((w) => w.linkLines)).filter((item) => item);
+  }, [blocks.map((w) => w.linkLines)]);
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapWidth = wrapRef?.current?.clientWidth || 0;
+  const wrapId = useMemo(() => {
+    return panel.id + "_" + board?.id + "Wrap";
+  }, [panel?.id, board?.id]);
+
+  // 初始化 GridStack
+  useEffect(() => {
+    if (!containerRef.current || gridRef.current) return;
+
+    const grid = GridStack.init(
+      {
+        column: COLS_SPLIT,
+        cellHeight: ROW_HEIGHT,
+        margin: LAYOUT_MARGIN[0],
+        float: false,
+        handle: ".draggableField",
+        acceptWidgets: () => true,
+        animate: false,
+        staticGrid: false,
+        alwaysShowResizeHandle: true,
+        minRow: Math.ceil(panelHeight / ROW_HEIGHT) - 1,
+        sizeToContent: false,
+        subGridDynamic: false,
+      },
+      containerRef.current,
+    );
+
+    gridRef.current = grid;
+
+    const container = containerRef.current;
+    const origRemoveChild = container.removeChild.bind(container);
+    container.removeChild = function (child: Node): Node {
+      if (!container.contains(child)) {
+        return child;
+      }
+      return origRemoveChild(child);
+    } as typeof container.removeChild;
+
+    const origInsertBefore = container.insertBefore.bind(container);
+    container.insertBefore = function (
+      newChild: Node,
+      refChild: Node | null,
+    ): Node {
+      if (refChild && !container.contains(refChild)) {
+        return origInsertBefore(newChild, null);
+      }
+      return origInsertBefore(newChild, refChild);
+    } as typeof container.insertBefore;
+
+    // 拖拽/缩放结束时同步到 Redux & 清理 hover 状态
+    const syncToRedux = () => {
+      draggingOutIdRef.current = null;
+      const nodes = grid.save(false) as GridStackNode[];
+      skipPositionSync.current = true;
+      const currentBlocks = blocksRef.current;
+      let newBlocks = currentBlocks.map((item) => {
+        const node = nodes.find((n) => n.id === item.id);
+        if (node) {
+          const nextH = block.isGroupBlock(item)
+            ? (node.h ??
+              item?.layout?.h ??
+              boardUtils.getBlockMinH(BlockType.group))
+            : (node.h ?? item?.layout?.h ?? 1);
+          const nextGroupH =
+            block.isGroupBlock(item) && item.options?.group?.expand
+              ? block.saveGroupExpandedHeight(
+                  nextH,
+                  item.options?.group?.expandedH,
+                )
+              : undefined;
+          return {
+            ...item,
+            layout: {
+              x: node.x ?? item?.layout?.x ?? 0,
+              y: node.y ?? item?.layout?.y ?? 0,
+              w: block.isGroupBlock(item)
+                ? boardUtils.getBlockW(BlockType.group)
+                : (node.w ?? item?.layout?.w ?? 1),
+              h: nextH,
+            },
+            ...(nextGroupH !== undefined
+              ? {
+                  options: {
+                    ...item.options,
+                    group: {
+                      ...item.options?.group,
+                      expandedH: nextGroupH,
+                    },
+                  },
+                }
+              : {}),
+          };
+        }
+        return item;
+      });
+
+      const getBoardLevelIds = (items: Block.Item[]) =>
+        new Set(block.filterBoardBlocks(items).map((w) => w.id));
+      let boardLevelIds = getBoardLevelIds(newBlocks);
+      nodes.forEach((node) => {
+        const nodeId = node.id;
+        if (!nodeId || boardLevelIds.has(nodeId)) {
+          return;
+        }
+        newBlocks = block.transferBox(newBlocks, nodeId, (prevWBox) => ({
+          ...prevWBox,
+          blocks: prevWBox.blocks.filter((w) => w.id !== nodeId),
+        }));
+        boardLevelIds = getBoardLevelIds(newBlocks);
+        newBlocks = newBlocks.map((item) =>
+          item.id === nodeId
+            ? {
+                ...item,
+                layout: {
+                  x: node.x ?? item?.layout?.x ?? 0,
+                  y: node.y ?? item?.layout?.y ?? 0,
+                  w: node.w ?? item?.layout?.w ?? 1,
+                  h: node.h ?? item?.layout?.h ?? 1,
+                },
+              }
+            : item,
+        );
+      });
+
+      if ($.toKey(newBlocks) !== $.toKey(currentBlocks)) {
+        dispatch(onUpdateBlocks(newBlocks));
+      }
+      dispatch(onCancelHover({}));
+      // 下一帧重置标志，允许外部位置变更同步
+      requestAnimationFrame(() => {
+        skipPositionSync.current = false;
+      });
+    };
+
+    grid.on("dragstop", syncToRedux);
+    grid.on("resizestop", syncToRedux);
+
+    // 拖拽开始
+    grid.on("dragstart", (_event: Event, el: HTMLElement) => {
+      const node = (el as any).gridstackNode as GridStackNode | undefined;
+      const w = blocksRef.current.find((item) => item.id === node?.id);
+      draggingOutIdRef.current = node?.id || null;
+      dispatch(onHoverBlock(w));
+    });
+
+    // 从侧边栏拖入
+    grid.on(
+      "dropped",
+      async (
+        _event: Event,
+        _prevNode: GridStackNode,
+        newNode: GridStackNode,
+      ) => {
+        if (!boardId) return;
+
+        // 从gridstackNode的自定义属性读取组件信息
+        let blockType = (newNode as any).blockType;
+        const blockSubType = (newNode as any).blockSubType;
+        const blockName = (newNode as any).blockName;
+        const sourceType = (newNode as any).sourceType;
+        const sourceBoardId = (newNode as any).sourceBoardId;
+
+        const currentBlocks = blocksRef.current;
+        const existingBlock = currentBlocks.find((w) => w.id === newNode?.id);
+        blockType = blockType || existingBlock?.type;
+
+        if (!blockType) return;
+
+        // 在移除插入元素前，先采集画布上所有节点位置（含被挤动的同级卡片）- AgentCode
+        const droppedNodes = existingBlock
+          ? (grid.save(false) as GridStackNode[])
+          : [];
+
+        // 从嵌套栅格（如分组内容区）拖入时，避免 removeWidget 触发的 removed 误删组件
+        if (existingBlock?.id) {
+          gridRemovedIdsRef.current.add(existingBlock.id);
+        }
+        const insertedEl = (newNode as any).el;
+        if (insertedEl) {
+          grid.removeWidget(insertedEl, true, false);
+        }
+
+        dispatch(onShowAdd(false));
+
+        if (existingBlock) {
+          const updatedBlocks = block.transferBox(
+            currentBlocks,
+            existingBlock.id,
+            (prevWBox) => ({
+              ...prevWBox,
+              blocks: prevWBox.blocks.filter((w) => w.id !== existingBlock.id),
+            }),
+          );
+          const finalBlocks = updatedBlocks.map((item) => {
+            const node = droppedNodes.find((n) => n.id === item.id);
+            if (!node) {
+              return item;
+            }
+            const isGroup = block.isGroupBlock(item);
+            return {
+              ...item,
+              layout: {
+                x: isGroup ? 0 : (node.x ?? item?.layout?.x ?? 0),
+                y: node.y ?? item?.layout?.y ?? 0,
+                w: isGroup
+                  ? boardUtils.getBlockW(BlockType.group)
+                  : (node.w ?? item?.layout?.w ?? 1),
+                h: node.h ?? item?.layout?.h ?? 1,
+              },
+            };
+          });
+          dispatch(onUpdateBlocks(finalBlocks));
+          dispatch(onCancelHover({}));
+          return;
+        }
+
+        // 从文件拖入
+        if (sourceType === "file" && sourceBoardId) {
+          const sourceBoard =
+            boardsRef.current.find((item) => item.id === sourceBoardId) ||
+            (
+              await $.post<Blocksboard.Details>("app/board/fetchBoard", {
+                id: sourceBoardId,
+              })
+            ).data;
+          const sourceBlocks = sourceBoard?.blocks || [];
+          if (!sourceBlocks.length) {
+            dispatch(onCancelHover({}));
+            return;
+          }
+          const sourceBoardBlocks = block.filterBoardBlocks(sourceBlocks);
+          const cloned = block.cloneBlocksForImport(sourceBlocks, boardId);
+          const rootIds = new Set(cloned.rootBlockIds);
+          const xList = sourceBoardBlocks.map((item) => item?.layout?.x || 0);
+          const yList = sourceBoardBlocks.map((item) => item?.layout?.y || 0);
+          const minX = Math.min(...xList);
+          const minY = Math.min(...yList);
+          const droppedBlocks = cloned.blocks.map((item) => {
+            if (!rootIds.has(item.id)) {
+              return item;
+            }
+            return {
+              ...item,
+              layout: {
+                ...item.layout,
+                x: (item?.layout?.x || 0) - minX + (newNode.x || 0),
+                y: (item?.layout?.y || 0) - minY + (newNode.y || 0),
+              },
+            };
+          });
+          dispatch(onUpdateBlocks(currentBlocks.concat(droppedBlocks)));
+          dispatch(onCancelHover({}));
+          return;
+        }
+
+        if (blockType === BlockType.functionRender) {
+          dispatch(
+            onQuickAddDroppedBlock({
+              layout: {
+                i: newNode.id || "new",
+                x: newNode.x || 0,
+                y: newNode.y || 0,
+                w: newNode.w || 1,
+                h: newNode.h || 1,
+              },
+              type: blockType,
+              boardId,
+              subType: blockSubType,
+              name: blockName,
+            }),
+          );
+        } else {
+          dispatch(
+            onNewBlock({
+              layout: {
+                i: newNode.id || "new",
+                x: newNode.x || 0,
+                y: newNode.y || 0,
+                w: newNode.w || 1,
+                h: newNode.h || 1,
+              },
+              type: blockType,
+              boardId: boardId,
+              subType: blockSubType,
+              name: blockName,
+            }),
+          );
+        }
+        dispatch(onCancelHover({}));
+      },
+    );
+
+    grid.on("removed", (_event: Event, items: GridStackNode[]) => {
+      const removedIds: string[] = [];
+      items.forEach((item) => {
+        if (item.id) {
+          removedIds.push(item.id);
+        }
+      });
+
+      if (removedIds.length === 0) return;
+
+      const skipRemovalUpdate = removedIds.some((id) =>
+        gridRemovedIdsRef.current.has(id),
+      );
+
+      gridRemovedIdsRef.current = new Set([
+        ...gridRemovedIdsRef.current,
+        ...removedIds,
+      ]);
+
+      const isCrossGridDrag = removedIds.some(
+        (id) => id === draggingOutIdRef.current,
+      );
+      if (isCrossGridDrag || skipRemovalUpdate) {
+        draggingOutIdRef.current = null;
+        return;
+      }
+
+      const currentBlocks = blocksRef.current;
+      const newBlocks = currentBlocks.filter((w) => !removedIds.includes(w.id));
+      if (newBlocks.length !== currentBlocks.length) {
+        skipPositionSync.current = true;
+        dispatch(onUpdateBlocks(newBlocks));
+        requestAnimationFrame(() => {
+          skipPositionSync.current = false;
+        });
+      }
+    });
+
+    return () => {
+      if (container) {
+        container.removeChild = origRemoveChild;
+        container.insertBefore = origInsertBefore;
+      }
+      gridRef.current?.destroy(false);
+      gridRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardId]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (grid) {
+      grid.updateOptions({
+        minRow: Math.ceil(panelHeight / ROW_HEIGHT) - 1,
+        animate: true,
+      });
+    }
+  }, [panelHeight]);
+
+  // 当 block 增删时：注册新元素 / 移除旧元素
+  const prevBlockIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const currentIds = new Set(boardBlocks.map((w) => w.id));
+    const prevIds = prevBlockIdsRef.current;
+
+    // 移除已不存在的 block
+    prevIds.forEach((id) => {
+      if (!currentIds.has(id)) {
+        if (gridRemovedIdsRef.current.has(id)) {
+          gridRemovedIdsRef.current.delete(id);
+          return;
+        }
+        const el = grid
+          .getGridItems()
+          .find((el) => (el as any).gridstackNode?.id === id);
+        if (el) {
+          grid.removeWidget(el, false, false);
+        }
+      }
+    });
+
+    // 注册新增的 block（React 已渲染 DOM，让 GridStack 识别）
+    boardBlocks.forEach((w) => {
+      if (!prevIds.has(w.id)) {
+        const el = containerRef.current?.querySelector<HTMLElement>(
+          `[data-block-id="${w.id}"]`,
+        );
+        if (el) {
+          const savedTransition = el.style.transition;
+          el.style.transition = "none";
+          grid.makeWidget(el);
+          if (block.isGroupBlock(w)) {
+            grid.update(el, {
+              noMove: false,
+              noResize: !boardUtils.isResizableBlock(w.type),
+              w: boardUtils.getBlockW(BlockType.group),
+              h: w.layout?.h ?? boardUtils.getBlockMinH(BlockType.group),
+              minW: boardUtils.getBlockMinW(BlockType.group),
+              maxW: boardUtils.getBlockMaxW(BlockType.group),
+              minH: boardUtils.getGroupGridMinH(w),
+              maxH: boardUtils.getBlockMaxH(BlockType.group),
+            });
+          }
+          void el.offsetHeight;
+          el.style.transition = savedTransition;
+        }
+      }
+    });
+
+    prevBlockIdsRef.current = currentIds;
+  }, [boardBlocks]);
+
+  const blocksGridLockKey = useMemo(() => {
+    return boardBlocks
+      .map((w) => {
+        if (w.type !== BlockType.group) {
+          return `${w.id}:0`;
+        }
+        return `${w.id}:${w.options?.group?.expand ? 1 : 0}`;
+      })
+      .join("|");
+  }, [boardBlocks]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    boardBlocks.forEach((w) => {
+      const el = grid
+        .getGridItems()
+        .find((item) => (item as any).gridstackNode?.id === w.id);
+      if (!el) return;
+      if (block.isGroupBlock(w)) {
+        grid.update(el, {
+          noMove: false,
+          noResize: !boardUtils.isResizableBlock(w.type),
+          minH: boardUtils.getGroupGridMinH(w),
+        });
+        return;
+      }
+      grid.update(el, {
+        noMove: false,
+        noResize: !boardUtils.isResizableBlock(w.type),
+      });
+    });
+  }, [blocksGridLockKey, boardBlocks]);
+
+  // 当位置从外部变更时（非拖拽/缩放），同步到 GridStack
+  const blocksPosKey = useMemo(() => {
+    return boardBlocks
+      .map(
+        (w) =>
+          `${w.id}:${w?.layout?.x},${w?.layout?.y},${w?.layout?.w},${w?.layout?.h}`,
+      )
+      .join("|");
+  }, [boardBlocks]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || skipPositionSync.current) return;
+
+    const syncBlocks = block.sortBlocksForGridSync(
+      boardBlocks,
+      prevBoardBlocksRef.current,
+    );
+    prevBoardBlocksRef.current = boardBlocks;
+
+    grid.batchUpdate(true);
+    syncBlocks.forEach((w) => {
+      const el = grid
+        .getGridItems()
+        .find((el) => (el as any).gridstackNode?.id === w.id);
+      if (el) {
+        const node = (el as any).gridstackNode as GridStackNode;
+        const pos = w.layout || {};
+        const nextW = block.isGroupBlock(w)
+          ? boardUtils.getBlockW(BlockType.group)
+          : (pos.w ?? 1);
+        const nextH = block.isGroupBlock(w)
+          ? (pos.h ?? boardUtils.getBlockMinH(BlockType.group))
+          : (pos.h ?? 1);
+        if (
+          node.x !== pos.x ||
+          node.y !== pos.y ||
+          node.w !== nextW ||
+          node.h !== nextH
+        ) {
+          grid.update(el, {
+            x: pos.x ?? 0,
+            y: pos.y ?? 0,
+            w: nextW,
+            h: nextH,
+          });
+        }
+      }
+    });
+    grid.batchUpdate(false);
+  }, [blocksPosKey, boardBlocks]);
+
+  // 路由参数 - 支持从搜索结果点击后滚动到指定组件并高亮
+  const routeParams = useAppSelector((state) =>
+    boardId ? state.router.routeParams[boardId] : undefined,
+  );
+  const targetBlockId = routeParams?.blockId as string | undefined;
+  const routeNonce = routeParams?.nonce as number | undefined;
+
+  useEffect(() => {
+    if (!boardId || !targetBlockId) return;
+    let attempts = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let clearTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const tryScroll = () => {
+      const container: HTMLElement | null =
+        wrapRef.current || document.getElementById(wrapId);
+      const el = container?.querySelector<HTMLElement>(
+        `[data-block-id="${targetBlockId}"]`,
+      );
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add(styles.highlighted);
+        clearTimer = setTimeout(() => {
+          el.classList.remove(styles.highlighted);
+        }, 2400);
+        dispatch(clearRouteParams(boardId));
+      } else if (attempts < 30) {
+        attempts++;
+        retryTimer = setTimeout(tryScroll, 100);
+      } else {
+        dispatch(clearRouteParams(boardId));
+      }
+    };
+    tryScroll();
+
+    return () => {
+      if (retryTimer) clearTimeout(retryTimer);
+      if (clearTimer) clearTimeout(clearTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardId, targetBlockId, routeNonce]);
+
+  useEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key === "s") {
+      event.preventDefault();
+      handleSaveBoard();
+    }
+  });
+
+  // 双击空白区域唤起快捷输入（双击卡片仍走外层「看板编辑」）
+  const handleGridDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (!boardId) return;
+    e.stopPropagation();
+    dispatch(
+      onOpenQuickInput({
+        boardId,
+        position: { x: e.clientX, y: e.clientY },
+      }),
+    );
+  };
+
+  return (
+    <>
+      <QuickInput boardId={boardId} />
+      <div
+        id={wrapId}
+        style={{
+          position: "relative",
+          overflowX: "hidden",
+          overflowY: "hidden",
+          padding: "2px",
+        }}
+        ref={wrapRef}
+      >
+        <LinklinesMask
+          blocks={blocks}
+          containerWidth={wrapWidth}
+          inEdit={true}
+          wrapId={wrapId}
+          boardId={boardId}
+          dragging={!!draggingBlockId}
+        />
+        <div
+          ref={containerRef}
+          className={classNames("grid-stack", styles.board)}
+          onDoubleClick={handleGridDoubleClick}
+        >
+          {boardBlocks.map((item) => {
+            const pos = item.layout || {};
+            const isGroup = block.isGroupBlock(item);
+            return (
+              <div
+                key={item.id}
+                className="grid-stack-item"
+                data-block-id={item.id}
+                gs-id={item.id}
+                gs-x={pos.x ?? 0}
+                gs-y={pos.y ?? 0}
+                gs-w={
+                  isGroup ? boardUtils.getBlockW(BlockType.group) : (pos.w ?? 1)
+                }
+                gs-h={
+                  isGroup
+                    ? (pos.h ?? boardUtils.getBlockMinH(BlockType.group))
+                    : (pos.h ?? 1)
+                }
+                gs-min-w={
+                  isGroup ? boardUtils.getBlockMinW(BlockType.group) : undefined
+                }
+                gs-max-w={
+                  isGroup ? boardUtils.getBlockMaxW(BlockType.group) : undefined
+                }
+                gs-min-h={
+                  isGroup ? boardUtils.getGroupGridMinH(item) : undefined
+                }
+                gs-max-h={
+                  isGroup ? boardUtils.getBlockMaxH(BlockType.group) : undefined
+                }
+                gs-no-resize={
+                  !boardUtils.isResizableBlock(item.type) || undefined
+                }
+              >
+                <div
+                  className="grid-stack-item-content"
+                  style={{ overflowY: "hidden" }}
+                >
+                  <BlockRightMenu
+                    blockId={item.id}
+                    blockName={item.title}
+                    blockType={item.type}
+                    boardId={boardId}
+                  >
+                    <div style={{ width: "100%", height: "100%" }}>
+                      <FBlock
+                        item={item}
+                        boardId={boardId}
+                        wrapId={wrapId}
+                        allLinklines={allLinklines}
+                        rowHeight={ROW_HEIGHT}
+                      />
+                    </div>
+                  </BlockRightMenu>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+};
+
+const BlocksBoard = (props: BlocksBoardProps) => {
+  const { panel } = props;
+  const tabId = panel.activeTabId;
+  const dispatch = useAppDispatch();
+
+  return (
+    <div
+      className={styles.container}
+      onDoubleClick={() => dispatch(onEditBoard(tabId))}
+    >
+      <AutoSizer disableWidth={true}>
+        {({ height }) => <_BlocksBoard {...props} panelHeight={height} />}
+      </AutoSizer>
+    </div>
+  );
+};
+
+export default BlocksBoard;

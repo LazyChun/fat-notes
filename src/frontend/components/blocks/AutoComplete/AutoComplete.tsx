@@ -22,7 +22,7 @@ const VAR_NAME_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ERROR_BORDER_COLOR = "#ff4d4f";
 
 const buildInputStyle = (
-  inputStyle?: Block.InputStyle,
+  inputStyle?: BlockOptions.InputStyle,
 ): React.CSSProperties => {
   const width = inputStyle?.width;
   const height = inputStyle?.height;

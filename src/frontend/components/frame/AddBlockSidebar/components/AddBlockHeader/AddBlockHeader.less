@@ -1,0 +1,35 @@
+.container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    .searchInput {
+      border-radius: 0px;
+      height: 24px;
+      line-height: 24px;
+      font-size: 12px;
+    }
+    .blockType {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      min-width: 56px;
+      cursor: pointer;
+      &:hover {
+        color: #2989ff;
+        svg {
+          path {
+            fill: #2989ff;
+          }
+        }
+      }
+    }
+  }
+}

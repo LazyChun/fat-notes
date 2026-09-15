@@ -1,0 +1,31 @@
+.container {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  line-height: 22px;
+  .name {
+    flex: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .actions {
+    margin-left: auto;
+    align-items: center;
+    visibility: hidden;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .previewIcon {
+    opacity: 0.8;
+  }
+  &:hover {
+    .actions {
+      visibility: visible;
+    }
+  }
+}

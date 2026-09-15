@@ -1,0 +1,73 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 8px;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolBtn {
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+
+  &:hover {
+    color: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.08);
+  }
+}
+
+.sendBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #4285f4;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #3367d6;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.stopBtn {
+  background: #ea4335;
+
+  &:hover {
+    background: #d33426;
+  }
+}
+
+.sendDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

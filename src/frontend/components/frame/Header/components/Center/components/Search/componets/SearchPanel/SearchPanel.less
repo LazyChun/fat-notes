@@ -1,0 +1,64 @@
+.container {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  max-width: 900px;
+  z-index: 1200;
+}
+
+.panel {
+  border: 1px solid #d6dde8;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+  overflow: hidden;
+}
+
+.inputRow {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.searchIcon {
+  color: rgba(0, 0, 0, 0.45);
+  margin-right: 8px;
+}
+
+.input {
+  :global {
+    .ant-input {
+      font-size: 13px;
+      padding: 0;
+    }
+  }
+}
+
+.emptyBody {
+  padding: 12px 12px 8px;
+  min-height: 240px;
+}
+
+.resultBody {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.footer {
+  height: 30px;
+  border-top: 1px solid #eef2f6;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+}
+
+.loading {
+  margin-left: auto;
+}

@@ -1,0 +1,58 @@
+/**
+ * 选择器选项图标包装样式
+ *
+ * @author AgentCode
+ * @date 2026-09-12
+ */
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  line-height: 0;
+
+  :global(svg) {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.optionItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 22px;
+  width: 100%;
+}
+
+.select {
+  :global {
+    .ant-select-selector {
+      height: 32px !important;
+    }
+
+    .ant-select-selection-item {
+      display: flex !important;
+      align-items: center;
+      line-height: 30px;
+    }
+  }
+}
+
+// 下拉选项内容垂直居中，只作用于带图标的选项 - AgentCode
+:global(.ant-select-item-option-content):has(.optionItem) {
+  display: flex;
+  align-items: center;
+}
+
+// 仅选中项给图标浅灰圆角底 - AgentCode
+:global(.ant-select-item-option-selected) {
+  .iconWrap {
+    background-color: #f0f0f0;
+  }
+}

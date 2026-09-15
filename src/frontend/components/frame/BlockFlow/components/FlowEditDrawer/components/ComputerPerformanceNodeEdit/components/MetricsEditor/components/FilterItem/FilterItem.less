@@ -1,0 +1,76 @@
+.filterItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.filterCompact {
+  display: flex;
+  flex: 1;
+  width: 0;
+}
+
+.filterKeySelect {
+  width: 120px;
+}
+
+.operatorSelect {
+  width: 100px;
+}
+
+.filterValueSelect {
+  flex: 1;
+  width: 0;
+
+  &:global(.ant-input) {
+    height: 24px;
+  }
+
+  &:global(.ant-select) {
+    width: 100%; // Ensure Select takes full width of flex item
+
+    :global(.ant-select-selector) {
+      height: 24px !important;
+      min-height: 24px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    :global(.ant-select-selection-search) {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      line-height: 22px !important;
+    }
+
+    :global(.ant-select-selection-placeholder),
+    :global(.ant-select-selection-item) {
+      line-height: 22px !important;
+    }
+  }
+}
+
+.iconBtn {
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &.delete:hover {
+    color: #ff4d4f;
+    background-color: #fff1f0;
+  }
+}

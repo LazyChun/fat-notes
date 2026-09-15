@@ -27,8 +27,6 @@ import Image from "./Image/Image";
 import Qrcode from "./Qrcode/Qrcode";
 import Splitter from "./Splitter/Splitter";
 import FTable from "./Table/Table";
-import Ratio from "./Ratio/Ratio";
-import Rank from "./Rank/Rank";
 import Heat from "./Heat/Heat";
 import Radar from "./Radar/Radar";
 import Candlestick from "./Candlestick/Candlestick";
@@ -82,8 +80,6 @@ export {
   Qrcode,
   Splitter,
   FTable,
-  Rank,
-  Ratio,
   Heat,
   Radar,
   Candlestick,

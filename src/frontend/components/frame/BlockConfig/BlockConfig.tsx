@@ -1,0 +1,83 @@
+import React from "react";
+import classNames from "classnames";
+import styles from "./BlockConfig.less";
+import { FullScreenDrawer, ValidForm } from "components";
+import {
+  BlockConfigHeader,
+  DisplayConfig,
+  BlockDisplay,
+  DataConfig,
+  CustomDataConfig,
+} from "./components";
+import { useAppSelector, useAppDispatch } from "reducers/store";
+import { Splitter } from "antd";
+import { TimeContext } from "contexts";
+import { onUpdateConfigTime } from "reducers/block/blockEditSlice";
+import { Else, If, Then } from "react-if";
+import { BlockType } from "enums";
+
+// 组件配置
+const BlockConfig = () => {
+  const blockEdit = useAppSelector((state) => state.blockEdit);
+  const dispatch = useAppDispatch();
+  const { currentBlock, startTime, endTime, refreshTime, relativeTime } =
+    blockEdit;
+  // #region debug-point A:drawer-render
+  if (currentBlock) {
+    fetch("http://127.0.0.1:7777/event",{method:"POST",body:JSON.stringify({sessionId:"edit-drawer-lag",runId:"pre-fix",hypothesisId:"A",location:"BlockConfig.tsx:render",msg:"[DEBUG] BlockConfig render",data:{},ts:Date.now()})}).catch(()=>{});
+  }
+  // #endregion
+  const boards = useAppSelector((state) => state.board.boards);
+  const board = boards.find((b) => b.id === currentBlock?.boardId);
+  const onUpdateTime = (
+    relativeTime: string,
+    startTime: string,
+    endTime: string
+  ) => {
+    dispatch(onUpdateConfigTime({ relativeTime, startTime, endTime }));
+  };
+  return (
+    <TimeContext.Provider
+      value={{ startTime, endTime, relativeTime, refreshTime, onUpdateTime }}
+    >
+      <FullScreenDrawer visible={!!currentBlock}>
+        <ValidForm formData={currentBlock}>
+          <div className={classNames(styles.container, "config")}>
+            <BlockConfigHeader boardName={board?.name} />
+            <div className={classNames(styles.content)}>
+              <Splitter style={{ height: "100%" }}>
+                <Splitter.Panel>
+                  <Splitter layout={"vertical"} style={{ height: "100%" }}>
+                    <Splitter.Panel>
+                      <BlockDisplay item={currentBlock} />
+                    </Splitter.Panel>
+                    <Splitter.Panel>
+                      <If
+                        condition={[
+                          BlockType.iframe,
+                          BlockType.spider,
+                        ].includes(currentBlock?.type as BlockType)}
+                      >
+                        <Then>
+                          <CustomDataConfig />
+                        </Then>
+                        <Else>
+                          <DataConfig />
+                        </Else>
+                      </If>
+                    </Splitter.Panel>
+                  </Splitter>
+                </Splitter.Panel>
+                <Splitter.Panel defaultSize={400}>
+                  <DisplayConfig />
+                </Splitter.Panel>
+              </Splitter>
+            </div>
+          </div>
+        </ValidForm>
+      </FullScreenDrawer>
+    </TimeContext.Provider>
+  );
+};
+
+export default BlockConfig;

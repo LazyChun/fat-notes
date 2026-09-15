@@ -28,8 +28,6 @@ import {
   Image,
   Qrcode,
   Splitter,
-  Rank,
-  Ratio,
   FTable,
   Heat,
   Radar,

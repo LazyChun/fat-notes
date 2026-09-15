@@ -1,0 +1,144 @@
+import React from "react";
+import styles from "./CreatePluginModal.less";
+import classnames from "classnames";
+import { Button, Form, Input, Modal, Switch, message } from "antd";
+import { FolderOpenOutlined } from "@ant-design/icons";
+import { IconSelector } from "components";
+import { useI18n } from "hooks";
+import requests from "@/utils/requests";
+
+export interface CreatePluginFormValues {
+  name: string;
+  description?: string;
+  icon?: string;
+  devPath?: string;
+  devMode?: boolean;
+}
+
+interface CreatePluginModalProps {
+  open: boolean;
+  onCancel: () => void;
+  onSuccess: () => void;
+}
+
+const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
+  const { open, onCancel, onSuccess } = props;
+  const i18n = useI18n();
+  const [form] = Form.useForm<CreatePluginFormValues>();
+
+  const iconValue = Form.useWatch("icon", form) as string | undefined;
+
+  const handleSelectFolder = async () => {
+    try {
+      const result = await $.get<{ path?: string }>(`/selectFolder/master`);
+      if (result.isOk && result.data?.path) {
+        form.setFieldsValue({ devPath: result.data.path });
+      }
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("selectFolder failed:", error);
+    }
+  };
+
+  const handleOk = async () => {
+    const values = await form.validateFields();
+    const devPath = (values.devPath || "").trim();
+    const devMode = !!values.devMode && !!devPath;
+    const payload = {
+      ...values,
+      icon: String(values.icon || "").trim(),
+      devPath: devPath || undefined,
+      devMode,
+    };
+    const resp = await requests.post<unknown>(
+      "app/bespokePlugin/createBespokePlugin",
+      payload,
+    );
+    if (!resp.isOk) {
+      message.error(resp.message || i18n.text("bespokePlugin.create.failed"));
+      return;
+    }
+    message.success(i18n.text("bespokePlugin.create.success"));
+    form.resetFields();
+    onSuccess();
+  };
+
+  const handleCancel = () => {
+    form.resetFields();
+    onCancel();
+  };
+
+  return (
+    <Modal
+      className={classnames(styles.modal)}
+      title={i18n.text("bespokePlugin.create.title")}
+      open={open}
+      onCancel={handleCancel}
+      onOk={handleOk}
+      okText={i18n.text("common.ok")}
+      cancelText={i18n.text("common.cancel")}
+      destroyOnClose
+    >
+      <Form form={form} layout="vertical" initialValues={{ devMode: false }}>
+        <Form.Item
+          name="name"
+          label={i18n.text("bespokePlugin.field.name")}
+          rules={[{ required: true }]}
+        >
+          <Input />
+        </Form.Item>
+        <Form.Item
+          name="description"
+          label={i18n.text("bespokePlugin.field.description")}
+        >
+          <Input.TextArea rows={2} />
+        </Form.Item>
+        <Form.Item name="icon" hidden={true}>
+          <Input />
+        </Form.Item>
+        <Form.Item label={i18n.text("bespokePlugin.field.icon")}>
+          <IconSelector
+            value={iconValue || ""}
+            placeholder={i18n.text("bespokePlugin.field.icon.placeholder")}
+            onChange={(v) => form.setFieldValue("icon", v ? v : "")}
+          />
+        </Form.Item>
+        <Form.Item
+          name="devPath"
+          label={i18n.text("bespokePlugin.field.devPath")}
+        >
+          <Input
+            placeholder={i18n.text("bespokePlugin.field.devPath.placeholder")}
+            addonAfter={
+              <Button
+                type="link"
+                size="small"
+                icon={<FolderOpenOutlined />}
+                onClick={handleSelectFolder}
+              >
+                {i18n.text("bespokePlugin.action.selectFolder")}
+              </Button>
+            }
+          />
+        </Form.Item>
+        <Form.Item
+          shouldUpdate={(prev, curr) => prev.devPath !== curr.devPath}
+          noStyle
+        >
+          {({ getFieldValue }) => (
+            <Form.Item
+              name="devMode"
+              label={i18n.text("bespokePlugin.field.devMode")}
+              valuePropName="checked"
+              extra={i18n.text("bespokePlugin.field.devMode.hint")}
+            >
+              <Switch disabled={!(getFieldValue("devPath") || "").trim()} />
+            </Form.Item>
+          )}
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};
+
+export default CreatePluginModal;

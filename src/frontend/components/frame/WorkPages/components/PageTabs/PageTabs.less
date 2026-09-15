@@ -1,0 +1,41 @@
+.container {
+  display: flex;
+  align-items: stretch;
+  background: rgb(248, 248, 248);
+  overflow: hidden;
+}
+
+.tabsScroller {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-right: 16px;
+  scrollbar-width: none;
+  &:hover {
+    scrollbar-width: auto;
+  }
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  background: rgb(243, 243, 243);
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgba(248, 248, 248, 0),
+      rgba(248, 248, 248, 1)
+    );
+  }
+}

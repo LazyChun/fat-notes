@@ -1,0 +1,19 @@
+div:has(> .container) {
+  max-width: 800px !important;
+}
+.container {
+  // width: @query-entity-table-width;
+  min-width: 320px;
+  max-width: 800px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .footer {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+}

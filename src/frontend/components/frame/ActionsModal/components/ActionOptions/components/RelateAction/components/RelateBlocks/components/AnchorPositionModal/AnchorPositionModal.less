@@ -1,0 +1,52 @@
+.container {
+  .content {
+    padding: 16px 32px;
+    .box {
+      width: 240px;
+      height: 160px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      border: 1px solid gray;
+      background-color: whitesmoke;
+      .text {
+        color: gray;
+      }
+      .dot {
+        cursor: pointer;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: white;
+        border: 1px solid #1677ff;
+        position: absolute;
+        &:hover {
+          border: 1px solid #299bff;
+        }
+        .dotFill {
+          width: 100%;
+          height: 100%;
+          background: transparent;
+        }
+      }
+      .leftDot {
+        left: -6px;
+        top: calc(50% - 6px);
+      }
+      .rightDot {
+        right: -6px;
+        top: calc(50% - 6px);
+      }
+      .topDot {
+        left: calc(50% - 6px);
+        top: -6px;
+      }
+      .bottomDot {
+        left: calc(50% - 6px);
+        bottom: -6px;
+      }
+    }
+  }
+}

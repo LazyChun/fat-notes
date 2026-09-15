@@ -1,0 +1,152 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.label {
+  flex: 0 0 auto;
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  position: relative;
+  padding-right: 2px;
+}
+
+.faded::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 100%;
+  background: var(--tagsFadeBg, #fff);
+  opacity: 0.92;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to right, transparent, black);
+  -webkit-mask-image: linear-gradient(to right, transparent, black);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.normalTag {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.warningTag {
+  background: rgba(250, 173, 20, 0.16);
+  border-color: rgba(250, 173, 20, 0.45);
+  color: rgba(250, 173, 20, 0.95);
+}
+
+.warningDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(250, 173, 20, 0.95);
+  margin-right: 6px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.type {
+  opacity: 0.9;
+  color: cornflowerblue;
+}
+
+.sep {
+  opacity: 0.8;
+}
+
+.text {
+  opacity: 0.95;
+}
+
+.moreBtn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.moreBtn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.popoverContent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  left: -99999px;
+  top: -99999px;
+}
+
+.dark {
+  .label {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .normalTag {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .moreBtn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .moreBtn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}

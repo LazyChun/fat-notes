@@ -1,0 +1,21 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .icons {
+    display: none;
+    .icon {
+      &:hover {
+        path {
+          fill: #1677ff;
+        }
+      }
+    }
+  }
+  &:hover {
+    .icons {
+      //width: 64px;
+      display: flex;
+    }
+  }
+}

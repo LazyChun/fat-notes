@@ -1001,7 +1001,7 @@ namespace BlockOptions {
   }
 
   type Path = string[];
-  interface OutParam {
+  export interface OutParam {
     path: Path;
     dataType: string;
   }

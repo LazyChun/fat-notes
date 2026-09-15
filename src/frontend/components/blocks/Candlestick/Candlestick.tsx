@@ -13,7 +13,7 @@ import styles from "./Candlestick.less";
 import { BlockFrame } from "../";
 import { BlockActions, ChartEmpty } from "components";
 import { useQuery, useBlockAction, useUnit } from "hooks";
-import { chart, id } from "utils";
+import { chart, basic } from "utils";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { CandlestickChart } from "./components";
 
@@ -74,7 +74,7 @@ const _Candlestick = (props: CandlestickProps) => {
 const Candlestick = (props: CandlestickProps) => {
   const { item, inConfig } = props;
   const chartId = useMemo(() => {
-    return "candlestick_" + id.uuid();
+    return "candlestick_" + basic.uuid();
   }, []);
   return (
     <BlockFrame item={item} inConfig={inConfig}>

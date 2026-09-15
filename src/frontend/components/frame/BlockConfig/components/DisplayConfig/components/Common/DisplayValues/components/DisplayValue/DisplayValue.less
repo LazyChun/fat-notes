@@ -1,0 +1,32 @@
+.container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  .operator {
+    cursor: pointer;
+    &:hover {
+      color: #1677ff;
+    }
+  }
+  .defaultColor {
+    background: #f5f7fa;
+    border: 1px solid #d3d8df;
+    border-radius: 3px;
+    color: #6f7782;
+    flex: 1;
+    cursor: default;
+    height: 32px;
+    line-height: 32px;
+    min-width: 127px;
+    text-align: center;
+    width: 100%;
+  }
+  .compareInput {
+    min-width: 127px;
+  }
+  .delWrap {
+    width: 24px;
+    height: 24px;
+  }
+}

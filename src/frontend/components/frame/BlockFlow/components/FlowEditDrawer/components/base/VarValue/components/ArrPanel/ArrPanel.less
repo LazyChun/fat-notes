@@ -1,0 +1,50 @@
+.container {
+  display: flex;
+  width: 100%;
+}
+
+.editorContainer {
+  margin-top: 20px;
+  .monacoWrapper {
+    border: 1px solid #d9d9d9;
+    border-radius: 0px;
+    overflow: hidden;
+    transition: all 0.2s;
+    padding: 1px;
+
+    &:hover {
+      border-color: #4096ff;
+    }
+
+    &.hasError {
+      border-color: #ff4d4f;
+    }
+  }
+}
+
+.hasValue {
+  color: #1890ff;
+  border-color: #1890ff;
+
+  .valueText {
+    max-width: calc(100% - 40px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+}
+
+.valuePreview {
+  max-width: 300px;
+  max-height: 200px;
+  overflow: auto;
+
+  pre {
+    margin: 0;
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}

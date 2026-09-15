@@ -1,0 +1,73 @@
+import React, { useMemo } from "react";
+import { useI18n } from "hooks";
+import { MenuButton } from "./components";
+import classname from "classnames";
+import styles from "./Menu.less";
+import { useAppDispatch, useAppSelector } from "reducers/store";
+import { Dropdown } from "antd";
+import { onActiveHeaderMenu } from "reducers/frame/frameSlice";
+import { onDoAction } from "reducers/frame/actionSlice";
+
+interface MenuProps {
+  menu: FrameState.Menu;
+}
+
+const Menu = (props: MenuProps) => {
+  const { menu } = props;
+  const i18n = useI18n();
+  const activeHeaderMenuId = useAppSelector(
+    (state) => state.frame.activeHeaderMenuId,
+  );
+  const dispatch = useAppDispatch();
+  const opened = useMemo(() => {
+    return menu.id === activeHeaderMenuId;
+  }, [activeHeaderMenuId]);
+
+  const handleDoAction = (actionId: string, params?: object) => {
+    dispatch(onDoAction({ actionId, params }));
+  };
+
+  // Get display name for menu item: prefer locale-specific name, fall back to i18n key
+  const getMenuItemLabel = (menuItem: FrameState.MenuItem) => {
+    return i18n.field(menuItem, "name") || i18n.text(menuItem.name);
+  };
+
+  return (
+    <>
+      <Dropdown
+        trigger={["click"]}
+        classNames={{ root: classname(styles.container) }}
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) {
+            dispatch(onActiveHeaderMenu(menu.id));
+            return;
+          }
+          if (activeHeaderMenuId === menu.id) {
+            dispatch(onActiveHeaderMenu(""));
+          }
+        }}
+        menu={{
+          items: menu.items?.map((menuItem, index) => {
+            if (menuItem.type === "divider") {
+              return { key: menuItem?.name + index, type: "divider" };
+            }
+            return {
+              key: menuItem?.name + index,
+              type: "item",
+              label: getMenuItemLabel(menuItem),
+              extra: menuItem.description,
+              onClick: () => {
+                handleDoAction(menuItem.action, menuItem.params);
+              },
+            };
+          }),
+        }}
+        open={opened}
+        placement="bottomLeft"
+      >
+        <MenuButton menu={menu} opened={opened} />
+      </Dropdown>
+    </>
+  );
+};
+export default Menu;

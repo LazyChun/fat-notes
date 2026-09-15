@@ -1,0 +1,29 @@
+.container {
+  width: 100%;
+  height: 100%;
+  :global {
+    // :where(.css-dev-only-do-not-override-eoidc0).ant-splitter-horizontal
+    //   > .ant-splitter-bar {
+    //   width: 1px !important;
+    //   background: gray;
+    // }
+
+    .ant-splitter-vertical
+      > .ant-splitter-bar
+      .ant-splitter-bar-dragger:before {
+      width: 100%;
+      height: 4px;
+      background: transparent;
+    }
+    .ant-splitter
+      > .ant-splitter-bar
+      .ant-splitter-bar-dragger:hover:not(
+        .ant-splitter-bar-dragger-active
+      ):before {
+      background: rgb(0, 122, 294) !important;
+    }
+    .ant-splitter > .ant-splitter-bar .ant-splitter-bar-dragger-active:before {
+      background: rgb(0, 122, 294) !important;
+    }
+  }
+}

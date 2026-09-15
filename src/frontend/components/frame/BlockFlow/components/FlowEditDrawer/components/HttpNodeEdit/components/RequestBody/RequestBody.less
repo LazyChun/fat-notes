@@ -1,0 +1,24 @@
+.container {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0;
+
+    .formItem {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .editorWrapper {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      overflow: hidden;
+
+      &.hasError {
+        border-color: #ff4d4f;
+      }
+    }
+  }
+}

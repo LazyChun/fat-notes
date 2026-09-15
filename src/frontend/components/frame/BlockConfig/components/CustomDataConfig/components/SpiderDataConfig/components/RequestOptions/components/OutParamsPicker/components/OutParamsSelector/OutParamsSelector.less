@@ -1,0 +1,19 @@
+.container {
+  flex: 1;
+}
+.optionItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  &:hover {
+    .suffixText {
+      visibility: visible;
+    }
+  }
+  .suffixText {
+    color: rgb(230, 218, 87);
+    font-size: 12;
+    visibility: hidden;
+  }
+}

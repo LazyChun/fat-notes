@@ -1,0 +1,31 @@
+.container {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 0;
+    color: gray;
+    font-size: 12px;
+
+    .nameTitle {
+      width: 140px;
+    }
+
+    .valueTitle {
+      flex: 1;
+      min-width: 0;
+      margin-right: 24px; // 为删除按钮预留空间
+    }
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

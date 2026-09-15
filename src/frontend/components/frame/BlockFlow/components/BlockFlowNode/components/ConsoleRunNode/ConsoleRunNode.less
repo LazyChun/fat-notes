@@ -1,0 +1,34 @@
+.container {
+  width: 100%;
+  height: 100%;
+  padding: 0px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+
+  .command {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    width: 100%;
+
+    .label {
+      flex-shrink: 0;
+      color: var(--fat-text-color-secondary);
+    }
+
+    .value {
+      flex: 1;
+      min-width: 0;
+      color: var(--fat-text-color);
+      font-family: monospace;
+      background: var(--fat-bg-color-hover);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+  }
+}

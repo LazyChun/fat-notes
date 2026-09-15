@@ -1,0 +1,28 @@
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  .line {
+    position: absolute;
+    height: 2px;
+    width: 100%;
+    background: #1677ff;
+    z-index: 1;
+    &::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: -4px;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 5px solid #1677ff;
+    }
+  }
+  .operator {
+    z-index: 2;
+    width: 58px;
+    border-radius: 3px;
+  }
+}

@@ -1,0 +1,48 @@
+.searchBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 560px;
+  height: 30px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  color: rgba(0, 0, 0, 0.68);
+  padding: 0 8px 0 10px;
+
+  &:hover {
+    background-color: #ffffff;
+    border-color: #b6c2cf;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .icon {
+    margin-right: 8px;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  .text {
+    font-size: 12px;
+    line-height: 1;
+    flex: 1;
+    color: rgba(0, 0, 0, 0.62);
+    text-align: left;
+  }
+
+  .shortcut {
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.48);
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 1px 6px;
+    background: #f8fafc;
+  }
+}
+
+.active {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.14);
+}

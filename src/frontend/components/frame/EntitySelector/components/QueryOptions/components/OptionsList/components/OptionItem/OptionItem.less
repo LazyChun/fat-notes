@@ -1,0 +1,16 @@
+.container {
+  cursor: pointer;
+  padding-left: 4px;
+  border-bottom: 1px solid whitesmoke;
+  border-radius: 2px;
+  &.selected {
+    background: #e6f4ff;
+    color: "white";
+  }
+  &.lastOne {
+    border-bottom: 1px solid transparent;
+  }
+  &:hover:not(&.selected) {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}

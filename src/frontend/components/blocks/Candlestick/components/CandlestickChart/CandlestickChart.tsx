@@ -227,7 +227,7 @@ const CandlestickChart = (props: CandlestickChartProps) => {
           const serieData: Query.DataSerie = {
             id: item.id,
             queryId: candlestick?.closeQueryId || "",
-            queryName: "",
+            queryRefId: "",
             name: i18n.text("block.name.candlestick"),
             unit: data.unit,
             precision: data.precision,

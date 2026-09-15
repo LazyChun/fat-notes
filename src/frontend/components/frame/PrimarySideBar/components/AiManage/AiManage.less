@@ -1,0 +1,33 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+}
+
+.tabs {
+  display: flex;
+  width: 100%;
+  :global {
+    .ant-menu {
+      width: 100%;
+      border-inline-end: none !important;
+      background: transparent;
+
+      .ant-menu-item {
+        height: 32px;
+        line-height: 32px;
+        margin-bottom: 4px;
+
+        &-selected {
+          background-color: #1677ff;
+          color: #fff;
+
+          &:hover {
+            color: #fff;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+.container {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  .category {
+    color: #6f7782;
+    margin-bottom: 8px;
+
+    font-size: 12px;
+  }
+  .category:first-child {
+    margin-top: 0;
+  }
+  .blocks {
+    display: grid;
+    grid-row-gap: 16px;
+    grid-column-gap: 12px;
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  }
+  .blocksSmall {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    grid-row-gap: 12px;
+    grid-column-gap: 8px;
+  }
+  .empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(100% - 40px);
+  }
+}

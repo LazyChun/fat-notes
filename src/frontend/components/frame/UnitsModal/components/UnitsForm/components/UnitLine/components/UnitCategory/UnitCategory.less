@@ -1,0 +1,35 @@
+.container {
+  margin-right: 8px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  .content {
+    border-radius: 4px;
+    position: relative;
+    padding: 0px 8px;
+
+    &.custom {
+      //   cursor: pointer;
+      //   &:hover {
+      //     color: #1677ff;
+      //   }
+    }
+    .editBtn {
+      visibility: hidden;
+      position: absolute;
+      right: -4px;
+      top: -6px;
+      font-size: 10px;
+      border-radius: 2px;
+      &:hover {
+        color: #1677ff;
+      }
+    }
+    &:hover {
+      .editBtn {
+        visibility: visible;
+        cursor: pointer;
+      }
+    }
+  }
+}

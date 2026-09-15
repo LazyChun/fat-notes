@@ -1,0 +1,19 @@
+.container {
+  &:hover {
+    :global {
+      .filesButton {
+        visibility: visible !important;
+      }
+      .ant-tree-show-line .ant-tree-indent-unit:before {
+        border-inline-end: 1px solid #d9d9d9;
+      }
+      .ant-tree .ant-tree-switcher-leaf-line:before {
+        border-inline-end: 1px solid #d9d9d9;
+      }
+    }
+  }
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}

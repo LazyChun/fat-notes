@@ -1,0 +1,44 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.btnGroup {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background-color: #ffffff;
+  overflow: hidden;
+  height: 26px;
+  -webkit-app-region: no-drag;
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    height: 100%;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  .leftBtn {
+    padding: 0 6px 0 8px;
+  }
+
+  .rightBtn {
+    padding: 0 4px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 14px;
+    background-color: #d9d9d9;
+  }
+}

@@ -1,0 +1,445 @@
+import React, { useEffect, useState } from "react";
+import styles from "./BespokePluginCard.less";
+import classnames from "classnames";
+import { Button, Modal, Space, Switch, Tag, Tooltip, message } from "antd";
+import {
+  CopyOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FolderOpenOutlined,
+  ReloadOutlined,
+  ThunderboltOutlined,
+} from "@ant-design/icons";
+import { useI18n } from "hooks";
+import { useAppDispatch, useAppSelector } from "reducers/store";
+import {
+  loadActiveBespokePlugins,
+  refreshBespokePlugin,
+  toggleBespokePluginActive,
+} from "reducers/extension/bespokePluginSlice";
+import {
+  fetchLatestExtensionVersionByExtensionId,
+  setLatestExtensionVersion,
+} from "reducers/extension/extensionVersionSlice";
+import requests from "@/utils/requests";
+import { PublishButton } from "../../../";
+import EditPluginModal from "../EditPluginModal/EditPluginModal";
+import { PluginIcon } from "./components";
+
+const UNPUBLISHED_STATUSES = ["draft", "pending"];
+
+export interface BespokePluginItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  icon?: string | null;
+  version?: string;
+  active?: boolean;
+  source?: "local" | "remote";
+  lastBuildTime?: string | null;
+  lastUpdatedTime?: string | null;
+  devMode?: boolean;
+  devPath?: string | null;
+}
+
+interface BespokePluginCardProps {
+  item: BespokePluginItem;
+  style?: React.CSSProperties;
+  className?: string;
+  onChanged: () => void;
+}
+
+const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
+  const { item, style, className, onChanged } = props;
+  const i18n = useI18n();
+  const dispatch = useAppDispatch();
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
+  const latestVersion = useAppSelector(
+    (state) => state.extensionVersion.latestVersionByExtensionId[item.id],
+  );
+
+  const [building, setBuilding] = useState(false);
+  const [devMode, setDevMode] = useState<boolean>(!!item.devMode);
+  const [devPath, setDevPath] = useState<string>(String(item.devPath || ""));
+  const [devSaving, setDevSaving] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
+  useEffect(() => {
+    setDevMode(!!item.devMode);
+    setDevPath(String(item.devPath || ""));
+  }, [item.devMode, item.devPath]);
+
+  useEffect(() => {
+    if (!item.id) return;
+    if (!isLoggedIn) {
+      dispatch(
+        setLatestExtensionVersion({
+          extensionId: item.id,
+          latestVersion: null,
+        }),
+      );
+      return;
+    }
+    void dispatch(
+      fetchLatestExtensionVersionByExtensionId({
+        extensionId: item.id,
+        type: "app",
+      }),
+    );
+  }, [dispatch, isLoggedIn, item.id]);
+
+  const latestStatus = String(latestVersion?.status || "").toLowerCase();
+  const isLatestUnpublished = UNPUBLISHED_STATUSES.includes(latestStatus);
+  const hasPublishedVersion = !!latestVersion && !isLatestUnpublished;
+
+  const title = item.name || item.id;
+  const firstChar = (title || "?").trim().charAt(0).toUpperCase() || "?";
+  const description = item.description || "--";
+  const version = String(item.version || "").trim();
+  const source = item.source || "local";
+
+  const handleBuild = async (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    setBuilding(true);
+    try {
+      const resp = await requests.post<{ active?: boolean }>(
+        "app/bespokePlugin/buildBespokePlugin",
+        { pluginId: item.id },
+      );
+      if (!resp.isOk) {
+        message.error(resp.message || i18n.text("bespokePlugin.build.failed"));
+        return;
+      }
+      message.success(i18n.text("bespokePlugin.build.success"));
+      // Notify other listeners (mirrors CustomApp's `plugin-built` event).
+      window.dispatchEvent(
+        new CustomEvent("plugin-built", { detail: { pluginId: item.id } }),
+      );
+      // Re-sync the active plugin list so the loader picks up the new bundle.
+      await dispatch(loadActiveBespokePlugins());
+      onChanged();
+    } finally {
+      setBuilding(false);
+    }
+  };
+
+  const handleToggle = async (checked: boolean) => {
+    // When enabling the active state while dev-mode is on, automatically
+    // turn dev-mode off so the two states stay mutually exclusive.
+    if (checked && devMode) {
+      const ok = await persistDev(false, devPath);
+      if (!ok) return;
+    }
+    await dispatch(
+      toggleBespokePluginActive({ pluginId: item.id, active: checked }),
+    );
+    onChanged();
+  };
+
+  const handleDelete = (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    Modal.confirm({
+      title: i18n.text("bespokePlugin.delete.confirm.title"),
+      content: i18n.text("bespokePlugin.delete.confirm.content"),
+      okText: i18n.text("common.ok"),
+      cancelText: i18n.text("common.cancel"),
+      onOk: async () => {
+        const resp = await requests.post<unknown>(
+          "app/bespokePlugin/deleteBespokePlugin",
+          { id: item.id },
+        );
+        if (!resp.isOk) {
+          message.error(
+            resp.message || i18n.text("bespokePlugin.delete.failed"),
+          );
+          return;
+        }
+        message.success(i18n.text("bespokePlugin.delete.success"));
+        await dispatch(loadActiveBespokePlugins());
+        onChanged();
+      },
+    });
+  };
+
+  const persistDev = async (nextMode: boolean, nextPath: string) => {
+    setDevSaving(true);
+    try {
+      const resp = await requests.post<{ devMode?: boolean; devPath?: string }>(
+        "app/bespokePlugin/updateBespokePluginDev",
+        {
+          pluginId: item.id,
+          devMode: nextMode,
+          devPath: nextPath,
+        },
+      );
+      if (!resp.isOk) {
+        message.error(
+          resp.message || i18n.text("bespokePlugin.devPath.invalid"),
+        );
+        return false;
+      }
+      setDevMode(!!resp.data?.devMode);
+      setDevPath(String(resp.data?.devPath || ""));
+      // Re-sync the active plugin list so the loader remounts using the new
+      // dev entryUrl (or unmounts when dev mode was turned off).
+      await dispatch(loadActiveBespokePlugins());
+      onChanged();
+      return true;
+    } finally {
+      setDevSaving(false);
+    }
+  };
+
+  const handleSelectDevFolder = async (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    try {
+      const result = await $.get<{ path?: string }>(`/selectFolder/master`);
+      if (!result.isOk || !result.data?.path) return;
+      await persistDev(devMode, result.data.path);
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("selectFolder failed:", error);
+    }
+  };
+
+  const handleToggleDevMode = async (checked: boolean) => {
+    if (checked && !devPath) {
+      message.warning(i18n.text("bespokePlugin.devPath.invalid"));
+      return;
+    }
+    // When enabling dev-mode while the plugin is active, turn the active
+    // state off so the two states stay mutually exclusive.
+    if (checked && item.active) {
+      try {
+        await dispatch(
+          toggleBespokePluginActive({ pluginId: item.id, active: false }),
+        ).unwrap();
+      } catch {
+        // ignore — the dev-mode persistence below will still try to apply.
+      }
+    }
+    await persistDev(checked, devPath);
+  };
+
+  const handleReloadDev = async (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    await dispatch(refreshBespokePlugin(item.id));
+    message.success(i18n.text("bespokePlugin.reload.success"));
+  };
+
+  const handleEdit = (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    setEditOpen(true);
+  };
+
+  const handleCopyId = (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    if (!item.id) return;
+    navigator.clipboard
+      .writeText(item.id)
+      .then(() => {
+        message.success(i18n.text("common.copy.success"));
+      })
+      .catch(() => {
+        message.error(i18n.text("common.copy.failed"));
+      });
+  };
+
+  const handleEditSuccess = () => {
+    setEditOpen(false);
+    onChanged();
+  };
+
+  const renderPublish = () => {
+    if (isLatestUnpublished && !!latestVersion) {
+      return (
+        <Button type="primary" size="small" disabled>
+          {i18n.text("extensions.catalog.customPlugins.status.pending")}
+        </Button>
+      );
+    }
+    return (
+      <PublishButton
+        type="primary"
+        size="small"
+        extensionId={item.id}
+        extensionName={title}
+        extensionDescription={String(item.description || "")}
+        lastExtensionVersion={latestVersion || undefined}
+        initialVersion={String(
+          latestVersion?.version || version || "1.0.0",
+        ).trim()}
+        initialValues={{
+          type: "bespokePlugin",
+          visibility: "public",
+          status: "pending",
+          release_type: hasPublishedVersion ? "patch" : "minor",
+        }}
+        onSuccess={() => {
+          if (latestVersion) {
+            dispatch(
+              setLatestExtensionVersion({
+                extensionId: item.id,
+                latestVersion: { ...latestVersion, status: "pending" },
+              }),
+            );
+          }
+          void dispatch(
+            fetchLatestExtensionVersionByExtensionId({
+              extensionId: item.id,
+              type: "bespokePlugin",
+            }),
+          );
+        }}
+      />
+    );
+  };
+
+  return (
+    <div
+      className={classnames(styles.card, className)}
+      style={style}
+      title={title}
+    >
+      <div className={styles.cardHeader}>
+        <Space size={8} className={styles.headerLeft}>
+          <div className={styles.cardIcon}>
+            <PluginIcon icon={item.icon} fallbackChar={firstChar} />
+          </div>
+          <div className={styles.titleWrap}>
+            <div className={styles.cardTitle} title={title}>
+              {title}
+            </div>
+            <div className={styles.cardSubtitle} title={item.id}>
+              <span className={styles.idText}>{item.id}</span>
+              <Tooltip title={i18n.text("common.copy")}>
+                <CopyOutlined
+                  className={styles.copyIcon}
+                  onClick={handleCopyId}
+                />
+              </Tooltip>
+            </div>
+          </div>
+        </Space>
+        {renderPublish()}
+      </div>
+
+      <div className={styles.cardDesc} title={item.description || ""}>
+        {description}
+      </div>
+
+      {source === "local" ? (
+        <div className={styles.devRow} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.devRowHeader}>
+            <span className={styles.devLabel}>
+              {i18n.text("bespokePlugin.field.devMode")}
+            </span>
+            <Switch
+              size="small"
+              checked={devMode}
+              loading={devSaving}
+              onChange={handleToggleDevMode}
+            />
+          </div>
+          <div className={styles.devPathWrap}>
+            <Tooltip
+              title={devPath || i18n.text("bespokePlugin.field.devPath")}
+            >
+              <span className={styles.devPath}>
+                {devPath || i18n.text("bespokePlugin.field.devPath")}
+              </span>
+            </Tooltip>
+            <Tooltip title={i18n.text("bespokePlugin.action.selectFolder")}>
+              <Button
+                size="small"
+                type="text"
+                icon={<FolderOpenOutlined />}
+                onClick={handleSelectDevFolder}
+                loading={devSaving}
+              />
+            </Tooltip>
+          </div>
+        </div>
+      ) : null}
+
+      <div className={styles.cardMeta}>
+        <Tag color={source === "local" ? "blue" : "green"}>
+          {i18n.text(
+            source === "local"
+              ? "bespokePlugin.source.local"
+              : "bespokePlugin.source.remote",
+          )}
+        </Tag>
+        {devMode ? (
+          <Tag color="orange">{i18n.text("bespokePlugin.tag.dev")}</Tag>
+        ) : null}
+        {version ? (
+          <Tag>
+            {i18n.text("bespokePlugin.version")}: {version}
+          </Tag>
+        ) : (
+          <Tag color="default">{i18n.text("bespokePlugin.notBuilt")}</Tag>
+        )}
+      </div>
+
+      <div className={styles.cardFooter}>
+        <span className={styles.time}>
+          {i18n.text("bespokePlugin.lastUpdatedTime")}:{" "}
+          {item.lastUpdatedTime || item.lastBuildTime || "-"}
+        </span>
+        <Space size={8} onClick={(e) => e.stopPropagation()}>
+          <Tooltip title={i18n.text("bespokePlugin.column.active")}>
+            <Switch
+              size="small"
+              checked={!!item.active}
+              onChange={handleToggle}
+            />
+          </Tooltip>
+          {devMode ? (
+            <Tooltip title={i18n.text("bespokePlugin.action.reload")}>
+              <Button
+                size="small"
+                icon={<ReloadOutlined />}
+                onClick={handleReloadDev}
+              />
+            </Tooltip>
+          ) : null}
+          <Tooltip title={i18n.text("bespokePlugin.action.build.hint")}>
+            <Button
+              size="small"
+              icon={<ThunderboltOutlined />}
+              loading={building}
+              onClick={handleBuild}
+            >
+              {i18n.text("bespokePlugin.action.build")}
+            </Button>
+          </Tooltip>
+          <Tooltip title={i18n.text("bespokePlugin.action.edit")}>
+            <Button size="small" icon={<EditOutlined />} onClick={handleEdit} />
+          </Tooltip>
+          <Tooltip title={i18n.text("bespokePlugin.action.delete")}>
+            <Button
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={handleDelete}
+            />
+          </Tooltip>
+        </Space>
+      </div>
+      <EditPluginModal
+        open={editOpen}
+        item={{
+          id: item.id,
+          name: item.name,
+          description: item.description,
+          icon: item.icon,
+        }}
+        onCancel={() => setEditOpen(false)}
+        onSuccess={handleEditSuccess}
+      />
+    </div>
+  );
+};
+
+export default BespokePluginCard;

@@ -1,0 +1,38 @@
+.container {
+  display: flex;
+  align-items: center;
+  padding: 0px 4px;
+  cursor: pointer;
+  min-width: 120px;
+  max-width: 400px;
+  width: 100%;
+  &.validError {
+    cursor: default;
+    .name {
+      color: darkred;
+    }
+  }
+  .name {
+    flex: 1;
+  }
+  .nameDisabled {
+    flex: 1;
+  }
+  .iconWrap {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    min-width: 24px;
+  }
+  &:hover {
+    background: #ebf3ff;
+    .name {
+      color: #1677ff;
+    }
+    .nameDisabled {
+    }
+  }
+  &.hovered {
+    background: #ebf3ff;
+  }
+}

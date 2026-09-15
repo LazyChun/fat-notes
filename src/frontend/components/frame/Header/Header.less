@@ -1,0 +1,25 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  background: whitesmoke;
+  z-index: 11;
+  // 原生标题栏拖拽 (WebView2 IsNonClientRegionSupportEnabled)
+  -webkit-app-region: drag;
+
+  // 头部内的交互元素不可拖拽
+  :global {
+    button,
+    input,
+    textarea,
+    select,
+    a,
+    [role="button"],
+    .ant-select,
+    .ant-input,
+    .ant-input-affix-wrapper {
+      -webkit-app-region: no-drag;
+    }
+  }
+}

@@ -1,0 +1,48 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background-color: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 24px;
+    .name {
+      flex: 1;
+      min-width: 0;
+
+      .nameText {
+        cursor: pointer;
+        font-weight: 500;
+        padding-left: 4px;
+        padding-right: 4px;
+        border-radius: 2px;
+        display: inline-block;
+        color: #1890ff;
+        height: 22px;
+        background-color: #e6f7ff;
+        border: 1px dashed #91d5ff;
+        font-size: 13px;
+        transition: all 0.2s;
+
+        &:hover {
+          background-color: #bae7ff;
+          border-color: #40a9ff;
+        }
+      }
+
+      .nameInput {
+        width: 200px;
+      }
+    }
+  }
+}

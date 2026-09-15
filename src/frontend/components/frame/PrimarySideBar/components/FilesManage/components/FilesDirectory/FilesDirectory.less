@@ -1,0 +1,19 @@
+.container {
+  height: 100%;
+  overflow-y: auto;
+
+  :global {
+    .ant-tree-show-line .ant-tree-indent-unit:before {
+      border-inline-end: 1px solid transparent;
+    }
+    .ant-tree .ant-tree-switcher-leaf-line:before {
+      border-inline-end: 1px solid transparent;
+    }
+    .files-directory-ancestor {
+      .ant-tree-node-content-wrapper::before {
+        background-color: #e6e6e6 !important;
+        opacity: 1;
+      }
+    }
+  }
+}

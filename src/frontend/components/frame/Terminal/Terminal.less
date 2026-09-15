@@ -1,0 +1,59 @@
+.container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  // antd Splitter uses its own internal layout; ensure it stretches.
+  :global(.ant-splitter) {
+    height: 100%;
+  }
+}
+
+.main {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.splitter {
+  width: 100%;
+  height: 100%;
+}
+
+.instance {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.sideBar {
+  width: 100%;
+  height: 100%;
+  border-left: 1px solid #e5e5e5;
+  background: #f3f3f3;
+  display: flex;
+  flex-direction: column;
+}
+
+.sideList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

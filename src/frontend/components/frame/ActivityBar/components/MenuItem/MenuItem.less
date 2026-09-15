@@ -1,0 +1,50 @@
+.container {
+  &.activeLeft {
+    border-left: 2px solid white;
+    svg {
+      path {
+        fill: white;
+      }
+    }
+  }
+  &.activeRight {
+    border-right: 2px solid white;
+    svg {
+      path {
+        fill: white;
+      }
+    }
+  }
+  border-left: 2px solid transparent;
+  border-right: 2px solid transparent;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  &:hover {
+    svg {
+      path {
+        fill: white;
+      }
+    }
+  }
+  .textIcon {
+    font-size: 20px;
+    color: #c5c5c5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &.active {
+      color: white;
+    }
+    &:hover{
+      color: white;
+    }
+  }
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}

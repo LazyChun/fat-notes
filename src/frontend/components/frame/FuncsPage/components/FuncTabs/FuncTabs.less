@@ -1,0 +1,75 @@
+.tabsBar {
+  display: flex;
+  align-items: stretch;
+  background: #f8f8f8;
+  overflow: hidden;
+}
+
+.tabsScroller {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-right: 16px;
+  scrollbar-width: none;
+  &:hover {
+    scrollbar-width: auto;
+  }
+}
+
+.tabItem {
+  flex: 0 0 auto;
+  max-width: 200px;
+  min-width: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  padding: 0 6px 0 10px;
+  background: #f8f8f8;
+  border-right: 1px solid rgb(229, 229, 229);
+  border-bottom: 1px solid #e5e5e5;
+  border-top: 1px solid transparent;
+  cursor: pointer;
+  :global {
+    .tabCloseBtn {
+      visibility: hidden;
+    }
+  }
+}
+
+.tabItem:hover {
+  background: white;
+  :global {
+    .tabCloseBtn {
+      visibility: visible;
+    }
+  }
+}
+
+.tabActive {
+  border-top: 1px solid #005fb8;
+  border-bottom: 1px solid #f8f8f8;
+  background: white;
+  :global {
+    .tabCloseBtn {
+      visibility: visible;
+    }
+  }
+}
+
+.tabName {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.dragOver {
+  box-shadow: inset 2px 0 0 #005fb8;
+}

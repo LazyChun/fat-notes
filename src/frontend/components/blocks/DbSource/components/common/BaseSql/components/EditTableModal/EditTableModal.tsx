@@ -8,7 +8,6 @@ import {
   onUpdateDsTable,
 } from "reducers/block/dsSlice";
 import { useAppDispatch, useAppSelector } from "reducers/store";
-import { id } from "utils";
 import { last } from "lodash";
 import { StoreValue } from "antd/es/form/interface";
 import { RuleObject } from "antd/es/form";

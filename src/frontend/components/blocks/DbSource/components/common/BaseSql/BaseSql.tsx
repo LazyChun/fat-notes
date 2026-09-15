@@ -5,7 +5,7 @@ import { BaseSqlPage, DsTableItem, EditTableModal } from "./components";
 import { FatTabs } from "components";
 import { If, Then, Else } from "react-if";
 import { Button } from "antd";
-import { id } from "utils";
+import { basic } from "utils";
 import { useI18n, useValidForm } from "hooks";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { head, isEmpty } from "lodash";
@@ -37,7 +37,7 @@ const BaseSql = (props: BaseSqlProps) => {
   const handleAddFirstTable = async () => {
     let widgetId = currentWidget.id;
     // 如果是新建的卡片，先校验保存
-    if (id.isNew(currentWidget?.id)) {
+    if (basic.isNewId(currentWidget?.id)) {
       const valid = await onValid();
       if (!valid) {
         $.error(i18n.text("block.dbSource.button.addTable.add.valid.error"));

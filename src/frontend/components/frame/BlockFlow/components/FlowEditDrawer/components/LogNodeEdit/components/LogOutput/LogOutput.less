@@ -1,0 +1,43 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .label {
+    font-size: 12px;
+    color: var(--text-color-secondary);
+  }
+}
+
+.folderPath {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .label {
+    font-size: 12px;
+    color: var(--text-color-secondary);
+  }
+
+  .inputWrap {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .pathInput {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selectBtn {
+      flex-shrink: 0;
+    }
+  }
+}

@@ -1,0 +1,25 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  line-height: 35px;
+  font-size: 12px;
+  width: 50px;
+  -webkit-app-region: no-drag;
+  &:hover {
+    background: #b8b8b84f;
+  }
+  &.close {
+    &:hover {
+      background: rgb(240, 53, 53);
+      svg {
+        path {
+          fill: white;
+        }
+      }
+
+      color: white;
+    }
+  }
+}

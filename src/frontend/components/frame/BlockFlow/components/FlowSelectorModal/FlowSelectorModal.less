@@ -1,0 +1,28 @@
+.flowListWrap {
+  margin-top: 12px;
+  max-height: 380px;
+  overflow: auto;
+}
+
+.flowItem {
+  cursor: pointer;
+  transition: all 0.3s;
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.activeFlowItem {
+  background: rgba(22, 119, 255, 0.08);
+
+  &:hover {
+    background: rgba(22, 119, 255, 0.08);
+  }
+}
+
+.flowItemContent {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

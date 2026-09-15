@@ -1,0 +1,88 @@
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 6px 10px;
+  font-family:
+    Menlo, Monaco, Consolas, "Courier New", "Microsoft YaHei", monospace;
+  font-size: 12px;
+  line-height: 18px;
+  background: #ffffff;
+  color: #1f1f1f;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.line {
+  white-space: pre-wrap;
+  word-break: break-all;
+  display: block;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+
+  .time {
+    color: #107c10;
+    margin-right: 6px;
+  }
+
+  .levelTag {
+    margin-right: 6px;
+    color: #555555;
+  }
+
+  .message {
+    color: #1f1f1f;
+  }
+}
+
+.highlight {
+  background: #fff3a3;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.level_warning {
+  .levelTag {
+    color: #b58900;
+  }
+  .message {
+    color: #b58900;
+  }
+}
+
+.level_error {
+  .levelTag {
+    color: #cd3131;
+  }
+  .message {
+    color: #cd3131;
+  }
+}
+
+.level_debug {
+  .levelTag {
+    color: #0598bc;
+  }
+  .message {
+    color: #555555;
+  }
+}
+
+.level_trace {
+  .levelTag {
+    color: #888888;
+  }
+  .message {
+    color: #888888;
+  }
+}
+
+.empty {
+  color: #888888;
+  padding: 10px;
+  font-family: "Microsoft YaHei", sans-serif;
+}

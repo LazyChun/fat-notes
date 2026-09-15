@@ -1,0 +1,135 @@
+.container {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fafafa;
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+
+    .headerLeft {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .dragIcon {
+        cursor: move;
+        color: #999;
+      }
+
+      .conditionName {
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+
+        &:hover {
+          color: #1677ff;
+        }
+      }
+
+      .conditionNameInput {
+        width: 120px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .priorityTag {
+        font-size: 12px;
+        background: #e6f4ff;
+        border-color: #91caff;
+        color: #1677ff;
+      }
+    }
+  }
+
+  .content {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+
+    .logicOperator {
+      display: flex;
+      align-items: center;
+      gap: 0px;
+      .logicSelectWrapper {
+        position: relative;
+        width: 30px;
+        z-index: 2;
+        .logicSelect {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          transform: translateY(-50%);
+        }
+      }
+
+      .bracket {
+        width: 12px;
+        min-height: 100%;
+        position: relative;
+        margin-left: 8px;
+        z-index: 1;
+
+        // 上部圆角转折
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 25px;
+          width: 20px;
+          height: calc(50% - 17px);
+          border-left: 2px solid #d9d9d9;
+          border-top: 2px solid #d9d9d9;
+          border-top-left-radius: 6px;
+        }
+
+        // 下部圆角转折
+        &::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          bottom: 25px;
+          width: 20px;
+          height: calc(50% - 17px);
+          border-left: 2px solid #d9d9d9;
+          border-bottom: 2px solid #d9d9d9;
+          border-bottom-left-radius: 6px;
+        }
+      }
+
+      // 不再需要额外的元素
+      .bracketBottom {
+        display: none;
+      }
+    }
+
+    .itemsContent {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      .itemRow {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+  }
+  .addItem {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #1677ff;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 0;
+    margin-left: 58px;
+
+    &:hover {
+      color: #4096ff;
+    }
+  }
+}

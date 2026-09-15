@@ -1,0 +1,95 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  background: rgba(36, 41, 46, 0.08);
+  padding-left: 16px;
+  padding-right: 16px;
+  &:hover {
+    cursor: pointer;
+    background: rgba(36, 41, 46, 0.1);
+  }
+}
+
+.addFunctionFloatWrap {
+  :global {
+    .antd-popover-arrow {
+      display: none;
+    }
+    .antd-popover-inner-content {
+      padding: 0;
+    }
+  }
+  .addFunctionFloat {
+    width: 340px;
+    height: 340px;
+    .searchWrapper {
+      padding: 8px 0px 0 0px;
+    }
+
+    .itemWrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+      margin-bottom: 1px;
+      cursor: pointer;
+      padding: 0 8px;
+      &:hover {
+        background: rgba(0, 106, 255, 0.08);
+      }
+      &.active {
+        background: rgba(0, 106, 255, 0.08);
+        .categoryName {
+          color: #006aff;
+        }
+      }
+    }
+    .content {
+      height: 300px;
+      display: flex;
+
+      .leftType {
+        width: 121px;
+        border-right: 1px solid #d3d8df;
+        padding: 8px 0;
+      }
+      .rightValue {
+        flex: 1;
+        height: 300px;
+        overflow: auto;
+        padding: 8px 0;
+      }
+    }
+    .contentSearch {
+      padding: 8px 0;
+      height: 300px;
+      overflow: auto;
+      .searchItem {
+        display: flex;
+        align-items: center;
+        height: 32px;
+        cursor: pointer;
+        padding: 0 8px;
+        &:hover {
+          // background-color: #f5f5f5;
+          background: rgba(0, 106, 255, 0.08);
+        }
+      }
+    }
+    .noDataWrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+    }
+  }
+  .addFunctionFloatEn {
+    .content {
+      .leftType {
+        width: 140px;
+      }
+    }
+  }
+}

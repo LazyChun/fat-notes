@@ -104,7 +104,7 @@ const normalizeValue = (raw: unknown, multiple: boolean) => {
 };
 
 interface CascaderRenderProps {
-  options: Block.CascaderOption[];
+  options: BlockOptions.CascaderOption[];
   multiple: boolean;
   placeholder?: string;
   allowClear: boolean;
@@ -112,17 +112,17 @@ interface CascaderRenderProps {
   changeOnSelect: boolean;
   defaultOpen: boolean;
   expandIcon?: React.ReactNode;
-  expandTrigger?: Block.CascaderExpandTrigger;
+  expandTrigger?: BlockOptions.CascaderExpandTrigger;
   maxTagCount?: number | "responsive";
   maxTagPlaceholder?: string;
   maxTagTextLength?: number;
   open?: boolean;
-  placement?: Block.CascaderPlacement;
+  placement?: BlockOptions.CascaderPlacement;
   size?: "small" | "middle" | "large";
   status?: "error" | "warning";
   variant?: "outlined" | "borderless" | "filled" | "underlined";
-  showCheckedStrategy?: Block.CascaderShowCheckedStrategy;
-  showSearch?: boolean | Block.CascaderShowSearch;
+  showCheckedStrategy?: BlockOptions.CascaderShowCheckedStrategy;
+  showSearch?: boolean | BlockOptions.CascaderShowSearch;
   suffixIcon?: React.ReactNode;
   disabled: boolean;
   value?: unknown;

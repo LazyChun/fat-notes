@@ -1,0 +1,96 @@
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: transparent;
+}
+
+.panel {
+  position: fixed;
+  width: 420px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--fat-bg-1, #1f1f1f);
+  border: 1px solid var(--fat-border-1, #3a3a3a);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--fat-text-1, #e8e8e8);
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: inherit;
+
+  &::placeholder {
+    color: var(--fat-text-3, #888);
+  }
+}
+
+.error {
+  padding: 4px 12px 6px;
+  color: #ff4d4f;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.suggestions {
+  max-height: 220px;
+  overflow-y: auto;
+  border-top: 1px solid var(--fat-border-1, #3a3a3a);
+  padding: 4px;
+}
+
+.suggestionItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--fat-text-1, #e8e8e8);
+
+  &.active {
+    background: var(--fat-bg-active, #2d4a6b);
+  }
+}
+
+.suggestionLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colorSwatch {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--fat-border-1, #3a3a3a);
+}
+
+.suggestionDesc {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--fat-text-3, #888);
+}
+
+.hint {
+  padding: 6px 12px;
+  border-top: 1px solid var(--fat-border-1, #3a3a3a);
+  font-size: 12px;
+  color: var(--fat-text-3, #888);
+}

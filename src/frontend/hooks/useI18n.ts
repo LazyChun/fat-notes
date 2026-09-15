@@ -4,9 +4,17 @@
 
 import { useEffect, useMemo } from "react";
 import { useIntl } from "react-intl";
+import { get } from "lodash";
+
+/** Locale → backend i18n field suffix */
+const LOCALE_FIELD_SUFFIX: Record<string, string> = {
+  "zh-CN": "Cn",
+  "en-US": "En",
+};
 
 const brokenI18n = (): I18nFn => ({
   text: () => "i18n error",
+  field: () => "i18n error",
   locale: "",
 });
 
@@ -22,12 +30,27 @@ const useI18n = (): I18nFn => {
       [intl],
     );
 
+    const fieldReader = useMemo<I18nFn["field"]>(
+      () => (record, fieldName) => {
+        const suffix = LOCALE_FIELD_SUFFIX[intl.locale];
+        if (!suffix) {
+          return "";
+        }
+        const fieldValue = get(record, `${fieldName}${suffix}`);
+        return fieldValue === undefined || fieldValue === null
+          ? ""
+          : String(fieldValue);
+      },
+      [intl],
+    );
+
     const api = useMemo<I18nFn>(
       () => ({
         text: translator,
+        field: fieldReader,
         locale: intl.locale.replace("-", "_"),
       }),
-      [translator, intl.locale],
+      [translator, fieldReader, intl.locale],
     );
 
     // 渲染完成后同步到全局，避免渲染过程中触发订阅者

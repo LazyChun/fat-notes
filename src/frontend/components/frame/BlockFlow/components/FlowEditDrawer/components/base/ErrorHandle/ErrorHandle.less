@@ -1,0 +1,50 @@
+.container {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 0;
+
+    .formFields {
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+
+      .formItem {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+
+        .label {
+          font-size: 12px;
+          color: gray;
+        }
+      }
+    }
+
+    .optionWithTip {
+      width: 100%;
+      padding: 0;
+    }
+
+    .editorSection {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+
+      .editorLabel {
+        font-size: 12px;
+        color: gray;
+        margin-bottom: 4px;
+      }
+
+      .editorWrapper {
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+.container {
+  background: #f5f7fb;
+  border-radius: 2px;
+  padding: 4px;
+  .content {
+    display: flex;
+    flex-direction: column;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .sizeInput {
+    }
+    .sizeContent {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .sizeTitle {
+    }
+    .sizeWrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+  .delButton {
+    visibility: hidden;
+  }
+  &:hover {
+    .delButton {
+      visibility: visible;
+    }
+  }
+}

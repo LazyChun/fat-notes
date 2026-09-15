@@ -1,0 +1,37 @@
+.overlayClass {
+  min-width: 280px !important;
+  :global {
+    .dropdown-content {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 3px 6px -4px rgb(0 0 0 / 12%), 0 6px 16px 0 rgb(0 0 0 / 8%),
+        0 9px 28px 8px rgb(0 0 0 / 5%);
+    }
+    .dropdown-content .ant-dropdown-menu {
+      box-shadow: none;
+    }
+    .ant-dropdown-menu {
+      padding: 8px 0px 8px;
+      .ant-dropdown-menu-item {
+        margin-left: 4px;
+        margin-right: 4px;
+        // padding: 2px 8px;
+        &:hover {
+          background: rgb(0, 122, 194);
+          color: white;
+          svg {
+            path {
+              fill: white;
+            }
+          }
+          .ant-dropdown-menu-item-extra {
+            color: white;
+          }
+        }
+      }
+      .ant-dropdown-menu-item-divider {
+        background: rgba(5, 5, 5, 0.16);
+      }
+    }
+  }
+}

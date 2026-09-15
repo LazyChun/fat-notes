@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  .name {
+    font-weight: 500;
+  }
+  .icons {
+    display: flex;
+    align-items: center;
+  }
+  .editBtn {
+    visibility: hidden;
+  }
+  &:hover {
+    .editBtn {
+      visibility: visible;
+    }
+  }
+  margin-bottom: 8px;
+}

@@ -1,0 +1,54 @@
+.inputBox {
+  flex-shrink: 0;
+  margin: 0 10px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: #4285f4;
+  }
+
+  .contextBar {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px 0;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    .modelSelect {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.65);
+      min-width: 80px;
+    }
+  }
+
+  .textareaWrapper {
+    padding: 8px 12px 4px;
+
+    .textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: rgba(0, 0, 0, 0.85);
+      font-size: 13px;
+      line-height: 1.6;
+      font-family: inherit;
+      max-height: 160px;
+      overflow-y: auto;
+      display: block;
+
+      &::placeholder {
+        color: rgba(0, 0, 0, 0.25);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

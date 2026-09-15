@@ -1,0 +1,37 @@
+.container {
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .dataType {
+    font-size: 10;
+    font-weight: 400;
+    color: cornflowerblue;
+    visibility: hidden;
+  }
+  &:hover {
+    .actions {
+      :global {
+        .moreActions {
+          visibility: visible;
+          cursor: pointer;
+        }
+      }
+    }
+    .dataType {
+      visibility: visible;
+    }
+  }
+  .actions {
+    color: black;
+
+    &:hover {
+      color: #fa5050;
+    }
+    :global {
+      .moreActions {
+        visibility: hidden;
+      }
+    }
+  }
+}

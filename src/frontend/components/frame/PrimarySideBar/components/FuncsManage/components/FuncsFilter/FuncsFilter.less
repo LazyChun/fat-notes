@@ -1,0 +1,56 @@
+.container {
+  padding: 0 8px;
+  width: 100%;
+}
+
+.tagBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tagPopover {
+  padding: 4px 0;
+  width: 260px;
+}
+
+.selectedTags {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagSearch {
+  width: 100%;
+}
+
+.tagList {
+  margin-top: 8px;
+  max-height: 240px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.tagRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tagLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagEmpty {
+  padding: 8px 0;
+}

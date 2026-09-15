@@ -2,10 +2,13 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: zhangchun
- * @Last Modified time: 2026-09-15 23:49:55
+ * @Last Modified time: 2026-09-16 02:29:13
  */
 namespace Block {
   export type Item = Instance;
+
+  // 组件类型枚举
+  export type BlockType = import("enums").BlockType;
   export interface Instance extends FatNode.Node {
     id: string;
     layout: Layout;
@@ -452,6 +455,32 @@ namespace Block {
     toDotHoverColor: string;
   }
 
+  export interface FlowCardStyle {
+    // 开启边框阴影
+    showShadow: boolean;
+    // 阴影
+    boxShadow?: string;
+    // 圆角
+    radius: FrameBorderRadius;
+    // 边宽
+    border: FrameBorder[];
+    // 内边距
+    padding: FramePadding;
+    // 背景颜色
+    bgColor: string;
+  }
+
+  // 运行时样式
+  export interface FlowRunningStyle {
+    lineColor: string;
+    lineType: "solid" | "dash" | string;
+    // 线条动画
+    lineAnimation: "dashMove" | "dotMove" | "none" | string;
+    cardBorderColor: string;
+    // 运行错误颜色
+    errorColor: string;
+  }
+
   export interface FlowTypeItem extends BlockTypeItem {
     // 组件类型
     type: LogicFlow.NodeType | string;
@@ -562,5 +591,63 @@ namespace Block {
     showValueType: "text" | "emoji" | string;
     // 展示值
     showValue?: string;
+  }
+
+  // 图例
+  export interface Legend {
+    // 图例位置 none-隐藏 bottom-底部 right-右侧  bottom为默认值 left-左侧  bottomLeft-底部左侧 bottomRight-底部右侧
+    // top-顶部 topLeft-顶部左侧 topRight-顶部右侧
+    position?: string;
+    // 图例样式 list-列举 table-表格 list为默认值
+    style?: string;
+    // 图例标记和文本的对齐 auto left right
+    markAlign: string;
+    // 编辑图形类型 dot-点 circle-圆形  square-正方形 rectangle-矩形
+    markGraphType: string;
+    // 图例列表的布局朝向 horizontal-水平 vertical-垂直
+    orient?: string;
+    // 文本颜色
+    textColor?: string;
+    // 文本倾斜
+    textItalic?: boolean;
+    // 文本加粗
+    textBold?: boolean;
+    // 隐藏文本
+    hideText?: boolean;
+    // 展示值
+    displayValue?: string[];
+  }
+
+  // 视觉映射图例
+  export interface VisualMapLegend {
+    // left-左 rihgt-右 bottom-底部 none-不显示
+    position?: string;
+    // 图例列表的布局朝向 horizontal-水平 vertical-垂直 (预留)
+    orient?: string;
+  }
+
+  export interface SelectOption {
+    id?: string;
+    label: string;
+    value: BlockOptions.InputValue;
+    disabled?: boolean;
+  }
+
+  export interface RadioOption extends SelectOption {
+    title?: string;
+    className?: string;
+    required?: boolean;
+  }
+
+  export interface CheckboxOption extends SelectOption {
+    title?: string;
+    className?: string;
+    required?: boolean;
+  }
+
+  export interface AutoCompleteOption {
+    label?: string;
+    value: BlockOptions.InputValue;
+    disabled?: boolean;
   }
 }

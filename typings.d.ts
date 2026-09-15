@@ -91,7 +91,8 @@ interface FatGlobalApi {
   success: (info: string) => void;
   /** Error notification */
   error: (info: string) => void;
-
+  /** Warning notification */
+  warn: (info: string) => void;
   /** Navigate in a new tab */
   push: (url: string) => void;
 
@@ -110,6 +111,8 @@ interface Resp<T> {
 /** Return type of the i18n helper */
 interface I18nFn {
   text: (id?: string, values?: Record<string, string | number>) => string;
+  /** Read a locale-suffixed property from an object, e.g. field(menu, "name") → nameCn / nameEn */
+  field: (record: object | undefined, fieldName: string) => string;
   locale: string;
 }
 

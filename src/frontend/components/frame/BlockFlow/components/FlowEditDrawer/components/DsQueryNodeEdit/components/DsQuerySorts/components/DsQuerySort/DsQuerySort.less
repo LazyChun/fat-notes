@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 4px;
+  background-color: var(--bg-panel);
+  border-radius: 4px;
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .dragIcon {
+      cursor: grab;
+      color: var(--text-secondary);
+
+      &:active {
+        cursor: grabbing;
+      }
+    }
+
+    .name {
+      font-size: 13px;
+    }
+  }
+}

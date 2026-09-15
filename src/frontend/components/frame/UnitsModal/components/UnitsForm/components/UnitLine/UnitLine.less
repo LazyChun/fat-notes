@@ -1,0 +1,19 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  background: whitesmoke;
+  border-radius: 4px;
+  padding: 4px;
+  row-gap: 4px;
+  position: relative;
+  &:hover {
+    .remove {
+      visibility: visible;
+    }
+  }
+  .remove {
+    position: absolute;
+    visibility: hidden;
+    right: 4px;
+  }
+}
