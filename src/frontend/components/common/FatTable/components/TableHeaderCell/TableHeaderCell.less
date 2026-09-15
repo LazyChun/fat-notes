@@ -1,0 +1,21 @@
+.resizeTh {
+  &.resizing {
+    cursor: e-resize !important;
+  }
+}
+.resizeHandle {
+  background: transparent;
+  border-right: 2px solid transparent;
+  position: absolute;
+  width: 4px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  cursor: e-resize;
+  &.inResizing {
+    border-right: 2px solid #006aff;
+  }
+  &:hover {
+    border-right: 2px solid #006aff;
+  }
+}

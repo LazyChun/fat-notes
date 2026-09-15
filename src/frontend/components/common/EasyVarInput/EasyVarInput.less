@@ -1,0 +1,58 @@
+.wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.container {
+}
+
+.affixWrapper {
+  display: flex;
+  width: 100%;
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: var(--addon-bg, #fafafa);
+  border: 1px solid var(--border-color, #d9d9d9);
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  white-space: nowrap;
+}
+
+.hasPrefix {
+  :global(.ant-mentions) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+  }
+}
+
+.dropdown {
+  position: absolute;
+  max-height: 200px;
+  min-width: 120px;
+  overflow-y: auto;
+  background: var(--dropdown-bg, #fff);
+  border: 1px solid var(--border-color, #d9d9d9);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1050;
+}
+
+.dropdownItem {
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--item-hover-bg, #f5f5f5);
+  }
+}
+
+.selected {
+  background: var(--item-selected-bg, #e6f7ff);
+}

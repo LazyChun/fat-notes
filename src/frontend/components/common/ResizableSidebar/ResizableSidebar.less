@@ -1,0 +1,71 @@
+.outWrapper {
+  :global {
+    .spaces-fullpage-layout {
+      position: absolute !important;
+    }
+  }
+  .container {
+    position: absolute;
+    z-index: 10;
+    top: 35px;
+    bottom: 0px;
+    background: #ffffff;
+    padding: 0 0;
+    transition: all 0.3s ease;
+    &.right {
+      right: -800px;
+      padding-right: 2px;
+      &.visible {
+        right: 0;
+      }
+    }
+    &.left {
+      left: -800px;
+      padding-left: 2px;
+      &.visible {
+        left: 0;
+      }
+    }
+    .wrap {
+      background: #ffffff;
+      height: 100%;
+      border-top: 1px solid #e5e5e5;
+    }
+    .rightWrap {
+      border-left: 1px solid #e5e5e5;
+    }
+    .leftWrap {
+      border-right: 1px solid #e5e5e5;
+    }
+    &.resizing {
+      :global {
+        .spaces-resize-handle.resize-left::before {
+          background: rgb(0, 122, 294) !important;
+          cursor: col-resize !important;
+        }
+        .spaces-resize-handle.resize-right::before {
+          background: rgb(0, 122, 294) !important;
+          cursor: col-resize !important;
+        }
+      }
+    }
+    :global {
+      .spaces-resize-handle.resize-left {
+        &:hover {
+          &::before {
+            background: rgb(0, 122, 294) !important;
+            cursor: col-resize !important;
+          }
+        }
+      }
+      .spaces-resize-handle.resize-right {
+        &:hover {
+          &::before {
+            background: rgb(0, 122, 294) !important;
+            cursor: col-resize !important;
+          }
+        }
+      }
+    }
+  }
+}

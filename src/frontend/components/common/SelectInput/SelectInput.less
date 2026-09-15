@@ -1,0 +1,38 @@
+.searchInputOverlay {
+  padding: 0px;
+  .item {
+    display: flex;
+    padding: 0 4px;
+    justify-content: space-between;
+    height: 32px;
+    border-radius: 3px;
+    line-height: 32px;
+    .desc {
+      color: #6f7782;
+    }
+    .center {
+      width: 120px;
+      flex: 1;
+    }
+    &:hover {
+      .desc {
+        color: whitesmoke;
+      }
+      cursor: pointer;
+      color: white;
+      background: #1677ff;
+    }
+  }
+  :global {
+    .ant-popover-arrow {
+      display: none;
+    }
+    .ant-popover-content {
+      .ant-popover-inner {
+        padding: 4px;
+      }
+      max-width: 100%;
+      max-height: 340px;
+    }
+  }
+}

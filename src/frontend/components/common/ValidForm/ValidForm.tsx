@@ -112,28 +112,8 @@ const ValidForm = (props: ValidFormProps) => {
 
   useEffect(() => {
     if (formData) {
-      // #region debug-point B:validform-effect
-      const __t0 = performance.now();
-      // #endregion
       setFormFields({ ...formData });
       sessionStorage.setItem(validSessionKey, JSON.stringify({ ...formData }));
-      // #region debug-point B:validform-effect
-      fetch("http://127.0.0.1:7777/event", {
-        method: "POST",
-        body: JSON.stringify({
-          sessionId: "edit-drawer-lag",
-          runId: "pre-fix",
-          hypothesisId: "B",
-          location: "ValidForm.tsx:formData-effect",
-          msg: "[DEBUG] ValidForm sync formData",
-          data: {
-            durMs: Math.round((performance.now() - __t0) * 100) / 100,
-            size: JSON.stringify(formData).length,
-          },
-          ts: Date.now(),
-        }),
-      }).catch(() => {});
-      // #endregion
     }
   }, [JSON.stringify(formData)]);
 

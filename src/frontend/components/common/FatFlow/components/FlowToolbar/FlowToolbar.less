@@ -1,0 +1,41 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: absolute;
+  z-index: 99;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  &.top {
+    --toolbar-hover-transform: translateX(-50%) translateY(0);
+    left: 50%;
+    top: 16px;
+    transform: translateX(-50%) translateY(-10px);
+    flex-direction: row;
+  }
+
+  &.left {
+    --toolbar-hover-transform: translateY(-50%) translateX(0);
+    top: 50%;
+    left: 24px;
+    transform: translateY(-50%) translateX(-10px);
+    flex-direction: column;
+  }
+
+  &.bottom {
+    --toolbar-hover-transform: translateX(-50%) translateY(0);
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%) translateY(10px);
+    flex-direction: row;
+  }
+
+  &.right {
+    --toolbar-hover-transform: translateY(-50%) translateX(0);
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%) translateX(10px);
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,267 @@
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  .sliderLegend {
+    position: absolute;
+    height: 89%;
+    min-height: 90px;
+    max-height: 120px;
+    .slider {
+      margin: 0;
+      padding: 0;
+      width: 20px;
+      .sliderRail {
+        width: 16px;
+      }
+      .sliderTrack {
+      }
+      .sliderHandle {
+        width: 20px;
+        height: 6px;
+        border-radius: 3px;
+        margin-left: -3px;
+
+        &:focus {
+          box-shadow: none;
+          border-color: #fff;
+        }
+        &::after {
+          background-color: transparent !important;
+          box-shadow: none !important;
+          border-color: transparent !important;
+        }
+        &::before {
+          border-color: transparent !important;
+        }
+      }
+      .sliderTracks {
+        width: 16px;
+      }
+      :global {
+        .ant-slider-step {
+          display: none !important;
+        }
+        .antd-slider-mark-text {
+          color: #172634;
+        }
+        .antd-slider-handle:focus {
+          box-shadow: none;
+          border-color: #fff;
+        }
+
+        .antd-slider-dot {
+          left: 8px;
+          z-index: 2;
+          display: none;
+        }
+      }
+    }
+    .slider:hover {
+      .sliderRail {
+        background-color: #f5f7fa;
+      }
+    }
+  }
+  .sliderLegendLeft {
+    bottom: 6px;
+    left: 6px;
+    .slider {
+      :global {
+        .antd-slider-mark {
+          color: #172634;
+          left: 16px;
+        }
+      }
+    }
+  }
+  .sliderLegendBottom {
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 0);
+    position: absolute;
+    width: 120px;
+    height: 44px;
+    .slider {
+      margin: 0;
+      padding: 0;
+      height: 20px;
+      top: 20px;
+      .sliderRail {
+        width: 16px;
+      }
+      .sliderTrack {
+      }
+      .sliderHandle {
+        width: 20px;
+        height: 6px;
+        border-radius: 3px;
+        margin-left: -3px;
+
+        &:focus {
+          box-shadow: none;
+          border-color: #fff;
+        }
+        &::after {
+          background-color: transparent !important;
+          box-shadow: none !important;
+          border-color: transparent !important;
+        }
+        &::before {
+          border-color: transparent !important;
+        }
+      }
+      .sliderTracks {
+        width: 16px;
+      }
+      :global {
+        .antd-slider-step {
+          height: 16px;
+        }
+        .ant-slider .ant-slider-handle::after {
+          background-color: transparent !important;
+          box-shadow: none !important;
+        }
+        .antd-slider-handle {
+          height: 20px;
+          width: 6px;
+          border-radius: 3px;
+          top: 3px;
+          &::after {
+            background-color: transparent !important;
+            box-shadow: none !important;
+          }
+        }
+        .antd-slider-handle:focus {
+          box-shadow: none;
+          border-color: #fff;
+        }
+        .antd-slider-handle-1 {
+          background: rgba(0, 124, 248, 0.1);
+          border: 1px solid #fff;
+        }
+        .antd-slider-handle-2 {
+          background: rgba(0, 124, 248, 1);
+          border: 1px solid #fff;
+        }
+        .antd-slider-mark {
+          color: #172634;
+          top: -20px;
+          white-space: nowrap;
+        }
+      }
+    }
+    .slider:hover {
+      :global {
+        .antd-slider-rail {
+          background-color: #f5f7fa;
+        }
+      }
+    }
+  }
+  .sliderLegendRight {
+    bottom: 6px;
+    right: 6px;
+    .slider {
+      :global {
+        .antd-slider-mark {
+          color: #172634;
+          left: auto;
+          right: 20px;
+        }
+        .antd-slider-mark-text {
+          left: auto;
+          right: 4px;
+        }
+      }
+    }
+  }
+  .listLegend {
+    position: absolute;
+    max-width: 100%;
+    .legendItem {
+      display: flex;
+      align-items: center;
+      height: 18px;
+      line-height: 18px;
+      margin-bottom: 2px;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .legendItem:last-child {
+      margin-bottom: 0;
+    }
+    .itemColor {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .itemName {
+      color: #172634;
+      // max-width: 40px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+  }
+  .listLegendLeft {
+    bottom: 2px;
+    left: 5px;
+    .itemColor {
+      margin-right: 8px;
+    }
+  }
+  .listLegendBottom {
+    position: absolute;
+    bottom: 2px;
+    width: 100%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    flex-wrap: wrap;
+    .legendItem {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      line-height: 18px;
+      margin-right: 24px;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .itemColor {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .itemName {
+      color: #172634;
+      // max-width: 40px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+  }
+  .listLegendRight {
+    bottom: 2px;
+    right: 5px;
+    .legendItem {
+      justify-content: flex-end;
+    }
+    .itemColor {
+      margin-left: 8px;
+    }
+    .itemName {
+      text-align: right;
+    }
+  }
+}

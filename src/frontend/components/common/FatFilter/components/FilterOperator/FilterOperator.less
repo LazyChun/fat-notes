@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  align-items: center;
+  .operatorSelector {
+    min-width: 40px;
+  }
+  gap: 4px;
+}
+
+.operatorPopup {
+  :global {
+    .ant-select-item-option {
+      padding: 4px !important;
+      min-height: none !important;
+      min-width: none !important;
+      height: 14px;
+    }
+    .ant-select-item-option-content {
+      min-width: 12px !important;
+    }
+  }
+}

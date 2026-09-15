@@ -1,0 +1,10 @@
+.radioGroup {
+  display: inline-flex; /* 父容器收缩适应子元素 */
+  :global {
+    .ant-radio-button-wrapper {
+      width: 100%; /* 所有按钮宽度继承父容器（即最长内容宽度） */
+      text-align: center;
+      white-space: nowrap;
+    }
+  }
+}

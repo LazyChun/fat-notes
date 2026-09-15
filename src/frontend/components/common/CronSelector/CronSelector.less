@@ -1,0 +1,130 @@
+.textInput {
+  min-width: 80px;
+  transition: all 0.25s ease;
+  border-color: #e8e8e8;
+
+  &:hover {
+    border-color: #b3d4ff;
+  }
+  &:focus,
+  &:focus-within {
+    border-color: #1677ff;
+    box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.08);
+  }
+}
+
+.selectWrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--fat-panel-bg, #fafbfc);
+  border: 1px solid var(--fat-border-color, #eceff3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: all 0.25s ease;
+
+  &:hover {
+    border-color: #d0d7de;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+  &:focus-within {
+    border-color: #1677ff;
+    box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.06);
+    background: #ffffff;
+  }
+
+  &.top {
+    flex-direction: column;
+    width: 100%;
+    padding: 14px 16px;
+  }
+
+  .cron {
+    flex: 1;
+    white-space: nowrap;
+
+    &.top {
+      width: 100%;
+    }
+
+    // react-js-cron 内部元素美化
+    :global {
+      .react-js-cron {
+        gap: 6px;
+
+        &-field {
+          margin-bottom: 0;
+          padding: 2px 6px;
+          border-radius: 6px;
+          transition: background 0.2s ease;
+
+          &:hover {
+            background: rgba(22, 119, 255, 0.03);
+          }
+        }
+        &-select {
+          &.ant-select {
+            .ant-select-selector {
+              border-radius: 6px;
+              border-color: #e8e8e8;
+              transition: all 0.25s ease;
+              background: #ffffff;
+
+              &:hover {
+                border-color: #b3d4ff;
+              }
+            }
+            &.ant-select-focused .ant-select-selector {
+              border-color: #1677ff;
+              box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.08);
+            }
+            .ant-select-selection-item {
+              font-weight: 500;
+              color: #1f2328;
+            }
+          }
+        }
+        &-custom-select {
+          &.ant-select {
+            .ant-select-selector {
+              border-radius: 6px;
+              border-color: #e8e8e8;
+              transition: all 0.25s ease;
+              background: #ffffff;
+
+              &:hover {
+                border-color: #b3d4ff;
+              }
+            }
+            &.ant-select-focused .ant-select-selector {
+              border-color: #1677ff;
+              box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.08);
+            }
+          }
+        }
+        &-period {
+          > span {
+            color: #656d76;
+            font-weight: 500;
+          }
+        }
+        &-clear-button {
+          margin-left: 8px;
+          margin-bottom: 0;
+
+          .ant-btn {
+            border-radius: 6px;
+            transition: all 0.25s ease;
+            color: #656d76;
+
+            &:hover {
+              color: #1677ff;
+              border-color: #b3d4ff;
+              background: rgba(22, 119, 255, 0.04);
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  .label {
+    position: relative;
+    .closeBtn {
+      position: absolute;
+      visibility: hidden;
+      right: -8px;
+      top: -4px;
+      font-size: 10px;
+      color: gray;
+      cursor: pointer;
+      &:hover {
+        color: #1677ff;
+      }
+    }
+    &:hover {
+      .closeBtn {
+        visibility: visible;
+      }
+    }
+  }
+}

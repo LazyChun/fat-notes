@@ -1,0 +1,95 @@
+.container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.hasFloatingToolbar {
+  overflow: visible;
+}
+
+.floatingToolbarWrap {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  outline: none;
+  word-break: break-word;
+
+  h1,
+  h2 {
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0 0 8px 0;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 8px 20px;
+    padding: 0;
+  }
+
+  li {
+    margin: 4px 0;
+  }
+
+  blockquote {
+    margin: 0 0 8px 0;
+    padding-left: 10px;
+    border-left: 3px solid rgba(0, 0, 0, 0.12);
+    color: rgba(0, 0, 0, 0.65);
+  }
+
+  code {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.04);
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+  }
+}
+
+.variablePopup {
+  position: absolute;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  max-height: 200px;
+  overflow-y: auto;
+  min-width: 120px;
+
+  .variableItem {
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #333;
+    transition: background 0.2s;
+
+    &:hover,
+    &.active {
+      background: #e6f4ff;
+    }
+  }
+}

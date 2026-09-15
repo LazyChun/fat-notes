@@ -1,0 +1,69 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dragSource {
+  display: inline-flex;
+}
+
+.slideIndex {
+  font-size: 13px;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  color: #64748b;
+  min-width: 40px;
+  text-align: center;
+  user-select: none;
+}
+
+.shapeOverlay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 260px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.shapeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shapeGroupTitle {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.shapeGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.shapeItem {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: #f1f5f9;
+    color: #1677ff;
+  }
+}
+

@@ -1,0 +1,45 @@
+/**
+ * 日历模式时间选择样式（右侧面板，头部与 AbsoluteTimePicker 一致）
+ *
+ * @author AgentCode
+ * @date 2026-08-17
+ */
+
+.container {
+  // 固定宽度，避免日历撑破下拉布局 - AgentCode
+  width: 300px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+
+    .title {
+      font-weight: 500;
+      font-size: 16px;
+    }
+  }
+
+  .calendar {
+    flex: 1;
+    overflow-y: auto;
+
+    // mini 日历宽度收敛到面板内，隐藏“月/年”模式切换（只按天选择） - AgentCode
+    :global(.ant-picker-calendar) {
+      width: 100%;
+    }
+
+    :global(.ant-picker-calendar-mode-switch) {
+      display: none;
+    }
+  }
+}
+
+// 染色日期格：颜色由内联 style 提供（color/background），此处补充字重强调 - AgentCode
+.markedCell {
+  font-weight: 600;
+}

@@ -1,0 +1,23 @@
+.container {
+  cursor: pointer;
+  &:hover {
+    color: #1677ff;
+  }
+  background: whitesmoke;
+  padding: 0px 2px;
+  border-radius: 2px;
+  height: 16px;
+  line-height: 16px;
+}
+.overlay {
+  :global {
+    .ant-dropdown-menu-item-only-child {
+      padding: 0 4px !important;
+    }
+    .ant-dropdown-menu-title-content {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center;
+    }
+  }
+}

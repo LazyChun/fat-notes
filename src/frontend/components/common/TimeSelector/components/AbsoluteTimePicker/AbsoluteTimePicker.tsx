@@ -1,0 +1,90 @@
+import React, { useMemo } from "react";
+import classNames from "classnames";
+import styles from "./AbsoluteTimePicker.less";
+import { useI18n } from "hooks";
+import { DatePicker, Checkbox } from "antd";
+import { TIME_FORMAT } from "@/utils/time";
+import type { GetProps } from "antd";
+import dayjs from "dayjs";
+import { time } from "utils";
+import { useSafeState } from "ahooks";
+
+type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
+type RangeValueType<T> = [T, T];
+const { RangePicker } = DatePicker;
+
+interface AbsoluteTimePickerProps {
+  // 更新时间
+  onUpdateTime: (
+    relativeTime: string,
+    startTime: string,
+    endTime: string,
+  ) => void;
+  startTime?: string;
+  endTime?: string;
+  relativeTime?: string;
+  onClose: () => void;
+}
+
+const AbsoluteTimePicker = (props: AbsoluteTimePickerProps) => {
+  const { onUpdateTime, startTime, endTime, relativeTime, onClose } = props;
+  const i18n = useI18n();
+
+  const local = useMemo(() => {
+    return time.getLocalStorage();
+  }, []);
+
+  const [showSeconds, setShowSeconds] = useSafeState<boolean>(
+    local.get("showSeconds", false),
+  );
+
+  const handleCheckSeconds = (checked: boolean) => {
+    local.set("showSeconds", checked);
+    setShowSeconds(checked);
+  };
+
+  // 选择绝对时间：开始/结束任一为空时不提交、不关闭，等待完整区间 - AgentCode
+  const hanldeSelectTime = (value: RangePickerProps["value"]) => {
+    const [sTime, eTime] = value ?? [];
+    if (!sTime || !eTime) {
+      return;
+    }
+    onUpdateTime("", sTime.format(TIME_FORMAT), eTime.format(TIME_FORMAT));
+    onClose();
+  };
+  const timeValue = useMemo(() => {
+    if (relativeTime) {
+      return null;
+    }
+    if (!startTime || !endTime) {
+      return null;
+    }
+    return [dayjs(startTime), dayjs(endTime)] as RangeValueType<dayjs.Dayjs>;
+  }, [relativeTime, startTime, endTime]);
+  return (
+    <div className={classNames(styles.container)}>
+      <div className={classNames(styles.header)}>
+        <div className={classNames(styles.title)}>
+          {i18n.text("time.absolute.title")}
+        </div>
+        <Checkbox
+          checked={showSeconds}
+          onClick={() => handleCheckSeconds(!showSeconds)}
+          className={classNames(styles.seconds)}
+        >
+          {i18n.text("time.absolute.seconds")}
+        </Checkbox>
+      </div>
+      <RangePicker
+        showTime={showSeconds}
+        value={timeValue}
+        format={TIME_FORMAT}
+        onChange={hanldeSelectTime}
+        // 日历面板必须渲染在 Content 容器内（默认挂到 body 会被 useClickAway 误判为外部点击，选开始日期即关闭整个下拉） - AgentCode
+        getPopupContainer={(node) => node.parentElement}
+      />
+    </div>
+  );
+};
+
+export default AbsoluteTimePicker;

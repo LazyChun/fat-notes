@@ -1,0 +1,18 @@
+.fatLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 3px;
+  background: #006aff;
+  color: #fff;
+
+  &[data-selected="false"] {
+    background: #d3d8df;
+    color: #172634;
+
+    &:hover {
+      background: #e6e6e6;
+    }
+  }
+}

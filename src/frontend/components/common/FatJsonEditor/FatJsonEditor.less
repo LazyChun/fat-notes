@@ -1,0 +1,81 @@
+.container {
+  padding: 2px 2px 2px 26px !important;
+  border-radius: 3px !important;
+  .collapseWrap {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    justify-content: center;
+  }
+  :global {
+    // 消除copy图标的hover放大效果
+    .jer-copy-pulse {
+      &:hover {
+        transform: none !important;
+      }
+    }
+    .jer-collapse-icon {
+      left: -1.5em !important;
+      position: absolute;
+      top: 0.12em !important;
+    }
+
+    .jer-copy-pulse:after {
+      display: none !important;
+      content: "";
+      display: block;
+      position: absolute;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: none !important;
+      box-shadow: none !important;
+    }
+
+    .jer-copy-pulse:active:after {
+      display: none !important;
+      box-shadow: none !important;
+      position: absolute;
+      border-radius: 4em;
+      left: 0;
+      top: 0;
+      opacity: 1;
+      transition: none !important;
+    }
+
+    .jer-copy-pulse:active {
+      top: unset !important;
+    }
+    .jer-collection-input-button-row {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      font-size: 100% !important;
+      margin-top: 0em !important;
+      height: 24px !important;
+      align-items: center !important;
+      margin-bottom: 4px !important;
+    }
+    .jer-confirm-buttons {
+      margin-right: 3px !important;
+    }
+    .jer-collection-text-area {
+      resize: both;
+      padding-top: 0.2em;
+      padding-left: 0.5em;
+      padding-right: 0.5em;
+      padding-bottom: 0;
+      overflow: hidden;
+      max-height: 40em;
+      font-family: inherit;
+      font-size: 0.85em;
+      border-radius: 2px !important;
+      min-height: 48px !important;
+    }
+  }
+}

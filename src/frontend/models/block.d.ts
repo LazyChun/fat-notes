@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
- * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-15 11:54:09
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-15 12:31:31
  */
 namespace Block {
   export type Item = Instance;
@@ -526,5 +526,52 @@ namespace Block {
     border?: FrameBorder[];
     // 内边距
     padding?: FramePadding;
+  }
+
+  export interface DisplayValue {
+    id: string;
+    // 字体颜色
+    fontColor: string;
+    // 其他颜色 背景 条形图等
+    color: string;
+    // 匹配操作符 default-默认
+    operator: string;
+    // 比较值
+    compareValue?: string;
+    // 展示值类型 表情包等
+    showValueType: "text" | "emoji" | string;
+    // 展示值
+    showValue?: string;
+  }
+
+  export interface Legend {
+    // 图例位置 none-隐藏 bottom-底部 right-右侧  bottom为默认值 left-左侧  bottomLeft-底部左侧 bottomRight-底部右侧
+    // top-顶部 topLeft-顶部左侧 topRight-顶部右侧
+    position?: string;
+    // 图例样式 list-列举 table-表格 list为默认值
+    style?: string;
+    // 图例标记和文本的对齐 auto left right
+    markAlign: string;
+    // 编辑图形类型 dot-点 circle-圆形  square-正方形 rectangle-矩形
+    markGraphType: string;
+    // 图例列表的布局朝向 horizontal-水平 vertical-垂直
+    orient?: string;
+    // 文本颜色
+    textColor?: string;
+    // 文本倾斜
+    textItalic?: boolean;
+    // 文本加粗
+    textBold?: boolean;
+    // 隐藏文本
+    hideText?: boolean;
+    // 展示值
+    displayValue?: string[];
+  }
+
+  export interface VisualMapLegend {
+    // left-左 rihgt-右 bottom-底部 none-不显示
+    position?: string;
+    // 图例列表的布局朝向 horizontal-水平 vertical-垂直 (预留)
+    orient?: string;
   }
 }

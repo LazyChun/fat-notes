@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-13 22:27:13
- * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-15 02:54:44
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-15 13:53:26
  */
 import basic from "./basic";
 import unit from "./unit";
@@ -33,6 +33,9 @@ import action from "./action";
 import quickInput from "./quickInput";
 import valid from "./valid";
 import urlPath from "./urlPath";
+import color from "./color";
+import menu from "./menu";
+import dom from "./dom";
 
 export {
   basic,
@@ -64,4 +67,7 @@ export {
   quickInput,
   valid,
   urlPath,
+  color,
+  menu,
+  dom,
 };

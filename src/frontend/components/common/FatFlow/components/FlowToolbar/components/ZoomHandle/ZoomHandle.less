@@ -1,0 +1,36 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  &.vertical {
+    flex-direction: column;
+  }
+  .rangeType {
+    min-width: 74px;
+    :global {
+      .ant-select-selector {
+        border-radius: 6px !important;
+      }
+    }
+  }
+  .rangeBar {
+    width: 150px;
+  }
+  .verticalRangeBar {
+    height: 100px;
+  }
+  .zoomText {
+    position: relative;
+    cursor: pointer;
+    font-size: 12px;
+    &.dark {
+      color: white;
+    }
+    .autoScale {
+      position: absolute;
+      font-size: 8px;
+      top: -6px;
+      left: -2px;
+    }
+  }
+}

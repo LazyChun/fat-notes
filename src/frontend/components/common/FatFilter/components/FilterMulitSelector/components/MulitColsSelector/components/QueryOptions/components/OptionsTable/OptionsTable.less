@@ -1,0 +1,50 @@
+.container {
+  overflow-y: hidden;
+  // max-height: 288px;
+  min-height: 80px;
+  .spin {
+    height: 187px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ellipsisText {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  :global {
+    .ant-table {
+      height: 187px;
+      .ant-table-thead {
+        height: 32px;
+      }
+      .ant-table-selection-col {
+        max-width: 32px;
+        width: 32px !important;
+      }
+      .ant-table-tbody > tr > td,
+      .ant-table-thead > tr > th {
+        padding: 6px 16px 5px;
+      }
+      .ant-table-selection-column {
+        width: 32px;
+        height: 32px;
+        max-width: 32px;
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+      }
+      .ant-table-placeholder {
+        height: 155px;
+      }
+    }
+  }
+
+  .column {
+    min-width: 120px;
+    max-width: 240px;
+  }
+}

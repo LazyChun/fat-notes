@@ -1,0 +1,54 @@
+.container {
+  padding-left: 2px;
+  :global {
+    .ant-tree-draggable-icon {
+      display: none;
+    }
+    .ant-tree {
+      border-radius: 0px;
+      background: transparent;
+      .ant-tree-treenode {
+        padding: 0px;
+        height: 22px;
+        &::before {
+          bottom: 0;
+        }
+        .ant-tree-node-content-wrapper {
+          width: 0;
+        }
+        .ant-tree-switcher {
+          width: 22px;
+          line-height: 22px;
+          margin-inline-end: 0px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          &:hover {
+            &::before {
+              background: transparent;
+            }
+          }
+        }
+      }
+    }
+
+    .ant-tree .ant-tree-switcher-leaf-line:after {
+      border-bottom: 0px;
+    }
+    .ant-tree-show-line .ant-tree-indent-unit:before {
+      inset-inline-end: 14px;
+    }
+    .ant-tree .ant-tree-treenode-leaf-last .ant-tree-switcher-leaf-line:before {
+      height: 22px !important;
+    }
+    .ant-tree .ant-tree-switcher:before {
+      height: 22px !important;
+      width: 22px !important;
+    }
+  }
+  .whiteIcon {
+    path {
+      fill: white;
+    }
+  }
+}

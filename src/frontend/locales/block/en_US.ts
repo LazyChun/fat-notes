@@ -1998,4 +1998,11 @@ export default {
   "block.query.metricAlias": "指标别名",
   "block.query.dimensionAliases": "维度别名",
   "block.alert.title": "Alert",
+  "block.flow.action.btn.log.hint": "View run log",
+  "block.flow.action.btn.text.hint": "Test this node",
+  "block.flow.zoom.addNode": "Add node",
+  "block.flow.zoom.auto": "Auto fit",
+  "block.flow.zoom.custom": "Zoom",
+  "block.flow.zoom.fixLayout.hint": "Optimize layout",
+  "block.flow.zoom.run": "Test run",
 };
