@@ -1,11 +1,19 @@
-.box {
+/**
+ * 应用根布局样式
+ *
+ * @author AgentCode
+ * @date 2026-09-16
+ */
+
+// 占满整个窗口，避免子元素溢出 - AgentCode
+.container {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   overflow: hidden;
-  // Do not use resize: both (was leftover from debugging); window resizing is handled by the native frame (winNative)
+  // 不使用 resize: both（原为调试残留），窗口调整由原生边框完成 (winNative) - AgentCode
   .title {
     display: flex;
     justify-content: space-between;
