@@ -2015,7 +2015,7 @@ const getExpressionMetricName = (
       let name = eConfig.mathValue;
       const vars = expression.getExpressionVars(eConfig.mathValue);
       vars.forEach((item) => {
-        const field = fields.find((f) => f.queryName === item);
+        const field = fields.find((f) => f.queryRefId === item);
         const fName = field.name;
         if (fName) {
           name = name.replaceAll(item, fName);
@@ -2043,7 +2043,7 @@ const isChartBlock = (blockType: string) => {
     BlockType.themeRiver,
     BlockType.calendar,
   ]
-    .map((wType) => wType.valueOf())
+    .map((bType) => bType.valueOf())
     .includes(blockType);
 };
 

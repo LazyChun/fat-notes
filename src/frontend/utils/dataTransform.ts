@@ -75,7 +75,7 @@ const mergeFramesByTime = (
         if (metricField) {
           combinedFields.push({
             ...metricField,
-            queryName: response.queryName,
+            queryRefId: response.queryRefId,
             expressFields: frame.expressFields,
           });
         }
@@ -83,7 +83,7 @@ const mergeFramesByTime = (
         // 处理维度展示列
         const transformedFields = frame.fields.map((f) => ({
           ...f,
-          queryName: response.queryName,
+          queryRefId: response.queryRefId,
         }));
         dimensionFrames.push({
           ...frame,

@@ -20,17 +20,17 @@ import useTime from "./useTime";
 import useQueryDisplayName from "./useQueryDisplayName";
 import useFuncs from "./useFuncs";
 import useUnit from "./useUnit";
-import useWidgetEvents from "./useBlockEvents";
-import useWidgetAction from "./useBlockAction";
+import useBlockEvents from "./useBlockEvents";
+import useBlockAction from "./useBlockAction";
 import useQueryUnit from "./useQueryUnit";
 import useFixLayout from "./useFixLayout";
 import useTooltipFuncs from "./useTooltipFuncs";
 import useBoxFrameStyle from "./useBoxFrameStyle";
 import useFlowNode from "./useFlowNode";
 import useLocalPkgs from "./useLocalPkgs";
-import useWidgetFormRules from "./useBlockFormRules";
-import useTriggerWidgetActions from "./useTriggerWidgetAction";
-import useWidgetInputBindings from "./useBlockInputBindings";
+import useBlockFormRules from "./useBlockFormRules";
+import useTriggerBlockActions from "./useTriggerBlockActions";
+import useBlockInputBindings from "./useBlockInputBindings";
 import useAppLayout from "./useAppLayout";
 import useWorkbench from "./useWorkbench";
 
@@ -51,17 +51,17 @@ export {
   useQueryDisplayName,
   useFuncs,
   useUnit,
-  useWidgetEvents,
-  useWidgetAction,
+  useBlockEvents,
+  useBlockAction,
   useQueryUnit,
   useFixLayout,
   useTooltipFuncs,
   useBoxFrameStyle,
   useFlowNode,
   useLocalPkgs,
-  useWidgetFormRules,
-  useTriggerWidgetActions,
-  useWidgetInputBindings,
+  useBlockFormRules,
+  useTriggerBlockActions,
+  useBlockInputBindings,
   useAppLayout,
   useWorkbench,
 };

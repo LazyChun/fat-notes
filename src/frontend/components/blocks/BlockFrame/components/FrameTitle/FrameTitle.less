@@ -1,0 +1,48 @@
+.container {
+  position: absolute;
+  height: 32px;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  display: flex;
+  align-items: center;
+  cursor: move;
+  z-index: 1;
+  &.readonly {
+    cursor: default;
+    pointer-events: none;
+    &:hover {
+      background: transparent;
+    }
+  }
+  &.unmovable {
+    cursor: not-allowed;
+  }
+  :global {
+    .operations {
+      visibility: hidden;
+    }
+  }
+  &:hover {
+    background: rgba(228, 229, 230, 0.3);
+    :global {
+      .operations {
+        visibility: visible;
+      }
+    }
+  }
+  &.alignLeft {
+    justify-content: left;
+  }
+  &.alignRight {
+    justify-content: right;
+  }
+  &.alignCenter {
+    justify-content: center;
+  }
+}
+:global {
+  .draggableField {
+    cursor: move;
+  }
+}

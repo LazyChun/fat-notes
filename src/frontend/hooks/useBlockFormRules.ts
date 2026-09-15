@@ -8,12 +8,12 @@ import { useMemo } from "react";
 import type { RuleObject } from "antd/es/form";
 import type { ValidateRuleItem } from "reducers/settings/componentConfSlice";
 
-interface UseWidgetFormRulesProps {
+interface UseBlockFormRulesProps {
   validateRuleIds?: string[];
   validateRuleById: Map<string, ValidateRuleItem>;
 }
 
-const useWidgetFormRules = (props: UseWidgetFormRulesProps) => {
+const useBlockFormRules = (props: UseBlockFormRulesProps) => {
   const { validateRuleIds, validateRuleById } = props;
 
   const rules = useMemo(() => {
@@ -91,4 +91,4 @@ const useWidgetFormRules = (props: UseWidgetFormRulesProps) => {
   return rules;
 };
 
-export default useWidgetFormRules;
+export default useBlockFormRules;

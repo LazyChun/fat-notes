@@ -11,7 +11,7 @@ namespace BookState {
     // 展开的目录
     expandedCatalogs: Key[];
     // 文件栏是否展开
-    filesDirectoryExpandedKeys: Key[];
+    filesDirectoryExpandedKeys: (string | number)[];
 
     // 目录配置是否改变
     confChanged: boolean;

@@ -1,0 +1,12 @@
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  &:hover {
+    :global {
+      .moreActions {
+        visibility: visible;
+      }
+    }
+  }
+}

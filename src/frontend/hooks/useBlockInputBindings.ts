@@ -1,15 +1,15 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-15 02:41:56
- * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-15 02:42:26
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-15 23:47:22
  */
 import { useContext, useMemo } from "react";
 import { BlockContext } from "contexts";
 import { useAppSelector } from "reducers/store";
 
 interface UseBlockInputBindingsProps {
-  wConfig: Block.Item;
+  bConfig: Block.Item;
 }
 
 export interface BlockInputVar {
@@ -18,7 +18,7 @@ export interface BlockInputVar {
 }
 
 const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
-  const { wConfig } = props;
+  const { bConfig } = props;
   const { boardId } = useContext(BlockContext);
   const boards = useAppSelector((state) => state.board.boards);
   const actionsStorage = useAppSelector(
@@ -27,13 +27,13 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
 
   const boardIdFinal = useMemo(() => {
     if (boardId) return boardId;
-    if (wConfig.boardId) return wConfig.boardId;
+    if (bConfig.boardId) return bConfig.boardId;
     const allBoards = boards || [];
     const found = allBoards.find((b) =>
-      b.blocks?.some((w) => w.id === wConfig.id),
+      b.blocks?.some((w) => w.id === bConfig.id),
     );
     return found?.id;
-  }, [boardId, boards, wConfig.boardId, wConfig.id]);
+  }, [boardId, boards, bConfig.boardId, bConfig.id]);
 
   const toEItems = useMemo(() => {
     if (!boardIdFinal) return [];
@@ -41,11 +41,11 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
     return items.filter((item) => {
       return (
         item.boardId === boardIdFinal &&
-        item.toBlockId === wConfig.id &&
+        item.toBlockId === bConfig.id &&
         item.type === "relate"
       );
     });
-  }, [actionsStorage, boardIdFinal, wConfig.id]);
+  }, [actionsStorage, boardIdFinal, bConfig.id]);
 
   const inputVars = useMemo(() => {
     const vars: BlockInputVar[] = [];
@@ -59,7 +59,7 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
 
       allBlocks.forEach((w) => {
         w.lines?.forEach((line) => {
-          if (line.in.blockId === wConfig.id) {
+          if (line.in.blockId === bConfig.id) {
             const sourceId = line.out.blockId;
             const sourceBlock = allBlocks.find((sw) => sw.id === sourceId);
             if (sourceBlock) {
@@ -86,7 +86,7 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
     }
 
     return vars;
-  }, [wConfig.id, boardIdFinal, boards]);
+  }, [bConfig.id, boardIdFinal, boards]);
 
   const inputValues = useMemo(() => {
     const vals: Record<string, unknown> = {};

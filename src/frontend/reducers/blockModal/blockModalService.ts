@@ -1,10 +1,10 @@
 /*
- * @Author: lazychun
- * @Date: 2026-09-15 00:40:49
- * @Last Modified by:   lazychun
- * @Last Modified time: 2026-09-15 00:40:49
+ * @Author: zhangchun
+ * @Date: 2026-09-15 23:42:17
+ * @Last Modified by:   zhangchun
+ * @Last Modified time: 2026-09-15 23:42:17
  */
-import { store } from "reducers/index";
+import store from "reducers/store";
 import {
   onClearBlockMessage,
   onClearBlockNotification,

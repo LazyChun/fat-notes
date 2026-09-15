@@ -2,11 +2,12 @@
  * @Author: lazychun
  * @Date: 2026-09-14 11:05:48
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 22:12:31
+ * @Last Modified time: 2026-09-15 22:40:00
  */
 
 // 基础组件类型
 export enum BlockType {
+  // 文本
   text = "text",
   table = "table",
   // 图片

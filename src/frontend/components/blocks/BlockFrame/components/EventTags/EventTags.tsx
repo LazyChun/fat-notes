@@ -1,0 +1,78 @@
+import React, { useEffect } from "react";
+import styles from "./EventTags.less";
+import { useBlockEvents } from "hooks";
+import { DrillTag, InTag, OutTag } from "./components";
+import { When } from "react-if";
+import { isEmpty } from "lodash";
+import { BlockType } from "enums";
+
+interface EventTagsProps {
+  bConfig: Block.Item;
+  inConfig: boolean;
+}
+
+// 事件标签
+const EventTags = (props: EventTagsProps) => {
+  const { bConfig, inConfig } = props;
+  const {
+    fromEItems,
+    toEItems,
+    drillEItem,
+    hasEvents,
+    fromTags,
+    toTags,
+    onRemoveEventItems,
+  } = useBlockEvents({
+    bConfig,
+  });
+
+  const isFormLikeWidget =
+    bConfig.type === BlockType.form ||
+    bConfig.type === BlockType.input ||
+    bConfig.type === BlockType.datePicker ||
+    bConfig.type === BlockType.switch ||
+    bConfig.type === BlockType.radio ||
+    bConfig.type === BlockType.checkbox ||
+    bConfig.type === BlockType.select ||
+    bConfig.type === BlockType.mulitSelect ||
+    bConfig.type === BlockType.slider ||
+    bConfig.type === BlockType.autoComplete ||
+    bConfig.type === BlockType.colorPicker ||
+    bConfig.type === BlockType.cascader ||
+    bConfig.type === BlockType.rate ||
+    bConfig.type === BlockType.button;
+  const hideRelateLabel =
+    bConfig.commonOptions?.hideRelateLabel ?? isFormLikeWidget;
+  const hasVisibleTags = !isEmpty(fromTags) || !isEmpty(toTags) || !!drillEItem;
+
+  return hasEvents && hasVisibleTags && !inConfig && !hideRelateLabel ? (
+    <div
+      id={`eventTags_${bConfig.boardId}_${bConfig.id}`}
+      className={styles.container}
+    >
+      <When condition={!isEmpty(fromTags)}>
+        <div className={styles.tagsWrap}>
+          {fromTags.map((tag) => {
+            return (
+              <OutTag key={tag.id} outTag={tag} onRemove={onRemoveEventItems} />
+            );
+          })}
+        </div>
+      </When>
+      <When condition={!isEmpty(toTags)}>
+        <div className={styles.tagsWrap}>
+          {toTags.map((tag) => {
+            return (
+              <InTag key={tag.id} inTag={tag} onRemove={onRemoveEventItems} />
+            );
+          })}
+        </div>
+      </When>
+      <When condition={!!drillEItem}>
+        <DrillTag drillEItem={drillEItem} onRemove={onRemoveEventItems} />
+      </When>
+    </div>
+  ) : null;
+};
+
+export default EventTags;

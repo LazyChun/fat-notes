@@ -41,8 +41,8 @@ namespace Query {
 
   export interface Field {
     id: string;
-    // 查询名称
-    queryName?: string;
+    // 查询引用标识，对应 Block.Query.refId
+    queryRefId?: string;
     // 数据名称  维度列名称
     name: string;
     // 列类型 metric-指标 dimension-维度
@@ -66,8 +66,8 @@ namespace Query {
   export interface ExpressField {
     // 对应fieldId
     fieldId: string;
-    // queryName
-    queryName: string;
+    // 查询引用标识，对应 Block.Query.refId
+    queryRefId: string;
   }
 
   export interface FrameData {
@@ -84,7 +84,7 @@ namespace Query {
   // 查询返回数据
   export interface QueryData {
     queryId: string;
-    queryName: string;
+    queryRefId: string;
     // 数据查询状态  正常情况为200
     status: number;
     // 数据集
@@ -98,7 +98,7 @@ namespace Query {
     // serieId
     id: string;
     queryId: string;
-    queryName: string;
+    queryRefId: string;
     // 指标名称
     metricNames?: string[];
     // serie名称
@@ -120,7 +120,7 @@ namespace Query {
   // 查询返回数据
   export interface QueryData {
     queryId: string;
-    queryName: string;
+    queryRefId: string;
     // 数据查询状态  正常情况为200
     status: number;
     // 数据集

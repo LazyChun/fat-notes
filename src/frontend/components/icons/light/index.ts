@@ -150,62 +150,68 @@ import triangleRight from "./images/triangle-right.svg";
 import dataUnverified from "./images/debug-breakpoint-data-unverified.svg";
 import ai from "./images/ai.svg";
 import ai2 from "./images/ai2.svg";
-import candle from "../widget/candle.svg";
-import containerW from "../widget/container.svg";
-import excelW from "../widget/excel.svg";
-import filterW from "../widget/filter.svg";
-import groupW from "../widget/group.svg";
-import iframeW from "../widget/iframe.svg";
-import image from "../widget/image.svg";
-import markdownW from "../widget/markdown.svg";
-import pdfW from "../widget/pdf.svg";
-import pie from "../widget/pie.svg";
-import ppt from "../widget/ppt.svg";
-import richtext from "../widget/richtext.svg";
-import tableW from "../widget/table.svg";
-import tabsW from "../widget/tabs.svg";
-import textW from "../widget/text.svg";
-import timeFilter from "../widget/time_filter.svg";
-import wordW from "../widget/word.svg";
+import candle from "../block/candle.svg";
+import containerW from "../block/container.svg";
+import excelW from "../block/excel.svg";
+import filterW from "../block/filter.svg";
+import groupW from "../block/group.svg";
+import iframeW from "../block/iframe.svg";
+import image from "../block/image.svg";
+import markdownW from "../block/markdown.svg";
+import pdfW from "../block/pdf.svg";
+import pie from "../block/pie.svg";
+import trendW from "../block/trend.svg";
+import valueW from "../block/value.svg";
+import distributionW from "../block/distribution.svg";
+import rankW from "../block/rank.svg";
+import gaugeW from "../block/gauge.svg";
+import honeycombW from "../block/honeycomb.svg";
+import ppt from "../block/ppt.svg";
+import richtext from "../block/richtext.svg";
+import tableW from "../block/table.svg";
+import tabsW from "../block/tabs.svg";
+import textW from "../block/text.svg";
+import timeFilter from "../block/time_filter.svg";
+import wordW from "../block/word.svg";
 
-import blockRadar from "../widget/radar.svg";
-import blockHeat from "../widget/heat.svg";
-import blockScene from "../widget/scene.svg";
-import blockSplitter from "../widget/splitter.svg";
-import blockThink from "../widget/think.svg";
-import blockFunctionPanel from "../widget/functionPanel.svg";
-import blockDbSource from "../widget/dbSource.svg";
-import blockSpider from "../widget/spider.svg";
-import blockEtlDag from "../widget/etlDag.svg";
-import blockIn from "../widget/in.svg";
-import blockOut from "../widget/out.svg";
-import blockVariable from "../widget/variable.svg";
-import blockForm from "../widget/form.svg";
-import blockInput from "../widget/input.svg";
-import blockButton from "../widget/button.svg";
-import blockDatePicker from "../widget/datePicker.svg";
-import blockSwitch from "../widget/switch.svg";
-import blockRadio from "../widget/radio.svg";
-import blockCheckbox from "../widget/checkbox.svg";
-import blockSlider from "../widget/slider.svg";
-import blockSelect from "../widget/select.svg";
-import blockMulitSelect from "../widget/mulitSelect.svg";
-import blockAutoComplete from "../widget/autoComplete.svg";
-import blockCascader from "../widget/cascader.svg";
-import blockRate from "../widget/score.svg";
-import blockColorPicker from "../widget/colorPicker.svg";
-import blockModal from "../widget/modal.svg";
-import blockDrawer from "../widget/drawer.svg";
-import blockMessage from "../widget/message.svg";
-import blockNotification from "../widget/notification.svg";
-import blockQrcode from "../widget/qrcode.svg";
-import blockClock from "../widget/clock.svg";
-import blockScreenTask from "../widget/screenTask.svg";
-import vscodeMainPanel from "../widget/vscodeMainPanel.svg";
-import vscodeSecondaryPanel from "../widget/vscodeSecondaryPanel.svg";
-import vscodeSidebar from "../widget/vscodeSidebar.svg";
-import vscodeStatusBar from "../widget/vscodeStatusBar.svg";
-import vscodeMenuBar from "../widget/vscodeMenuBar.svg";
+import blockRadar from "../block/radar.svg";
+import blockHeat from "../block/heat.svg";
+import blockScene from "../block/scene.svg";
+import blockSplitter from "../block/splitter.svg";
+import blockThink from "../block/think.svg";
+import blockFunctionPanel from "../block/functionPanel.svg";
+import blockDbSource from "../block/dbSource.svg";
+import blockSpider from "../block/spider.svg";
+import blockEtlDag from "../block/etlDag.svg";
+import blockIn from "../block/in.svg";
+import blockOut from "../block/out.svg";
+import blockVariable from "../block/variable.svg";
+import blockForm from "../block/form.svg";
+import blockInput from "../block/input.svg";
+import blockButton from "../block/button.svg";
+import blockDatePicker from "../block/datePicker.svg";
+import blockSwitch from "../block/switch.svg";
+import blockRadio from "../block/radio.svg";
+import blockCheckbox from "../block/checkbox.svg";
+import blockSlider from "../block/slider.svg";
+import blockSelect from "../block/select.svg";
+import blockMulitSelect from "../block/mulitSelect.svg";
+import blockAutoComplete from "../block/autoComplete.svg";
+import blockCascader from "../block/cascader.svg";
+import blockRate from "../block/score.svg";
+import blockColorPicker from "../block/colorPicker.svg";
+import blockModal from "../block/modal.svg";
+import blockDrawer from "../block/drawer.svg";
+import blockMessage from "../block/message.svg";
+import blockNotification from "../block/notification.svg";
+import blockQrcode from "../block/qrcode.svg";
+import blockClock from "../block/clock.svg";
+import blockScreenTask from "../block/screenTask.svg";
+import vscodeMainPanel from "../block/vscodeMainPanel.svg";
+import vscodeSecondaryPanel from "../block/vscodeSecondaryPanel.svg";
+import vscodeSidebar from "../block/vscodeSidebar.svg";
+import vscodeStatusBar from "../block/vscodeStatusBar.svg";
+import vscodeMenuBar from "../block/vscodeMenuBar.svg";
 import move from "./images/move.svg";
 import question from "./images/question.svg";
 import rocket from "./images/rocket.svg";
@@ -321,6 +327,12 @@ export default {
   tools,
   tag,
   blockCandle: candle,
+  blockTrend: trendW,
+  blockValue: valueW,
+  blockDistribution: distributionW,
+  blockRank: rankW,
+  blockGauge: gaugeW,
+  blockHoneycomb: honeycombW,
   blockPanel: containerW,
   blockExcel: excelW,
   blockFilter: filterW,

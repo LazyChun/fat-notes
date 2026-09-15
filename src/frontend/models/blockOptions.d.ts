@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-14 01:52:33
- * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 22:52:12
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-15 23:56:03
  */
 
 namespace BlockOptions {
@@ -1134,7 +1134,6 @@ namespace BlockOptions {
   export interface BlockPanel {
     box: ItemsBox;
   }
-
   export interface FunctionPanel extends BlockPanel {
     logoPath?: string;
   }

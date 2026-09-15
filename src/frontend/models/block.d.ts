@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: zhangchun
- * @Last Modified time: 2026-09-15 12:31:31
+ * @Last Modified time: 2026-09-15 23:49:55
  */
 namespace Block {
   export type Item = Instance;
@@ -11,6 +11,8 @@ namespace Block {
     layout: Layout;
     type: string;
     title?: string;
+    // 默认标题
+    defaultTitle?: string;
     showTitle?: boolean;
     boardId: string;
     // 查询配置
@@ -167,6 +169,24 @@ namespace Block {
     radius?: FrameBorderRadius;
     border?: FrameBorder[];
     padding?: FramePadding;
+    // 指标展示小数位数  如果没配置，展示默认指标位数  10000进位等 默认开启
+    precision?: number;
+    // 开启数值转换 开启后 10000 -> 1万
+    numberConversion?: boolean;
+    // 浮层配置
+    tooltip?: ChartTooltip;
+    // 图表图例配置
+    legend?: Legend;
+    // 视觉映射图例
+    vLegend?: VisualMapLegend;
+    // 图表主题  颜色系统 经典-classic 冷峻-cold 热烈-hot
+    graphTheme?: string;
+    // 是否展示子组件个数
+    showCount?: boolean;
+    // 染色项
+    coloration?: string;
+    // 图表单项排序 none-无排序 asc-值由小到大  desc-值由大到小
+    chartSort?: string;
     // 隐藏关联标签
     hideRelateLabel?: boolean;
     // 展示属性
@@ -247,7 +267,7 @@ namespace Block {
 
   export interface Query {
     id: string;
-    // A,B,C
+    // 查询引用标识 A,B,C
     refId: string;
     type: "query" | "expression" | string;
     // 查询模式 metric-指标(默认) table-数据表查询 在type为query时有效
@@ -542,36 +562,5 @@ namespace Block {
     showValueType: "text" | "emoji" | string;
     // 展示值
     showValue?: string;
-  }
-
-  export interface Legend {
-    // 图例位置 none-隐藏 bottom-底部 right-右侧  bottom为默认值 left-左侧  bottomLeft-底部左侧 bottomRight-底部右侧
-    // top-顶部 topLeft-顶部左侧 topRight-顶部右侧
-    position?: string;
-    // 图例样式 list-列举 table-表格 list为默认值
-    style?: string;
-    // 图例标记和文本的对齐 auto left right
-    markAlign: string;
-    // 编辑图形类型 dot-点 circle-圆形  square-正方形 rectangle-矩形
-    markGraphType: string;
-    // 图例列表的布局朝向 horizontal-水平 vertical-垂直
-    orient?: string;
-    // 文本颜色
-    textColor?: string;
-    // 文本倾斜
-    textItalic?: boolean;
-    // 文本加粗
-    textBold?: boolean;
-    // 隐藏文本
-    hideText?: boolean;
-    // 展示值
-    displayValue?: string[];
-  }
-
-  export interface VisualMapLegend {
-    // left-左 rihgt-右 bottom-底部 none-不显示
-    position?: string;
-    // 图例列表的布局朝向 horizontal-水平 vertical-垂直 (预留)
-    orient?: string;
   }
 }

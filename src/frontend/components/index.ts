@@ -63,6 +63,46 @@ import VarInput from "./common/VarInput/VarInput";
 import BlockForm from "./common/BlockForm/BlockForm";
 import FatPPT from "./common/FatPPT/FatPPT";
 import FatTag from "./common/FatTag/FatTag";
+// frame 组件（迁移自 fat-notes biz）
+import Header from "./frame/Header/Header";
+import Panel from "./frame/Panel/Panel";
+import ActivityBar from "./frame/ActivityBar/ActivityBar";
+import Workbench from "./frame/Workbench/Workbench";
+import PrimarySideBar from "./frame/PrimarySideBar/PrimarySideBar";
+import SecondarySideBar from "./frame/SecondarySideBar/SecondarySideBar";
+import WorkPages from "./frame/WorkPages/WorkPages";
+import BlocksBoard from "./frame/BlocksBoard/BlocksBoard";
+import InitFrame from "./frame/InitFrame/InitFrame";
+import AddBlockSidebar from "./frame/AddBlockSidebar/AddBlockSidebar";
+import BlockConfig from "./frame/BlockConfig/BlockConfig";
+import DatabasePage from "./frame/DatabasePage/DatabasePage";
+import EntitySelector from "./frame/EntitySelector/EntitySelector";
+import Query from "./frame/Query/Query";
+import QueriesSelector from "./frame/QueriesSelector/QueriesSelector";
+import UnitsModal from "./frame/UnitsModal/UnitsModal";
+import BlockModal from "./frame/BlockModal/BlockModal";
+import UnitSelector from "./frame/UnitSelector/UnitSelector";
+import ActionsModal from "./frame/ActionsModal/ActionsModal";
+import BlockActions from "./frame/BlockActions/BlockActions";
+import BlockFlow from "./frame/BlockFlow/BlockFlow";
+import AiSettingsPage from "./frame/AiSettingsPage/AiSettingsPage";
+import LocalPkgsModal from "./frame/LocalPkgs/LocalPkgsModal";
+import UserSettingsPage from "./frame/UserSettingsPage/UserSettingsPage";
+import SettingsPage from "./frame/SettingsPage/SettingsPage";
+import AlertPage from "./frame/AlertPage/AlertPage";
+import TagsSelector from "./frame/TagsSelector/TagsSelector";
+import FuncsPage from "./frame/FuncsPage/FuncsPage";
+import ExtensionsPage from "./frame/ExtensionsPage/ExtensionsPage";
+import I18nTextSelector from "./frame/I18nTextSelector/I18nTextSelector";
+import CustomPage from "./frame/CustomPage/CustomPage";
+import CacheImg from "./frame/CacheImg/CacheImg";
+import FatAgentChat from "./frame/FatAgentChat/FatAgentChat";
+import FatChatPage from "./frame/FatChatPage/FatChatPage";
+import Output from "./frame/Output/Output";
+import Terminal from "./frame/Terminal/Terminal";
+import AssetsPage from "./frame/AssetsPage/AssetsPage";
+import RunPage from "./frame/RunPage/RunPage";
+import Footer from "./frame/Footer/Footer";
 
 export {
   PluginSlot,
@@ -123,6 +163,48 @@ export {
   BlockForm,
   FatPPT,
   FatTag,
+  Header,
+  Panel,
+  ActivityBar,
+  Workbench,
+  PrimarySideBar,
+  SecondarySideBar,
+  WorkPages,
+  BlocksBoard,
+  InitFrame,
+  AddBlockSidebar,
+  BlockConfig,
+  DatabasePage,
+  EntitySelector,
+  Query,
+  QueriesSelector,
+  UnitsModal,
+  BlockModal,
+  UnitSelector,
+  ActionsModal,
+  BlockActions,
+  BlockFlow,
+  AiSettingsPage,
+  LocalPkgsModal,
+  UserSettingsPage,
+  SettingsPage,
+  AlertPage,
+  TagsSelector,
+  FuncsPage,
+  ExtensionsPage,
+  I18nTextSelector,
+  CustomPage,
+  CacheImg,
+  FatAgentChat,
+  FatChatPage,
+  Output,
+  Terminal,
+  AssetsPage,
+  RunPage,
+  Footer,
 };
+
+// blocks 组件（迁移自 fat-notes widgets）
+export * from "./blocks";
 
 export type { FatFlowHandle };

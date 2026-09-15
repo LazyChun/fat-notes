@@ -440,7 +440,7 @@ export interface PluginBoardBlockInput {
   reqParams?: unknown;
   properties?: unknown;
   aiMarks?: unknown;
-  pos?: {
+  layout?: {
     x?: number;
     y?: number;
     w?: number;

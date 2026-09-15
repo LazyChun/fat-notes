@@ -1,0 +1,39 @@
+@dotWidth: 8px;
+@dotRadius: 4px;
+.dot {
+  position: absolute;
+  width: @dotWidth;
+  height: @dotWidth;
+  border-radius: @dotRadius;
+  display: none;
+  transition: background-color 0.2s ease;
+  background: #006aff;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--hover-color) !important;
+  }
+}
+
+.show {
+  display: block;
+}
+
+.left {
+  left: -6px;
+  top: calc(50% - @dotRadius);
+}
+
+.right {
+  right: -6px;
+  top: calc(50% - @dotRadius);
+}
+
+.top {
+  left: calc(50% - @dotRadius);
+  top: -6px;
+}
+
+.bottom {
+  left: calc(50% - @dotRadius);
+  bottom: -6px;
+}
