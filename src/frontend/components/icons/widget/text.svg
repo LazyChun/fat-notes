@@ -1,0 +1,35 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="58" y1="58" x2="198" y2="198" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="1" stop-color="#2979FF"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="94" y1="94" x2="162" y2="162" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+  </defs>
+
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Box -->
+  <rect x="58" y="58" width="140" height="140" stroke="url(#iconBlue)" stroke-width="8" fill="none" stroke-linejoin="round"/>
+  
+  <!-- Simple T -->
+  <!-- Top horizontal -->
+  <line x1="94" y1="94" x2="162" y2="94" stroke="url(#iconOrange)" stroke-width="12" stroke-linecap="round"/>
+  <!-- Vertical stem -->
+  <line x1="128" y1="94" x2="128" y2="162" stroke="url(#iconOrange)" stroke-width="12" stroke-linecap="round"/>
+</svg>

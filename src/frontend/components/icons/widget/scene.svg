@@ -1,0 +1,75 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Standard Blue Gradient for Main Room Lines -->
+    <linearGradient id="iconBlue" x1="48" y1="36" x2="208" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+
+    <!-- Floor Gradient (Subtle Base) -->
+    <linearGradient id="floorGradient" x1="128" y1="128" x2="128" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#1890FF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Orange Gradient for Wall Graphics -->
+    <linearGradient id="iconOrange" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+
+    <!-- Shadows -->
+    <filter id="glowBlue" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1890FF" flood-opacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.2"/>
+    </filter>
+    
+    <filter id="glowOrange" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#F57C00" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- 3D Room Structure -->
+  <g filter="url(#glowBlue)">
+    <!-- Floor Subtle Fill -->
+    <polygon points="128,128 208,174 128,220 48,174" fill="url(#floorGradient)"/>
+    
+    <!-- Outer Hexagon Base -->
+    <polygon points="128,36 208,82 208,174 128,220 48,174 48,82" fill="none" stroke="url(#iconBlue)" stroke-width="8" stroke-linejoin="round"/>
+    
+    <!-- Inner Y-junction (Room Corners) -->
+    <path d="M 128 128 L 128 36 M 128 128 L 48 174 M 128 128 L 208 174" fill="none" stroke="url(#iconBlue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Wall Graphics -->
+  <g filter="url(#glowOrange)">
+    <!-- Left Wall Cloud (Perspective Corrected with Skew) -->
+    <g transform="translate(88, 105) skewY(-30)">
+       <path d="M -22 10 A 12 12 0 0 1 -14 -8 A 16 16 0 0 1 12 -10 A 14 14 0 0 1 22 8 Z" fill="none" stroke="url(#iconOrange)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    
+    <!-- Right Wall Mountains (Perspective Corrected with Skew) -->
+    <g transform="translate(168, 105) skewY(30)">
+       <polyline points="-24,14 -10,-12 4,4 18,-18 28,14" fill="none" stroke="url(#iconOrange)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+</svg>

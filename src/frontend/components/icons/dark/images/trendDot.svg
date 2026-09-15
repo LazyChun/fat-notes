@@ -1,0 +1,9 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- 散点图的点 -->
+    <circle cx="3" cy="19" r="1.5" fill="#006AFF" opacity="0.8"/>
+    <circle cx="7" cy="14" r="1.5" fill="#006AFF" opacity="0.8"/>
+    <circle cx="11" cy="16" r="1.5" fill="#006AFF" opacity="0.8"/>
+    <circle cx="15" cy="10" r="1.5" fill="#006AFF" opacity="0.8"/>
+    <circle cx="19" cy="12" r="1.5" fill="#006AFF" opacity="0.8"/>
+    <circle cx="21" cy="5" r="1.5" fill="#006AFF" opacity="0.8"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Row 1 (Selected) -->
+  <circle cx="60" cy="60" r="16" fill="#1677FF"/>
+  <circle cx="60" cy="60" r="6.5" fill="#FFFFFF"/>
+  <line x1="92" y1="60" x2="208" y2="60" stroke="#333333" stroke-width="26" stroke-dasharray="2 4"/>
+
+  <!-- Row 2 (Unselected) -->
+  <circle cx="60" cy="128" r="14.5" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="3"/>
+  <line x1="92" y1="128" x2="208" y2="128" stroke="#333333" stroke-width="26" stroke-dasharray="2 4"/>
+
+  <!-- Row 3 (Disabled) -->
+  <circle cx="60" cy="196" r="14.5" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="3"/>
+  <line x1="92" y1="196" x2="208" y2="196" stroke="#D0D0D0" stroke-width="26" stroke-dasharray="2 4"/>
+</svg>

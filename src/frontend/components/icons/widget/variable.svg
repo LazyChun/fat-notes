@@ -1,0 +1,51 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid -->
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="4 4" />
+    </pattern>
+
+    <!-- Gradients -->
+    <linearGradient id="iconGreen" x1="46" y1="42" x2="210" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B2FF59"/>
+      <stop offset="0.5" stop-color="#1EE0A2"/>
+      <stop offset="1" stop-color="#00BFA5"/>
+    </linearGradient>
+
+    <linearGradient id="iconOrange" x1="46" y1="42" x2="210" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="0.5" stop-color="#FF6E40"/>
+      <stop offset="1" stop-color="#FF4081"/>
+    </linearGradient>
+
+    <linearGradient id="iconBlue" x1="24" y1="32" x2="232" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="0.5" stop-color="#2979FF"/>
+      <stop offset="1" stop-color="#651FFF"/>
+    </linearGradient>
+
+    <!-- Shadow -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" fill="url(#grid)" rx="24" />
+
+  <!-- Y Circle (Orange) -->
+  <g filter="url(#glow)">
+    <circle cx="168" cy="168" r="56" fill="url(#iconOrange)" />
+    <path d="M 152 148 L 168 172 M 184 148 L 152 196" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- X Circle (Green) -->
+  <g filter="url(#glow)">
+    <circle cx="88" cy="168" r="56" fill="url(#iconGreen)" />
+    <path d="M 72 148 L 104 188 M 104 148 L 72 188" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Arrow from Y to X -->
+  <path d="M 168 120 L 168 72 A 24 24 0 0 0 144 48 L 112 48 A 24 24 0 0 0 88 72 L 88 92 M 68 80 L 88 104 L 108 80" fill="none" stroke="url(#iconBlue)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+
+</svg>

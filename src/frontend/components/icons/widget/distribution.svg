@@ -1,0 +1,68 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Blue Gradient for Histogram (Distribution) -->
+    <linearGradient id="distBlue" x1="128" y1="56" x2="128" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="1" stop-color="#2979FF"/>
+    </linearGradient>
+
+    <!-- Orange Gradient for Bottom Base Line -->
+    <linearGradient id="distOrange" x1="52" y1="188" x2="204" y2="188" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+
+    <!-- Shadows -->
+    <filter id="blueShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00E5FF" flood-opacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <filter id="orangeShadow" x="-20%" y="-30%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#FF9035" flood-opacity="0.5"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Distribution Chart (Histogram shape) -->
+  <!-- 7 columns, flipped horizontally from previous version -->
+  <g>
+    <path d="M 58 176 
+             L 58 160 L 78 160 
+             L 78 132 L 98 132 
+             L 98 100 L 118 100 
+             L 118 56 L 138 56 
+             L 138 88 L 158 88 
+             L 158 120 L 178 120 
+             L 178 152 L 198 152 
+             L 198 176 Z" 
+          fill="url(#distBlue)" 
+          stroke="url(#distBlue)" 
+          stroke-width="2" 
+          stroke-linejoin="round"/>
+  </g>
+
+  <!-- Bottom Orange Base Line -->
+  <g>
+    <rect x="52" y="188" width="152" height="8" rx="4" fill="url(#distOrange)"/>
+  </g>
+
+</svg>

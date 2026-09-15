@@ -1,0 +1,122 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Vibrant Cyan/Indigo Gradient for Main Structure (Reference: trend/heat) -->
+    <linearGradient id="iconBlue" x1="24" y1="32" x2="232" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="0.5" stop-color="#2979FF"/>
+      <stop offset="1" stop-color="#651FFF"/>
+    </linearGradient>
+
+    <!-- Vibrant Yellow/Orange/Pink Gradient for Data Content (Reference: trend/heat) -->
+    <linearGradient id="iconOrange" x1="46" y1="42" x2="210" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="0.5" stop-color="#FF6E40"/>
+      <stop offset="1" stop-color="#FF4081"/>
+    </linearGradient>
+
+    <!-- Vibrant Solid Fill for Panels and Database Body -->
+    <linearGradient id="panelFill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#E0F7FA"/>
+      <stop offset="1" stop-color="#B3E5FC"/>
+    </linearGradient>
+
+    <!-- Glowing Shadows -->
+    <filter id="glowBlue" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2979FF" flood-opacity="0.6"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+    
+    <filter id="glowOrange" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#FF4081" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="24" y1="84" x2="232" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="24" y1="128" x2="232" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="24" y1="172" x2="232" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="32" x2="85" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="32" x2="128" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="32" x2="171" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Connection Lines (Drawn behind to hide endpoints under panels/database) -->
+  <g filter="url(#glowBlue)" fill="none" stroke="url(#iconBlue)" stroke-width="4" stroke-linejoin="round">
+    <path d="M 74 96 L 74 116 L 106 116 L 106 142"/>
+    <path d="M 182 96 L 182 116 L 150 116 L 150 142"/>
+    <path d="M 64 172 L 84 172"/>
+    <path d="M 192 172 L 172 172"/>
+  </g>
+
+  <!-- Main Outlines (Panels and Database) -->
+  <g filter="url(#glowBlue)">
+    <!-- Top Left Webpage Panel -->
+    <rect x="36" y="32" width="76" height="64" rx="6" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4"/>
+    <line x1="36" y1="52" x2="112" y2="52" stroke="url(#iconBlue)" stroke-width="4"/>
+    
+    <!-- Top Right Dashboard Panel -->
+    <rect x="144" y="32" width="76" height="64" rx="6" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4"/>
+    
+    <!-- Left Document Panel -->
+    <rect x="24" y="144" width="40" height="56" rx="4" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4"/>
+    
+    <!-- Right Document Panel -->
+    <rect x="192" y="144" width="40" height="56" rx="4" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4"/>
+    
+    <!-- Central Database Core -->
+    <path d="M 84 136 L 84 202 A 44 14 0 0 0 172 202 L 172 136 Z" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="128" cy="136" rx="44" ry="14" fill="url(#panelFill)" stroke="url(#iconBlue)" stroke-width="4"/>
+    <path d="M 84 158 A 44 14 0 0 0 172 158" fill="none" stroke="url(#iconBlue)" stroke-width="4"/>
+    <path d="M 84 180 A 44 14 0 0 0 172 180" fill="none" stroke="url(#iconBlue)" stroke-width="4"/>
+  </g>
+
+  <!-- Inner Data Elements (Orange/Pink Glowing Highlights) -->
+  <g filter="url(#glowOrange)">
+    <!-- Top Left Webpage Content -->
+    <circle cx="48" cy="42" r="2.5" fill="url(#iconOrange)"/>
+    <circle cx="58" cy="42" r="2.5" fill="url(#iconOrange)"/>
+    <circle cx="68" cy="42" r="2.5" fill="url(#iconOrange)"/>
+    <g fill="none" stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="46" y="60" width="20" height="20" rx="2"/>
+      <line x1="74" y1="66" x2="102" y2="66"/>
+      <line x1="74" y1="74" x2="94" y2="74"/>
+      <line x1="46" y1="86" x2="102" y2="86"/>
+    </g>
+
+    <!-- Top Right Dashboard Content -->
+    <g>
+      <rect x="160" y="58" width="10" height="20" rx="2" fill="url(#iconOrange)"/>
+      <rect x="176" y="46" width="10" height="32" rx="2" fill="url(#iconOrange)"/>
+      <rect x="192" y="64" width="10" height="14" rx="2" fill="url(#iconOrange)"/>
+      <line x1="152" y1="82" x2="208" y2="82" stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="152" y1="90" x2="164" y2="90" stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="172" y1="90" x2="208" y2="90" stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Left Document Content -->
+    <g stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round">
+      <line x1="32" y1="156" x2="56" y2="156"/>
+      <line x1="32" y1="168" x2="56" y2="168"/>
+      <line x1="32" y1="180" x2="56" y2="180"/>
+      <line x1="32" y1="192" x2="48" y2="192"/>
+    </g>
+
+    <!-- Right Document Content -->
+    <g stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round">
+      <line x1="200" y1="156" x2="224" y2="156"/>
+      <line x1="200" y1="168" x2="224" y2="168"/>
+      <line x1="200" y1="180" x2="224" y2="180"/>
+      <line x1="200" y1="192" x2="216" y2="192"/>
+    </g>
+  </g>
+
+</svg>

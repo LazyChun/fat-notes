@@ -1,0 +1,44 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="iconBlue" x1="40" y1="40" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="140" y1="90" x2="220" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Stopwatch Body & Motion Lines -->
+  <g stroke="url(#iconBlue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Motion lines -->
+    <line x1="44" y1="110" x2="84" y2="110" />
+    <line x1="60" y1="148" x2="108" y2="148" />
+    <line x1="44" y1="186" x2="84" y2="186" />
+
+    <!-- Stopwatch arc -->
+    <path d="M 100 109.4 A 68 68 0 1 1 100 186.6" fill="none" />
+
+    <!-- Top Button -->
+    <line x1="156" y1="80" x2="156" y2="52" />
+    <line x1="140" y1="52" x2="172" y2="52" />
+
+    <!-- Top Right Button -->
+    <line x1="204" y1="100" x2="220" y2="84" />
+  </g>
+
+  <!-- Stopwatch Inner Details -->
+  <g stroke="url(#iconOrange)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Center circle -->
+    <circle cx="156" cy="148" r="10" fill="none" />
+    
+    <!-- Hand -->
+    <line x1="163" y1="141" x2="194" y2="110" />
+
+    <!-- Ticks -->
+    <line x1="156" y1="90" x2="156" y2="102" />
+    <line x1="214" y1="148" x2="202" y2="148" />
+    <line x1="156" y1="206" x2="156" y2="194" />
+  </g>
+</svg>

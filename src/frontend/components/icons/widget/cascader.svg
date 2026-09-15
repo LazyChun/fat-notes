@@ -1,0 +1,101 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Standard Blue Gradient for Borders and Text -->
+    <linearGradient id="iconBlue" x1="32" y1="32" x2="160" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+
+    <!-- Active Selection Background Gradient (Light Blue) -->
+    <linearGradient id="activeBg" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#E1F5FE"/>
+      <stop offset="1" stop-color="#B3E5FC"/>
+    </linearGradient>
+
+    <!-- Hover/Path Background Gradient (Light Grey) -->
+    <linearGradient id="hoverBg" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#F9FAFB"/>
+      <stop offset="1" stop-color="#F2F4F7"/>
+    </linearGradient>
+
+    <!-- Shadows -->
+    <filter id="glowBlue" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1890FF" flood-opacity="0.3"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.1"/>
+    </filter>
+
+    <filter id="dropdownShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.15"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.1"/>
+    </filter>
+
+    <clipPath id="dropdownClip">
+      <rect x="32" y="76" width="192" height="144" rx="8"/>
+    </clipPath>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Dropdown Menu Box -->
+  <g filter="url(#dropdownShadow)">
+    <rect x="32" y="76" width="192" height="144" rx="8" fill="#FFFFFF"/>
+    
+    <g clip-path="url(#dropdownClip)">
+      <!-- Active Path Backgrounds -->
+      <rect x="32" y="76" width="64" height="36" fill="url(#hoverBg)"/>
+      <rect x="96" y="76" width="64" height="36" fill="url(#hoverBg)"/>
+      <rect x="160" y="76" width="64" height="36" fill="url(#activeBg)"/>
+
+      <!-- Vertical Separators -->
+      <line x1="96" y1="76" x2="96" y2="220" stroke="#F2F4F7" stroke-width="2"/>
+      <line x1="160" y1="76" x2="160" y2="220" stroke="#F2F4F7" stroke-width="2"/>
+
+      <!-- Column 1 Items -->
+      <!-- Item 1 (Active Path) -->
+      <path d="M 44 88 V 100 M 48 88 V 100 M 52 88 V 100 M 56 88 V 100 M 60 88 V 100 M 64 88 V 100 M 68 88 V 100 M 72 88 V 100" stroke="#1D2939" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 82 90 L 86 94 L 82 98" stroke="#98A2B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      
+      <!-- Item 2 -->
+      <path d="M 44 124 V 136 M 48 124 V 136 M 52 124 V 136 M 56 124 V 136 M 60 124 V 136 M 64 124 V 136 M 68 124 V 136 M 72 124 V 136" stroke="#475467" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 82 126 L 86 130 L 82 134" stroke="#D0D5DD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+      <!-- Column 2 Items -->
+      <!-- Item 1 (Active Path) -->
+      <path d="M 108 88 V 100 M 112 88 V 100 M 116 88 V 100 M 120 88 V 100 M 124 88 V 100 M 128 88 V 100 M 132 88 V 100 M 136 88 V 100" stroke="#1D2939" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 146 90 L 150 94 L 146 98" stroke="#98A2B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+      <!-- Column 3 Items -->
+      <!-- Item 1 (Selected) -->
+      <path d="M 172 88 V 100 M 176 88 V 100 M 180 88 V 100 M 184 88 V 100 M 188 88 V 100 M 192 88 V 100 M 196 88 V 100 M 200 88 V 100" stroke="#1890FF" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Dropdown Inner Border (to keep it crisp) -->
+    <rect x="32" y="76" width="192" height="144" rx="8" fill="none" stroke="#E4E7EC" stroke-width="1.5"/>
+  </g>
+
+  <!-- Top Input Box -->
+  <g filter="url(#glowBlue)">
+    <rect x="32" y="32" width="128" height="36" rx="6" fill="#FFFFFF" stroke="url(#iconBlue)" stroke-width="2"/>
+    <!-- Placeholder Text Lines -->
+    <path d="M 44 44 V 56 M 48 44 V 56 M 52 44 V 56 M 56 44 V 56 M 60 44 V 56 M 64 44 V 56 M 68 44 V 56 M 72 44 V 56 M 76 44 V 56 M 80 44 V 56 M 84 44 V 56 M 88 44 V 56 M 92 44 V 56 M 96 44 V 56 M 100 44 V 56" stroke="#475467" stroke-width="2" stroke-linecap="round"/>
+    <!-- Chevron Up Indicator -->
+    <path d="M 142 53 L 148 47 L 154 53" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+</svg>

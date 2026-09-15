@@ -1,0 +1,45 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Vibrant Orange/Pink Trend Gradient -->
+    <linearGradient id="trendOrange" x1="60" y1="110" x2="196" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="0.5" stop-color="#FF6E40"/>
+      <stop offset="1" stop-color="#FF4081"/>
+    </linearGradient>
+
+    <!-- Electric Cyan/Indigo Trend Gradient -->
+    <linearGradient id="trendBlue" x1="60" y1="145" x2="196" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="0.5" stop-color="#2979FF"/>
+      <stop offset="1" stop-color="#651FFF"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- Background Base Card with Shadow (Removed) -->
+  
+  <!-- Glowing Border for the Card (Removed) -->
+
+  <!-- Subtle Grid inside the card -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="56" x2="85" y2="200" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Orange/Pink Background Trend Line -->
+  <path d="M 60 115 L 100 85 L 142 120 L 196 65" stroke="url(#trendOrange)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Cyan/Indigo Foreground Trend Line (overlaps orange) -->
+  <path d="M 60 145 L 115 190 L 158 75 L 196 135" stroke="url(#trendBlue)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Decorative Sparkles/Dots to match the set -->
+  <circle cx="56" cy="64" r="2.4" fill="#53F8FF"/>
+  <circle cx="68" cy="54" r="1.8" fill="#2B7CFF"/>
+  <circle cx="204" cy="200" r="2.2" fill="#4B90F6"/>
+  <circle cx="192" cy="56" r="1.5" fill="#FFD54F"/>
+</svg>

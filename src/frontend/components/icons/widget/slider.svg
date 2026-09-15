@@ -1,0 +1,17 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Top Slider -->
+  <rect x="36" y="64" width="124" height="12" fill="#2B6496"/>
+  <rect x="160" y="64" width="60" height="12" fill="#0C2D4A"/>
+  <circle cx="160" cy="70" r="22" fill="#00D2D3"/>
+
+  <!-- Middle Slider -->
+  <rect x="36" y="122" width="90" height="12" fill="#2B6496"/>
+  <rect x="126" y="122" width="94" height="12" fill="#0C2D4A"/>
+  <circle cx="70" cy="128" r="22" fill="#FF5233"/>
+
+  <!-- Bottom Slider -->
+  <rect x="36" y="180" width="80" height="12" fill="#2B6496"/>
+  <rect x="116" y="180" width="104" height="12" fill="#0C2D4A"/>
+  <path d="M120 156 A 22 22 0 0 0 120 200 L 120 156 Z" fill="#FFB700"/>
+  <path d="M120 156 A 22 22 0 0 1 120 200 L 120 156 Z" fill="#FF8A00"/>
+</svg>

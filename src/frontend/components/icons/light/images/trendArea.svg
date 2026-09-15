@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>AreaBlue</title>
+    <g id="AreaBlue" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <polygon id="area-part" fill="#006AFF" fill-rule="nonzero" opacity="0.4" points="3.5 5.20000001 8.175 6.47500001 12 7.05 16.25 8.175 20.5 9.9 20.5 18.8 16.25 18.8 12 18.8 8.175 18.8 3.5 18.8"></polygon>
+        <polygon id="area-part" fill="#006AFF" fill-rule="nonzero" points="3.5 5.20000001 8.175 6.47500001 12 7.05 16.25 8.175 20.5 9.9 20.5 8.42499999 16.25 6.69999999 12 5.57500001 8.175 5 3.5 3.725"></polygon>
+    </g>
+</svg>

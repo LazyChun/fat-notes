@@ -1,0 +1,52 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="48" y1="64" x2="208" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="108" y1="56" x2="196" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+    <linearGradient id="iconBlueFade" x1="64" y1="100" x2="192" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E1F5FE"/>
+      <stop offset="1" stop-color="#81D4FA"/>
+    </linearGradient>
+  </defs>
+
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Orange Tabs (Background) -->
+  <rect x="108" y="56" width="40" height="24" rx="4" fill="url(#iconOrange)"/>
+  <rect x="156" y="56" width="40" height="24" rx="4" fill="url(#iconOrange)"/>
+
+  <!-- Active Blue Tab (Foreground) -->
+  <path d="M 48 60 
+           A 4 4 0 0 1 52 56 
+           L 96 56 
+           A 4 4 0 0 1 100 60 
+           L 100 84 
+           L 204 84 
+           A 4 4 0 0 1 208 88 
+           L 208 188 
+           A 4 4 0 0 1 204 192 
+           L 52 192 
+           A 4 4 0 0 1 48 188 
+           Z" 
+        fill="url(#iconBlue)"/>
+
+  <!-- Inner Content Window Fade -->
+  <rect x="64" y="100" width="128" height="76" rx="4" fill="url(#iconBlueFade)"/>
+</svg>

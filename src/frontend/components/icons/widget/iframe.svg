@@ -1,0 +1,42 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="48" y1="64" x2="208" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="1" stop-color="#2979FF"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="84" y1="112" x2="172" y2="160" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- IFrame Window -->
+  <rect x="48" y="64" width="160" height="128" rx="12" stroke="url(#iconBlue)" stroke-width="8" fill="none"/>
+  
+  <!-- Header line -->
+  <line x1="48" y1="96" x2="208" y2="96" stroke="url(#iconBlue)" stroke-width="8"/>
+  
+  <!-- Header dots -->
+  <circle cx="68" cy="80" r="4" fill="url(#iconBlue)"/>
+  <circle cx="84" cy="80" r="4" fill="url(#iconBlue)"/>
+  
+  <!-- Code brackets </ > -->
+  <path d="M 108 116 L 84 136 L 108 156" stroke="url(#iconOrange)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <line x1="138" y1="112" x2="118" y2="160" stroke="url(#iconOrange)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 148 116 L 172 136 L 148 156" stroke="url(#iconOrange)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- A clean, slightly rounded star path -->
+    <path id="star" d="M11.084 1.766a1.05 1.05 1 0 1 1.832 0l2.768 5.253 5.862.96a1.05 1.05 1 0 1 .576 1.823l-4.172 4.253.882 5.892a1.05 1.05 1 0 1-1.506 1.116L12 18.423l-5.326 2.64a1.05 1.05 1 0 1-1.506-1.116l.882-5.892-4.172-4.253a1.05 1.05 1 0 1 .576-1.823l5.862-.96 2.768-5.253z"/>
+  </defs>
+
+  <g transform="scale(1.8) translate(9, 43)">
+    <!-- Top Row -->
+    <use href="#star" fill="#FACC15" x="0" y="0" />
+    <use href="#star" fill="#FEF08A" x="25" y="0" />
+    <use href="#star" fill="#E5E7EB" x="50" y="0" />
+    <use href="#star" fill="#E5E7EB" x="75" y="0" />
+    <use href="#star" fill="#E5E7EB" x="100" y="0" />
+
+    <!-- Bottom Row -->
+    <use href="#star" fill="#FACC15" x="0" y="32" />
+    <use href="#star" fill="#FACC15" x="25" y="32" />
+    <use href="#star" fill="#FACC15" x="50" y="32" />
+    <use href="#star" fill="#E5E7EB" x="75" y="32" />
+    <use href="#star" fill="#E5E7EB" x="100" y="32" />
+  </g>
+</svg>

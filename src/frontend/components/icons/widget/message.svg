@@ -1,0 +1,41 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="msg-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-opacity="0.06" />
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.03" />
+    </filter>
+  </defs>
+
+  <!-- Notification Container -->
+  <rect x="16" y="80" width="224" height="96" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" filter="url(#msg-shadow)"/>
+  
+  <!-- Success Icon (Green Check Circle) -->
+  <circle cx="56" cy="128" r="16" fill="#52C41A" />
+  <path d="M48 128 L54 134 L65 122" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Message Content (Vertical lines placeholder) -->
+  <g stroke="#4B5563" stroke-width="2" stroke-linecap="round">
+    <line x1="88" y1="116" x2="88" y2="140" />
+    <line x1="94" y1="116" x2="94" y2="140" />
+    <line x1="100" y1="116" x2="100" y2="140" />
+    <line x1="106" y1="116" x2="106" y2="140" />
+    <line x1="112" y1="116" x2="112" y2="140" />
+    <line x1="118" y1="116" x2="118" y2="140" />
+    <line x1="124" y1="116" x2="124" y2="140" />
+    <line x1="130" y1="116" x2="130" y2="140" />
+    <line x1="136" y1="116" x2="136" y2="140" />
+    <line x1="142" y1="116" x2="142" y2="140" />
+    <line x1="148" y1="116" x2="148" y2="140" />
+    <line x1="154" y1="116" x2="154" y2="140" />
+    <line x1="160" y1="116" x2="160" y2="140" />
+    <line x1="166" y1="116" x2="166" y2="140" />
+    <line x1="172" y1="116" x2="172" y2="140" />
+    <line x1="178" y1="116" x2="178" y2="140" />
+    <line x1="184" y1="116" x2="184" y2="140" />
+    <line x1="190" y1="116" x2="190" y2="140" />
+    <line x1="196" y1="116" x2="196" y2="140" />
+    <line x1="202" y1="116" x2="202" y2="140" />
+    <line x1="208" y1="116" x2="208" y2="140" />
+    <line x1="214" y1="116" x2="214" y2="140" />
+  </g>
+</svg>

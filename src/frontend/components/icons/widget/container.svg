@@ -1,0 +1,42 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="48" y1="64" x2="208" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="72" y1="88" x2="184" y2="168" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+  </defs>
+
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Outer Solid Blue Container -->
+  <rect x="48" y="64" width="160" height="128" rx="12" stroke="url(#iconBlue)" stroke-width="8" fill="none" stroke-linejoin="round"/>
+  
+  <!-- Inner Dashed Orange Container Area -->
+  <rect x="64" y="80" width="128" height="96" rx="8" stroke="url(#iconOrange)" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+
+  <!-- Inner Blocks -->
+  <!-- Top Left Orange -->
+  <rect x="76" y="92" width="48" height="32" rx="4" fill="url(#iconOrange)"/>
+  <!-- Top Right Blue -->
+  <rect x="136" y="92" width="44" height="32" rx="4" fill="url(#iconBlue)"/>
+  <!-- Bottom Left Blue -->
+  <rect x="76" y="132" width="40" height="32" rx="4" fill="url(#iconBlue)"/>
+  <!-- Bottom Right Orange -->
+  <rect x="128" y="132" width="52" height="32" rx="4" fill="url(#iconOrange)"/>
+</svg>

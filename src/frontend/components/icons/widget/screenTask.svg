@@ -1,0 +1,37 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="iconBlue" x1="32" y1="36" x2="224" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="100" y1="100" x2="200" y2="164" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Monitor Stand -->
+  <!-- Neck -->
+  <path d="M 112 176 L 144 176 L 152 212 L 104 212 Z" fill="url(#iconBlue)" />
+  <!-- Base -->
+  <line x1="88" y1="212" x2="168" y2="212" stroke="url(#iconBlue)" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Monitor Outer Frame -->
+  <rect x="32" y="36" width="192" height="140" rx="12" stroke="url(#iconBlue)" stroke-width="12" fill="none" />
+
+  <!-- Inner Lines (Sidebar and Header) -->
+  <line x1="80" y1="36" x2="80" y2="176" stroke="url(#iconBlue)" stroke-width="10" />
+  <line x1="80" y1="80" x2="224" y2="80" stroke="url(#iconBlue)" stroke-width="10" />
+
+  <!-- Task Lines (Orange Gantt Chart) -->
+  <g stroke="url(#iconOrange)" stroke-width="10" stroke-linecap="round">
+    <!-- Task 1 -->
+    <line x1="104" y1="102" x2="156" y2="102" />
+    <!-- Task 2 -->
+    <line x1="136" y1="122" x2="164" y2="122" />
+    <!-- Task 3 -->
+    <line x1="136" y1="142" x2="188" y2="142" />
+    <!-- Task 4 -->
+    <line x1="168" y1="162" x2="196" y2="162" />
+  </g>
+</svg>

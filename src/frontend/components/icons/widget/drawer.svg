@@ -1,0 +1,50 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="drawer-clip">
+      <rect x="20" y="48" width="216" height="160" rx="8"/>
+    </clipPath>
+  </defs>
+  
+  <!-- Inner Elements with Clip Path -->
+  <g clip-path="url(#drawer-clip)">
+    <!-- Left Backdrop (Darker slate for higher contrast) -->
+    <rect x="20" y="48" width="108" height="160" fill="#94A3B8" opacity="0.6"/>
+    
+    <!-- Right Drawer Panel -->
+    <rect x="128" y="48" width="108" height="160" fill="#FFFFFF"/>
+    
+    <!-- Header Separator -->
+    <line x1="128" y1="80" x2="236" y2="80" stroke="#CBD5E1" stroke-width="2"/>
+    
+    <!-- Close 'x' -->
+    <path d="M136 61 L142 67 M142 61 L136 67" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+    
+    <!-- Drag handle (Darker for better visibility) -->
+    <g fill="#475569">
+      <rect x="166" y="58" width="2" height="12" rx="1"/>
+      <rect x="170" y="58" width="2" height="12" rx="1"/>
+      <rect x="174" y="58" width="2" height="12" rx="1"/>
+      <rect x="178" y="58" width="2" height="12" rx="1"/>
+      <rect x="182" y="58" width="2" height="12" rx="1"/>
+      <rect x="186" y="58" width="2" height="12" rx="1"/>
+    </g>
+    
+    <!-- Blue Button (More vibrant blue) -->
+    <rect x="206" y="57" width="20" height="14" rx="4" fill="#1677FF"/>
+    
+    <!-- Body Content Placeholders (Increased contrast) -->
+    <rect x="138" y="92" width="44" height="12" rx="2" fill="#94A3B8"/>
+    <rect x="138" y="116" width="88" height="12" rx="2" fill="#CBD5E1"/>
+    <rect x="138" y="140" width="88" height="12" rx="2" fill="#CBD5E1"/>
+    
+    <!-- Fourth row: two short blocks -->
+    <rect x="138" y="164" width="42" height="12" rx="2" fill="#94A3B8"/>
+    <rect x="186" y="164" width="40" height="12" rx="2" fill="#CBD5E1"/>
+    
+    <!-- Fifth row: short block -->
+    <rect x="138" y="188" width="44" height="12" rx="2" fill="#CBD5E1"/>
+  </g>
+  
+  <!-- Container border (Drawn last to sit on top of everything) -->
+  <rect x="20" y="48" width="216" height="160" rx="8" fill="none" stroke="#94A3B8" stroke-width="2"/>
+</svg>

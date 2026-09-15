@@ -1,0 +1,74 @@
+.container {
+}
+.tooltipWrap {
+  background: #fff;
+  box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.2);
+  border: 1px solid #d3d8df;
+  border-radius: 3px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.1s cubic-bezier(0.23, 1, 0.32, 1) 0s,
+    visibility 0.1s cubic-bezier(0.23, 1, 0.32, 1) 0s,
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1) 0s;
+  z-index: 999999;
+  padding: 8px 2px 8px 8px;
+  max-width: 600px;
+  .tooltipTitle {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 132px;
+    color: #172634;
+    line-height: 18px;
+    margin-bottom: 4px;
+    padding-right: 6px;
+  }
+  .content {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .tooltipItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    white-space: normal;
+    word-break: break-all;
+    // margin-bottom: 4px;
+    padding-right: 6px;
+  }
+  .itemDiv {
+    display: flex;
+    align-items: baseline;
+    max-width: 399px;
+    color: #172634;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 8px;
+      margin-right: 4px;
+    }
+    .seriesName {
+      display: inline-block;
+      flex: 1;
+    }
+  }
+  .line {
+    min-width: 16px;
+    height: 1px;
+    border-top: 1px dashed #d3d8df;
+    flex: 1;
+    margin: 0 4px;
+    padding-bottom: 3px;
+  }
+  .number {
+    height: 18px;
+    line-height: 18px;
+    color: #172634;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}

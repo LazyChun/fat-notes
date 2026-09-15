@@ -1,0 +1,22 @@
+.container {
+}
+.overlay {
+  z-index: 100000000000;
+  :global {
+    .ant-popover-inner {
+      padding: 2px 4px;
+      border-radius: 4px;
+      background-color: #f3f3f3;
+    }
+    .ant-popover-arrow:before {
+      background-color: #f3f3f3;
+    }
+  }
+  &.noArrow {
+    :global {
+      .ant-popover-arrow {
+        display: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="48" y1="52" x2="208" y2="204" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="72" y1="76" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Document Outer Box -->
+  <rect x="48" y="52" width="160" height="152" rx="12" stroke="url(#iconBlue)" stroke-width="8" fill="none" stroke-linejoin="round"/>
+
+  <!-- Image Placeholder (Orange) -->
+  <rect x="72" y="76" width="48" height="48" rx="8" fill="url(#iconOrange)"/>
+
+  <!-- Text Lines (Blue) -->
+  <!-- Beside Image -->
+  <line x1="136" y1="88" x2="184" y2="88" stroke="url(#iconBlue)" stroke-width="8" stroke-linecap="round"/>
+  <line x1="136" y1="112" x2="164" y2="112" stroke="url(#iconBlue)" stroke-width="8" stroke-linecap="round"/>
+  
+  <!-- Below Image -->
+  <line x1="72" y1="152" x2="184" y2="152" stroke="url(#iconBlue)" stroke-width="8" stroke-linecap="round"/>
+  <line x1="72" y1="176" x2="140" y2="176" stroke="url(#iconBlue)" stroke-width="8" stroke-linecap="round"/>
+</svg>

@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-13 23:33:31
  * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 23:59:00
+ * @Last Modified time: 2026-09-15 11:54:09
  */
 namespace Block {
   export type Item = Instance;
@@ -491,5 +491,40 @@ namespace Block {
     y: number;
     w: number;
     h: number;
+  }
+
+  export interface ChartTooltip {
+    // 展示tooltip
+    show: boolean;
+    // 浮层背景颜色
+    bgColor: string;
+    // 字体
+    fontFamily?: string;
+    // 加粗
+    bold?: boolean;
+    // italic
+    italic?: boolean;
+    // 字体
+    activeFontFamily?: string;
+    // 激活颜色
+    activeColor?: string;
+    // 加粗
+    activeBold?: boolean;
+    // italic
+    activeItalic?: boolean;
+    // 普通字体颜色
+    color: string;
+    // 浮层类型  all-显示全部 one-显示当前
+    type: "all" | "one" | string;
+    // 显示阴影
+    showShadow: boolean;
+    // 阴影
+    boxShadow?: string;
+    // 圆角
+    radius?: FrameBorderRadius;
+    // 边宽
+    border?: FrameBorder[];
+    // 内边距
+    padding?: FramePadding;
   }
 }

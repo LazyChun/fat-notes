@@ -1,0 +1,19 @@
+.button {
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  &:hover {
+    background: var(--hover-bg-color, rgb(232, 232, 232));
+  }
+  &.disabled {
+    cursor: not-allowed;
+    background: transparent;
+  }
+}
+.iconColor {
+  svg {
+    path {
+      fill: var(--icon-color) !important;
+    }
+  }
+}

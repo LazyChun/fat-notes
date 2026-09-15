@@ -1,0 +1,42 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="iconBlue" x1="56" y1="84" x2="200" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="iconBlueLight" x1="136" y1="84" x2="200" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#40C4FF"/>
+      <stop offset="1" stop-color="#0081CB"/>
+    </linearGradient>
+    <linearGradient id="iconOrange" x1="56" y1="64" x2="200" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Top Orange Bar -->
+  <rect x="56" y="64" width="144" height="12" rx="4" fill="url(#iconOrange)"/>
+  
+  <!-- Middle Row: Left Orange Box, Right Blue Box -->
+  <rect x="56" y="88" width="68" height="44" rx="4" fill="url(#iconOrange)"/>
+  <rect x="132" y="88" width="68" height="44" rx="4" fill="url(#iconBlueLight)"/>
+  
+  <!-- Bottom Full Blue Box -->
+  <rect x="56" y="144" width="144" height="48" rx="4" fill="url(#iconBlue)"/>
+  <rect x="56" y="144" width="144" height="12" fill="#84FFFF" fill-opacity="0.5"/> <!-- Lighter top edge detail -->
+</svg>

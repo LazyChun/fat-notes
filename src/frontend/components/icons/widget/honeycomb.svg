@@ -1,0 +1,103 @@
+<svg width="256" height="256" viewBox="40 40 176 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Color 1: Orange Gradient -->
+    <linearGradient id="hexOrange" x1="0" y1="0" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="0.5" stop-color="#FF9035"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+
+    <!-- Color 2: Light Blue Gradient -->
+    <linearGradient id="hexLightBlue" x1="0" y1="0" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="1" stop-color="#2979FF"/>
+    </linearGradient>
+
+    <!-- Color 3: Purple Gradient -->
+    <linearGradient id="hexPurple" x1="0" y1="0" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B388FF"/>
+      <stop offset="1" stop-color="#651FFF"/>
+    </linearGradient>
+
+    <!-- Color 4: Green Gradient -->
+    <linearGradient id="hexGreen" x1="0" y1="0" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69F0AE"/>
+      <stop offset="1" stop-color="#00E676"/>
+    </linearGradient>
+
+    <!-- Hexagon Shadows -->
+    <filter id="orangeShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="-2" dy="2" stdDeviation="6" flood-color="#FF9035" flood-opacity="0.5"/>
+      <feDropShadow dx="-1" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="lightBlueShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00E5FF" flood-opacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <filter id="purpleShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="2" dy="2" stdDeviation="6" flood-color="#651FFF" flood-opacity="0.5"/>
+      <feDropShadow dx="1" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <filter id="greenShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00E676" flood-opacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Hexagon Path Template (Pointy top, R=18) -->
+    <!-- Width = sqrt(3)*R ≈ 31.17, Height = 2*R = 36 -->
+    <!-- Coordinates relative to center (0,0) -->
+    <g id="hex">
+      <path d="M 0 -18 L 15.588 -9 L 15.588 9 L 0 18 L -15.588 9 L -15.588 -9 Z" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="56" x2="85" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="56" x2="128" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="56" x2="171" y2="200" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Honeycomb Structure -->
+  <!-- Base spacing: horizontal distance = sqrt(3)*R + gap ≈ 36, vertical distance = 1.5*R + gap ≈ 31 -->
+  <!-- Adjusted coordinates manually for visual perfection without stroke -->
+  
+  <g transform="translate(128, 128)">
+    <!-- Top Row (y = -34) -->
+    <!-- Hex 1: Top Left (Orange) -->
+    <use href="#hex" x="-40" y="-34" fill="url(#hexOrange)" filter="url(#orangeShadow)"/>
+    <!-- Hex 2: Top Middle (Light Blue) -->
+    <use href="#hex" x="-4" y="-34" fill="url(#hexLightBlue)" filter="url(#lightBlueShadow)"/>
+    <!-- Hex 3: Top Right (Purple) -->
+    <use href="#hex" x="32" y="-34" fill="url(#hexPurple)" filter="url(#purpleShadow)"/>
+
+    <!-- Middle Row (y = -2) -->
+    <!-- Hex 4: Middle Left (Green) -->
+    <use href="#hex" x="-22" y="-2" fill="url(#hexGreen)" filter="url(#greenShadow)"/>
+    <!-- Hex 5: Middle Center (Orange) -->
+    <use href="#hex" x="14" y="-2" fill="url(#hexOrange)" filter="url(#orangeShadow)"/>
+    <!-- Hex 6: Middle Right (Light Blue) -->
+    <use href="#hex" x="50" y="-2" fill="url(#hexLightBlue)" filter="url(#lightBlueShadow)"/>
+
+    <!-- Bottom Row (y = 30) -->
+    <!-- Hex 7: Bottom Left (Purple) -->
+    <use href="#hex" x="-40" y="30" fill="url(#hexPurple)" filter="url(#purpleShadow)"/>
+    <!-- Hex 8: Bottom Middle (Green) -->
+    <use href="#hex" x="-4" y="30" fill="url(#hexGreen)" filter="url(#greenShadow)"/>
+  </g>
+
+</svg>

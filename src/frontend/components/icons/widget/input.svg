@@ -1,0 +1,15 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Top Input Box (Default) -->
+  <rect x="24" y="56" width="208" height="60" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="2"/>
+  <text x="44" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#333333">Default Size</text>
+
+  <!-- Bottom Input Box (With Search Icon) -->
+  <rect x="24" y="140" width="208" height="60" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="2"/>
+  <text x="44" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#333333">Default Size</text>
+  
+  <!-- Search Icon -->
+  <g stroke="#666666" stroke-width="2" fill="none" stroke-linecap="round">
+    <circle cx="202" cy="166" r="8"/>
+    <line x1="208" y1="172" x2="216" y2="180"/>
+  </g>
+</svg>

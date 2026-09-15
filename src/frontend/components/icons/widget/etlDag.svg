@@ -1,0 +1,90 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Grid Line Gradient -->
+    <linearGradient id="gridLine" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Vibrant Cyan/Indigo Gradient for Main Infrastructure -->
+    <linearGradient id="iconBlue" x1="24" y1="32" x2="232" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset="0.5" stop-color="#2979FF"/>
+      <stop offset="1" stop-color="#651FFF"/>
+    </linearGradient>
+
+    <!-- Vibrant Yellow/Orange/Pink Gradient for Data Flow -->
+    <linearGradient id="iconOrange" x1="46" y1="42" x2="210" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD54F"/>
+      <stop offset="0.5" stop-color="#FF6E40"/>
+      <stop offset="1" stop-color="#FF4081"/>
+    </linearGradient>
+
+    <!-- Deep Fill for Shapes to make them "deeper" and solid -->
+    <linearGradient id="shapeFill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#312E81"/>
+    </linearGradient>
+
+    <!-- Glowing Shadows -->
+    <filter id="glowBlue" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2979FF" flood-opacity="0.6"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+    
+    <filter id="glowOrange" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#FF4081" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <!-- Subtle Grid Background -->
+  <g opacity="0.15">
+    <line x1="24" y1="84" x2="232" y2="84" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="24" y1="128" x2="232" y2="128" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="24" y1="172" x2="232" y2="172" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    
+    <line x1="85" y1="32" x2="85" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="128" y1="32" x2="128" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="171" y1="32" x2="171" y2="216" stroke="url(#gridLine)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Data Flow Lines (Drawn behind) -->
+  <g filter="url(#glowOrange)" stroke="url(#iconOrange)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top Flow -->
+    <circle cx="140" cy="64" r="6" fill="url(#shapeFill)" />
+    <path d="M 146 64 L 224 64 L 224 136" fill="none" />
+    
+    <!-- Bottom Flow -->
+    <path d="M 60 168 L 60 212 L 128 212" fill="none" />
+    <circle cx="134" cy="212" r="6" fill="url(#shapeFill)" />
+    
+    <!-- Flow Direction Arrows -->
+    <path d="M 216 128 L 224 136 L 232 128" fill="none" />
+    <path d="M 120 204 L 128 212 L 120 220" fill="none" />
+  </g>
+
+  <!-- Main Infrastructure Elements -->
+  <g filter="url(#glowBlue)" stroke="url(#iconBlue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Warehouse (Top Left) -->
+    <path d="M 68 36 L 128 80 L 108 80 L 108 156 L 28 156 L 28 80 L 8 80 Z" fill="url(#shapeFill)" />
+    <path d="M 48 156 L 48 96 L 88 96 L 88 156" fill="none" />
+    
+    <!-- Inner DB in Warehouse -->
+    <ellipse cx="68" cy="120" rx="12" ry="4" fill="none" />
+    <path d="M 56 120 L 56 144 A 12 4 0 0 0 80 144 L 80 120" fill="none" />
+    <path d="M 56 132 A 12 4 0 0 0 80 132" fill="none" />
+
+    <!-- Cloud (Center) -->
+    <path d="M 112 172 C 84 172, 84 124, 124 120 C 124 72, 196 72, 196 120 C 236 124, 236 172, 208 172 Z" fill="url(#shapeFill)" />
+
+    <!-- Large DB (Bottom Right) -->
+    <path d="M 148 180 L 148 224 A 36 12 0 0 0 220 224 L 220 180 Z" fill="url(#shapeFill)" />
+    <ellipse cx="184" cy="180" rx="36" ry="12" fill="url(#shapeFill)" />
+    <path d="M 148 196 A 36 12 0 0 0 220 196" fill="none" />
+    <path d="M 148 210 A 36 12 0 0 0 220 210" fill="none" />
+    <!-- Small DB Marks -->
+    <path d="M 158 192 L 158 194 M 158 206 L 158 208" fill="none" />
+  </g>
+
+</svg>

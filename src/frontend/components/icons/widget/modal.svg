@@ -1,0 +1,27 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="modal-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-opacity="0.08" />
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.04" />
+    </filter>
+  </defs>
+
+  <!-- Modal Container -->
+  <rect x="16" y="60" width="224" height="136" rx="8" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" filter="url(#modal-shadow)"/>
+  
+  <!-- Title / Drag Handle (Vertical lines) -->
+  <path d="M32 76v12 M36 76v12 M40 76v12 M44 76v12 M48 76v12 M52 76v12 M56 76v12 M60 76v12 M64 76v12 M68 76v12 M72 76v12 M76 76v12" stroke="#4B5563" stroke-width="1.5"/>
+  
+  <!-- Close Icon -->
+  <path d="M216 78 L224 86 M224 78 L216 86" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <!-- Skeleton Text -->
+  <rect x="32" y="104" width="192" height="12" fill="#E5E7EB" />
+  <rect x="32" y="124" width="128" height="12" fill="#E5E7EB" />
+  
+  <!-- Secondary Button (Cancel) -->
+  <rect x="136" y="156" width="40" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5"/>
+  
+  <!-- Primary Button (Confirm) -->
+  <rect x="184" y="156" width="40" height="24" rx="4" fill="#1677FF"/>
+</svg>

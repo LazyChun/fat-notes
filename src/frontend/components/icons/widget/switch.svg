@@ -1,0 +1,13 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Left Switch (On) -->
+  <rect x="20" y="112" width="60" height="32" rx="16" fill="#1677FF"/>
+  <circle cx="64" cy="128" r="12" fill="#FFFFFF"/>
+
+  <!-- Middle Switch (Off) -->
+  <rect x="98" y="112" width="60" height="32" rx="16" fill="#D9D9D9"/>
+  <circle cx="114" cy="128" r="12" fill="#FFFFFF"/>
+
+  <!-- Right Switch (Disabled On) -->
+  <rect x="176" y="112" width="60" height="32" rx="16" fill="#91CAFF"/>
+  <circle cx="220" cy="128" r="12" fill="#FFFFFF"/>
+</svg>

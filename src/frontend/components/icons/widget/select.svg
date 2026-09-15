@@ -1,0 +1,10 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Input Box -->
+  <rect x="24" y="98" width="208" height="60" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="2"/>
+  
+  <!-- Left Placeholder Lines -->
+  <line x1="44" y1="128" x2="164" y2="128" stroke="#333333" stroke-width="24" stroke-dasharray="2 4"/>
+  
+  <!-- Right Dropdown Arrow -->
+  <path d="M192 122 L 202 134 L 212 122" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
