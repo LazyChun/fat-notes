@@ -874,8 +874,6 @@ export interface RemoteComponentsApi {
   }>;
   /** Host think-flow editor/runner for plugin-managed workflow configs. */
   ThinkFlow: ComponentType<ThinkFlowComponentProps>;
-  /** Host trend-chart block for plugin-managed metric visualizations. */
-  Trend: ComponentType<TrendComponentProps>;
   /** Public block-config common components for bespoke plugins. */
   BlockConfigCommon: BlockConfigCommonApi;
   /** Public data-query config components for bespoke plugins. */

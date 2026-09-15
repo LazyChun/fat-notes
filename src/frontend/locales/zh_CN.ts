@@ -14,7 +14,7 @@ import common from "./common/zh_CN";
 import components from "./components/zh_CN";
 import db from "./db/zh_CN";
 import dbSource from "./dbSource/zh_CN";
-import extensions from "./extensions/zh_CN";
+import extensions from "./ext/zh_CN";
 import fatPpt from "./fatPpt/zh_CN";
 import file from "./file/zh_CN";
 import filter from "./filter/zh_CN";
@@ -76,4 +76,4 @@ const intlValue: IntlConfig = {
   locale: "zh-cn",
 };
 
-export default  intlValue;
+export default intlValue;

@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-14 15:48:02
- * @Last Modified by:   lazychun
- * @Last Modified time: 2026-09-14 15:48:02
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-16 00:18:01
  */
 import action from "./action/en_US";
 import ai from "./ai/en_US";
@@ -14,7 +14,7 @@ import common from "./common/en_US";
 import components from "./components/en_US";
 import db from "./db/en_US";
 import dbSource from "./dbSource/en_US";
-import extensions from "./extensions/en_US";
+import extensions from "./ext/en_US";
 import fatPpt from "./fatPpt/en_US";
 import file from "./file/en_US";
 import filter from "./filter/en_US";
