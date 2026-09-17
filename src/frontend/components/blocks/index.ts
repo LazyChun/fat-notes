@@ -1,4 +1,3 @@
-import Block from "./Block/Block";
 import BlockFrame from "./BlockFrame/BlockFrame";
 import BlocksBox from "./BlocksBox/BlocksBox";
 import Text from "./Text/Text";
@@ -49,6 +48,7 @@ import CheckboxWidget from "./Checkbox/Checkbox";
 import AutoCompleteWidget from "./AutoComplete/AutoComplete";
 import Cascader from "./Cascader/Cascader";
 import ButtonWidget from "./Button/Button";
+import Block from "./Block/Block";
 
 export {
   Block,

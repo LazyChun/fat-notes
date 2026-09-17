@@ -56,7 +56,7 @@ const OutParamsSelector = (props: OutParamsSelectorProps) => {
   // 更新出参配置
   const handleChange = (optionPaths: Option[][]) => {
     const selectedSet = new Set(
-      optionPaths.map((op) => op.map((o) => String(o.value || "")).join(",")),
+      optionPaths.map((op) => op.map((o) => String(o.value || "")).join(","))
     );
     const parentPaths: Option[][] = [];
     const collectLeafPaths = (node: Option, chain: Option[]): string[] => {
@@ -100,7 +100,7 @@ const OutParamsSelector = (props: OutParamsSelectorProps) => {
           path,
           dataType: lastOption.dataType,
         };
-      },
+      }
     );
     onChange("outParams", newOutParams);
   };

@@ -63,7 +63,7 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
     const collectPaths = (
       value: any,
       path: Array<string | number>,
-      acc: Array<Array<string | number>>,
+      acc: Array<Array<string | number>>
     ): Array<Array<string | number>> => {
       if (path.length > 0) {
         acc.push(path);
@@ -111,7 +111,7 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
         .filter(
           (p) =>
             p.join(",").indexOf(path.join(",") + ",") >= 0 ||
-            p.join(",") === path.join(","),
+            p.join(",") === path.join(",")
         )
         .map((p) => {
           let dataType = "";
@@ -135,8 +135,8 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
         });
       const nextSelected = new Set<string>(
         [...selectedPaths, ...newOutParams.map((op) => op.path)].map((p) =>
-          p.join(","),
-        ),
+          p.join(",")
+        )
       );
       const valueAtPath = (p: Array<string>) => {
         let node: any = respJson;
@@ -196,7 +196,7 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
           if (!uniq.has(k)) {
             uniq.set(k, op);
           }
-        },
+        }
       );
       onChange("outParams", Array.from(uniq.values()));
     }
@@ -219,7 +219,7 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
             <Select.Option value={"query"}>
               <Tip
                 text={i18n.text(
-                  "block.spider.query.outParams.outType.query.hint",
+                  "block.spider.query.outParams.outType.query.hint"
                 )}
               >
                 {i18n.text("block.spider.query.outParams.outType.query")}{" "}
@@ -229,7 +229,7 @@ const OutParamsPicker = (props: OutParamsPickerProps) => {
             <Select.Option value={"mock"}>
               <Tip
                 text={i18n.text(
-                  "block.spider.query.outParams.outType.mock.hint",
+                  "block.spider.query.outParams.outType.mock.hint"
                 )}
               >
                 {i18n.text("block.spider.query.outParams.outType.mock")}

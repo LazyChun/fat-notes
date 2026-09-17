@@ -112,7 +112,9 @@ const normalizeLoading = (raw: BlockOptions.Button["loading"]) => {
 const ButtonDisplay = () => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
-  const currentBlock = useAppSelector((state) => state.blockEdit.currentBlock);
+  const currentBlock = useAppSelector(
+    (state) => state.blockEdit.currentBlock,
+  );
 
   const buttonConf = currentBlock?.options?.button;
 

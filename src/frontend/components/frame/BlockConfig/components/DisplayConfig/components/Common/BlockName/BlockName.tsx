@@ -14,7 +14,9 @@ interface BlockNameProps {
 const BlockName = ({ required = false }: BlockNameProps) => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
-  const currentBlock = useAppSelector((state) => state.blockEdit.currentBlock);
+  const currentBlock = useAppSelector(
+    (state) => state.blockEdit.currentBlock,
+  );
   const { vErrors, onAsyncValid } = useValidForm({
     valids: required
       ? [

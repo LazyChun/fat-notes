@@ -232,9 +232,7 @@ const InputRender = (props: InputRenderProps) => {
         value={value}
         onChange={(e) => {
           (
-            onChange as unknown as (
-              ev: React.ChangeEvent<HTMLTextAreaElement>,
-            ) => void
+            onChange as unknown as (ev: React.ChangeEvent<HTMLTextAreaElement>) => void
           )?.(e);
           (onTrigger as unknown as (trigger: string, v: unknown) => void)?.(
             "onChange",
@@ -275,9 +273,7 @@ const InputRender = (props: InputRenderProps) => {
       value={value}
       onChange={(e) => {
         (
-          onChange as unknown as (
-            ev: React.ChangeEvent<HTMLInputElement>,
-          ) => void
+          onChange as unknown as (ev: React.ChangeEvent<HTMLInputElement>) => void
         )?.(e);
         (onTrigger as unknown as (trigger: string, v: unknown) => void)?.(
           "onChange",
