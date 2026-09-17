@@ -41,12 +41,6 @@ default_config = {
     "currentOpeningBook":'moon',
     # 当前数据目录状态配置
     "catalogs_conf":"filesCatalogs",
-    # Git settings
-    "git": {
-        "auto_commit": True,
-        "commit_on_close": False,
-        "commit_interval": 60
-    },
     # 隐藏的ActivityBar菜单项
     "hiddenActivityBarMenus": [],
     # ActivityBar菜单项排序
@@ -201,18 +195,6 @@ def get_catalogs_conf_path():
     current_folder = get_last_closed_folder()
     catalogs_conf_name = config.get("catalogs_conf") or default_config["catalogs_conf"]
     return os.path.normpath(os.path.join(current_folder, "confs", catalogs_conf_name))
-
-# 获取Git配置
-def get_git_config():
-    config = get_common_config()
-    return config.get("git") or default_config["git"]
-
-# 设置Git配置
-def set_git_config(git_config):
-    config = get_common_config()
-    config["git"] = git_config
-    with open(config_absolute_path, 'w') as wf:
-        wf.write(json.dumps(config, indent=2))
 
 # 获取数据库信息path
 def get_dbs_conf_path():

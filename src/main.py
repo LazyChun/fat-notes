@@ -67,7 +67,6 @@ from services.searchService.searchService import searchApp
 from services.cacheService.cacheService import cacheApp
 from services.terminalService import terminalApp
 from services.assetService.assetService import assetApp, start_asset_watchers, stop_asset_watchers
-from services.gitService.gitService import gitApp
 from services.runService.runService import runApp
 #后端fastApi服务器
 app = FastAPI()
@@ -114,7 +113,6 @@ app.include_router(searchApp,prefix="/app/search",tags=["搜索"])
 app.include_router(cacheApp,prefix="/app/cache",tags=["缓存"])
 app.include_router(terminalApp,prefix="/app/terminal",tags=["终端"])
 app.include_router(fatAgentService,prefix="/app/agent",tags=["AI Agent"])
-app.include_router(gitApp,prefix='/app/git',tags=["Git"])
 app.include_router(runApp,prefix='/app/run',tags=["运行管理"])
 
 @app.on_event("startup")

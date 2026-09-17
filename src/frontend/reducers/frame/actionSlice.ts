@@ -190,9 +190,6 @@ export const onDoMenuConstAction = createAsyncThunk(
       case "menu_const_activateSettingsIcons":
         activateSettingsCatalog("components.icons", "components");
         break;
-      case "menu_const_activateSettingsGitHistory":
-        activateSettingsCatalog("git.commitHistory", "git");
-        break;
       case "menu_const_activateOutput": {
         const state = getState();
         // Ensure the bottom panel is visible so the output shows up

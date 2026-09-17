@@ -12,13 +12,12 @@ import { getSettingsPage, subscribe } from "@/pluginSdk/registry";
 import {
   BasicSettings,
   IconsSettings,
+  LanguageSettings,
   SystemI18nTextsSettings,
   SystemMembersSettings,
   SystemTagsSettings,
   SystemVariablesSettings,
   ValidateRulesSettings,
-  GitCommitSettings,
-  GitCommitHistory,
 } from "./componets";
 
 export interface SettingsPageProps {}
@@ -120,6 +119,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         <Case condition={kind === "basic.serverPort"}>
           <BasicSettings />
         </Case>
+        <Case condition={kind === "basic.language"}>
+          <LanguageSettings />
+        </Case>
         <Case condition={isPluginPage}>
           {pluginPage ? (
             <ErrorBoundary fallback={<div>Plugin settings error</div>}>
@@ -134,12 +136,6 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "components.icons"}>
           <IconsSettings />
-        </Case>
-        <Case condition={kind === "git.commitSettings"}>
-          <GitCommitSettings />
-        </Case>
-        <Case condition={kind === "git.commitHistory"}>
-          <GitCommitHistory />
         </Case>
         <Case condition={kind === "systemData.tags"}>
           <SystemTagsSettings />

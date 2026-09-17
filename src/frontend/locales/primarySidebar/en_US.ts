@@ -6,5 +6,7 @@ export default {
   "primarySidebar.funcsManage.title": "Functions",
   "primarySidebar.extensionsManage.title": "Extensions",
   "primarySidebar.databasesManage.title": "Databases",
+  "primarySidebar.settingsManage.title": "Settings",
   "primarySidebar.aiManage.title": "AI",
+  "primarySidebar.userManage.title": "User profile",
 };

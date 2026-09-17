@@ -56,6 +56,7 @@ const SettingsCatalogs: React.FC = () => {
     const nodes: SettingsTreeNode[] = [
       makeNode("basic", "settings.catalog.basic", [
         makeNode("basic.serverPort", "settings.catalog.basic.serverPort"),
+        makeNode("basic.language", "settings.catalog.basic.language"),
       ]),
       makeNode("systemData", "settings.catalog.systemData", [
         makeNode("systemData.variables", "settings.catalog.systemData.vars"),
@@ -72,10 +73,6 @@ const SettingsCatalogs: React.FC = () => {
           "settings.catalog.components.validateRules",
         ),
         makeNode("components.icons", "settings.catalog.components.icons"),
-      ]),
-      makeNode("git", "settings.catalog.git", [
-        makeNode("git.commitSettings", "settings.catalog.git.commitSettings"),
-        makeNode("git.commitHistory", "settings.catalog.git.commitHistory"),
       ]),
     ];
 
@@ -107,14 +104,13 @@ const SettingsCatalogs: React.FC = () => {
           const key = keys?.[0] as TreeKey | undefined;
           if (
             key === "basic.serverPort" ||
+            key === "basic.language" ||
             key === "systemData.variables" ||
             key === "systemData.tags" ||
             key === "systemData.members" ||
             key === "systemData.i18nTexts" ||
             key === "components.validateRules" ||
             key === "components.icons" ||
-            key === "git.commitSettings" ||
-            key === "git.commitHistory" ||
             key?.startsWith("plugin.")
           ) {
             dispatch(setActiveCatalogKey(key));

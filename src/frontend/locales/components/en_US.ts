@@ -4,6 +4,7 @@
 export default {
   "components.validateRules": "Validation Rules",
   "components.validateRules.add": "Add Rule",
+  "components.validateRules.addCustom": "Add custom rule",
   "components.validateRules.edit": "Edit Rule",
   "components.validateRules.field.name": "Name",
   "components.validateRules.field.name.placeholder": "Enter rule name",

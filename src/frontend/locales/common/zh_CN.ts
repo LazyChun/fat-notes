@@ -201,7 +201,6 @@ export default {
   "common.header.menu.user.activate": "用户信息",
   "common.header.menu.settings.variables": "变量",
   "common.header.menu.settings.icons": "图标管理",
-  "common.header.menu.settings.gitHistory": "Git提交记录",
   "common.header.menu.output": "输出",
   "common.header.menu.help": "帮助",
   "common.header.menu.about": "关于",

@@ -4,6 +4,10 @@
 export default {
   "settings.catalog.basic": "Basic",
   "settings.catalog.basic.serverPort": "Startup Port",
+  "settings.catalog.basic.language": "Language",
+  "settings.basic.language.title": "Interface Language",
+  "settings.basic.language.desc":
+    "Takes effect immediately, applying to the UI and system texts",
   "settings.basic.serverPort.title": "Backend Service Port",
   "settings.basic.serverPort.auto": "Auto assign port",
   "settings.basic.serverPort.autoDesc":
@@ -31,11 +35,4 @@ export default {
   "settings.catalog.components": "Components",
   "settings.catalog.components.validateRules": "Validate Rules",
   "settings.catalog.components.icons": "Icons",
-  "settings.catalog.git": "Git",
-  "settings.catalog.git.commitSettings": "Commit Settings",
-  "settings.catalog.git.commitHistory": "Commit History",
-  "settings.git.autoCommit": "Enable Git Auto Commit",
-  "settings.git.commitOnClose": "Git commit on window close",
-  "settings.git.commitInterval": "Git auto commit interval (seconds)",
-  "settings.git.commitHistory.filter.placeholder": "Search commits...",
 };

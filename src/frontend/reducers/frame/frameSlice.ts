@@ -260,12 +260,6 @@ export const frameSlice = createSlice<
             type: "item",
             action: "menu_const_activateSettingsIcons",
           },
-          {
-            name: "common.header.menu.settings.gitHistory",
-            sortingWeight: 10,
-            type: "item",
-            action: "menu_const_activateSettingsGitHistory",
-          },
           { type: "divider", sortingWeight: 8 },
           {
             name: "common.header.menu.output",
