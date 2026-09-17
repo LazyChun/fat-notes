@@ -11,7 +11,6 @@ import FatHubWorkFlow from "./FatHubWorkFlow/FatHubWorkFlow";
 import FatHubBespokePlugin from "./FatHubBespokePlugin/FatHubBespokePlugin";
 import FatHubMcpTool from "./FatHubMcpTool/FatHubMcpTool";
 import FatHubMcpServer from "./FatHubMcpServer/FatHubMcpServer";
-import PublishButton from "./PublishButton/PublishButton";
 import CustomBespokePlugin from "./CustomBespokePlugin/CustomBespokePlugin";
 
 export {
@@ -28,6 +27,5 @@ export {
   FatHubBespokePlugin,
   FatHubMcpTool,
   FatHubMcpServer,
-  PublishButton,
   CustomBespokePlugin,
 };

@@ -4,7 +4,7 @@ import classnames from "classnames";
 import { Icon, Tip, TimeSelector } from "components";
 import { IconType } from "enums";
 import { useI18n } from "hooks";
-import { Button, message } from "antd";
+import { message } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import {
   AppIcon,
@@ -19,14 +19,8 @@ import {
 } from "reducers/settings/componentConfSlice";
 import { loadSinglePlugin } from "reducers/app/appSlice";
 import * as AntIcons from "@ant-design/icons";
-import { PublishButton } from "../../../";
-import {
-  fetchLatestExtensionVersionByExtensionId,
-  setLatestExtensionVersion,
-} from "reducers/extension/extensionVersionSlice";
 
 const ICON_PREFIX = "[icon]";
-const UNPUBLISHED_STATUSES = ["draft", "pending"];
 const iconTypeValues = Object.values(IconType) as string[];
 
 const antIconMap = AntIcons as unknown as Record<
@@ -110,13 +104,6 @@ const CustomAppHeader: React.FC<CustomAppHeaderProps> = (props) => {
   );
   const [editOpen, setEditOpen] = useState(false);
   const [building, setBuilding] = useState(false);
-  const [isBuilt, setIsBuilt] = useState(false);
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
-  const latestVersion = useAppSelector((state) => {
-    const currentPluginId = String(pluginId || "").trim();
-    if (!currentPluginId) return null;
-    return state.extensionVersion.latestVersionByExtensionId[currentPluginId];
-  });
 
   useEffect(() => {
     if (didLoadIcons) return;
@@ -149,64 +136,6 @@ const CustomAppHeader: React.FC<CustomAppHeaderProps> = (props) => {
     }
     return null;
   }, [iconName, iconRaw, icons]);
-
-  const latestStatus = String(latestVersion?.status || "").toLowerCase();
-  const isLatestUnpublished = UNPUBLISHED_STATUSES.includes(latestStatus);
-  const hasPublishedVersion = !!latestVersion && !isLatestUnpublished;
-
-  const fetchBuildStatus = async () => {
-    if (!pluginId) {
-      setIsBuilt(false);
-      return;
-    }
-    try {
-      const resp = await $.get<{ isBuilt: boolean }>(
-        `app/extension/getPluginBuildStatus/${pluginId}`,
-      );
-      if (!resp.isOk || !resp.data) {
-        setIsBuilt(false);
-        return;
-      }
-      setIsBuilt(!!resp.data.isBuilt);
-    } catch (e) {
-      setIsBuilt(false);
-    }
-  };
-
-  useEffect(() => {
-    void fetchBuildStatus();
-  }, [pluginId]);
-
-  useEffect(() => {
-    if (!pluginId) return;
-    if (!isLoggedIn) {
-      dispatch(
-        setLatestExtensionVersion({
-          extensionId: pluginId,
-          latestVersion: null,
-        }),
-      );
-      return;
-    }
-    void dispatch(
-      fetchLatestExtensionVersionByExtensionId({
-        extensionId: pluginId,
-        type: "app",
-      }),
-    );
-  }, [dispatch, isLoggedIn, pluginId]);
-
-  useEffect(() => {
-    const onPluginBuilt = (evt: Event) => {
-      const detail = (evt as CustomEvent<{ pluginId?: string }>).detail;
-      if (String(detail?.pluginId || "") !== String(pluginId || "")) return;
-      void fetchBuildStatus();
-    };
-    window.addEventListener("plugin-built", onPluginBuilt);
-    return () => {
-      window.removeEventListener("plugin-built", onPluginBuilt);
-    };
-  }, [pluginId]);
 
   const handleBuild = async () => {
     if (building) return;
@@ -252,48 +181,6 @@ const CustomAppHeader: React.FC<CustomAppHeaderProps> = (props) => {
         </div>
         <div className={styles.right}>
           <PluginActiveSwitch pluginId={pluginId} />
-          {isLoggedIn && isBuilt ? (
-            isLatestUnpublished ? (
-              <Button type="primary" size="small" disabled={true}>
-                {i18n.text("extensions.catalog.customPlugins.status.pending")}
-              </Button>
-            ) : (
-              <PublishButton
-                type="primary"
-                size="small"
-                extensionId={pluginId}
-                extensionName={title}
-                extensionDescription={description}
-                extensionIcon={icon}
-                lastExtensionVersion={latestVersion || undefined}
-                initialVersion={String(
-                  latestVersion?.version || "1.0.0",
-                ).trim()}
-                initialValues={{
-                  type: "app",
-                  visibility: "public",
-                  status: "pending",
-                  release_type: hasPublishedVersion ? "patch" : "minor",
-                }}
-                onSuccess={() => {
-                  if (latestVersion) {
-                    dispatch(
-                      setLatestExtensionVersion({
-                        extensionId: pluginId,
-                        latestVersion: { ...latestVersion, status: "pending" },
-                      }),
-                    );
-                  }
-                  void dispatch(
-                    fetchLatestExtensionVersionByExtensionId({
-                      extensionId: pluginId,
-                      type: "app",
-                    }),
-                  );
-                }}
-              />
-            )
-          ) : null}
           <Tip placement={"bottom"} hideArrow text={"构建应用"}>
             <Icon
               onClick={handleBuild}

@@ -7,7 +7,6 @@ import {
   CustomManage,
   DatabasesManage,
   AiManage,
-  UserManage,
   SettingsManage,
   AlertManage,
   FuncsManage,
@@ -68,9 +67,6 @@ const PrimarySideBar = () => {
         </Case>
         <Case condition={activityMenuKey === ActiveMenuType.AI}>
           <AiManage />
-        </Case>
-        <Case condition={activityMenuKey === ActiveMenuType.USER}>
-          <UserManage />
         </Case>
         <Case condition={activityMenuKey === ActiveMenuType.ALERT}>
           <AlertManage />

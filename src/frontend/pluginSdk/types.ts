@@ -16,22 +16,6 @@ export interface HostInfo {
   mode: "dev" | "prod";
 }
 
-export interface PluginUser {
-  id?: string;
-  name?: string;
-  email?: string;
-  avatar?: string;
-  [key: string]: unknown;
-}
-
-export interface AuthApi {
-  getUser(): PluginUser | null;
-  getToken(): string | null;
-  onAuthChange(
-    cb: (user: PluginUser | null, token: string | null) => void,
-  ): Disposable;
-}
-
 export interface DataSourceItem {
   id: string;
   name: string;
@@ -1063,7 +1047,6 @@ export interface RouterApi {
 export interface FatNotesPluginSDK {
   host: HostInfo;
   pluginId: string;
-  auth: AuthApi;
   dataSource: DataSourceApi;
   query: QueryApi;
   mutation: MutationApi;

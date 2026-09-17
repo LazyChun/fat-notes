@@ -14,13 +14,7 @@ import MDEditor from "@uiw/react-md-editor";
 import * as monaco from "monaco-editor";
 import "@uiw/react-markdown-preview/markdown.css";
 import SkillActiveSwitch from "../SkillActiveSwitch/SkillActiveSwitch";
-import { If, Else, Then, When } from "react-if";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { PublishButton } from "../../../";
-import {
-  fetchLatestSkillVersionBySkillId,
-  setLatestSkillVersion,
-} from "reducers/extension/skillSlice";
+import { If, Else, Then } from "react-if";
 
 loader.config({ monaco });
 
@@ -37,29 +31,9 @@ interface SkillFileEditorProps {
   onSave: () => Promise<void>;
 }
 
-interface SkillDetailInfo {
-  name?: string;
-  description?: string;
-}
-
-const UNPUBLISHED_STATUSES = ["draft", "pending"];
-
-const bumpVersionPatch = (versionText?: string) => {
-  const value = String(versionText || "").trim();
-  if (!value) return "1.0.0";
-  const parts = value.split(".");
-  const nums = parts.map((part) => Number(part));
-  const isValid = nums.every((num) => Number.isInteger(num) && num >= 0);
-  if (!isValid || nums.length === 0) return "1.0.0";
-  nums[nums.length - 1] += 1;
-  return nums.join(".");
-};
-
 const SkillFileEditor: React.FC<SkillFileEditorProps> = (props) => {
   const {
     skillId,
-    localSkillName,
-    localSkillDescription,
     loading,
     selectedRelPath,
     selectedIsDir,
@@ -69,16 +43,7 @@ const SkillFileEditor: React.FC<SkillFileEditorProps> = (props) => {
     onSave,
   } = props;
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const [building, setBuilding] = useState(false);
-  const latestSkillVersion = useAppSelector((state) => {
-    const currentSkillId = String(skillId || "").trim();
-    if (!currentSkillId) return null;
-    return state.skill.latestVersionBySkillId[currentSkillId] || null;
-  });
-  const [currentSkillInfo, setCurrentSkillInfo] =
-    useState<SkillDetailInfo | null>(null);
 
   const handleBuild = async () => {
     if (building) return;
@@ -129,62 +94,10 @@ const SkillFileEditor: React.FC<SkillFileEditorProps> = (props) => {
   saveRef.current = onSave;
   const isMarkdownFile = language === "markdown";
   const [previewMode, setPreviewMode] = useState(false);
-  const [isBuilt, setIsBuilt] = useState(false);
-
-  const fetchCurrentSkillInfo = async () => {
-    if (!isLoggedIn || !skillId) {
-      setCurrentSkillInfo(null);
-      return;
-    }
-    try {
-      const resp = await $.get<SkillDetailInfo>(`/auth/skills/${skillId}`);
-      if (!resp.isOk || !resp.data) {
-        setCurrentSkillInfo(null);
-        return;
-      }
-      setCurrentSkillInfo(resp.data);
-    } catch (e) {
-      setCurrentSkillInfo(null);
-    }
-  };
 
   useEffect(() => {
     setPreviewMode(false);
   }, [selectedRelPath]);
-
-  useEffect(() => {
-    void fetchCurrentSkillInfo();
-  }, [isLoggedIn, skillId]);
-
-  useEffect(() => {
-    if (!skillId) return;
-    const fetchStatus = async () => {
-      try {
-        const resp = await $.get<{ isBuilt: boolean; active: boolean }>(
-          `app/extension/getSkillBuildStatus/${skillId}`,
-        );
-        if (resp.isOk && resp.data) {
-          setIsBuilt(resp.data.isBuilt);
-        }
-      } catch (e) {
-        console.error("Failed to fetch skill build status", e);
-      }
-    };
-
-    fetchStatus();
-
-    const handleSkillBuilt = (e: Event) => {
-      const customEvent = e as CustomEvent;
-      if (customEvent.detail?.skillId === skillId) {
-        fetchStatus();
-      }
-    };
-
-    window.addEventListener("skill-built", handleSkillBuilt);
-    return () => {
-      window.removeEventListener("skill-built", handleSkillBuilt);
-    };
-  }, [skillId]);
 
   const handleEditorDidMount = (
     editor: monaco.editor.IStandaloneCodeEditor,
@@ -198,99 +111,9 @@ const SkillFileEditor: React.FC<SkillFileEditorProps> = (props) => {
     );
   };
 
-  console.log("lastVersion===================>>>>>>", latestSkillVersion);
-
-  const latestStatus = String(latestSkillVersion?.status || "").toLowerCase();
-  const isLatestUnpublished = UNPUBLISHED_STATUSES.includes(latestStatus);
-  const hasPublishedVersion = !!latestSkillVersion && !isLatestUnpublished;
-  const publishButtonDisabled = !isBuilt;
-  const publishInitialValues = {
-    name: String(
-      localSkillName || currentSkillInfo?.name || latestSkillVersion?.skill?.name || "",
-    ).trim(),
-    version: hasPublishedVersion
-      ? bumpVersionPatch(
-          latestSkillVersion?.sem_ver || latestSkillVersion?.version,
-        )
-      : "1.0.0",
-    slug: String(latestSkillVersion?.skill?.slug || "").trim(),
-    description: String(
-      localSkillDescription ||
-        currentSkillInfo?.description ||
-        latestSkillVersion?.skill?.description ||
-        "",
-    ).trim(),
-    category: String(latestSkillVersion?.skill?.category || "").trim(),
-    release_notes: String(latestSkillVersion?.release_notes || "").trim(),
-  };
-  const publishInitialVersion = String(publishInitialValues.version || "1.0.0");
-  const publishLastVersion: Extension.Version | undefined = latestSkillVersion
-    ? {
-        id: String(latestSkillVersion.id || "").trim(),
-        extension_id: String(latestSkillVersion.skill_id || "").trim(),
-        version: String(
-          latestSkillVersion.sem_ver || latestSkillVersion.version || "",
-        ).trim(),
-        status: String(latestSkillVersion.status || "").trim(),
-        release_notes: String(latestSkillVersion.release_notes || "").trim(),
-        extension: {
-          id: String(latestSkillVersion.skill?.id || "").trim(),
-          name: String(latestSkillVersion.skill?.name || "").trim(),
-          description: String(
-            latestSkillVersion.skill?.description || "",
-          ).trim(),
-          short_desc: "",
-          creatorId: "",
-          status: "",
-          type: "skill",
-          updatedAt: "",
-          custom_tags: [],
-        },
-      }
-    : undefined;
-
   const buildActions = (
     <div className={styles.buildActions}>
       <SkillActiveSwitch skillId={skillId} />
-      {isLoggedIn && isBuilt ? (
-        isLatestUnpublished ? (
-          <Button type="primary" size="small" disabled={true}>
-            {i18n.text("extensions.catalog.customSkills.status.pending")}
-          </Button>
-        ) : (
-          <PublishButton
-            type="primary"
-            size="small"
-            disabled={publishButtonDisabled}
-            extensionId={skillId}
-            extensionName={publishInitialValues.name}
-            extensionDescription={publishInitialValues.description}
-            lastExtensionVersion={publishLastVersion}
-            initialVersion={publishInitialVersion}
-            initialValues={{
-              type: "skill",
-              visibility: "public",
-              status: "pending",
-              release_type: hasPublishedVersion ? "patch" : "minor",
-              changelog: String(publishInitialValues.release_notes || "").trim(),
-            }}
-            onSuccess={() => {
-              if (latestSkillVersion) {
-                dispatch(
-                  setLatestSkillVersion({
-                    skillId,
-                    latestSkillVersion: {
-                      ...latestSkillVersion,
-                      status: "pending",
-                    },
-                  }),
-                );
-              }
-              void dispatch(fetchLatestSkillVersionBySkillId({ skillId }));
-            }}
-          />
-        )
-      ) : null}
       <Tip
         placement={"bottom"}
         hideArrow

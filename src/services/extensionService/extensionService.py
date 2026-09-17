@@ -13,7 +13,6 @@ from . import extensionInstallService
 from d_types import ExtensionInput, Resp
 from services import configService, fileService
 from utils import fTime
-from services.authService import authService
 
 extensionApp = APIRouter()
 
@@ -620,122 +619,6 @@ async def toggle_plugin_active(input: TogglePluginActiveInput):
 
     return Resp.ok({"success": True})
 
-@extensionApp.post("/publishExtension")
-async def publish_plugin(
-    pluginId: Optional[str] = Form(None),
-    id: Optional[str] = Form(None),
-    name: str = Form(...),
-    version: str = Form(...),
-    type: Optional[str] = Form(None),
-    description: Optional[str] = Form(None),
-    short_desc: Optional[str] = Form(None),
-    changelog: Optional[str] = Form(None),
-    min_version: Optional[str] = Form(None),
-    max_version: Optional[str] = Form(None),
-    custom_tags: Optional[str] = Form(None),
-    customTags: Optional[str] = Form(None),
-    icon: Optional[UploadFile] = File(None),
-):
-    pid = _safe_text(pluginId) or _safe_text(id)
-    if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
-    try:
-        uuid.UUID(pid)
-    except Exception:
-        raise HTTPException(status_code=400, detail="插件ID格式非法")
-
-    token = authService.get_local_token()
-    if not token:
-        raise HTTPException(status_code=401, detail="请先登录")
-
-    # 根据 type 选择本地已构建产物目录
-    _type_for_path = _safe_text(type)
-    if _type_for_path == "bespokePlugin":
-        target_dir = os.path.normpath(
-            os.path.join(configService.get_extension_bespoke_plugins_path(), "local", pid)
-        )
-    else:
-        target_dir = os.path.normpath(
-            os.path.join(configService.get_extension_apps_path(), "local", pid)
-        )
-    if not os.path.exists(target_dir):
-        raise HTTPException(status_code=404, detail="插件未构建或不存在")
-
-    data: Dict[str, Any] = {
-        "id": pid,
-        "name": _safe_text(name),
-        "version": _safe_text(version),
-    }
-    normalized_type = _safe_text(type)
-    if normalized_type:
-        allowed_types = {"app", "func", "workFlow", "skill", "mcpTool", "mcpServer", "theme", "bespokePlugin"}
-        if normalized_type not in allowed_types:
-            raise HTTPException(
-                status_code=400,
-                detail="type 仅支持 app/func/workFlow/skill/mcpTool/mcpServer/theme/bespokePlugin",
-            )
-        data["type"] = normalized_type
-    if description:
-        data["description"] = _safe_text(description)
-    if short_desc:
-        data["short_desc"] = _safe_text(short_desc)
-    if changelog:
-        data["changelog"] = _safe_text(changelog)
-    normalized_min_version = _safe_text(min_version)
-    if normalized_min_version:
-        data["min_version"] = normalized_min_version
-    normalized_max_version = _safe_text(max_version)
-    if normalized_max_version:
-        data["max_version"] = normalized_max_version
-
-    # custom_tags 优先，customTags 仅做兼容
-    normalized_custom_tags = _safe_text(custom_tags)
-    normalized_legacy_custom_tags = _safe_text(customTags)
-    if normalized_custom_tags:
-        data["custom_tags"] = normalized_custom_tags
-    elif normalized_legacy_custom_tags:
-        data["customTags"] = normalized_legacy_custom_tags
-
-    with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tmp:
-        tmp_zip_path = tmp.name
-
-    try:
-        with zipfile.ZipFile(tmp_zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for root, _, files in os.walk(target_dir):
-                for file_name in files:
-                    file_path = os.path.join(root, file_name)
-                    arcname = os.path.relpath(file_path, target_dir)
-                    zf.write(file_path, arcname)
-
-        with open(tmp_zip_path, "rb") as zip_file:
-            files: Dict[str, Any] = {
-                "file": (f"{pid}.zip", zip_file, "application/zip"),
-            }
-            if icon is not None:
-                icon_filename = _safe_text(icon.filename)
-                icon_ext = os.path.splitext(icon_filename.lower())[1]
-                if icon_ext not in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}:
-                    raise HTTPException(status_code=400, detail="icon 文件类型仅支持 png/jpg/jpeg/gif/svg/webp")
-                icon_content_type = _safe_text(icon.content_type) or "application/octet-stream"
-                files["icon"] = (
-                    icon_filename or "icon",
-                    icon.file,
-                    icon_content_type,
-                )
-
-            resp = await authService.forward_request(
-                url_path="/api/v1/extensions/publish",
-                req=data,
-                method="POST",
-                files=files,
-                timeout=30.0,
-            )
-            return resp
-    finally:
-        if os.path.exists(tmp_zip_path):
-            os.remove(tmp_zip_path)
-
-
 
 @extensionApp.post("/installExtension")
 async def install_extension(input: ExtensionInput.IntallExtensionInput):
@@ -897,41 +780,6 @@ async def toggle_skill_active(input: ToggleSkillActiveInput):
 
     return Resp.ok({"success": True})
 
-
-@extensionApp.put("/{id}/meta")
-async def update_extension_meta(id: str, input: dict):
-    token = authService.get_local_token()
-    if not token:
-        raise HTTPException(status_code=401, detail="请先登录")
-    
-    data = {}
-    if "description" in input:
-        data["description"] = input["description"]
-    if "short_desc" in input:
-        data["short_desc"] = input["short_desc"]
-    if "customTags" in input:
-        data["customTags"] = input["customTags"]
-        
-    resp = await authService.forward_request(
-        url_path=f"/api/v1/extensions/{id}/meta",
-        req=data,
-        method="PUT",
-        timeout=10.0
-    )
-    return resp
-
-@extensionApp.delete("/{id}")
-async def delete_extension(id: str):
-    token = authService.get_local_token()
-    if not token:
-        raise HTTPException(status_code=401, detail="请先登录")
-        
-    resp = await authService.forward_request(
-        url_path=f"/api/v1/extensions/{id}",
-        method="DELETE",
-        timeout=10.0
-    )
-    return resp
 
 @extensionApp.post("/buildMcpTool")
 async def build_mcp_tool(input: BuildMcpToolInput):

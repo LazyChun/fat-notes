@@ -31,115 +31,11 @@ export default {
   "extensions.catalog.customPlugins.field.icon": "Icon",
   "extensions.catalog.customPlugins.field.icon.placeholder":
     "e.g. [icon]chromeClose, falls back to first character",
-  "extensions.catalog.customPlugins.publish.title": "Publish Plugin",
-  "extensions.catalog.customPlugins.publish.btn": "Publish",
-  "extensions.catalog.customPlugins.update.btn": "Update",
-  "extensions.catalog.customPlugins.publish.success": "Publish success",
-  "extensions.catalog.customPlugins.publish.failed": "Publish failed",
-  "extensions.catalog.customPlugins.publish.error": "Publish error",
   "extensions.catalog.customPlugins.delete.title": "Delete Plugin",
   "extensions.catalog.customPlugins.delete.confirm":
     'Are you sure you want to delete plugin "{name}"?',
   "extensions.catalog.customPlugins.delete.success": "Plugin deleted",
-  "extensions.catalog.customPlugins.status.pending": "Pending",
-  "extensions.catalog.customPlugins.field.type": "Type",
-  "extensions.catalog.customPlugins.field.type.required": "Please select type",
-  "extensions.catalog.customPlugins.field.version": "Version",
-  "extensions.catalog.customPlugins.field.version.required":
-    "Please enter version",
-  "extensions.catalog.customPlugins.field.versionCode": "Version Code",
-  "extensions.catalog.customPlugins.field.versionCode.required":
-    "Please enter version code",
-  "extensions.catalog.customPlugins.field.releaseNotes": "Release Notes",
-  "extensions.catalog.customPlugins.field.iconFile": "Icon File",
   "extensions.catalog.customPlugins.icon.upload": "Upload icon",
-  "extensions.publishButton.trigger": "Publish",
-  "extensions.publishButton.notLogin":
-    "You are not logged in and cannot publish extensions.",
-  "extensions.publishButton.loginNow": "Log in now",
-  "extensions.publishButton.auth.required":
-    "Missing access token, please log in again",
-  "extensions.publishButton.modal.title": "Publish Extension",
-  "extensions.publishButton.modal.submit": "Publish",
-  "extensions.publishButton.rejected.trigger": "Review Failed",
-  "extensions.publishButton.rejected.modal.title": "Review Failed",
-  "extensions.publishButton.rejected.modal.reason": "Reject Reason:",
-  "extensions.publishButton.rejected.modal.republish": "Republish",
-  "extensions.publishButton.rejected.modal.emptyReason": "No reject reason",
-  "extensions.publishButton.publish.success":
-    "Extension published successfully",
-  "extensions.publishButton.publish.failed": "Extension publish failed",
-  "extensions.publishButton.publish.error": "Extension publish error",
-  "extensions.publishButton.field.id": "Extension ID",
-  "extensions.publishButton.field.id.required": "Please enter extension ID",
-  "extensions.publishButton.field.id.invalid":
-    "Extension ID must be a valid UUID",
-  "extensions.publishButton.field.name": "Extension Name",
-  "extensions.publishButton.field.name.required": "Please enter extension name",
-  "extensions.publishButton.field.version": "Version",
-  "extensions.publishButton.field.version.required": "Please enter version",
-  "extensions.publishButton.field.versionCode": "Version Code",
-  "extensions.publishButton.field.versionCode.required":
-    "Please enter version code",
-  "extensions.publishButton.field.versionCode.integer":
-    "Version code must be an integer greater than 0",
-  "extensions.publishButton.field.file": "Extension Package",
-  "extensions.publishButton.field.icon": "Icon File (Optional)",
-  "extensions.publishButton.file.select": "Select Package",
-  "extensions.publishButton.file.required":
-    "Please upload an extension package file",
-  "extensions.publishButton.file.hint": "Required, maps to form field `file`",
-  "extensions.publishButton.icon.select": "Select Icon",
-  "extensions.publishButton.icon.hint":
-    "Optional, only supports png/jpg/jpeg/gif/svg",
-  "extensions.publishButton.icon.format":
-    "Only .png/.jpg/.jpeg/.gif/.svg are supported",
-  "extensions.publishButton.settings.open": "More Publish Settings",
-  "extensions.publishButton.settings.title": "Publish Settings",
-  "extensions.publishButton.settings.hint":
-    "All fields below are optional and sent via multipart/form-data",
-  "extensions.publishButton.settings.bumpVersion": "Version +1",
-  "extensions.publishButton.settings.configured": "Optional fields configured",
-  "extensions.publishButton.settings.empty": "No optional fields configured",
-  "extensions.publishButton.field.slug": "Slug",
-  "extensions.publishButton.field.description": "Description",
-  "extensions.publishButton.field.shortDesc": "Short Description",
-  "extensions.publishButton.field.homepageUrl": "Homepage URL",
-  "extensions.publishButton.field.repositoryUrl": "Repository URL",
-  "extensions.publishButton.field.url.invalid":
-    "Please enter a valid URL (http/https)",
-  "extensions.publishButton.field.type": "Extension Type",
-  "extensions.publishButton.field.visibility": "Visibility",
-  "extensions.publishButton.field.categoryId": "Category ID",
-  "extensions.publishButton.field.categoryId.invalid":
-    "Category ID must be a valid UUID",
-  "extensions.publishButton.field.tagIds": "Tag IDs",
-  "extensions.publishButton.field.customTags": "Tags",
-  "extensions.publishButton.field.tagIds.invalid":
-    "Tag IDs must be comma-separated UUIDs",
-  "extensions.publishButton.field.repositoryIds": "Repository IDs",
-  "extensions.publishButton.field.repositoryIds.invalid":
-    "Repository IDs must be comma-separated UUIDs",
-  "extensions.publishButton.field.license": "License",
-  "extensions.publishButton.field.isOfficial": "Official Extension",
-  "extensions.publishButton.field.isFeatured": "Featured Extension",
-  "extensions.publishButton.field.semVer": "SemVer",
-  "extensions.publishButton.field.status": "Version Status",
-  "extensions.publishButton.field.releaseType": "Release Type",
-  "extensions.publishButton.field.releaseNotes": "Release Notes",
-  "extensions.publishButton.field.changelog": "Changelog",
-  "extensions.publishButton.field.changelog.required":
-    "Please enter version changelog",
-  "extensions.publishButton.field.minVersion": "Min Compatible Version",
-  "extensions.publishButton.field.maxVersion": "Max Compatible Version",
-  "extensions.publishButton.field.platform": "Platform",
-  "extensions.publishButton.field.architecture": "Architecture",
-  "extensions.publishButton.field.dependencies": "Dependencies",
-  "extensions.publishButton.field.permissions": "Permissions",
-  "extensions.publishButton.field.csv.uuid.hint":
-    "Use commas to separate values, e.g. uuid1,uuid2",
-  "extensions.publishButton.field.csv.text.hint":
-    "Use commas to separate values, e.g. a,b,c",
   "extensions.catalog.customBespokePlugins": "Custom Bespoke Plugins",
   "extensions.catalog.customSkills": "Custom Skills",
   "extensions.catalog.customSkills.add": "New Skill",
@@ -177,48 +73,14 @@ export default {
     "Enter zip download URL",
   "extensions.catalog.customSkills.field.url.required":
     "Please enter Skill URL",
-  "extensions.catalog.customSkills.config.title": "Skill Config",
-  "extensions.catalog.customSkills.config.updateFailed":
-    "Update skill config failed",
-  "extensions.catalog.customSkills.config.updateSuccess":
-    "Update skill config success",
-  "extensions.catalog.customSkills.config.updateError": "Update error",
-  "extensions.catalog.customSkills.config.all": "All",
   "extensions.catalog.customSkills.field.name.hint": "e.g., My Awesome Skill",
   "extensions.catalog.customSkills.field.description.optional":
     "Description (Optional)",
   "extensions.catalog.customSkills.field.description.brief":
     "Brief description of the skill",
-  "extensions.catalog.customSkills.field.group.optional":
-    "Publish Group (Optional)",
-  "extensions.catalog.customSkills.field.group.hint":
-    'Selecting "All" means public to everyone',
-  "extensions.catalog.customSkills.field.group.placeholder": "Select group",
-  "extensions.catalog.customSkills.field.group.required":
-    "Please select at least one group for first publish",
-  "extensions.catalog.customSkills.publish.title": "Publish Skill",
-  "extensions.catalog.customSkills.publish.failed": "Publish failed",
-  "extensions.catalog.customSkills.publish.success": "Publish success",
-  "extensions.catalog.customSkills.publish.error": "Publish error",
-  "extensions.catalog.customSkills.field.version": "Version",
-  "extensions.catalog.customSkills.field.version.required":
-    "Please enter version",
-  "extensions.catalog.customSkills.field.version.hint":
-    "e.g., 1.0.0, must be greater than latest version",
-  "extensions.catalog.customSkills.field.slug.optional": "Slug (Optional)",
-  "extensions.catalog.customSkills.field.slug.hint": "e.g., my-awesome-skill",
-  "extensions.catalog.customSkills.field.category.optional":
-    "Category (Optional)",
-  "extensions.catalog.customSkills.field.category.hint": "e.g., productivity",
-  "extensions.catalog.customSkills.field.releaseNotes.optional":
-    "Release Notes (Optional)",
-  "extensions.catalog.customSkills.field.releaseNotes.hint":
-    "New version update content",
   "extensions.catalog.customSkills.build.title": "Build Skill",
   "extensions.catalog.customSkills.build.failed": "Build failed",
   "extensions.catalog.customSkills.build.success": "Build success",
-  "extensions.catalog.customSkills.status.pending": "Pending",
-  "extensions.catalog.customSkills.publish.btn": "Publish",
   "extensions.catalog.customMcpTools": "Custom MCP Tools",
   "extensions.catalog.customMcpTools.add": "New MCP Tool",
   "extensions.catalog.customMcpTools.untitled": "Untitled MCP Tool",
@@ -287,11 +149,6 @@ export default {
   "extensions.myFuncs.createTime": "Created at",
   "extensions.myFuncs.lastUpdatedTime": "Last updated at",
   "extensions.myFuncs.version": "Version",
-  "extensions.myFuncs.publish": "Publish",
-  "extensions.myFuncs.update": "Update",
-  "extensions.myFuncs.publish.notLogin":
-    "You are not logged in, action is unavailable.",
-  "extensions.myFuncs.publish.loginNow": "Log in now",
   "extensions.myWorkFlows.search.placeholder":
     "Search workflow name, description or tags",
   "extensions.myWorkFlows.tags": "Tags",

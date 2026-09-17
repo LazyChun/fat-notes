@@ -6,7 +6,7 @@
  */
 import { createSlice } from "@reduxjs/toolkit";
 
-// 语言持久化 key（与 authSlice 的 token 持久化方式保持一致）
+// 语言持久化 key
 const LOCALE_STORAGE_KEY = "locale";
 // 支持的语言列表
 export const SUPPORTED_LOCALES = ["zh_CN", "en_US"] as const;

@@ -1,7 +1,6 @@
 /*
  * Bespoke plugin management page — displays the user's bespoke plugins in a
- * card grid (search + new button header), supports build / toggle / delete
- * and publishing via the generic PublishButton component.
+ * card grid (search + new button header), supports build / toggle / delete.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./CustomBespokePlugin.less";

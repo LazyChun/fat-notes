@@ -34,14 +34,6 @@ const SettingsBar = (props: SettingsBarProps) => {
       <MenuItem
         isDark
         inLeft={inLeft}
-        menuKey={ActiveMenuType.USER}
-        onSelect={handleSelectMenu}
-        iconType={IconType.ACCOUNT}
-        title={i18n.text("common.main.menu.account.hint")}
-      />
-      <MenuItem
-        isDark
-        inLeft={inLeft}
         menuKey={ActiveMenuType.SETTINGS}
         iconType={IconType.GEAR}
         onSelect={handleSelectMenu}

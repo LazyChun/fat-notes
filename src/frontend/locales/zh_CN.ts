@@ -31,7 +31,6 @@ import settings from "./settings/zh_CN";
 import systemData from "./systemData/zh_CN";
 import time from "./time/zh_CN";
 import unit from "./unit/zh_CN";
-import user from "./user/zh_CN";
 import validate from "./validate/zh_CN";
 import workbench from "./workbench/zh_CN";
 
@@ -70,7 +69,6 @@ const intlValue: IntlConfig = {
   ...systemData,
   ...time,
   ...unit,
-  ...user,
   ...validate,
   ...workbench,
   locale: "zh-cn",

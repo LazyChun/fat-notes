@@ -11,22 +11,15 @@ import {
   ThunderboltOutlined,
 } from "@ant-design/icons";
 import { useI18n } from "hooks";
-import { useAppDispatch, useAppSelector } from "reducers/store";
+import { useAppDispatch } from "reducers/store";
 import {
   loadActiveBespokePlugins,
   refreshBespokePlugin,
   toggleBespokePluginActive,
 } from "reducers/extension/bespokePluginSlice";
-import {
-  fetchLatestExtensionVersionByExtensionId,
-  setLatestExtensionVersion,
-} from "reducers/extension/extensionVersionSlice";
 import requests from "@/utils/requests";
-import { PublishButton } from "../../../";
 import EditPluginModal from "../EditPluginModal/EditPluginModal";
 import { PluginIcon } from "./components";
-
-const UNPUBLISHED_STATUSES = ["draft", "pending"];
 
 export interface BespokePluginItem {
   id: string;
@@ -53,10 +46,6 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
   const { item, style, className, onChanged } = props;
   const i18n = useI18n();
   const dispatch = useAppDispatch();
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
-  const latestVersion = useAppSelector(
-    (state) => state.extensionVersion.latestVersionByExtensionId[item.id],
-  );
 
   const [building, setBuilding] = useState(false);
   const [devMode, setDevMode] = useState<boolean>(!!item.devMode);
@@ -68,29 +57,6 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
     setDevMode(!!item.devMode);
     setDevPath(String(item.devPath || ""));
   }, [item.devMode, item.devPath]);
-
-  useEffect(() => {
-    if (!item.id) return;
-    if (!isLoggedIn) {
-      dispatch(
-        setLatestExtensionVersion({
-          extensionId: item.id,
-          latestVersion: null,
-        }),
-      );
-      return;
-    }
-    void dispatch(
-      fetchLatestExtensionVersionByExtensionId({
-        extensionId: item.id,
-        type: "app",
-      }),
-    );
-  }, [dispatch, isLoggedIn, item.id]);
-
-  const latestStatus = String(latestVersion?.status || "").toLowerCase();
-  const isLatestUnpublished = UNPUBLISHED_STATUSES.includes(latestStatus);
-  const hasPublishedVersion = !!latestVersion && !isLatestUnpublished;
 
   const title = item.name || item.id;
   const firstChar = (title || "?").trim().charAt(0).toUpperCase() || "?";
@@ -250,51 +216,6 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
     onChanged();
   };
 
-  const renderPublish = () => {
-    if (isLatestUnpublished && !!latestVersion) {
-      return (
-        <Button type="primary" size="small" disabled>
-          {i18n.text("extensions.catalog.customPlugins.status.pending")}
-        </Button>
-      );
-    }
-    return (
-      <PublishButton
-        type="primary"
-        size="small"
-        extensionId={item.id}
-        extensionName={title}
-        extensionDescription={String(item.description || "")}
-        lastExtensionVersion={latestVersion || undefined}
-        initialVersion={String(
-          latestVersion?.version || version || "1.0.0",
-        ).trim()}
-        initialValues={{
-          type: "bespokePlugin",
-          visibility: "public",
-          status: "pending",
-          release_type: hasPublishedVersion ? "patch" : "minor",
-        }}
-        onSuccess={() => {
-          if (latestVersion) {
-            dispatch(
-              setLatestExtensionVersion({
-                extensionId: item.id,
-                latestVersion: { ...latestVersion, status: "pending" },
-              }),
-            );
-          }
-          void dispatch(
-            fetchLatestExtensionVersionByExtensionId({
-              extensionId: item.id,
-              type: "bespokePlugin",
-            }),
-          );
-        }}
-      />
-    );
-  };
-
   return (
     <div
       className={classnames(styles.card, className)}
@@ -321,7 +242,6 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
             </div>
           </div>
         </Space>
-        {renderPublish()}
       </div>
 
       <div className={styles.cardDesc} title={item.description || ""}>

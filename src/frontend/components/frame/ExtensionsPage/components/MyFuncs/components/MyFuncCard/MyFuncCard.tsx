@@ -4,7 +4,6 @@ import {
   MyFuncCardFooter,
   MyFuncCardIcon,
   MyFuncCardTags,
-  PublishBtn,
 } from "./components";
 import { Space } from "antd";
 
@@ -31,7 +30,6 @@ const MyFuncCard: React.FC<MyFuncCardProps> = ({ item, style, className }) => {
             {item.funcName || item.funcId}
           </div>
         </Space>
-        <PublishBtn item={item} />
       </div>
       <div className={styles.cardDesc} title={item.description}>
         {item.description || "--"}
@@ -39,7 +37,6 @@ const MyFuncCard: React.FC<MyFuncCardProps> = ({ item, style, className }) => {
       <MyFuncCardTags tagIds={item.tags} />
       <MyFuncCardFooter
         funcId={item.funcId}
-        remoteLatestVersion={item.remoteLatestVersion}
         lastUpdatedTime={item.lastUpdatedTime}
         createTime={item.createTime}
       />

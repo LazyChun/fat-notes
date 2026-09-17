@@ -16,7 +16,6 @@ import {
   AddBlockSidebar,
   DatabasePage,
   AiSettingsPage,
-  UserSettingsPage,
   SettingsPage,
   AlertPage,
   FuncsPage,
@@ -74,9 +73,6 @@ const Workbench = () => {
             </Case>
             <Case condition={activityMenuKey === ActiveMenuType.AI}>
               <AiSettingsPage />
-            </Case>
-            <Case condition={activityMenuKey === ActiveMenuType.USER}>
-              <UserSettingsPage />
             </Case>
             <Case condition={activityMenuKey === ActiveMenuType.SETTINGS}>
               <SettingsPage />

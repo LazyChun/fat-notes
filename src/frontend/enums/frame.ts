@@ -29,8 +29,6 @@ enum ActiveMenuType {
   AI = "ai",
   // 告警配置
   ALERT = "alert",
-  // 用户
-  USER = "user",
   // 扩展
   EXTENSION = "extension",
   // 设置

@@ -464,23 +464,9 @@ def _set_plugin_runtime_conf(
         raise RuntimeError(f"set plugin config failed: {e}")
 
 
-def _get_login_info() -> Dict[str, Any]:
-    try:
-        from services.authService import authService as _auth
-
-        return {
-            "token": _auth.get_local_token(),
-            "user": _auth.get_local_user(),
-        }
-    except Exception:
-        return {"token": None, "user": None}
-
-
 def _build_host_context(plugin_id: str) -> Dict[str, Any]:
-    login = _get_login_info()
     return {
         "pluginId": plugin_id,
-        "login": login,
         "config": _get_plugin_runtime_conf(plugin_id),
         "systemPaths": {
             "configAbsolutePath": configService.config_absolute_path,
@@ -489,7 +475,6 @@ def _build_host_context(plugin_id: str) -> Dict[str, Any]:
         "apis": {
             "pluginConfig.get": True,
             "pluginConfig.set": True,
-            "auth.getLoginInfo": True,
             "system.getPaths": True,
             "dataQuery.execute": True,
             "flow.execute": True,
@@ -513,8 +498,6 @@ async def _invoke_host_api(plugin_id: str, method: str, params: Optional[Dict[st
         if not isinstance(config_data, dict):
             config_data = {}
         return _set_plugin_runtime_conf(plugin_id, config_data, bool(merge))
-    if method_name == "auth.getLoginInfo":
-        return _get_login_info()
     if method_name == "system.getPaths":
         result = {
             "configAbsolutePath": configService.config_absolute_path,

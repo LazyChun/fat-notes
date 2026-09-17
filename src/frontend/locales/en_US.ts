@@ -31,7 +31,6 @@ import settings from "./settings/en_US";
 import systemData from "./systemData/en_US";
 import time from "./time/en_US";
 import unit from "./unit/en_US";
-import user from "./user/en_US";
 import validate from "./validate/en_US";
 import workbench from "./workbench/en_US";
 
@@ -70,7 +69,6 @@ const intlValue: IntlConfig = {
   ...systemData,
   ...time,
   ...unit,
-  ...user,
   ...validate,
   ...workbench,
   locale: "en",

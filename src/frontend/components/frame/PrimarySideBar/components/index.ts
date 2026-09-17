@@ -3,7 +3,6 @@ import SearchManage from "./SearchManage/SearchManage";
 import CustomManage from "./CustomManage/CustomManage";
 import DatabasesManage from "./DatabasesManage/DatabasesManage";
 import AiManage from "./AiManage/AiManage";
-import UserManage from "./UserManage/UserManage";
 import AlertManage from "./AlertManage/AlertManage";
 import SettingsManage from "./SettingsManage/SettingsManage";
 import FuncsManage from "./FuncsManage/FuncsManage";
@@ -17,7 +16,6 @@ export {
   CustomManage,
   DatabasesManage,
   AiManage,
-  UserManage,
   AlertManage,
   SettingsManage,
   FuncsManage,

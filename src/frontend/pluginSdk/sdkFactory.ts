@@ -26,7 +26,6 @@ import type {
   AssetRevision,
   AssetUpdateInput,
   AssetUploadInput,
-  AuthApi,
   BackendApi,
   CommandsApi,
   ContributionsApi,
@@ -46,11 +45,10 @@ import type {
   PluginBoardDependency,
   PluginBoardDetail,
   PluginBoardSaveInput,
+  RemoteComponentsApi,
   PluginBoardBlockInput,
   PluginBoardsApi,
   PluginBlockBoxBoardApi,
-  RemoteComponentsApi,
-  PluginUser,
   QueryApi,
   RoutePageDef,
   RouterApi,
@@ -174,43 +172,6 @@ function fallbackToast(): ToastApi {
     warn: noopToast(),
     error: noopToast(),
     info: noopToast(),
-  };
-}
-
-function buildAuthApi(): AuthApi {
-  const listeners = new Set<
-    (user: PluginUser | null, token: string | null) => void
-  >();
-  let lastToken: string | null = store.getState().auth.token;
-  let lastUser: PluginUser | null =
-    (store.getState().auth.user as PluginUser | null) || null;
-  store.subscribe(() => {
-    const s = store.getState().auth;
-    const tok = s.token;
-    const usr = (s.user as PluginUser | null) || null;
-    if (tok !== lastToken || usr !== lastUser) {
-      lastToken = tok;
-      lastUser = usr;
-      listeners.forEach((cb) => {
-        try {
-          cb(lastUser, lastToken);
-        } catch {
-          /* ignore */
-        }
-      });
-    }
-  });
-  return {
-    getUser(): PluginUser | null {
-      return (store.getState().auth.user as PluginUser | null) || null;
-    },
-    getToken(): string | null {
-      return store.getState().auth.token;
-    },
-    onAuthChange(cb): Disposable {
-      listeners.add(cb);
-      return { dispose: () => listeners.delete(cb) };
-    },
   };
 }
 
@@ -1498,7 +1459,6 @@ export function createSdk(
   return {
     host: integration.host,
     pluginId,
-    auth: buildAuthApi(),
     dataSource: buildDataSourceApi(),
     query: buildQueryApi(),
     mutation: buildMutationApi(),

@@ -19,12 +19,8 @@ import flowReducer from "./flow/flowSlice";
 import aiReducer from "./settings/aiSlice";
 import systemDataReducer from "./settings/systemDataSlice";
 import componentConfReducer from "./settings/componentConfSlice";
-import authReducer from "./auth/authSlice";
-import userReducer from "./user/userSlice";
 import funcReducer from "./func/funcSlice";
 import extensionReducer from "./extension/extensionSlice";
-import skillReducer from "./extension/skillSlice";
-import extensionVersionReducer from "./extension/extensionVersionSlice";
 import extensionInstallReducer from "./extension/extensionInstallSlice";
 import bespokePluginReducer from "./extension/bespokePluginSlice";
 import appReducer from "./app/appSlice";
@@ -54,13 +50,9 @@ const store = configureStore({
     quickInput: quickInputReducer,
     systemData: systemDataReducer,
     componentConf: componentConfReducer,
-    auth: authReducer,
-    user: userReducer,
     workFrame: workReducer,
     func: funcReducer,
     extension: extensionReducer,
-    skill: skillReducer,
-    extensionVersion: extensionVersionReducer,
     extensionInstall: extensionInstallReducer,
     bespokePlugin: bespokePluginReducer,
     app: appReducer,

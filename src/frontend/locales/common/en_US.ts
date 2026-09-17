@@ -10,7 +10,6 @@ export default {
   "common.doubleClick.edit": "Double click to edit",
   "common.main.menu.ai.hint": "AI settings",
   "common.main.menu.settings.hint": "Settings",
-  "common.main.menu.account.hint": "Account",
   "common.main.menu.alert.hint": "Alerts",
   "common.main.menu.extension.hint": "Extensions",
   "common.main.menu.tool.hint": "Functions",

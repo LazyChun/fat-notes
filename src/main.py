@@ -9,7 +9,7 @@ import uvicorn.server
 import uuid
 import os
 import webview
-import webview.window
+import webview.window        
 from services import configService, updateService, pluginService
 from time import sleep
 from webview import Window
@@ -53,10 +53,8 @@ from services.skillService.skillService import skillApp
 from services.agentService.agentService import agentApp
 from services.brainService.fatAgentService import fatAgentService
 from services.localPkgsService.localPkgsService import localPkgsApp
-from services.authService.authService import authApp
 from services.systemService import systemService
 from services.systemService.systemService import systemApp
-from services.serverService.serverService import serverApp
 from services.systemDataService.systemDataService import systemDataApp
 from services.componentConfService.componentConfService import componentConfApp
 from services.funcService.funcService import funcApp
@@ -99,9 +97,7 @@ app.include_router(memoryApp,prefix="/app/ai",tags=["AI"])
 app.include_router(skillApp,prefix="/app/ai",tags=["AI"])
 app.include_router(agentApp,prefix="/app/ai",tags=["AI"])
 app.include_router(localPkgsApp,prefix="/app/localPkgs",tags=["本地包"])
-app.include_router(authApp,prefix="/auth",tags=["认证"])
 app.include_router(assetApp,prefix="/app/asset",tags=["资源管理"])
-app.include_router(serverApp,prefix="/app/server",tags=["Server"])
 app.include_router(systemApp,prefix="/app/system",tags=["系统"])
 app.include_router(systemDataApp,prefix="/app/systemData",tags=["系统数据"])
 app.include_router(componentConfApp,prefix="/app/componentConf",tags=["组件配置"])

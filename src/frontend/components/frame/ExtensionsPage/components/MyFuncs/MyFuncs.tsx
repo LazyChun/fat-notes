@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import styles from "./MyFuncs.less";
 import classnames from "classnames";
 import { Empty, Spin } from "antd";
@@ -17,74 +17,14 @@ const MyFuncs: React.FC = () => {
   const { myFuncsList, myFuncsLoading, myFuncsFilterValue } = useAppSelector(
     (state) => state.extension,
   );
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
-  const [remoteLatestVersions, setRemoteLatestVersions] = useState<
-    Record<string, ExtensionState.FuncVersionResponse>
-  >({});
-  const fetchKeyRef = useRef("");
-  const fetchSeqRef = useRef(0);
 
   useEffect(() => {
     dispatch(onLoadMyFuncs());
   }, [dispatch]);
 
-  useEffect(() => {
-    if (!isLoggedIn) {
-      setRemoteLatestVersions({});
-      fetchKeyRef.current = "";
-      return;
-    }
-    if (myFuncsLoading) return;
-
-    const fetchKey = String((myFuncsList || []).length);
-    if (fetchKey === "0") {
-      setRemoteLatestVersions({});
-      fetchKeyRef.current = "";
-      return;
-    }
-    if (fetchKey === fetchKeyRef.current) return;
-    fetchKeyRef.current = fetchKey;
-
-    const seq = (fetchSeqRef.current += 1);
-    (async () => {
-      const resp = await $.get<
-        | ExtensionState.FuncVersionResponse[]
-        | { items?: ExtensionState.FuncVersionResponse[] }
-      >("auth/funcs/my-latest-versions");
-      if (seq !== fetchSeqRef.current) return;
-      if (!resp.isOk) {
-        setRemoteLatestVersions({});
-        return;
-      }
-
-      const raw = resp.data;
-      const items = Array.isArray(raw) ? raw : raw?.items;
-      if (!Array.isArray(items)) {
-        setRemoteLatestVersions({});
-        return;
-      }
-
-      const map: Record<string, ExtensionState.FuncVersionResponse> = {};
-      for (const item of items) {
-        const funcId = String(item.func_id || item.funcId || "").trim();
-        if (!funcId) continue;
-        map[funcId] = item;
-      }
-      setRemoteLatestVersions(map);
-    })();
-  }, [isLoggedIn, myFuncsLoading, myFuncsList]);
-
-  const listWithRemote = useMemo(() => {
-    return (myFuncsList || []).map((item) => ({
-      ...item,
-      remoteLatestVersion:
-        remoteLatestVersions[String(item.funcId || "").trim()],
-    }));
-  }, [myFuncsList, remoteLatestVersions]);
-
   const filteredList = useMemo(() => {
     const { searchText, tags } = myFuncsFilterValue;
-    let list = listWithRemote;
+    let list = myFuncsList;
 
     // 标签过滤
     if (tags && tags.length > 0) {
@@ -95,16 +35,16 @@ const MyFuncs: React.FC = () => {
 
     // 文本搜索过滤 (标题或描述)
     if (searchText) {
-      const lowerSearch = searchText.toLowerCase();
+      const lower = searchText.toLowerCase();
       list = list.filter((item) => {
-        const nameMatch = item.funcName?.toLowerCase().includes(lowerSearch);
-        const descMatch = item.description?.toLowerCase().includes(lowerSearch);
+        const nameMatch = item.funcName?.toLowerCase().includes(lower);
+        const descMatch = item.description?.toLowerCase().includes(lower);
         return nameMatch || descMatch;
       });
     }
 
     return list;
-  }, [listWithRemote, myFuncsFilterValue]);
+  }, [myFuncsList, myFuncsFilterValue]);
 
   const renderRow = ({
     index,

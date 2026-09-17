@@ -87,7 +87,6 @@ import BlockActions from "./frame/BlockActions/BlockActions";
 import BlockFlow from "./frame/BlockFlow/BlockFlow";
 import AiSettingsPage from "./frame/AiSettingsPage/AiSettingsPage";
 import LocalPkgsModal from "./frame/LocalPkgs/LocalPkgsModal";
-import UserSettingsPage from "./frame/UserSettingsPage/UserSettingsPage";
 import SettingsPage from "./frame/SettingsPage/SettingsPage";
 import AlertPage from "./frame/AlertPage/AlertPage";
 import TagsSelector from "./frame/TagsSelector/TagsSelector";
@@ -186,7 +185,6 @@ export {
   BlockFlow,
   AiSettingsPage,
   LocalPkgsModal,
-  UserSettingsPage,
   SettingsPage,
   AlertPage,
   TagsSelector,

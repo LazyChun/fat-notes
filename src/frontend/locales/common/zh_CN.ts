@@ -107,7 +107,6 @@ export default {
   "common.doubleClick.edit": "双击编辑",
   "common.main.menu.ai.hint": "Ai功能配置",
   "common.main.menu.settings.hint": "设置",
-  "common.main.menu.account.hint": "账号",
   "common.main.menu.alert.hint": "告警",
   "common.main.menu.extension.hint": "扩展",
   "common.main.menu.tool.hint": "功能",

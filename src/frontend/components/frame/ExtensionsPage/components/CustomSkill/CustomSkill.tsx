@@ -4,12 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import { Splitter, Spin, message } from "antd";
 import { requests } from "utils";
-import { useAppDispatch, useAppSelector } from "reducers/store";
+import { useAppSelector } from "reducers/store";
 import { useI18n } from "hooks";
-import {
-  fetchLatestSkillVersionBySkillId,
-  setLatestSkillVersion,
-} from "reducers/extension/skillSlice";
 import {
   SkillFileEditor,
   SkillFileTree,
@@ -74,11 +70,9 @@ const ensureOk = <T,>(resp: Resp<T>) => {
 
 const CustomSkill: React.FC = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
   const activeCatalogKey = useAppSelector(
     (state) => state.extension.activeCatalogKey,
   );
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
   const [leftSize, setLeftSize] = useState(200);
   const [loadingTree, setLoadingTree] = useState(false);
@@ -324,20 +318,6 @@ const CustomSkill: React.FC = () => {
     setSavedContent("");
     refreshTree(false);
   }, [refreshTree, skillId]);
-
-  useEffect(() => {
-    if (!skillId) return;
-    if (!isLoggedIn) {
-      dispatch(
-        setLatestSkillVersion({
-          skillId,
-          latestSkillVersion: null,
-        }),
-      );
-      return;
-    }
-    void dispatch(fetchLatestSkillVersionBySkillId({ skillId }));
-  }, [dispatch, isLoggedIn, skillId]);
 
   if (!skillId) return null;
 

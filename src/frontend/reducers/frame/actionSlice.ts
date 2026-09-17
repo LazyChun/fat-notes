@@ -179,11 +179,6 @@ export const onDoMenuConstAction = createAsyncThunk(
         ensurePrimarySidebarVisible();
         thunkAPI.dispatch(onActiveMenu(ActiveMenuType.AI));
         break;
-      case "menu_const_activateUser":
-        await ensureActivityBarMenuVisible(ActiveMenuType.USER);
-        ensurePrimarySidebarVisible();
-        thunkAPI.dispatch(onActiveMenu(ActiveMenuType.USER));
-        break;
       case "menu_const_activateSettingsVariables":
         activateSettingsCatalog("systemData.variables", "systemData");
         break;

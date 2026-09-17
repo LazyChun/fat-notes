@@ -12,7 +12,6 @@ import { onLoadUnits } from "reducers/frame/unitSlice";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { onAddToEventItems } from "reducers/frame/eventSlice";
 import { fetchAiConf } from "reducers/settings/aiSlice";
-import { restoreSession } from "reducers/auth/authSlice";
 import { loadActiveApps } from "reducers/app/appSlice";
 import {
   loadActiveBespokePlugins,
@@ -124,7 +123,6 @@ const useInit = (options?: { enabled?: boolean }) => {
         }),
       );
     });
-    dispatch(restoreSession());
     dispatch(initLayout());
     dispatch(onLoadCatalogs({ noLoading: false }));
     dispatch(onLoadDatabases());
