@@ -17,7 +17,6 @@ export type AiTabType =
   | "kb"
   | "memory"
   | "mcp"
-  | "skill"
   | "agentStrategy";
 
 export interface OcrItem {
@@ -442,40 +441,6 @@ export const reorderAsrs = createAsyncThunk<string[], string[]>(
   },
 );
 
-export const addSkill = createAsyncThunk<SkillItem, SkillItem>(
-  "ai/addSkill",
-  async (skill: SkillItem) => {
-    const resp = await requests.post<SkillItem>("/app/ai/addSkill", skill);
-    return ensureOk(resp);
-  },
-);
-
-export const editSkill = createAsyncThunk<SkillItem, SkillItem>(
-  "ai/editSkill",
-  async (skill: SkillItem) => {
-    const resp = await requests.post<SkillItem>("/app/ai/editSkill", skill);
-    return ensureOk(resp);
-  },
-);
-
-export const deleteSkill = createAsyncThunk<string, string>(
-  "ai/deleteSkill",
-  async (id: string) => {
-    const resp = await requests.post("/app/ai/deleteSkill", { id });
-    ensureOk(resp);
-    return id;
-  },
-);
-
-export const reorderSkills = createAsyncThunk<string[], string[]>(
-  "ai/reorderSkills",
-  async (ids: string[]) => {
-    const resp = await requests.post("/app/ai/reorderSkills", { ids });
-    ensureOk(resp);
-    return ids;
-  },
-);
-
 export const addAgentStrategy = createAsyncThunk<
   AgentStrategyItem,
   AgentStrategyItem
@@ -748,31 +713,6 @@ const aiSlice = createSlice({
           }
         });
         state.mcpTools = newTools;
-      })
-      .addCase(addSkill.fulfilled, (state, action) => {
-        if (action.payload) state.skills.push(action.payload);
-      })
-      .addCase(editSkill.fulfilled, (state, action) => {
-        if (!action.payload) return;
-        const index = state.skills.findIndex((s) => s.id === action.payload.id);
-        if (index !== -1) {
-          state.skills[index] = action.payload;
-        }
-      })
-      .addCase(deleteSkill.fulfilled, (state, action) => {
-        state.skills = state.skills.filter((s) => s.id !== action.payload);
-      })
-      .addCase(reorderSkills.fulfilled, (state, action) => {
-        const idMap = new Map(state.skills.map((s) => [s.id, s]));
-        const newSkills = action.payload
-          .map((id) => idMap.get(id))
-          .filter(Boolean) as SkillItem[];
-        state.skills.forEach((s) => {
-          if (!newSkills.find((n) => n.id === s.id)) {
-            newSkills.push(s);
-          }
-        });
-        state.skills = newSkills;
       })
       .addCase(addAgentStrategy.fulfilled, (state, action) => {
         if (action.payload) state.agentStrategies.push(action.payload);

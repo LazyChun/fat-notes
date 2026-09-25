@@ -10,7 +10,6 @@ import {
   AiTtsSettings,
   AiAsrSettings,
   AiMcpSettings,
-  AiSkillSettings,
   AiAgentStrategySettings,
 } from "./components";
 import { Switch, Case } from "react-if";
@@ -26,7 +25,6 @@ const AiSettingsPage = () => {
     tts,
     asrs,
     mcpTools,
-    skills,
     agentStrategies,
     loading,
   } = useAppSelector((state) => state.ai);
@@ -43,7 +41,6 @@ const AiSettingsPage = () => {
       tts.length > 0 ||
       asrs.length > 0 ||
       mcpTools.length > 0 ||
-      skills.length > 0 ||
       agentStrategies.length > 0
     )
       return;
@@ -61,7 +58,6 @@ const AiSettingsPage = () => {
     ocrs.length,
     tts.length,
     asrs.length,
-    skills.length,
     agentStrategies.length,
   ]);
 
@@ -85,9 +81,6 @@ const AiSettingsPage = () => {
         </Case>
         <Case condition={kind === "mcp"}>
           <AiMcpSettings />
-        </Case>
-        <Case condition={kind === "skill"}>
-          <AiSkillSettings />
         </Case>
         <Case condition={kind === "agentStrategy"}>
           <AiAgentStrategySettings />

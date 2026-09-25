@@ -5,7 +5,6 @@ import AiMemorySettings from "./AiMemorySettings/AiMemorySettings";
 import AiTtsSettings from "./AiTtsSettings/AiTtsSettings";
 import AiAsrSettings from "./AiAsrSettings/AiAsrSettings";
 import AiMcpSettings from "./AiMcpSettings/AiMcpSettings";
-import AiSkillSettings from "./AiSkillSettings/AiSkillSettings";
 import AiAgentStrategySettings from "./AiAgentStrategySettings/AiAgentStrategySettings";
 
 export {
@@ -16,6 +15,5 @@ export {
   AiTtsSettings,
   AiAsrSettings,
   AiMcpSettings,
-  AiSkillSettings,
   AiAgentStrategySettings,
 };

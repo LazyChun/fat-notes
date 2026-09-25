@@ -41,10 +41,6 @@ const AiManage = () => {
               label: i18n.text("ai.manage.tab.mcp"),
             },
             {
-              key: "skill",
-              label: i18n.text("ai.manage.tab.skill"),
-            },
-            {
               key: "tts",
               label: i18n.text("ai.manage.tab.tts"),
             },
