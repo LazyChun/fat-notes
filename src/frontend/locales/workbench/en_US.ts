@@ -7,4 +7,6 @@ export default {
   "workbench.tabs.more.closeSaved": "Close Saved",
   "workbench.tabs.more.lockPage": "Lock Page",
   "workbench.tabs.more.maxGroup": "Maximize Group",
+  "workbench.empty.title": "Workspace is empty",
+  "workbench.empty.hint": "Double-click to create a file",
 };
