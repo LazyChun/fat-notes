@@ -125,6 +125,7 @@ export default {
   "ai.agentStrategy.option.termination.no_tools": "No available tools",
   "ai.agentStrategy.option.termination.max_iterations":
     "Max iterations reached",
+  "ai.mcp.tag.system": "System",
   "ai.mcp.type.flow": "Flow",
   "ai.mcp.type.requestUrl": "Request URL",
   "ai.mcp.type.pyFunc": "Python Function",

@@ -33,7 +33,7 @@ import {
   setShowHistory,
   setLoading,
 } from "reducers/agent/agentSlice";
-import { onSwitchWorkspace } from "reducers/frame/workspaceSlice";
+import { onChooseWorkspace } from "reducers/frame/workspaceSlice";
 import { ActiveMenuType } from "enums";
 
 export const onDoAction = createAsyncThunk(
@@ -93,7 +93,7 @@ export const onDoMenuConstAction = createAsyncThunk(
         try {
           const result = await $.get<{ path?: string }>(`/selectFolder/master`);
           if (result.isOk && result.data?.path) {
-            await thunkAPI.dispatch(onSwitchWorkspace(result.data.path));
+            await thunkAPI.dispatch(onChooseWorkspace(result.data.path));
           }
         } catch (error) {
           console.error("Failed to open workspace folder:", error);
@@ -104,7 +104,7 @@ export const onDoMenuConstAction = createAsyncThunk(
         // 从最近打开列表切换工作区
         const path = (params as { path?: string } | undefined)?.path;
         if (path) {
-          await thunkAPI.dispatch(onSwitchWorkspace(path));
+          await thunkAPI.dispatch(onChooseWorkspace(path));
         }
         break;
       }

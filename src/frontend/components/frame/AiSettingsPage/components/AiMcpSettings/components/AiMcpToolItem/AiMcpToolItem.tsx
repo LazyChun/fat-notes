@@ -46,6 +46,7 @@ const AiMcpToolItem = (props: AiMcpToolItemProps) => {
   };
 
   const typeText = item.type || "-";
+  const isSystem = item.isSystem === true || item.editable === false;
   const enabledText =
     item.enable === false
       ? i18n.text("common.bool.close")
@@ -60,6 +61,9 @@ const AiMcpToolItem = (props: AiMcpToolItemProps) => {
             {item.name}
           </Typography.Text>
           <Tag>{typeText}</Tag>
+          {isSystem ? (
+            <Tag color="blue">{i18n.text("ai.mcp.tag.system")}</Tag>
+          ) : null}
           {item.enable === false ? (
             <Tag>{i18n.text("common.bool.close")}</Tag>
           ) : (
@@ -77,23 +81,27 @@ const AiMcpToolItem = (props: AiMcpToolItemProps) => {
 
   const extra = (
     <Space size={4} onClick={(e) => e.stopPropagation()}>
-      <Tip type={"tooltip"} title={i18n.text("common.edit")}>
-        <IconButton type={"icon"} size={24} onClick={() => onEdit(item)}>
-          <EditOutlined />
-        </IconButton>
-      </Tip>
-      <Popconfirm
-        title={i18n.text("ai.settings.delete.confirm.title")}
-        okText={i18n.text("common.ok")}
-        cancelText={i18n.text("common.cancel")}
-        onConfirm={() => onDelete(item.id)}
-      >
-        <Tip type={"tooltip"} title={i18n.text("common.delete")}>
-          <IconButton type={"icon"} size={24} danger>
-            <DeleteOutlined />
+      {!isSystem ? (
+        <Tip type={"tooltip"} title={i18n.text("common.edit")}>
+          <IconButton type={"icon"} size={24} onClick={() => onEdit(item)}>
+            <EditOutlined />
           </IconButton>
         </Tip>
-      </Popconfirm>
+      ) : null}
+      {!isSystem ? (
+        <Popconfirm
+          title={i18n.text("ai.settings.delete.confirm.title")}
+          okText={i18n.text("common.ok")}
+          cancelText={i18n.text("common.cancel")}
+          onConfirm={() => onDelete(item.id)}
+        >
+          <Tip type={"tooltip"} title={i18n.text("common.delete")}>
+            <IconButton type={"icon"} size={24} danger>
+              <DeleteOutlined />
+            </IconButton>
+          </Tip>
+        </Popconfirm>
+      ) : null}
       <Tooltip title={i18n.text("ai.settings.action.drag")}>
         <span
           ref={setActivatorNodeRef}

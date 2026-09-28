@@ -266,6 +266,14 @@ def _cast_param_value(value: Any, data_type: str) -> Any:
     return value
 
 
+def _is_builtin_mcp_tool(item: Dict[str, Any]) -> bool:
+    if not isinstance(item, dict):
+        return False
+    if item.get("isSystem") is True:
+        return True
+    return item.get("editable") is False
+
+
 def _build_inputs_from_in_params(in_params: Any) -> Dict[str, Any]:
     if not isinstance(in_params, list):
         return {}
@@ -307,6 +315,8 @@ def edit_tool(input: Ai.McpToolItem):
     item = next((t for t in tools if t.get("id") == input.id), None)
     if not item:
         return Resp.fail("工具不存在")
+    if _is_builtin_mcp_tool(item):
+        return Resp.fail("系统工具不可编辑")
 
     next_item = input.model_dump()
     for k, v in next_item.items():
@@ -323,6 +333,8 @@ def delete_tool(input: Ai.IdInput):
     existed = next((t for t in tools if t.get("id") == input.id), None)
     if not existed:
         return Resp.fail("工具不存在")
+    if _is_builtin_mcp_tool(existed):
+        return Resp.fail("系统工具不可删除")
     conf["mcpTools"] = [t for t in tools if t.get("id") != input.id]
     _save_conf(conf)
     return Resp.ok()

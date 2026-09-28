@@ -116,7 +116,7 @@ async def init_services_on_startup():
   print("init_services_on_startup triggered")
   # 确保当前工作区基础目录结构存在（首次启动/工作区目录缺失时自动初始化）
   try:
-      configService.ensure_workspace_folders(configService.get_last_closed_folder())
+      configService.ensure_current_book()
   except Exception as _e:
       print(f"ensure_workspace_folders failed: {_e}")
   try:

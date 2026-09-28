@@ -70,12 +70,18 @@ const AiMcpSettings = () => {
     setModalOpen(true);
   };
 
+  const isSystemTool = (item: McpToolItem) =>
+    item.isSystem === true || item.editable === false;
+
   const openEdit = (item: McpToolItem) => {
+    if (isSystemTool(item)) return;
     setEditingItem(item);
     setModalOpen(true);
   };
 
   const handleDelete = async (id: string) => {
+    const target = itemsById.get(id);
+    if (target && isSystemTool(target)) return;
     try {
       await dispatch(deleteMcpTool(id)).unwrap();
       message.success(i18n.text("ai.settings.delete.success"));

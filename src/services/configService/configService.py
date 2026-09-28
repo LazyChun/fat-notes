@@ -1,11 +1,31 @@
 import os
 import json
+import re
 import shutil
 import uuid
-from typing import Union
-config_folder_path = "C:/Program Files/FatNotes"
-# config绝对路径
-config_absolute_path = config_folder_path +"/config.json"
+from typing import Optional, Union
+# 旧版配置放在 Program Files，普通用户没有写权限
+LEGACY_CONFIG_FOLDER = "C:/Program Files/FatNotes"
+LEGACY_CONFIG_FILE = os.path.join(LEGACY_CONFIG_FOLDER, "config.json")
+
+def user_config_dir():
+    base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+    return os.path.join(base, "FatNotes")
+
+def user_config_file():
+    return os.path.join(user_config_dir(), "config.json")
+
+def _pick_config_file():
+    user_file = user_config_file()
+    if os.path.isfile(user_file):
+        return user_file
+    if os.path.isfile(LEGACY_CONFIG_FILE):
+        return LEGACY_CONFIG_FILE
+    return user_file
+
+# 实际读写的配置文件。Program Files 不可写时会改到用户目录。
+config_absolute_path = _pick_config_file()
+config_folder_path = os.path.dirname(config_absolute_path)
 
 # 后端服务默认端口
 DEFAULT_SERVER_PORT = 8022
@@ -14,6 +34,16 @@ DEFAULT_UI_SERVER_PORT = 8888
 
 # 默认工作区目录（用户主目录下的 FatNotes 文件夹，不再写死绝对路径）
 DEFAULT_WORKSPACE_FOLDER = os.path.join(os.path.expanduser("~"), "FatNotes")
+# 新建工作区时未填写书籍名，使用这个名称
+DEFAULT_BOOK_NAME = "myBook"
+# 工作区里记录默认书籍名的文件
+WORKSPACE_META_FILE = os.path.join("confs", "workspace.json")
+_INVALID_BOOK_NAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_WINDOWS_RESERVED_NAMES = {
+    "CON", "PRN", "AUX", "NUL",
+    *(f"COM{i}" for i in range(1, 10)),
+    *(f"LPT{i}" for i in range(1, 10)),
+}
 # 最近打开工作区的最大记录数
 MAX_RECENT_OPENED_FOLDERS = 10
 # 工作区基础子目录（打开/切换工作区时自动创建，保证空文件夹可用）
@@ -37,8 +67,8 @@ default_config = {
     "lastClosedFolder": DEFAULT_WORKSPACE_FOLDER,
     # 最近打开过的文件夹
     "recentOpenedFolders":[],
-    # 当前书籍path
-    "currentOpeningBook":'moon',
+    # 当前书籍名（仅作没有工作区记录时的回退；各工作区以 confs/workspace.json 为准）
+    "currentOpeningBook": DEFAULT_BOOK_NAME,
     # 当前数据目录状态配置
     "catalogs_conf":"filesCatalogs",
     # 隐藏的ActivityBar菜单项
@@ -50,31 +80,40 @@ default_config = {
 # 程序配置管理
 common_config = dict()
 
+def _write_config_file(path, config):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as wf:
+        wf.write(json.dumps(config, indent=2, ensure_ascii=False))
+
+def _save_common_config(config):
+    global config_absolute_path, config_folder_path
+    try:
+        _write_config_file(config_absolute_path, config)
+    except PermissionError:
+        # Program Files 下的旧配置普通用户写不了，改存到本地用户目录
+        config_absolute_path = user_config_file()
+        config_folder_path = os.path.dirname(config_absolute_path)
+        _write_config_file(config_absolute_path, config)
+
 def writeDefaultConfig():
-  with open(config_absolute_path,'w') as wf:
-         wf.write(json.dumps(default_config))
-         
+    _save_common_config(default_config)
 
 # 获取通用配置
 def get_common_config():
-    global common_config
+    global common_config, config_absolute_path, config_folder_path
     if not common_config:
+        config_absolute_path = _pick_config_file()
+        config_folder_path = os.path.dirname(config_absolute_path)
         try:
-           with open(config_absolute_path,'r') as f:
-               common_config = json.load(f)
+            with open(config_absolute_path, "r", encoding="utf-8") as f:
+                common_config = json.load(f)
         except FileNotFoundError:
-           try:
-              writeDefaultConfig()
-           except FileNotFoundError:
-               os.makedirs(config_folder_path,exist_ok=True)
-               writeDefaultConfig()
-           finally:
-             common_config = default_config      
-          
-        finally:
-            return common_config
-    else:
+            writeDefaultConfig()
+            common_config = default_config
+        except json.JSONDecodeError:
+            common_config = dict(default_config)
         return common_config
+    return common_config
 
 # 获取配置的后端服务启动端口（-1 表示自动：使用默认端口，被占用时自动切换）
 def get_server_port():
@@ -88,8 +127,7 @@ def get_server_port():
 def set_server_port(port):
     config = get_common_config()
     config["serverPort"] = int(port)
-    with open(config_absolute_path,'w') as wf:
-         wf.write(json.dumps(config))
+    _save_common_config(config)
 
 # 获取运行时实际的后端服务端口（由主进程启动时通过环境变量 FAT_SERVER_PORT 注入，
 # 端口被占用时主进程会自动切换为可用端口）
@@ -111,8 +149,7 @@ def get_ui_port():
 def set_ui_port(port):
     config = get_common_config()
     config["uiPort"] = int(port)
-    with open(config_absolute_path,'w') as wf:
-         wf.write(json.dumps(config))
+    _save_common_config(config)
 
 # 获取运行时实际的UI服务器端口（由主进程启动时通过环境变量 FAT_UI_PORT 注入，
 # 端口被占用时主进程会自动切换为可用端口）
@@ -141,26 +178,165 @@ def get_last_closed_folder():
     fold_url = config.get("lastClosedFolder") or default_config["lastClosedFolder"]
     return os.path.normpath(fold_url)
 
+def _write_json_file(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as wf:
+        wf.write(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _read_json_file(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+# 去掉不能作为文件夹名的字符；无法使用时返回空字符串
+def clean_book_name(name: Optional[str]) -> str:
+    raw = str(name or "").strip().rstrip(". ")
+    if not raw or raw in (".", ".."):
+        return ""
+    cleaned = _INVALID_BOOK_NAME_CHARS.sub("", raw).strip().rstrip(". ")
+    if not cleaned or cleaned in (".", ".."):
+        return ""
+    if cleaned.upper() in _WINDOWS_RESERVED_NAMES:
+        return ""
+    return cleaned[:64]
+
+
+def normalize_book_name(name: Optional[str]) -> str:
+    return clean_book_name(name) or DEFAULT_BOOK_NAME
+
+
+def _workspace_meta_path(folder_path: str) -> str:
+    return os.path.normpath(os.path.join(folder_path, WORKSPACE_META_FILE))
+
+
+def _read_workspace_book(folder_path: str) -> str:
+    data = _read_json_file(_workspace_meta_path(folder_path))
+    if not isinstance(data, dict):
+        return ""
+    return clean_book_name(data.get("defaultBook"))
+
+
+def _write_workspace_book(folder_path: str, book_name: str):
+    meta_path = _workspace_meta_path(folder_path)
+    data = _read_json_file(meta_path)
+    if not isinstance(data, dict):
+        data = {}
+    data["defaultBook"] = book_name
+    _write_json_file(meta_path, data)
+
+
+def _list_book_dir_names(folder_path: str):
+    books_root = os.path.join(folder_path, "books")
+    if not os.path.isdir(books_root):
+        return []
+    names = []
+    try:
+        for name in os.listdir(books_root):
+            if not name or name.startswith("."):
+                continue
+            if os.path.isdir(os.path.join(books_root, name)):
+                names.append(name)
+    except Exception:
+        return []
+    return names
+
+
+def _match_book_name(names, wanted: str) -> str:
+    if not wanted:
+        return ""
+    wanted_key = os.path.normcase(wanted)
+    for name in names:
+        if os.path.normcase(name) == wanted_key:
+            return name
+    return ""
+
+
+# 工作区里已经存在的默认书籍名；没有则返回空字符串
+def find_existing_book_name(folder_path: str) -> str:
+    folder_path = os.path.normpath(folder_path or "")
+    meta_name = _read_workspace_book(folder_path)
+    if meta_name:
+        return meta_name
+    names = _list_book_dir_names(folder_path)
+    if not names:
+        return ""
+    config_name = clean_book_name(get_common_config().get("currentOpeningBook"))
+    matched = _match_book_name(names, config_name)
+    if matched:
+        return matched
+    legacy = _match_book_name(names, "moon")
+    if legacy:
+        return legacy
+    if len(names) == 1:
+        return names[0]
+    return sorted(names, key=lambda item: os.path.normcase(item))[0]
+
+
+def resolve_book_name(folder_path: str, book_name: Optional[str] = None) -> str:
+    # 调用方显式传入（包括空字符串）时，按用户输入决定，空则用 myBook
+    if book_name is not None:
+        return normalize_book_name(book_name)
+    existing = find_existing_book_name(folder_path)
+    if existing:
+        return existing
+    return DEFAULT_BOOK_NAME
+
+
+def _ensure_book_files(folder_path: str, book_name: str):
+    book_dir = os.path.normpath(os.path.join(folder_path, "books", book_name))
+    os.makedirs(os.path.join(book_dir, "fatFiles"), exist_ok=True)
+    os.makedirs(os.path.join(book_dir, "imgs"), exist_ok=True)
+    files_json = os.path.join(book_dir, "files.json")
+    if not os.path.exists(files_json):
+        _write_json_file(files_json, [])
+    imgs_json = os.path.join(book_dir, "imgs.json")
+    if not os.path.exists(imgs_json):
+        _write_json_file(imgs_json, [])
+    _write_workspace_book(folder_path, book_name)
+
+
 # 确保工作区基础子目录结构存在（空文件夹作为新工作区时自动初始化）
 def ensure_workspace_folders(folder_path):
     for sub in WORKSPACE_SUB_FOLDERS:
         os.makedirs(os.path.join(folder_path, *sub.split("/")), exist_ok=True)
 
+
+# 确保当前工作区有一本默认书籍（已有书籍保持原名，没有则用配置或 myBook）
+def ensure_current_book():
+    folder_path = get_last_closed_folder()
+    ensure_workspace_folders(folder_path)
+    existing = find_existing_book_name(folder_path)
+    book_name = existing or normalize_book_name(get_common_config().get("currentOpeningBook"))
+    _ensure_book_files(folder_path, book_name)
+    config = get_common_config()
+    if config.get("currentOpeningBook") != book_name:
+        config["currentOpeningBook"] = book_name
+        _save_common_config(config)
+    return book_name
+
+
 # 切换工作区：更新当前工作区并维护最近打开列表（去重、置顶、限量）
-def set_last_closed_folder(folder_path):
+# book_name 为 None 时沿用该工作区已有书籍；传入字符串（含空字符串）时按用户指定创建
+def set_last_closed_folder(folder_path, book_name: Optional[str] = None):
     folder_path = os.path.normpath(folder_path)
+    resolved_book = resolve_book_name(folder_path, book_name)
     config = get_common_config()
     old_key = os.path.normcase(os.path.normpath(config.get("lastClosedFolder") or ""))
     new_key = os.path.normcase(folder_path)
     config["lastClosedFolder"] = folder_path
+    config["currentOpeningBook"] = resolved_book
     if old_key != new_key:
         recents = config.get("recentOpenedFolders") or []
         recents = [f for f in recents if os.path.normcase(os.path.normpath(str(f))) != new_key]
         recents.insert(0, folder_path)
         config["recentOpenedFolders"] = recents[:MAX_RECENT_OPENED_FOLDERS]
-    with open(config_absolute_path,'w') as wf:
-         wf.write(json.dumps(config, indent=2))
+    _save_common_config(config)
     ensure_workspace_folders(folder_path)
+    _ensure_book_files(folder_path, resolved_book)
     return folder_path
 
 # 获取最近打开的工作区列表
@@ -179,14 +355,14 @@ def remove_recent_opened_folder(folder_path):
     config["recentOpenedFolders"] = [
         f for f in recents if os.path.normcase(os.path.normpath(str(f))) != target_key
     ]
-    with open(config_absolute_path,'w') as wf:
-         wf.write(json.dumps(config, indent=2))
+    _save_common_config(config)
 
 # 获取当前书籍path
 def get_current_opening_book():
-    config = get_common_config()
     current_folder = get_last_closed_folder()
-    book_name = config.get("currentOpeningBook") or default_config["currentOpeningBook"]
+    book_name = find_existing_book_name(current_folder)
+    if not book_name:
+        book_name = normalize_book_name(get_common_config().get("currentOpeningBook"))
     return os.path.normpath(os.path.join(current_folder, "books", book_name))
 
 # 获取书籍信息path
@@ -226,8 +402,7 @@ def get_hidden_activity_bar_menus():
 def set_hidden_activity_bar_menus(hidden_menus):
     config = get_common_config()
     config["hiddenActivityBarMenus"] = hidden_menus
-    with open(config_absolute_path, 'w') as wf:
-        wf.write(json.dumps(config, indent=2))
+    _save_common_config(config)
 
 # 获取ActivityBar菜单项排序
 def get_activity_bar_menu_order():
@@ -238,8 +413,7 @@ def get_activity_bar_menu_order():
 def set_activity_bar_menu_order(menu_order):
     config = get_common_config()
     config["activityBarMenuOrder"] = menu_order
-    with open(config_absolute_path, 'w') as wf:
-        wf.write(json.dumps(config, indent=2))
+    _save_common_config(config)
 
 def get_bespoke_plugins_conf_path():
     """Per-plugin runtime config path under workspace confs/.

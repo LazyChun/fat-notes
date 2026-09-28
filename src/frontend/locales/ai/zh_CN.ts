@@ -124,6 +124,7 @@ export default {
   "ai.agentStrategy.option.termination.task_completed": "任务完成",
   "ai.agentStrategy.option.termination.no_tools": "无可用工具",
   "ai.agentStrategy.option.termination.max_iterations": "达到思考次数上限",
+  "ai.mcp.tag.system": "系统",
   "ai.mcp.type.flow": "工作流",
   "ai.mcp.type.requestUrl": "请求URL",
   "ai.mcp.type.pyFunc": "Python函数",

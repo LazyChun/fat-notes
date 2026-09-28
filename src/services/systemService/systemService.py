@@ -25,6 +25,12 @@ class SetServerPortReq(BaseModel):
 
 class SwitchWorkspaceReq(BaseModel):
     path: str
+    # 新建工作区时的默认书籍名；不传则沿用该目录已有书籍，没有则使用 myBook
+    bookName: Optional[str] = None
+
+
+class InspectWorkspaceReq(BaseModel):
+    path: str
 
 
 class RemoveRecentWorkspaceReq(BaseModel):
@@ -96,23 +102,49 @@ def set_ui_port(req: SetServerPortReq):
 @systemApp.get("/workspace")
 def get_workspace_info():
     """获取当前工作区与最近打开的工作区列表"""
+    folder = configService.get_last_closed_folder()
     return Resp.ok({
-        "folder": configService.get_last_closed_folder(),
+        "folder": folder,
         "recents": configService.get_recent_opened_folders(),
+        "bookName": configService.find_existing_book_name(folder),
+    })
+
+
+@systemApp.post("/inspectWorkspace")
+def inspect_workspace(req: InspectWorkspaceReq):
+    """查看目录是否已经有默认书籍，用于决定新建工作区时要不要询问书名"""
+    path = os.path.normpath(req.path or "")
+    if not path or not os.path.isdir(path):
+        return Resp.fail("目录不存在: " + (req.path or ""))
+    book_name = configService.find_existing_book_name(path)
+    return Resp.ok({
+        "hasBook": bool(book_name),
+        "bookName": book_name,
     })
 
 
 @systemApp.post("/switchWorkspace")
 def switch_workspace(req: SwitchWorkspaceReq):
-    """切换工作区（重启应用后生效），并维护最近打开列表"""
+    """切换工作区（重启应用后生效），并维护最近打开列表。
+
+    目标目录还没有书籍时，用 bookName 创建默认书籍；未填写则使用 myBook。
+    """
     path = os.path.normpath(req.path or "")
     if not path or not os.path.isdir(path):
         return Resp.fail("目录不存在: " + (req.path or ""))
     current = configService.get_last_closed_folder()
-    if os.path.normcase(path) == os.path.normcase(current):
-        return Resp.ok({"folder": path, "switched": False})
-    configService.set_last_closed_folder(path)
-    return Resp.ok({"folder": path, "switched": True})
+    current_book = configService.find_existing_book_name(current)
+    next_book = configService.resolve_book_name(path, req.bookName)
+    same_folder = os.path.normcase(path) == os.path.normcase(current)
+    same_book = os.path.normcase(current_book or "") == os.path.normcase(next_book)
+    if same_folder and same_book and current_book:
+        return Resp.ok({"folder": path, "switched": False, "bookName": current_book})
+    try:
+        configService.set_last_closed_folder(path, req.bookName)
+    except Exception as e:
+        return Resp.fail("创建工作区失败: " + str(e))
+    book_name = os.path.basename(configService.get_current_opening_book())
+    return Resp.ok({"folder": path, "switched": True, "bookName": book_name})
 
 
 @systemApp.post("/removeRecentWorkspace")

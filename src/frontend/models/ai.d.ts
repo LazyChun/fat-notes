@@ -349,6 +349,10 @@ namespace AI {
     type?: McpToolType;
     // 是否可用
     enable?: boolean;
+    // 系统内置工具
+    isSystem?: boolean;
+    // 是否允许编辑
+    editable?: boolean;
     // 工具配置
     conf?:
       | McpFlowConf
