@@ -5,7 +5,6 @@ import {
   groupBy,
   head,
   isEmpty,
-  isNil,
   keysIn,
   maxBy,
   minBy,
@@ -17,6 +16,7 @@ import {
 } from "lodash";
 import { CSSProperties } from "react";
 import { chars, basic, filter as filterUtils, expression } from "utils";
+import fatStyle from "./fatStyle";
 
 /**
  * 创建空的子组件容器 - AgentCode
@@ -68,77 +68,141 @@ const createNewBlock = (
   return newItem;
 };
 
+type LegacyCommonOptions = Partial<Block.CommonOptions> & {
+  legend?: Block.Legend & { displayValues?: string[] };
+};
+
+const readLegacyCommonOptions = (item?: Block.Item) => {
+  return (
+    item?.options as { base?: LegacyCommonOptions } | undefined
+  )?.base;
+};
+
+// 旧配置把图例展示值写在 displayValues，模型字段是 displayValue
+const normalizeLegacyCommonOptions = (legacy: LegacyCommonOptions) => {
+  const next: LegacyCommonOptions = { ...legacy };
+  if (next.legend?.displayValues && !next.legend.displayValue) {
+    next.legend = {
+      ...next.legend,
+      displayValue: next.legend.displayValues,
+    };
+    delete (next.legend as { displayValues?: string[] }).displayValues;
+  }
+  return next;
+};
+
+// commonOptions 为准，嵌套对象合并，数组和标量用旧值补齐
+const mergeCommonOptions = (
+  common?: Block.CommonOptions,
+  legacy?: LegacyCommonOptions,
+) => {
+  if (!legacy || isEmpty(legacy)) {
+    return common;
+  }
+  const normalized = normalizeLegacyCommonOptions(legacy);
+  const next: Block.CommonOptions = { ...common };
+  (Object.keys(normalized) as (keyof LegacyCommonOptions)[]).forEach((key) => {
+    const value = normalized[key];
+    if (value === undefined) {
+      return;
+    }
+    const prev = next[key as keyof Block.CommonOptions];
+    if (
+      value &&
+      prev &&
+      typeof value === "object" &&
+      typeof prev === "object" &&
+      !Array.isArray(value) &&
+      !Array.isArray(prev)
+    ) {
+      (next as Record<string, unknown>)[key] = { ...prev, ...value };
+      return;
+    }
+    (next as Record<string, unknown>)[key] = value;
+  });
+  return next;
+};
+
+// 卡片渲染时兼容已经写进 options.base 的旧公共配置
+const resolvePanelOptions = (item?: Block.Item) => {
+  return mergeCommonOptions(item?.commonOptions, readLegacyCommonOptions(item));
+};
+
+// 不改原对象，供画布渲染时套用旧公共配置
+const withLegacyCommonOptions = (item: Block.Item): Block.Item => {
+  const legacy = readLegacyCommonOptions(item);
+  if (!legacy || isEmpty(legacy)) {
+    return item;
+  }
+  return {
+    ...item,
+    commonOptions: mergeCommonOptions(item.commonOptions, legacy) || {},
+  };
+};
+
+// 打开配置时把 options.base 整份迁回 commonOptions，避免后续修改被旧值盖住
+const migratePanelOptions = (item: Block.Item): Block.Item => {
+  const legacy = readLegacyCommonOptions(item);
+  if (!legacy || isEmpty(legacy)) {
+    return item;
+  }
+  const nextOptions = { ...item.options } as { base?: LegacyCommonOptions };
+  delete nextOptions.base;
+  return {
+    ...item,
+    commonOptions: mergeCommonOptions(item.commonOptions, legacy) || {},
+    options: nextOptions as BlockOptions.Instance,
+  };
+};
+
+const toBorderSide = (side?: { color?: string; with?: number }) => {
+  const width = side?.with ?? 0;
+  const color = side?.color || "transparent";
+  return `${width}px solid ${color}`;
+};
+
 // 获取卡片样式配置
 const getPanelStyle = (item: Block.Item) => {
-  const base = item?.commonOptions;
+  const base = resolvePanelOptions(item);
   if (!base) {
     return {};
   }
-  let style: CSSProperties = {
-    backgroundColor: base.bgColor,
-  };
-  const radius = base?.radius;
-  if (radius) {
-    if (radius.all) {
-      style.borderRadius = radius.all;
-    }
-    if (radius.topLeft) {
-      style.borderTopLeftRadius = radius.topLeft;
-    }
-    if (radius.topRight) {
-      style.borderTopRightRadius = radius.topRight;
-    }
-    if (radius.bottomLeft) {
-      style.borderBottomLeftRadius = radius.bottomLeft;
-    }
-    if (radius.topRight) {
-      style.borderBottomRightRadius = radius.bottomRight;
-    }
+  const style: CSSProperties = {};
+  if (base.bgColor) {
+    style.backgroundColor = base.bgColor;
   }
-  if (!isEmpty(base.border)) {
-    base.border?.forEach((item) => {
-      switch (item.position) {
-        case "all":
-          item.color && (style.borderColor = item.color);
-          !isNil(item.width) && (style.borderWidth = item.width);
-        case "left":
-          item.color && (style.borderLeftColor = item.color);
-          !isNil(item.width) && (style.borderLeftWidth = item.width);
-        case "right":
-          item.color && (style.borderRightColor = item.color);
-          !isNil(item.width) && (style.borderRightWidth = item.width);
-        case "top":
-          item.color && (style.borderTopColor = item.color);
-          !isNil(item.width) && (style.borderTopWidth = item.width);
-        case "bottom":
-          item.color && (style.borderBottomColor = item.color);
-          !isNil(item.width) && (style.borderBottomWidth = item.width);
-      }
-      style.borderWidth = item.width;
+  if (base.radius) {
+    const radius = fatStyle.getRadiuValues(base.radius, 0);
+    style.borderTopLeftRadius = radius.topLeft;
+    style.borderTopRightRadius = radius.topRight;
+    style.borderBottomLeftRadius = radius.bottomLeft;
+    style.borderBottomRightRadius = radius.bottomRight;
+    style.overflow = "hidden";
+  }
+  const borders = base.border;
+  if (borders && borders.length > 0) {
+    const border = fatStyle.getBorderValues(borders, {
+      id: "default",
+      position: "all",
+      width: 1,
+      color: "#ccccdc12",
     });
+    style.borderLeft = toBorderSide(border.left);
+    style.borderTop = toBorderSide(border.top);
+    style.borderRight = toBorderSide(border.right);
+    style.borderBottom = toBorderSide(border.bottom);
   }
-  const padding = base.padding;
-  if (padding) {
-    if (padding.all) {
-      style.paddingRight = padding.all;
-      style.paddingBottom = padding.all;
-      style.paddingLeft = padding.all;
-    }
-    // if (padding.top) {
-    //   style.paddingTop = padding.top;
-    // }
-    if (padding.right) {
-      style.paddingRight = padding.right;
-    }
-    if (padding.bottom) {
-      style.paddingBottom = padding.bottom;
-    }
-    if (padding.top) {
-      style.paddingLeft = padding.left;
-    }
+  if (base.padding) {
+    const padding = fatStyle.getPaddingValues(base.padding, 0, 0, 0, 0);
+    style.paddingTop = padding.top;
+    style.paddingRight = padding.right;
+    style.paddingBottom = padding.bottom;
+    style.paddingLeft = padding.left;
   }
   if (base.showShadow) {
     style.boxShadow = base.shadow || "0px 0px 4px 0px rgba(0, 0, 0, 0.2)";
+  } else if (base.showShadow === false) {
+    style.boxShadow = "none";
   }
   return style;
 };
@@ -233,7 +297,7 @@ const makeEventFilters = (
           const dimension = params.dimensions?.find(
             (d) => d?.dsColId === lineOut?.dimension,
           );
-          value = dimension?.value;
+          value = dimension?.value ?? "";
         }
         if (lineIn?.dimension !== "[value]") {
           const newFilter: Block.Filter = {
@@ -268,7 +332,10 @@ const makeEventFilters = (
     .concat(rFilters)
     .concat(dFilters);
 
-  return unionBy(newFilters, (f) => f.keyword + f.operator + f.value);
+  return unionBy(
+    newFilters,
+    (f) => `${f.keyword ?? ""}${f.operator ?? ""}${f.value ?? ""}`,
+  );
 };
 
 // 创建关联Funcs用户过滤指标值
@@ -293,7 +360,7 @@ const makeEventFuncs = (
           const dimension = params.dimensions?.find(
             (d) => d?.dsColId === lineOut?.dimension,
           );
-          value = dimension?.value;
+          value = dimension?.value ?? "";
         }
         const newFunc: Block.DataFunction = {
           id: line?.actionId + "relate_" + basic.uuid(),
@@ -1760,16 +1827,19 @@ const getDisplayParentBlockWhenChildrenAreHidden = (
   childId: string,
 ) => {
   const layoutBlocks = items.filter((item) => isLayoutBlock(item.type));
-  let parent = layoutBlocks.find((w) => isChildBlock(items, w, childId));
+  let cursor: Block.Item | undefined = layoutBlocks.find((w) =>
+    isChildBlock(items, w, childId),
+  );
 
-  if (!parent) {
+  if (!cursor) {
     return null;
   }
-  const parents: Block.Item[] = [parent];
-  while (parent) {
-    parent = layoutBlocks.find((w) => isChildBlock(items, w, parent.id));
-    if (parent) {
-      parents.push(parent);
+  const parents: Block.Item[] = [cursor];
+  while (cursor) {
+    const node: Block.Item = cursor;
+    cursor = layoutBlocks.find((w) => isChildBlock(items, w, node.id));
+    if (cursor) {
+      parents.push(cursor);
     }
   }
   return reverse(parents).find((p) => {
@@ -1838,21 +1908,37 @@ const getDisplayValueByValue = (
     const cValue = isVNum ? Number(dValue.compareValue) : dValue.compareValue;
     if (dValue.operator === "equal") {
       return cValue === value;
-    } else if (dValue.operator === "notEqual") {
+    }
+    if (dValue.operator === "notEqual") {
       return cValue !== value;
-    } else if (dValue.operator === "largerThan") {
-      return value > cValue;
-    } else if (dValue.operator === "lessThan") {
-      return value < cValue;
-    } else if (dValue.operator === "largerThanEqual") {
-      return value >= cValue;
-    } else if (dValue.operator === "lessThanEqual") {
-      return value <= cValue;
-    } else if (dValue.operator === "contain") {
+    }
+    if (value === undefined || cValue === undefined) {
+      return false;
+    }
+    const left = Number(value);
+    const right = Number(cValue);
+    if (Number.isNaN(right)) {
+      return false;
+    }
+    if (dValue.operator === "largerThan") {
+      return left > right;
+    }
+    if (dValue.operator === "lessThan") {
+      return left < right;
+    }
+    if (dValue.operator === "largerThanEqual") {
+      return left >= right;
+    }
+    if (dValue.operator === "lessThanEqual") {
+      return left <= right;
+    }
+    if (dValue.operator === "contain") {
       return String(value).indexOf(String(cValue)) >= 0;
-    } else if (dValue.operator === "notContain") {
+    }
+    if (dValue.operator === "notContain") {
       return String(value).indexOf(String(cValue)) < 0;
     }
+    return false;
   });
   const targetDValuesGroups = groupBy(targetDisplayValues, (v) => v.operator);
   const targetDisplayValue = head(targetDisplayValues);
@@ -2012,11 +2098,11 @@ const getExpressionMetricName = (
     const eConfig = expressionQuery.expressionConfig;
     if (eConfig?.type === "math") {
       const fields = dataFrame.fields;
-      let name = eConfig.mathValue;
-      const vars = expression.getExpressionVars(eConfig.mathValue);
+      let name = eConfig.mathValue || "";
+      const vars = expression.getExpressionVars(name);
       vars.forEach((item) => {
         const field = fields.find((f) => f.queryRefId === item);
-        const fName = field.name;
+        const fName = field?.name;
         if (fName) {
           name = name.replaceAll(item, fName);
         }
@@ -2180,48 +2266,25 @@ const applyFrameStyle = (
   if (frame.bgColor) {
     style.backgroundColor = frame.bgColor;
   }
-  const radius = frame.radius;
-  if (radius) {
-    if (radius.all) {
-      style.borderRadius = radius.all;
-    }
-    if (radius.topLeft) {
-      style.borderTopLeftRadius = radius.topLeft;
-    }
-    if (radius.topRight) {
-      style.borderTopRightRadius = radius.topRight;
-    }
-    if (radius.bottomLeft) {
-      style.borderBottomLeftRadius = radius.bottomLeft;
-    }
-    if (radius.bottomRight) {
-      style.borderBottomRightRadius = radius.bottomRight;
-    }
+  if (frame.radius) {
+    const radius = fatStyle.getRadiuValues(frame.radius, 0);
+    style.borderTopLeftRadius = radius.topLeft;
+    style.borderTopRightRadius = radius.topRight;
+    style.borderBottomLeftRadius = radius.bottomLeft;
+    style.borderBottomRightRadius = radius.bottomRight;
   }
-  if (!isEmpty(frame.border)) {
-    frame.border?.forEach((borderItem) => {
-      switch (borderItem.position) {
-        case "all":
-          borderItem.color && (style.borderColor = borderItem.color);
-          !isNil(borderItem.width) && (style.borderWidth = borderItem.width);
-        case "left":
-          borderItem.color && (style.borderLeftColor = borderItem.color);
-          !isNil(borderItem.width) &&
-            (style.borderLeftWidth = borderItem.width);
-        case "right":
-          borderItem.color && (style.borderRightColor = borderItem.color);
-          !isNil(borderItem.width) &&
-            (style.borderRightWidth = borderItem.width);
-        case "top":
-          borderItem.color && (style.borderTopColor = borderItem.color);
-          !isNil(borderItem.width) && (style.borderTopWidth = borderItem.width);
-        case "bottom":
-          borderItem.color && (style.borderBottomColor = borderItem.color);
-          !isNil(borderItem.width) &&
-            (style.borderBottomWidth = borderItem.width);
-      }
-      style.borderWidth = borderItem.width;
+  const frameBorders = frame.border;
+  if (frameBorders && frameBorders.length > 0) {
+    const border = fatStyle.getBorderValues(frameBorders, {
+      id: "default",
+      position: "all",
+      width: 0,
+      color: "#e8e8e8",
     });
+    style.borderLeft = toBorderSide(border.left);
+    style.borderTop = toBorderSide(border.top);
+    style.borderRight = toBorderSide(border.right);
+    style.borderBottom = toBorderSide(border.bottom);
   }
   return style;
 };
@@ -2385,6 +2448,8 @@ const sortBlocksForGridSync = (
 export default {
   createNewBlock,
   getPanelStyle,
+  migratePanelOptions,
+  withLegacyCommonOptions,
   getQueryOrderName,
   getQueryFuncNameByFunc,
   makeQueryRepParams,

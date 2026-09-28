@@ -74,7 +74,12 @@ const useTooltip = (props: UseTooltipProps) => {
       activeStyle += ` font-style:italic;`;
     }
     if (aFontFamily) {
-      activeStyle + ` font-family:${aFontFamily};`;
+      activeStyle += ` font-family:${aFontFamily};`;
+    }
+    let paddingStyle = "";
+    if (tooltipConf.padding) {
+      const padding = fatStyle.getPaddingValues(tooltipConf.padding, 8, 2, 8, 8);
+      paddingStyle = `padding:${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px;`;
     }
     return {
       ...option.tooltip,
@@ -117,7 +122,7 @@ const useTooltip = (props: UseTooltipProps) => {
                   </div>`;
           })
           .join();
-        return `<div class="chartTooltip" style="width:100%; height:100%; ${background} ${bShadow} ${borderColorWidth} ${boarderRadius}"  >
+        return `<div class="chartTooltip" style="width:100%; height:100%; ${background} ${bShadow} ${borderColorWidth} ${boarderRadius} ${paddingStyle}"  >
                ${fTitle}
               ${items}
           </div>

@@ -227,8 +227,8 @@ export const blockEditSlice = createSlice<
         }),
       }).catch(() => {});
       // #endregion
-      const block = action.payload;
-      state.currentBlock = cloneDeep(block);
+      const blockItem = action.payload;
+      state.currentBlock = block.migratePanelOptions(cloneDeep(blockItem));
     },
     // 设置数据查询状态
     onDataLoad: (state, action) => {

@@ -15,7 +15,7 @@ const CustomPrecision = () => {
   // 修改进度
   const handleChangePrecision = (v: number) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.precision", value: v })
+      onUpdateEditBlock({ path: "commonOptions.precision", value: v })
     );
   };
   return (

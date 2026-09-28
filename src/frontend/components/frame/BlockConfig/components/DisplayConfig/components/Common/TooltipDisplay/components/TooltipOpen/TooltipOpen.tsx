@@ -19,7 +19,7 @@ const TooltipOpen = () => {
   const handleShow = (v: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.tooltip.show",
+        path: "commonOptions.tooltip.show",
         value: v,
       })
     );

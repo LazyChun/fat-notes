@@ -3,7 +3,7 @@ import { BoxPadding } from "../../../../Common";
 
 // 内边距
 const Padding = () => {
-  return <BoxPadding paddingPath={"base.padding"} />;
+  return <BoxPadding paddingPath="padding" configRoot="commonOptions" />;
 };
 
 export default Padding;

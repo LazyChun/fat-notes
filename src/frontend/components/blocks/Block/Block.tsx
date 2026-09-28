@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import classNames from "classnames";
 import styles from "./Block.less";
 import { Switch, Case, Default } from "react-if";
@@ -54,6 +54,7 @@ import {
 } from "../";
 import { BlockType } from "enums";
 import { BlockContext } from "contexts";
+import { block } from "utils";
 import { BlockTypeSlot } from "components";
 export interface BlockProps {
   item: Blocksboard.BlockItem;
@@ -78,14 +79,18 @@ const BlockInstance = (props: BlockProps) => {
     draggableField,
     boardId,
   } = props;
-  const itemType = item.type;
+  const viewItem = useMemo(
+    () => block.withLegacyCommonOptions(item),
+    [item],
+  );
+  const itemType = viewItem.type;
 
   return (
     <BlockContext.Provider
       value={{
         inConfig,
         readonly,
-        item,
+        item: viewItem,
         allLinklines,
         wrapId,
         rowHeight,
@@ -95,157 +100,157 @@ const BlockInstance = (props: BlockProps) => {
     >
       <Switch>
         <Case condition={itemType === BlockType.text}>
-          <Text item={item} inConfig={inConfig} />
+          <Text item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.markdown}>
-          <Markdown item={item} inConfig={inConfig} />
+          <Markdown item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.dbSource}>
-          <DbSource item={item} inConfig={inConfig} />
+          <DbSource item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.group}>
-          <Group item={item} inConfig={inConfig} />
+          <Group item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.mainPanel}>
-          <MainPanel item={item} inConfig={inConfig} />
+          <MainPanel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.secondaryPanel}>
-          <SecondaryPanel item={item} inConfig={inConfig} />
+          <SecondaryPanel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.primarySidebar}>
-          <PrimarySidebar item={item} inConfig={inConfig} />
+          <PrimarySidebar item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.statusBar}>
-          <StatusBar item={item} inConfig={inConfig} />
+          <StatusBar item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.menuBar}>
-          <MenuBar item={item} inConfig={inConfig} />
+          <MenuBar item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.functionPanel}>
-          <FunctionPanel item={item} inConfig={inConfig} />
+          <FunctionPanel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.functionRender}>
-          <FunctionRender item={item} inConfig={inConfig} />
+          <FunctionRender item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.modal}>
-          <Modal item={item} inConfig={inConfig} />
+          <Modal item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.drawer}>
-          <Drawer item={item} inConfig={inConfig} />
+          <Drawer item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.message}>
-          <Message item={item} inConfig={inConfig} />
+          <Message item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.notification}>
-          <Notification item={item} inConfig={inConfig} />
+          <Notification item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.tabs}>
-          <Tabs item={item} inConfig={inConfig} />
+          <Tabs item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.scene}>
-          <Scene item={item} inConfig={inConfig} />
+          <Scene item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.iframe}>
-          <IFrame item={item} inConfig={inConfig} />
+          <IFrame item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.excel}>
-          <Excel item={item} inConfig={inConfig} />
+          <Excel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.word}>
-          <Word item={item} inConfig={inConfig} />
+          <Word item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.ppt}>
-          <Ppt item={item} inConfig={inConfig} />
+          <Ppt item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.pdf}>
-          <Pdf item={item} inConfig={inConfig} />
+          <Pdf item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.qrcode}>
-          <Qrcode item={item} inConfig={inConfig} />
+          <Qrcode item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.pic}>
-          <Image item={item} inConfig={inConfig} />
+          <Image item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.splitter}>
-          <Splitter item={item} inConfig={inConfig} />
+          <Splitter item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.table}>
-          <FTable item={item} inConfig={inConfig} />
+          <FTable item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.clock}></Case>
         <Case condition={itemType === BlockType.heat}>
-          <Heat item={item} inConfig={inConfig} />
+          <Heat item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.radar}>
-          <Radar item={item} inConfig={inConfig} />
+          <Radar item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.candlestick}>
-          <Candlestick item={item} inConfig={inConfig} />
+          <Candlestick item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.spider}>
-          <Spider item={item} inConfig={inConfig} />
+          <Spider item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.etlDag}>
-          <EtlDag item={item} inConfig={inConfig} />
+          <EtlDag item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.screenTask}>
-          <ScreenTask item={item} inConfig={inConfig} />
+          <ScreenTask item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.think}>
-          <Think item={item} inConfig={inConfig} />
+          <Think item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.rickText}>
-          <RichText item={item} inConfig={inConfig} />
+          <RichText item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.input}>
-          <Input item={item} inConfig={inConfig} />
+          <Input item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.datePicker}>
-          <DatePicker item={item} inConfig={inConfig} />
+          <DatePicker item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.switch}>
-          <SwitchWidget item={item} inConfig={inConfig} />
+          <SwitchWidget item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.select}>
-          <Select item={item} inConfig={inConfig} />
+          <Select item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.mulitSelect}>
-          <MulitSelect item={item} inConfig={inConfig} />
+          <MulitSelect item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.radio}>
-          <RadioWidget item={item} inConfig={inConfig} />
+          <RadioWidget item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.checkbox}>
-          <CheckboxWidget item={item} inConfig={inConfig} />
+          <CheckboxWidget item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.autoComplete}>
-          <AutoCompleteWidget item={item} inConfig={inConfig} />
+          <AutoCompleteWidget item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.slider}>
-          <Slider item={item} inConfig={inConfig} />
+          <Slider item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.form}>
-          <Form item={item} inConfig={inConfig} />
+          <Form item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.rate}>
-          <Rate item={item} inConfig={inConfig} />
+          <Rate item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.colorPicker}>
-          <ColorPicker item={item} inConfig={inConfig} />
+          <ColorPicker item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.cascader}>
-          <Cascader item={item} inConfig={inConfig} />
+          <Cascader item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.button}>
-          <ButtonWidget item={item} inConfig={inConfig} />
+          <ButtonWidget item={viewItem} inConfig={inConfig} />
         </Case>
         {/* 后续组件 */}
         <Case condition={itemType === BlockType.topo}></Case>
         <Default>
           <BlockTypeSlot
             type={itemType}
-            config={item.options}
-            item={item}
+            config={viewItem.options}
+            item={viewItem}
             inConfig={inConfig}
           />
         </Default>

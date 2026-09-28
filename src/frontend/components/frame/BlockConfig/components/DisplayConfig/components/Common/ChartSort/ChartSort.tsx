@@ -16,7 +16,7 @@ const ChartSort = () => {
   const handleChangeSort = (sort: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.chartSort",
+        path: "commonOptions.chartSort",
         value: sort,
       })
     );

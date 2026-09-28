@@ -20,7 +20,7 @@ const LegendMarkStyle = () => {
   const handleChangeMarkAlign = (align: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.markAlign",
+        path: "commonOptions.legend.markAlign",
         value: align,
       })
     );
@@ -29,7 +29,7 @@ const LegendMarkStyle = () => {
   const handleChangeMarkStyle = (graph: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.markGraphType",
+        path: "commonOptions.legend.markGraphType",
         value: graph,
       })
     );

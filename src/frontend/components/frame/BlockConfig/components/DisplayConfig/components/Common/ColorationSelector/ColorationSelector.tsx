@@ -40,7 +40,7 @@ const ColorationSelector = () => {
   const handleChangeColoration = (coloration: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.coloration",
+        path: "commonOptions.coloration",
         value: coloration,
       })
     );

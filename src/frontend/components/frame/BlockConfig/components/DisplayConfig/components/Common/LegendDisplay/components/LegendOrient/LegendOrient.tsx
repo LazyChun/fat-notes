@@ -20,7 +20,7 @@ const LegendOrient = () => {
   const handleChangeOrient = (v: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.orient",
+        path: "commonOptions.legend.orient",
         value: v,
       })
     );

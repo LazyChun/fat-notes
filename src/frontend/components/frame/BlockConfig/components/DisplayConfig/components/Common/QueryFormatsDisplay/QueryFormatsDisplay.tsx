@@ -43,7 +43,7 @@ const QueryFormatsDisplay = () => {
       });
       dispatch(
         onUpdateEditBlock({
-          path: "options.base.queryFormats",
+          path: "commonOptions.queryFormats",
           value: newFormats,
         })
       );
@@ -67,7 +67,7 @@ const QueryFormatsDisplay = () => {
     });
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.queryFormats",
+        path: "commonOptions.queryFormats",
         value: newFormats,
       })
     );

@@ -19,7 +19,7 @@ const LegendValue = () => {
   const handleChangeValues = (values: string[]) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.displayValues",
+        path: "commonOptions.legend.displayValue",
         value: values,
       })
     );

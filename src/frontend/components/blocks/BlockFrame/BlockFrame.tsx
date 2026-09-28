@@ -29,10 +29,22 @@ const BlockFrame = (props: BlockFrameProps) => {
     hideName,
     unmovable: propUnmovable,
   } = props;
-  const panelStyle = useMemo(() => {
-    return block.getPanelStyle(item);
-  }, [$.toKey(item.commonOptions)]);
   const showTitle = !hideName && item.showTitle;
+  const panelStyle = useMemo(() => {
+    const style = block.getPanelStyle(item);
+    // 标题绝对定位在顶部，高度 32px。配置里的上内边距叠在标题下方
+    if (showTitle && style.paddingTop != null) {
+      const top = Number(style.paddingTop);
+      if (!Number.isNaN(top)) {
+        style.paddingTop = top + 32;
+      }
+    }
+    return style;
+  }, [
+    $.toKey(item.commonOptions),
+    $.toKey((item.options as { base?: unknown } | undefined)?.base),
+    showTitle,
+  ]);
   const hideRelateLabel = item.commonOptions?.hideRelateLabel;
   // 是否是布局组件
   const layoutWidget = useMemo(() => {
@@ -50,36 +62,38 @@ const BlockFrame = (props: BlockFrameProps) => {
     <BlockFrameContext.Provider
       value={{ panelBg: panelStyle.backgroundColor, setLoading, loading }}
     >
-      <div
-        key={item.id}
-        className={classNames(styles.container, {
-          [styles.hasName]: showTitle,
-          [styles.layoutWidget]: layoutWidget,
-        })}
-        style={panelStyle}
-      >
-        <When condition={loading}>
-          <div className={styles.loadingWrap}>
-            <div className={styles.loadingBar} />
-          </div>
-        </When>
+      <div className={styles.shell}>
+        <div
+          key={item.id}
+          className={classNames(styles.container, {
+            [styles.hasName]: showTitle,
+            [styles.layoutWidget]: layoutWidget,
+          })}
+          style={panelStyle}
+        >
+          <When condition={loading}>
+            <div className={styles.loadingWrap}>
+              <div className={styles.loadingBar} />
+            </div>
+          </When>
+          {!showTitle && inConfig ? null : (
+            <FrameTitle
+              item={item}
+              hideName={hideName}
+              unmovable={unmovable}
+              inConfig={inConfig}
+            />
+          )}
+          {hideRelateLabel ? null : (
+            <EventTags bConfig={item} inConfig={!!inConfig} />
+          )}
+          <ErrorBoundary FallbackComponent={ErrorFallBack}>
+            {children}
+          </ErrorBoundary>
+        </div>
         <When condition={!readonly}>
           <Slots bConfig={item} inConfig={inConfig} />
         </When>
-        {!showTitle && inConfig ? null : (
-          <FrameTitle
-            item={item}
-            hideName={hideName}
-            unmovable={unmovable}
-            inConfig={inConfig}
-          />
-        )}
-        {hideRelateLabel ? null : (
-          <EventTags bConfig={item} inConfig={!!inConfig} />
-        )}
-        <ErrorBoundary FallbackComponent={ErrorFallBack}>
-          {children}
-        </ErrorBoundary>
       </div>
     </BlockFrameContext.Provider>
   );

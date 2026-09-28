@@ -18,7 +18,7 @@ const BgColor = () => {
   // 更新背景色
   const handleChangeBgColor = (color: string) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.bgColor", value: color })
+      onUpdateEditBlock({ path: "commonOptions.bgColor", value: color })
     );
   };
   return (

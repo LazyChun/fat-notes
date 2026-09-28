@@ -18,7 +18,7 @@ const CustomPrecision = () => {
   const handleChangePrecision = (precision: number) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.precision",
+        path: "commonOptions.precision",
         value: precision,
       })
     );

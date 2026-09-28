@@ -15,7 +15,7 @@ const TooltipShadow = () => {
   const handleChange = (show: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.tooltip.showShadow",
+        path: "commonOptions.tooltip.showShadow",
         value: show,
       })
     );

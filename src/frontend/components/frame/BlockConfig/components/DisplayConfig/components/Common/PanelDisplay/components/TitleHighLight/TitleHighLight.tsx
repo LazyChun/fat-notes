@@ -21,7 +21,7 @@ const TitleHighLight = (props: TitleHighLightProps) => {
   const handleChange = (items: UI.HighLightText[]) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.titleHighLight",
+        path: "commonOptions.titleHighLight",
         value: items,
       })
     );

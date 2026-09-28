@@ -11,20 +11,27 @@ import { get } from "lodash";
 interface BoxBordersRaduisProps {
   radiusPath: string;
   title?: string;
+  // 卡片外框挂在 commonOptions，其余样式仍在 options
+  configRoot?: "options" | "commonOptions";
 }
 
 const BoxBordersRadius = (props: BoxBordersRaduisProps) => {
-  const { radiusPath, title } = props;
+  const { radiusPath, title, configRoot = "options" } = props;
   const i18n = useI18n();
   const dispatch = useAppDispatch();
 
-  const options = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.options
+  const rootValue = useAppSelector((state) =>
+    configRoot === "commonOptions"
+      ? state.blockEdit.currentBlock?.commonOptions
+      : state.blockEdit.currentBlock?.options
   );
-  const radius = get(options, radiusPath);
+  const radius = get(rootValue, radiusPath);
   const handleUpdateRadius = (key: string, value: number) => {
     dispatch(
-      onUpdateEditBlock({ path: `options.${radiusPath}.` + key, value })
+      onUpdateEditBlock({
+        path: `${configRoot}.${radiusPath}.` + key,
+        value,
+      })
     );
   };
   return (

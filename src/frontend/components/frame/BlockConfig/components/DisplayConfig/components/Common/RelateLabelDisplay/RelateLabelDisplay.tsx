@@ -58,7 +58,7 @@ const RelateLabelDisplay = () => {
             onChange={(v) =>
               dispatch(
                 onUpdateEditBlock({
-                  path: "options.base.hideRelateLabel",
+                  path: "commonOptions.hideRelateLabel",
                   value: v,
                 }),
               )

@@ -18,7 +18,7 @@ const LegendStyle = () => {
   const handleChangeStyle = (style: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.style",
+        path: "commonOptions.legend.style",
         value: style,
       })
     );

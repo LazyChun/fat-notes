@@ -35,7 +35,7 @@ const HideMetricName = (props: HideMetricNameProps) => {
   const handleChangeHide = (v: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.chartDisplay.hideMetric",
+        path: "commonOptions.chartDisplay.hideMetric",
         value: v,
       })
     );
@@ -43,7 +43,7 @@ const HideMetricName = (props: HideMetricNameProps) => {
     if (v) {
       dispatch(
         onUpdateEditBlock({
-          path: "options.base.chartDisplay.hideMetricFields",
+          path: "commonOptions.chartDisplay.hideMetricFields",
           value: hKeys,
         })
       );
@@ -57,7 +57,7 @@ const HideMetricName = (props: HideMetricNameProps) => {
     }
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.chartDisplay.hideMetricFields",
+        path: "commonOptions.chartDisplay.hideMetricFields",
         value: keys,
       })
     );

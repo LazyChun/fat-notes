@@ -22,7 +22,7 @@ const GraphTheme = () => {
   );
   const handleChangeTheme = (theme: string) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.graphTheme", value: theme })
+      onUpdateEditBlock({ path: "commonOptions.graphTheme", value: theme })
     );
   };
   return (

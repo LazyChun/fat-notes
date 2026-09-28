@@ -27,7 +27,7 @@ const TooltipFont = () => {
   ) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.tooltip." + key,
+        path: "commonOptions.tooltip." + key,
         value: value,
       })
     );

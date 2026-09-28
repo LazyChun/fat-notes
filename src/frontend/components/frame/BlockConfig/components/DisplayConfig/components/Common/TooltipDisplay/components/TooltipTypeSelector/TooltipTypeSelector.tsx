@@ -25,7 +25,7 @@ const TooltipTypeSelector = () => {
   const handleChangeBgColor = (color: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.tooltip.bgColor",
+        path: "commonOptions.tooltip.bgColor",
         value: color,
       })
     );
@@ -34,7 +34,7 @@ const TooltipTypeSelector = () => {
   const handleChangeType = (type: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.tooltip.type",
+        path: "commonOptions.tooltip.type",
         value: type,
       })
     );

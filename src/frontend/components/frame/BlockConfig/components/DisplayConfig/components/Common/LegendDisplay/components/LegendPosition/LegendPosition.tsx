@@ -38,7 +38,7 @@ const LegendPosition = (props: LegendPositionProps) => {
   const handleChangePosition = (position: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.position",
+        path: "commonOptions.legend.position",
         value: position,
       })
     );

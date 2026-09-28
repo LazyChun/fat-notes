@@ -3,7 +3,9 @@ import { BoxBordersWidth } from "../../../../Common";
 
 // 边宽
 const BordersWidth = () => {
-  return <BoxBordersWidth borderPath="base.border" />;
+  return (
+    <BoxBordersWidth borderPath="border" configRoot="commonOptions" />
+  );
 };
 
 export default BordersWidth;

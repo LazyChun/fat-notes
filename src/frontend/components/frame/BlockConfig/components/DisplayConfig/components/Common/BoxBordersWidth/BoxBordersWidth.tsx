@@ -23,22 +23,26 @@ const DEFAULT_ITEM: Block.FrameBorder = {
 interface BoxBordersWidthProps {
   borderPath: string;
   title?: string;
+  // 卡片外框挂在 commonOptions，其余样式仍在 options
+  configRoot?: "options" | "commonOptions";
 }
 
 const BoxBordersWidth = (props: BoxBordersWidthProps) => {
-  const { borderPath, title } = props;
+  const { borderPath, title, configRoot = "options" } = props;
   const i18n = useI18n();
-  const options = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.options
+  const rootValue = useAppSelector((state) =>
+    configRoot === "commonOptions"
+      ? state.blockEdit.currentBlock?.commonOptions
+      : state.blockEdit.currentBlock?.options
   );
   const dispatch = useAppDispatch();
-  const border = get(options, borderPath, []) as Block.FrameBorder[];
+  const border = get(rootValue, borderPath, []) as Block.FrameBorder[];
 
   useEffect(() => {
     if (isEmpty(border)) {
       dispatch(
         onUpdateEditBlock({
-          path: "options." + borderPath,
+          path: configRoot + "." + borderPath,
           value: [DEFAULT_ITEM],
         })
       );
@@ -48,7 +52,7 @@ const BoxBordersWidth = (props: BoxBordersWidthProps) => {
   const handleUpdate = (item: Block.FrameBorder) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options." + borderPath,
+        path: configRoot + "." + borderPath,
         value: border.map((b) => {
           if (b.id === item.id) {
             return item;
@@ -66,7 +70,7 @@ const BoxBordersWidth = (props: BoxBordersWidthProps) => {
       const newBorder = { ...lastBorder, id: basic.uuid(), position: newType };
       dispatch(
         onUpdateEditBlock({
-          path: "options." + borderPath,
+          path: configRoot + "." + borderPath,
           value: [...border, newBorder],
         })
       );
@@ -76,7 +80,7 @@ const BoxBordersWidth = (props: BoxBordersWidthProps) => {
   const handleRemove = (id: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options." + borderPath,
+        path: configRoot + "." + borderPath,
         value: border.filter((item) => item.id !== id),
       })
     );

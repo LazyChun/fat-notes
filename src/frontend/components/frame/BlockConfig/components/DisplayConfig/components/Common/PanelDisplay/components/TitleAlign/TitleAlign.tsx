@@ -28,28 +28,28 @@ const TitleAlign = (props: TitleAlignProps) => {
   // 修改字体bold
   const handleChangeBold = (bold: boolean) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.titleBold", value: bold })
+      onUpdateEditBlock({ path: "commonOptions.titleBold", value: bold })
     );
   };
 
   // 修改字体italic
   const handleChangeItalic = (italic: boolean) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.titleItalic", value: italic })
+      onUpdateEditBlock({ path: "commonOptions.titleItalic", value: italic })
     );
   };
 
   // 修改字体颜色
   const handleChangeColor = (color: string) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.titleColor", value: color })
+      onUpdateEditBlock({ path: "commonOptions.titleColor", value: color })
     );
   };
 
   // 修改对齐方式
   const handleTextAlign = (align: string) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.titleAlign", value: align })
+      onUpdateEditBlock({ path: "commonOptions.titleAlign", value: align })
     );
   };
   return (

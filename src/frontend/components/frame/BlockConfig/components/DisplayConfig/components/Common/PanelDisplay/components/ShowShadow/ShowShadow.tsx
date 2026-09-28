@@ -15,7 +15,7 @@ const ShowShadow = () => {
   );
   const handleChange = (show: boolean) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.showShadow", value: show })
+      onUpdateEditBlock({ path: "commonOptions.showShadow", value: show })
     );
   };
   return (

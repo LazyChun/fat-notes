@@ -15,7 +15,7 @@ const ShowCount = () => {
   );
   const handleChange = (v: boolean) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.showCount", value: v })
+      onUpdateEditBlock({ path: "commonOptions.showCount", value: v })
     );
   };
   return (

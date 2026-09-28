@@ -22,7 +22,7 @@ const VMLegendPosition = () => {
   const handleChangePosition = (position: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.position",
+        path: "commonOptions.vLegend.position",
         value: position,
       })
     );

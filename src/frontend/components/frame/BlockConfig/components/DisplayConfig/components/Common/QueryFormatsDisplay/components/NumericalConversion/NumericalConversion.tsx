@@ -17,7 +17,7 @@ const NumericalConversion = () => {
   // 修改转换配置
   const handleChangeConversion = (c: boolean) => {
     dispatch(
-      onUpdateEditBlock({ path: "options.base.numberConversion", value: c })
+      onUpdateEditBlock({ path: "commonOptions.numberConversion", value: c })
     );
   };
   return (

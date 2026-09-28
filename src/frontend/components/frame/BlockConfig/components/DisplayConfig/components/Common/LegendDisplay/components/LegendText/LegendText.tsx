@@ -20,7 +20,7 @@ const LegendText = () => {
   const handleChangeColor = (color: string) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.textColor",
+        path: "commonOptions.legend.textColor",
         value: color,
       })
     );
@@ -29,7 +29,7 @@ const LegendText = () => {
   const handleChangeHide = (hide: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.hideText",
+        path: "commonOptions.legend.hideText",
         value: hide,
       })
     );
@@ -38,7 +38,7 @@ const LegendText = () => {
   const handleChangeBold = (bold: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.textBold",
+        path: "commonOptions.legend.textBold",
         value: bold,
       })
     );
@@ -47,7 +47,7 @@ const LegendText = () => {
   const handleChangeItalic = (italic: boolean) => {
     dispatch(
       onUpdateEditBlock({
-        path: "options.base.legend.textItalic",
+        path: "commonOptions.legend.textItalic",
         value: italic,
       })
     );
