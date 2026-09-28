@@ -13,6 +13,7 @@ from services.knowledgeBaseService.knowledgeBaseService import normalize_kb_item
 from services.memoryService.memoryService import normalize_memory_item
 from services.ocrService import ocrService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 aiApp = APIRouter()
 
@@ -212,7 +213,7 @@ def set_default_ocr(input: Ai.IdInput):
     ocrs: List[Dict[str, Any]] = conf.get("ocrs", [])
     item = next((o for o in ocrs if o.get("id") == input.id), None)
     if not item:
-        return Resp.fail("ocr不存在")
+        return Resp.fail(i18n_t("errors.ocr_config_not_found"))
     
     for o in ocrs:
         o["isDefault"] = False
@@ -229,7 +230,7 @@ def set_default_model(input: Ai.IdInput):
     models: List[Dict[str, Any]] = conf.get("models", [])
     item = next((m for m in models if m.get("id") == input.id), None)
     if not item:
-        return Resp.fail("模型不存在")
+        return Resp.fail(i18n_t("errors.model_not_found"))
     
     for m in models:
         m["isDefault"] = False
@@ -377,7 +378,7 @@ def get_ocr(input: Ai.IdInput):
     conf = _load_conf()
     item = next((o for o in conf.get("ocrs", []) if o.get("id") == input.id), None)
     if not item:
-        return Resp.fail("ocr不存在")
+        return Resp.fail(i18n_t("errors.ocr_config_not_found"))
     return Resp.ok(_sync_ocr_enabled([item])[0])
 
 
@@ -387,7 +388,7 @@ def add_ocr(input: Ai.OcrItem):
     ocrs: List[Dict[str, Any]] = conf.get("ocrs", [])
 
     if any(o.get("id") == input.id for o in ocrs):
-        return Resp.fail("ocr已存在")
+        return Resp.fail(i18n_t("errors.ocr_config_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -410,7 +411,7 @@ def edit_ocr(input: Ai.OcrItem):
 
     item = next((o for o in ocrs if o.get("id") == input.id), None)
     if not item:
-        return Resp.fail("ocr不存在")
+        return Resp.fail(i18n_t("errors.ocr_config_not_found"))
 
     if input.id == DEFAULT_WINDOWS_OCR_ID:
         next_item = input.model_dump()
@@ -441,13 +442,13 @@ def edit_ocr(input: Ai.OcrItem):
 @aiApp.post("/deleteOcr", response_model=Resp)
 def delete_ocr(input: Ai.IdInput):
     if input.id == DEFAULT_WINDOWS_OCR_ID:
-        return Resp.fail("默认OCR不可删除")
+        return Resp.fail(i18n_t("errors.the_default_ocr_config_cannot_be_deleted"))
 
     conf = _load_conf()
     ocrs: List[Dict[str, Any]] = conf.get("ocrs", [])
     existed = next((o for o in ocrs if o.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("ocr不存在")
+        return Resp.fail(i18n_t("errors.ocr_config_not_found"))
 
     was_default = bool(existed.get("isDefault"))
     ocrs = [o for o in ocrs if o.get("id") != input.id]
@@ -556,7 +557,7 @@ def get_model(input: Ai.IdInput):
     conf = _load_conf()
     item = next((m for m in conf.get("models", []) if m.get("id") == input.id), None)
     if not item:
-        return Resp.fail("模型不存在")
+        return Resp.fail(i18n_t("errors.model_not_found"))
     return Resp.ok(item)
 
 
@@ -566,7 +567,7 @@ def add_model(input: Ai.ModelItem):
     models: List[Dict[str, Any]] = conf.get("models", [])
 
     if any(m.get("id") == input.id for m in models):
-        return Resp.fail("模型已存在")
+        return Resp.fail(i18n_t("errors.model_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -589,7 +590,7 @@ def edit_model(input: Ai.ModelItem):
 
     item = next((m for m in models if m.get("id") == input.id), None)
     if not item:
-        return Resp.fail("模型不存在")
+        return Resp.fail(i18n_t("errors.model_not_found"))
 
     next_item = input.model_dump()
 
@@ -614,7 +615,7 @@ def delete_model(input: Ai.IdInput):
     models: List[Dict[str, Any]] = conf.get("models", [])
     existed = next((m for m in models if m.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("模型不存在")
+        return Resp.fail(i18n_t("errors.model_not_found"))
 
     was_default = bool(existed.get("isDefault"))
     models = [m for m in models if m.get("id") != input.id]

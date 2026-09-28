@@ -7,6 +7,21 @@
 import axios from "axios";
 import { getServerBase } from "./serverInfo";
 
+const LOCALE_STORAGE_KEY = "locale";
+
+export const getRequestLocale = (): string => {
+  try {
+    return localStorage.getItem(LOCALE_STORAGE_KEY) === "en_US" ? "en_US" : "zh_CN";
+  } catch {
+    return "zh_CN";
+  }
+};
+
+axios.interceptors.request.use((config) => {
+  config.headers["X-Locale"] = getRequestLocale();
+  return config;
+});
+
 interface AxiosResp<T> {
   data: Resp<T>;
 }
@@ -63,6 +78,7 @@ const postStream = (url: string, params?: object | FormData) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "X-Locale": getRequestLocale(),
       },
       body: JSON.stringify(params || {}),
     });

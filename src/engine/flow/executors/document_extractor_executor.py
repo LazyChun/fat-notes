@@ -12,6 +12,7 @@ from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from services.ocrService.ocrService import recognize_text
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -138,7 +139,7 @@ class DocumentExtractorExecutor(BaseNodeExecutor):
             file_path = context.resolve_value(file_path)
             file_path = _norm_str(file_path)
             if not file_path:
-                raise ValueError("documentPath is required")
+                raise ValueError(i18n_t("errors.documentpath_is_required"))
             if not os.path.exists(file_path) or not os.path.isfile(file_path):
                 raise FileNotFoundError(file_path)
 
@@ -277,7 +278,7 @@ class DocumentExtractorExecutor(BaseNodeExecutor):
                 raw = {"paragraphs": len(doc.paragraphs), "tables": len(doc.tables)}
                 meta["parser"] = "docx"
             else:
-                raise ValueError(f"Unsupported file type: {ext or file_type}")
+                raise ValueError(i18n_t("errors.unsupported_file_type", detail=ext or file_type))
 
             text, truncated, original_chars = _truncate_text(text, max_chars)
             text = _clean_text(text)

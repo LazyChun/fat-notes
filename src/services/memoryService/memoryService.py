@@ -10,6 +10,7 @@ from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 memoryApp = APIRouter()
 
@@ -116,7 +117,7 @@ def add_memory(input: Ai.MemoryItem):
     memories: List[Dict[str, Any]] = conf.get("memories", [])
 
     if any(m.get("id") == input.id for m in memories):
-        return Resp.fail("记忆已存在")
+        return Resp.fail(i18n_t("errors.memory_already_exists"))
 
     provided_storage_path = str(getattr(input, "storagePath", "") or "").strip()
     item = normalize_memory_item(input.model_dump())
@@ -148,7 +149,7 @@ def edit_memory(input: Ai.MemoryItem):
 
     item = next((m for m in memories if m.get("id") == input.id), None)
     if not item:
-        return Resp.fail("记忆不存在")
+        return Resp.fail(i18n_t("errors.memory_not_found"))
 
     next_item = normalize_memory_item(input.model_dump())
     next_item["createdAt"] = item.get("createdAt") or next_item.get("createdAt") or iso_now()
@@ -168,7 +169,7 @@ def delete_memory(input: Ai.IdInput):
     memories: List[Dict[str, Any]] = conf.get("memories", [])
     existed = next((m for m in memories if m.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("记忆不存在")
+        return Resp.fail(i18n_t("errors.memory_not_found"))
     memories = [m for m in memories if m.get("id") != input.id]
     conf["memories"] = memories
     _save_conf(conf)

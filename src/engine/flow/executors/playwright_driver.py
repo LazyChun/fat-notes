@@ -1,6 +1,7 @@
 import asyncio
 import threading
 from typing import Any, Awaitable, Callable, Optional, Tuple, TypeVar
+from locales import t as i18n_t
 
 T = TypeVar("T")
 
@@ -60,7 +61,7 @@ class PlaywrightDriver:
         self._thread.start()
         self._loop_ready.wait(timeout=10)
         if self._loop is None:
-            raise RuntimeError("Failed to start Playwright driver loop")
+            raise RuntimeError(i18n_t("errors.failed_to_start_playwright_driver_loop"))
 
     async def _call(self, coro: Awaitable[T]) -> T:
         self._ensure_thread()
@@ -128,7 +129,7 @@ class PlaywrightDriver:
     async def run(self, fn: Callable[[Any], Awaitable[T]]) -> T:
         async def _run() -> T:
             if self._page is None:
-                raise RuntimeError("Browser driver not initialized")
+                raise RuntimeError(i18n_t("errors.browser_driver_not_initialized"))
             return await fn(self._page)
 
         return await self._call(_run())

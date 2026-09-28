@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService, fileService
+from locales import t as i18n_t
 
 systemDataApp = APIRouter()
 
@@ -232,11 +233,11 @@ def get_i18n_texts():
 def add_var(input: CreateVarInput):
     name = (input.name or "").strip()
     if not name:
-        return Resp.fail("变量名不能为空")
+        return Resp.fail(i18n_t("errors.variable_name_cannot_be_empty"))
     conf = _load_conf()
     variables: List[Dict[str, Any]] = conf.get("variables", [])
     if any(str(v.get("name") or "").strip() == name for v in variables):
-        return Resp.fail("变量名已存在")
+        return Resp.fail(i18n_t("errors.variable_name_already_exists"))
 
     item = SystemVarItem(
         id=uuid.uuid4().__str__(),
@@ -254,24 +255,24 @@ def add_var(input: CreateVarInput):
 def edit_var(input: UpdateVarInput):
     var_id = (input.id or "").strip()
     if not var_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     variables: List[Dict[str, Any]] = conf.get("variables", [])
     idx = next((i for i, v in enumerate(variables) if v.get("id") == var_id), -1)
     if idx < 0:
-        return Resp.fail("变量不存在")
+        return Resp.fail(i18n_t("errors.variable_not_found"))
 
     current = dict(variables[idx])
     next_name = current.get("name")
     if input.name is not None:
         next_name = (input.name or "").strip()
         if not next_name:
-            return Resp.fail("变量名不能为空")
+            return Resp.fail(i18n_t("errors.variable_name_cannot_be_empty"))
         if any(
             str(v.get("name") or "").strip() == next_name and v.get("id") != var_id
             for v in variables
         ):
-            return Resp.fail("变量名已存在")
+            return Resp.fail(i18n_t("errors.variable_name_already_exists"))
 
     next_value = current.get("value", "")
     if input.value is not None:
@@ -297,12 +298,12 @@ def edit_var(input: UpdateVarInput):
 def delete_var(input: IdInput):
     var_id = (input.id or "").strip()
     if not var_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     variables: List[Dict[str, Any]] = conf.get("variables", [])
     next_vars = [v for v in variables if v.get("id") != var_id]
     if len(next_vars) == len(variables):
-        return Resp.fail("变量不存在")
+        return Resp.fail(i18n_t("errors.variable_not_found"))
     conf["variables"] = next_vars
     _write_conf(conf)
     return Resp.ok()
@@ -312,11 +313,11 @@ def delete_var(input: IdInput):
 def add_tag(input: CreateTagInput):
     name = (input.name or "").strip()
     if not name:
-        return Resp.fail("标签名不能为空")
+        return Resp.fail(i18n_t("errors.tag_name_cannot_be_empty"))
     conf = _load_conf()
     tags: List[Dict[str, Any]] = conf.get("tags", [])
     if any(str(t.get("name") or "").strip() == name for t in tags):
-        return Resp.fail("标签名已存在")
+        return Resp.fail(i18n_t("errors.tag_name_already_exists"))
 
     next_color = (input.color or "").strip()
     item = SystemTagItem(
@@ -334,24 +335,24 @@ def add_tag(input: CreateTagInput):
 def edit_tag(input: UpdateTagInput):
     tag_id = (input.id or "").strip()
     if not tag_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     tags: List[Dict[str, Any]] = conf.get("tags", [])
     idx = next((i for i, t in enumerate(tags) if t.get("id") == tag_id), -1)
     if idx < 0:
-        return Resp.fail("标签不存在")
+        return Resp.fail(i18n_t("errors.tag_not_found"))
 
     current = dict(tags[idx])
     next_name = current.get("name")
     if input.name is not None:
         next_name = (input.name or "").strip()
         if not next_name:
-            return Resp.fail("标签名不能为空")
+            return Resp.fail(i18n_t("errors.tag_name_cannot_be_empty"))
         if any(
             str(t.get("name") or "").strip() == next_name and t.get("id") != tag_id
             for t in tags
         ):
-            return Resp.fail("标签名已存在")
+            return Resp.fail(i18n_t("errors.tag_name_already_exists"))
 
     next_color = current.get("color")
     if input.color is not None:
@@ -369,12 +370,12 @@ def edit_tag(input: UpdateTagInput):
 def delete_tag(input: IdInput):
     tag_id = (input.id or "").strip()
     if not tag_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     tags: List[Dict[str, Any]] = conf.get("tags", [])
     next_tags = [t for t in tags if t.get("id") != tag_id]
     if len(next_tags) == len(tags):
-        return Resp.fail("标签不存在")
+        return Resp.fail(i18n_t("errors.tag_not_found"))
     conf["tags"] = next_tags
     members: List[Dict[str, Any]] = conf.get("members", [])
     if isinstance(members, list) and len(members) > 0:
@@ -394,11 +395,11 @@ def delete_tag(input: IdInput):
 def add_member(input: CreateMemberInput):
     name = (input.name or "").strip()
     if not name:
-        return Resp.fail("成员名称不能为空")
+        return Resp.fail(i18n_t("errors.member_name_cannot_be_empty"))
     conf = _load_conf()
     members: List[Dict[str, Any]] = conf.get("members", [])
     if any(str(m.get("name") or "").strip() == name for m in members):
-        return Resp.fail("成员名称已存在")
+        return Resp.fail(i18n_t("errors.member_name_already_exists"))
 
     tags: List[Dict[str, Any]] = conf.get("tags", [])
     valid_tag_ids = {str(t.get("id")) for t in tags if isinstance(t, dict) and t.get("id")}
@@ -428,24 +429,24 @@ def add_member(input: CreateMemberInput):
 def edit_member(input: UpdateMemberInput):
     member_id = (input.id or "").strip()
     if not member_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     members: List[Dict[str, Any]] = conf.get("members", [])
     idx = next((i for i, m in enumerate(members) if m.get("id") == member_id), -1)
     if idx < 0:
-        return Resp.fail("成员不存在")
+        return Resp.fail(i18n_t("errors.member_not_found"))
 
     current = dict(members[idx])
     next_name = current.get("name")
     if input.name is not None:
         next_name = (input.name or "").strip()
         if not next_name:
-            return Resp.fail("成员名称不能为空")
+            return Resp.fail(i18n_t("errors.member_name_cannot_be_empty"))
         if any(
             str(m.get("name") or "").strip() == next_name and m.get("id") != member_id
             for m in members
         ):
-            return Resp.fail("成员名称已存在")
+            return Resp.fail(i18n_t("errors.member_name_already_exists"))
 
     next_phone = current.get("phone")
     if input.phone is not None:
@@ -490,12 +491,12 @@ def edit_member(input: UpdateMemberInput):
 def delete_member(input: IdInput):
     member_id = (input.id or "").strip()
     if not member_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     members: List[Dict[str, Any]] = conf.get("members", [])
     next_members = [m for m in members if m.get("id") != member_id]
     if len(next_members) == len(members):
-        return Resp.fail("成员不存在")
+        return Resp.fail(i18n_t("errors.member_not_found"))
     conf["members"] = next_members
     _write_conf(conf)
     return Resp.ok()
@@ -505,16 +506,16 @@ def delete_member(input: IdInput):
 def add_i18n_text(input: CreateI18nTextInput):
     prefix = (input.prefix or "").strip()
     if not prefix:
-        return Resp.fail("前缀不能为空")
+        return Resp.fail(i18n_t("errors.prefix_cannot_be_empty"))
     zh_text = str(input.text.zh_CN or "").strip()
     en_text = str(input.text.en_US or "").strip()
     if not zh_text and not en_text:
-        return Resp.fail("文本不能为空")
+        return Resp.fail(i18n_t("errors.text_content_cannot_be_empty"))
 
     conf = _load_conf()
     items: List[Dict[str, Any]] = conf.get("i18nTexts", [])
     if any(str(it.get("prefix") or "").strip() == prefix for it in items):
-        return Resp.fail("前缀已存在")
+        return Resp.fail(i18n_t("errors.prefix_already_exists"))
     now_ms = int(pytime.time() * 1000)
     tags = input.tags or []
     if not isinstance(tags, list):
@@ -538,25 +539,25 @@ def add_i18n_text(input: CreateI18nTextInput):
 def edit_i18n_text(input: UpdateI18nTextInput):
     item_id = (input.id or "").strip()
     if not item_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
 
     conf = _load_conf()
     items: List[Dict[str, Any]] = conf.get("i18nTexts", [])
     idx = next((i for i, it in enumerate(items) if it.get("id") == item_id), -1)
     if idx < 0:
-        return Resp.fail("国际化文本不存在")
+        return Resp.fail(i18n_t("errors.translation_text_not_found"))
 
     current = dict(items[idx])
     next_prefix = str(current.get("prefix") or "").strip()
     if input.prefix is not None:
         next_prefix = (input.prefix or "").strip()
         if not next_prefix:
-            return Resp.fail("前缀不能为空")
+            return Resp.fail(i18n_t("errors.prefix_cannot_be_empty"))
     if any(
         i != idx and str(it.get("prefix") or "").strip() == next_prefix
         for i, it in enumerate(items)
     ):
-        return Resp.fail("前缀已存在")
+        return Resp.fail(i18n_t("errors.prefix_already_exists"))
 
     next_text_raw = current.get("text", {})
     next_text_obj = next_text_raw if isinstance(next_text_raw, dict) else {}
@@ -566,7 +567,7 @@ def edit_i18n_text(input: UpdateI18nTextInput):
         next_zh = str(input.text.zh_CN or "").strip()
         next_en = str(input.text.en_US or "").strip()
     if not next_zh and not next_en:
-        return Resp.fail("文本不能为空")
+        return Resp.fail(i18n_t("errors.text_content_cannot_be_empty"))
 
     next_tags = current.get("tags", [])
     if input.tags is not None:
@@ -598,12 +599,12 @@ def edit_i18n_text(input: UpdateI18nTextInput):
 def delete_i18n_text(input: IdInput):
     item_id = (input.id or "").strip()
     if not item_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
     conf = _load_conf()
     items: List[Dict[str, Any]] = conf.get("i18nTexts", [])
     next_items = [it for it in items if it.get("id") != item_id]
     if len(next_items) == len(items):
-        return Resp.fail("国际化文本不存在")
+        return Resp.fail(i18n_t("errors.translation_text_not_found"))
     conf["i18nTexts"] = next_items
     _write_conf(conf)
     return Resp.ok()

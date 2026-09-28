@@ -12,6 +12,7 @@ from fastapi import File, UploadFile
 
 from services import configService
 from d_types import Resp
+from locales import t as i18n_t
 
 cacheApp = APIRouter()
 imgs_cache_path = configService.get_cache_path("imgs")
@@ -43,7 +44,7 @@ def _normalize_image_url(image_url: str) -> str:
 
     parsed = urlparse(url)
     if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
-        raise ValueError(f"invalid image url: {url}")
+        raise ValueError(i18n_t("errors.invalid_image_url", detail=url))
 
     return url
 
@@ -91,7 +92,7 @@ def _download_and_cache_image(image_url: str, cache_key: str) -> str:
     resp.raise_for_status()
     content = resp.content
     if not content:
-        raise ValueError("empty image content")
+        raise ValueError(i18n_t("errors.empty_image_content"))
 
     ext = _guess_ext_from_content_type(resp.headers.get("Content-Type", ""))
     if not ext:
@@ -142,7 +143,7 @@ def read_cache_image_api(imageUrl: str):
 @cacheApp.post("/uploadImage")
 async def upload_image(file: UploadFile = File(...)):
     if not file or not file.filename:
-        raise HTTPException(status_code=400, detail="No file provided")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.no_file_provided"))
 
     os.makedirs(imgs_cache_path, exist_ok=True)
     
@@ -150,7 +151,7 @@ async def upload_image(file: UploadFile = File(...)):
         content = await file.read()
     except Exception as e:
         print(f"[cacheService] upload_image read file failed, error={e}")
-        raise HTTPException(status_code=500, detail="Failed to read file")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_file"))
 
     cache_key = hashlib.sha256(content).hexdigest()
     
@@ -169,7 +170,7 @@ async def upload_image(file: UploadFile = File(...)):
         os.replace(tmp_path, target_path)
     except Exception as e:
         print(f"[cacheService] upload_image write file failed, error={e}")
-        raise HTTPException(status_code=500, detail="Failed to save file")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_file"))
 
     return Resp.ok({"cacheKey": cache_key, "ext": ext})
 
@@ -177,12 +178,12 @@ async def upload_image(file: UploadFile = File(...)):
 @cacheApp.get("/readCacheImageByKey")
 def read_cache_image_by_key(cacheKey: str, ext: str):
     if not cacheKey:
-        raise HTTPException(status_code=400, detail="cacheKey is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.cachekey_is_required"))
     
     try:
         target_path = os.path.join(imgs_cache_path, f"{cacheKey}{ext}")
         if not os.path.exists(target_path):
-            raise HTTPException(status_code=404, detail="Image not found")
+            raise HTTPException(status_code=404, detail=i18n_t("errors.image_not_found"))
         
         media_type = mimetypes.guess_type(target_path)[0] or "application/octet-stream"
         return FileResponse(target_path, media_type=media_type)
@@ -190,7 +191,7 @@ def read_cache_image_by_key(cacheKey: str, ext: str):
         raise
     except Exception as e:
         print(f"[cacheService] readCacheImageByKey failed, cacheKey={cacheKey}, error={e}")
-        raise HTTPException(status_code=500, detail="Failed to read image")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_image"))
 
 # 通过cacheKey读取图片文件地址
 def get_cache_image_path(cache_key: Optional[str], ext: Optional[str]) -> Optional[str]:

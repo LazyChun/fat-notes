@@ -4,6 +4,7 @@ import os
 from .base import BaseNodeExecutor
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
+from locales import t as i18n_t
 
 class ScWriteToClipboardExecutor(BaseNodeExecutor):
     """写入剪切板节点执行器"""
@@ -33,7 +34,7 @@ class ScWriteToClipboardExecutor(BaseNodeExecutor):
             elif write_type == "file":
                 self._write_file(file_path)
             else:
-                raise ValueError(f"Unsupported write type: {write_type}")
+                raise ValueError(i18n_t("errors.unsupported_write_type", detail=write_type))
 
             return NodeExecutionResult(status=ExecutionStatus.SUCCESS)
         except Exception as e:

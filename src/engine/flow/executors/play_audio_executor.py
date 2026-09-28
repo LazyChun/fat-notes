@@ -13,6 +13,7 @@ import sys
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse, unquote
 from urllib.request import url2pathname
+from locales import t as i18n_t
 
 class PlayAudioExecutor(BaseNodeExecutor):
     _cached_ffmpeg_path: Optional[str] = None
@@ -382,13 +383,13 @@ class PlayAudioExecutor(BaseNodeExecutor):
 
         # 2. File validation
         if not audio_path:
-             raise ValueError("Audio path is required")
+             raise ValueError(i18n_t("errors.audio_path_is_required"))
         
         if not os.path.exists(audio_path):
              raise FileNotFoundError(f"Audio file not found: {audio_path}")
         
         if not os.path.isfile(audio_path):
-             raise ValueError(f"Audio path must be a file: {audio_path}")
+             raise ValueError(i18n_t("errors.audio_path_must_be_a_file", detail=audio_path))
 
         volume = self._clamp_int(inputs.get("volume", getattr(node, "volume", 50)), 0, 100, 50)
         play_speed = self._clamp_float(inputs.get("playSpeed", getattr(node, "playSpeed", 1.0)), 0.1, 5.0, 1.0)
@@ -470,7 +471,7 @@ class PlayAudioExecutor(BaseNodeExecutor):
             msg = str(e).strip()
             if not msg:
                 msg = repr(e)
-            raise RuntimeError(f"Failed to play audio: {msg}")
+            raise RuntimeError(i18n_t("errors.failed_to_play_audio", detail=msg))
 
         time_used_ms = int((time.perf_counter() - started_at) * 1000)
         return NodeExecutionResult(
@@ -587,7 +588,7 @@ try {{
             detail = " ".join([x for x in [err_msg, out_msg] if x])
             if not detail:
                 detail = "unknown error"
-            raise RuntimeError(f"PowerShell error (code {completed.returncode}): {detail}")
+            raise RuntimeError(i18n_t("errors.powershell_error_code", detail=completed.returncode, extra=detail))
 
     async def _play_mac(self, path: str, volume: float, speed: float, loop: int):
         # afplay supports volume (not speed directly easily without other tools, but basic support)
@@ -609,7 +610,7 @@ try {{
             )
             stdout, stderr = await process.communicate()
             if process.returncode != 0:
-                raise RuntimeError(f"afplay error: {stderr.decode().strip()}")
+                raise RuntimeError(i18n_t("errors.afplay_error", detail=stderr.decode().strip()))
 
     async def _play_linux(self, path: str, volume: float, speed: float, loop: int):
         # Try aplay or mpg123

@@ -1,6 +1,7 @@
 from typing import Any, Dict, List, Optional
 
 from services.localPkgsService.localPkgsService import resident_process
+from locales import t as i18n_t
 
 
 def _run_local_script(
@@ -14,7 +15,7 @@ def _run_local_script(
         return resp.get("result")
     if isinstance(resp, dict) and resp.get("error"):
         raise RuntimeError(str(resp.get("error")))
-    raise RuntimeError("local script execution failed")
+    raise RuntimeError(i18n_t("errors.local_script_execution_failed"))
 
 
 def run_selector_tool(url: str = "") -> Optional[str]:

@@ -7,6 +7,7 @@ from c_types.Flow import ScBrowserOpenWebPageNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -43,10 +44,10 @@ def _normalize_wait_type(wait_type: Any) -> str:
 def _validate_url(url: str) -> None:
     u = _norm_str(url)
     if not u:
-        raise ValueError("url is required")
+        raise ValueError(i18n_t("errors.url_is_required"))
     p = urlparse(u)
     if p.scheme.lower() not in ("http", "https"):
-        raise ValueError("url must start with http:// or https://")
+        raise ValueError(i18n_t("errors.url_must_start_with_http_or_https"))
 
 
 class ScBrowserOpenWebPageExecutor(BaseNodeExecutor):

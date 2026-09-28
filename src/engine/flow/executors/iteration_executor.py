@@ -11,6 +11,7 @@ from ..core.executor import FlowExecutor
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
 from ..core.parser import FlowParser
 from ..core.scheduler import FlowScheduler
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Flow, IterationNode
@@ -432,12 +433,12 @@ class IterationExecutor(BaseNodeExecutor):
             raw_flow = getattr(node, "flow", None)
             flow: Optional["Flow"] = self._coerce_flow(raw_flow)
             if flow is None:
-                raise ValueError("Flow content is empty")
+                raise ValueError(i18n_t("errors.flow_content_is_empty"))
 
             graph = self._parser.parse(flow)
             validation = self._parser.validate(flow, require_end_node=False)
             if not validation.valid:
-                raise ValueError(f"Flow validation failed: {validation.errors}")
+                raise ValueError(i18n_t("errors.flow_validation_failed", detail=validation.errors))
 
             parallel = bool(getattr(node, "parallelMode", False))
             max_parallel = int(getattr(node, "parallelMax", 1) or 1)

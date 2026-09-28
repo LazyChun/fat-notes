@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple, TYPE_CHECKING
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import LLMNode
@@ -140,7 +141,7 @@ async def call_llm_provider(context: ExecutionContext, payload: Dict[str, Any]) 
         or context.get_resource("llm")
     )
     if provider is None:
-        raise RuntimeError("LLM provider is not configured (ExecutionContext resource: llm_provider).")
+        raise RuntimeError(i18n_t("errors.llm_provider_is_not_configured_executioncontext"))
 
     if callable(provider):
         res = provider(payload)
@@ -161,7 +162,7 @@ async def call_llm_provider(context: ExecutionContext, payload: Dict[str, Any]) 
             return res
         return {"content": "" if res is None else str(res), "raw": res}
 
-    raise RuntimeError("LLM provider must be callable or implement call/invoke/chat/complete/run(payload).")
+    raise RuntimeError(i18n_t("errors.llm_provider_must_be_callable_or_implement_call"))
 
 
 class LLMExecutor(BaseNodeExecutor):
@@ -184,7 +185,7 @@ class LLMExecutor(BaseNodeExecutor):
 
             model_id = str(getattr(node, "modelId", "") or "").strip()
             if not model_id:
-                raise ValueError("modelId is required")
+                raise ValueError(i18n_t("errors.modelid_is_required"))
 
             inputs_by_name: Dict[str, Any] = {}
             for p in getattr(node, "inParams", None) or []:

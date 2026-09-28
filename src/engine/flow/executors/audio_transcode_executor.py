@@ -10,6 +10,7 @@ from urllib.request import url2pathname
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import AudioTranscodeNode
@@ -137,11 +138,11 @@ class AudioTranscodeExecutor(BaseNodeExecutor):
             audio_path = _normalize_file_path(raw_audio_path)
 
             if not audio_path:
-                raise ValueError("audioPath不能为空")
+                raise ValueError(i18n_t("errors.audio_path_cannot_be_empty"))
             if not os.path.exists(audio_path):
                 raise FileNotFoundError(f"Audio file not found: {audio_path}")
             if not os.path.isfile(audio_path):
-                raise ValueError(f"Audio path must be a file: {audio_path}")
+                raise ValueError(i18n_t("errors.audio_path_must_be_a_file", detail=audio_path))
 
             raw_output_path = getattr(node, "outputAudioPath", None)
             if isinstance(raw_output_path, str):
@@ -170,7 +171,7 @@ class AudioTranscodeExecutor(BaseNodeExecutor):
                 try:
                     v = int(float(raw_volume))
                 except Exception:
-                    raise ValueError(f"Invalid volume: {raw_volume}")
+                    raise ValueError(i18n_t("errors.invalid_volume", detail=raw_volume))
                 volume = max(0, min(100, v))
 
             input_base = _safe_filename(os.path.splitext(os.path.basename(audio_path))[0] or "audio")
@@ -202,11 +203,11 @@ class AudioTranscodeExecutor(BaseNodeExecutor):
             os.makedirs(os.path.dirname(output_audio_path), exist_ok=True)
 
             if os.path.normcase(os.path.abspath(output_audio_path)) == os.path.normcase(os.path.abspath(audio_path)):
-                raise ValueError("outputAudioPath不能与audioPath相同")
+                raise ValueError(i18n_t("errors.output_audio_path_must_differ_from_the_audio_pat"))
 
             ffmpeg_path = await asyncio.to_thread(_find_ffmpeg)
             if not ffmpeg_path or not os.path.exists(ffmpeg_path):
-                raise RuntimeError("ffmpeg不可用")
+                raise RuntimeError(i18n_t("errors.ffmpeg_is_not_available"))
 
             cmd = [
                 ffmpeg_path,

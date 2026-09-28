@@ -11,6 +11,7 @@ from typing import List, Dict, Any, TYPE_CHECKING, Optional
 from .base import BaseNodeExecutor
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ScLaunchCloseExeNode
@@ -105,7 +106,7 @@ class ScLaunchCloseExeExecutor(BaseNodeExecutor):
                 log_inputs["closeCount"] = count
                 result = {"success": True, "count": count, "message": f"Closed {count} instances of {os.path.basename(str(exe_path))}"}
             else:
-                raise ValueError(f"Unknown runType: {run_type}")
+                raise ValueError(i18n_t("errors.unknown_runtype", detail=run_type))
 
             # 等待指定时间
             if delay > 0:
@@ -157,7 +158,7 @@ class ScLaunchCloseExeExecutor(BaseNodeExecutor):
         exe_part, inline_args = self._split_exe_and_inline_args(path)
         exe_path = self._normalize_exe_path(exe_part)
         if not exe_path:
-            raise ValueError("Executable path is required")
+            raise ValueError(i18n_t("errors.executable_path_is_required"))
         if not os.path.exists(exe_path):
             raise FileNotFoundError(f"Executable not found: {exe_path}")
 
@@ -451,7 +452,7 @@ class ScLaunchCloseExeExecutor(BaseNodeExecutor):
 
     def _close_exe(self, path: str) -> int:
         if not path:
-             raise ValueError("Executable path is required")
+             raise ValueError(i18n_t("errors.executable_path_is_required"))
 
         exe_part, _inline_args = self._split_exe_and_inline_args(path)
         exe_path = self._normalize_exe_path(exe_part)

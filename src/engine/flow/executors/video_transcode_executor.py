@@ -10,6 +10,7 @@ from urllib.request import url2pathname
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import VideoTranscodeNode
@@ -153,11 +154,11 @@ class VideoTranscodeExecutor(BaseNodeExecutor):
             video_path = _normalize_file_path(raw_video_path)
 
             if not video_path:
-                raise ValueError("videoPath不能为空")
+                raise ValueError(i18n_t("errors.video_path_cannot_be_empty"))
             if not os.path.exists(video_path):
                 raise FileNotFoundError(f"Video file not found: {video_path}")
             if not os.path.isfile(video_path):
-                raise ValueError(f"Video path must be a file: {video_path}")
+                raise ValueError(i18n_t("errors.video_path_must_be_a_file", detail=video_path))
 
             raw_output_path = getattr(node, "outputVideoPath", None)
             if isinstance(raw_output_path, str):
@@ -186,7 +187,7 @@ class VideoTranscodeExecutor(BaseNodeExecutor):
                 try:
                     v = int(float(raw_volume))
                 except Exception:
-                    raise ValueError(f"Invalid volume: {raw_volume}")
+                    raise ValueError(i18n_t("errors.invalid_volume", detail=raw_volume))
                 volume = max(0, min(100, v))
 
             fps_raw = getattr(node, "frameRate", None)
@@ -199,9 +200,9 @@ class VideoTranscodeExecutor(BaseNodeExecutor):
                 try:
                     frame_rate = float(fps_raw)
                 except Exception:
-                    raise ValueError(f"Invalid frameRate: {fps_raw}")
+                    raise ValueError(i18n_t("errors.invalid_framerate", detail=fps_raw))
                 if frame_rate <= 0:
-                    raise ValueError("frameRate必须大于0")
+                    raise ValueError(i18n_t("errors.frame_rate_must_be_greater_than_0"))
 
             input_base = _safe_filename(os.path.splitext(os.path.basename(video_path))[0] or "video")
 
@@ -229,11 +230,11 @@ class VideoTranscodeExecutor(BaseNodeExecutor):
             os.makedirs(os.path.dirname(output_video_path), exist_ok=True)
 
             if os.path.normcase(os.path.abspath(output_video_path)) == os.path.normcase(os.path.abspath(video_path)):
-                raise ValueError("outputVideoPath不能与videoPath相同")
+                raise ValueError(i18n_t("errors.output_video_path_must_differ_from_the_video_pat"))
 
             ffmpeg_path = await asyncio.to_thread(_find_ffmpeg)
             if not ffmpeg_path or not os.path.exists(ffmpeg_path):
-                raise RuntimeError("ffmpeg不可用")
+                raise RuntimeError(i18n_t("errors.ffmpeg_is_not_available"))
 
             has_audio = False
             if volume is not None:

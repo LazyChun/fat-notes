@@ -15,6 +15,7 @@ from .import mysqlService
 from .import mariaDbService
 from .import postgreSqlService
 from .import timescaleDbService
+from locales import t as i18n_t
 
 dbApp = APIRouter()
 
@@ -96,11 +97,11 @@ def save_database_item(input:DbInput.DbItem):
      # 检查名称是否重复
      sameNameItem = arr.find(dbItems,lambda item:item['name'] == input.name)
      if sameNameItem is not None:
-        return Resp.fail("该数据库名称已被使用，请更换")
+        return Resp.fail(i18n_t("errors.this_database_name_is_already_in_use"))
      dbItems.append(newItem)
      connect_successed = test_connect(input)
      if not connect_successed:
-        return Resp.fail("数据库连接失败，请检查配置")
+        return Resp.fail(i18n_t("errors.database_connection_failed_please_check_the_sett"))
      save_data_items(dbItems)
      # 创建sqlite3数据库
      #create_sqlite_db(input.sqlite3Id,input.name)
@@ -109,7 +110,7 @@ def save_database_item(input:DbInput.DbItem):
      sameNameItem = arr.find(dbItems,lambda item:item['name'] == input.name and item['id'] != input.id)
      # 检查名称是否重复
      if sameNameItem is not None:
-        return Resp.fail("该数据库名称已被使用，请更换")
+        return Resp.fail(i18n_t("errors.this_database_name_is_already_in_use"))
      editItem["name"] = input.name
      editItem["dbIp"] = input.dbIp
      editItem["dbPort"] = input.dbPort
@@ -118,7 +119,7 @@ def save_database_item(input:DbInput.DbItem):
      editItem["storeInGit"] = input.storeInGit
      connect_successed = test_connect(input)
      if not connect_successed:
-        return Resp.fail("数据库连接失败，请检查配置")
+        return Resp.fail(i18n_t("errors.database_connection_failed_please_check_the_sett"))
      save_data_items(dbItems)
    return Resp.ok()
 
@@ -373,7 +374,7 @@ def edit_db_table_col(col:DbInput.DbCol):
 
    column = arr.find(columns,lambda c:c["id"] == col.id)
    if not column:
-      return Resp.fail("column 未找到")
+      return Resp.fail(i18n_t("errors.column_not_found"))
    edit_successed = False
    if col.entity:
       column["entity"] = col.entity.model_dump()

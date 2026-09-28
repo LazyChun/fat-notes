@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserGetWebElementDataNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -47,7 +48,7 @@ class ScBrowserGetWebElementDataExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             selector_raw = (
@@ -57,7 +58,7 @@ class ScBrowserGetWebElementDataExecutor(BaseNodeExecutor):
             )
             selector = _normalize_selector(selector_raw)
             if not selector:
-                raise ValueError("selector is required")
+                raise ValueError(i18n_t("errors.selector_is_required"))
 
             data_type_raw = (
                 inputs.get("dataType")

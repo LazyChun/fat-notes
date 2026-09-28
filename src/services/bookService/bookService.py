@@ -3,6 +3,7 @@ from services import configService,updateService,fileService
 from d_types import Resp,LayoutInput,BookInput
 from utils import arr
 from pydash import collections
+from locales import t as i18n_t
 
 bookApp = APIRouter()
 
@@ -27,7 +28,7 @@ async def create_book():
      layout = fileService.read_json_to_dict(get_layout_path())
     except Exception as e:
      print("error",e)
-     return Resp.fail("查询布局配置失败")
+     return Resp.fail(i18n_t("errors.failed_to_load_layout_settings"))
     return  Resp.ok(layout)
 
 # 编辑书籍
@@ -57,9 +58,9 @@ async def move_catalog(moveInput:BookInput.CatalogMove):
    originalFileInfo = collections.find(filesInfo,lambda item:item['id'] == moveInput.originalId)
    # 校验文件是否存在
    if not targetFileInfo:
-      return Resp.fail("目标文件不存在")
+      return Resp.fail(i18n_t("errors.target_file_not_found"))
    if not originalFileInfo:
-      return Resp.fail("拖动的文件不存在")
+      return Resp.fail(i18n_t("errors.the_dragged_file_does_not_exist"))
    
    # 与目标同级
    if moveInput.dropToGap:
@@ -78,14 +79,14 @@ async def move_catalog(moveInput:BookInput.CatalogMove):
     
 
    if not filesInfo:
-      return Resp.fail("文件移动失败")
+      return Resp.fail(i18n_t("errors.failed_to_move_the_file"))
 
    # 保存文件信息
    try:
       fileService.write_json(get_book_infos_path(),filesInfo)
    except Exception as e:
       print("error",e)
-      return Resp.fail("移动失败")
+      return Resp.fail(i18n_t("errors.move_failed"))
    
    return Resp.ok(filesInfo)
 
@@ -113,6 +114,6 @@ async def edit_catalogs_expand(conf:BookInput.CatalogsConf):
     fileService.write_json(conf_path,vars(conf))
    except Exception as e:
     print("error",e)
-    return Resp.fail("保存目录配置失败")
+    return Resp.fail(i18n_t("errors.failed_to_save_directory_settings"))
    return Resp.ok()
    

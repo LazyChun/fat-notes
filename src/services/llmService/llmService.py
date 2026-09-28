@@ -18,6 +18,7 @@ from services.llmService.llmDoubao import (
     invoke_ark_responses_stream,
     is_ark_base_url,
 )
+from locales import t as i18n_t
 
 
 def _read_ai_conf() -> Dict[str, Any]:
@@ -46,9 +47,9 @@ def _find_model_conf(model_id: str) -> Optional[Dict[str, Any]]:
 def _build_openai_chat_endpoint(base_url: str) -> str:
     u = (base_url or "").strip()
     if not u:
-        raise RuntimeError("模型 URL 为空，请在 AI 设置里配置模型 URL。")
+        raise RuntimeError(i18n_t("errors.model_url_is_empty_set_it_in_ai_settings"))
     if not (u.startswith("http://") or u.startswith("https://")):
-        raise RuntimeError(f"模型 URL 无效：{u}")
+        raise RuntimeError(i18n_t("errors.invalid_model_url", detail=u))
     if "/chat/completions" in u:
         return u
     u2 = u.rstrip("/")
@@ -201,7 +202,7 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
     model_id = str(payload.get("modelId") or "").strip()
     model_conf = _find_model_conf(model_id)
     if not model_conf:
-        raise RuntimeError(f"未找到模型配置：{model_id}。请在 AI 设置里添加模型并选择对应 modelId。")
+        raise RuntimeError(i18n_t("errors.model_configuration_was_not_found_add_the_model", detail=model_id))
 
     base_url = str(model_conf.get("url") or "").strip()
     custom_params = model_conf.get("customParams")
@@ -217,7 +218,7 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     model_name = str(model_conf.get("model") or "").strip()
     if not model_name:
-        raise RuntimeError(f"模型未配置 model 字段：{model_conf.get('name') or model_conf.get('id')}")
+        raise RuntimeError(i18n_t("errors.model_field_is_not_set", detail=model_conf.get('name') or model_conf.get('id')))
 
     sys_prompt = str(payload.get("sysPrompt") or "").strip()
     ctx_text = str(payload.get("contextText") or "").strip()
@@ -310,7 +311,7 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
                 text = json.dumps(resp.json(), ensure_ascii=False)
         except Exception:
             pass
-        raise RuntimeError(f"LLM 请求失败：HTTP {resp.status_code}，{text}")
+        raise RuntimeError(i18n_t("errors.llm_request_failed_http", detail=resp.status_code, extra=text))
 
     data: Any
     if "application/json" in content_type.lower():
@@ -346,7 +347,7 @@ async def llm_provider_stream(payload: Dict[str, Any]):
     model_id = str(payload.get("modelId") or "").strip()
     model_conf = _find_model_conf(model_id)
     if not model_conf:
-        raise RuntimeError(f"未找到模型配置：{model_id}。请在 AI 设置里添加模型并选择对应 modelId。")
+        raise RuntimeError(i18n_t("errors.model_configuration_was_not_found_add_the_model", detail=model_id))
 
     base_url = str(model_conf.get("url") or "").strip()
     custom_params = model_conf.get("customParams")
@@ -362,7 +363,7 @@ async def llm_provider_stream(payload: Dict[str, Any]):
 
     model_name = str(model_conf.get("model") or "").strip()
     if not model_name:
-        raise RuntimeError(f"模型未配置 model 字段：{model_conf.get('name') or model_conf.get('id')}")
+        raise RuntimeError(i18n_t("errors.model_field_is_not_set", detail=model_conf.get('name') or model_conf.get('id')))
 
     sys_prompt = str(payload.get("sysPrompt") or "").strip()
     ctx_text = str(payload.get("contextText") or "").strip()
@@ -455,7 +456,7 @@ async def llm_provider_stream(payload: Dict[str, Any]):
                 text = json.dumps(resp.json(), ensure_ascii=False)
         except Exception:
             pass
-        raise RuntimeError(f"LLM 流式请求失败：HTTP {resp.status_code}，{text}")
+        raise RuntimeError(i18n_t("errors.llm_streaming_request_failed_http", detail=resp.status_code, extra=text))
 
     accumulated_content = ""
     accumulated_thinking = ""

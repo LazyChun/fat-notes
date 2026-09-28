@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService, fileService
+from locales import t as i18n_t
 
 componentConfApp = APIRouter()
 
@@ -232,17 +233,17 @@ def get_validate_rules():
 def add_validate_rule(input: CreateValidateRuleInput):
     name = (input.name or "").strip()
     if not name:
-        return Resp.fail("名称不能为空")
+        return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
 
     validate_fn = str(input.validateFn or "").strip()
     if not validate_fn:
-        return Resp.fail("校验函数不能为空")
+        return Resp.fail(i18n_t("errors.validator_cannot_be_empty"))
 
     path = _validate_rule_conf_path()
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     if _name_exists(items, name, None):
-        return Resp.fail("名称已存在")
+        return Resp.fail(i18n_t("errors.name_already_exists"))
 
     item = ValidateRuleItem(
         id=uuid.uuid4().__str__(),
@@ -261,14 +262,14 @@ def add_validate_rule(input: CreateValidateRuleInput):
 def edit_validate_rule(input: UpdateValidateRuleInput):
     rule_id = (input.id or "").strip()
     if not rule_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
 
     path = _validate_rule_conf_path()
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     idx = next((i for i, it in enumerate(items) if it.get("id") == rule_id), -1)
     if idx < 0:
-        return Resp.fail("规则不存在")
+        return Resp.fail(i18n_t("errors.rule_not_found"))
 
     current = dict(items[idx])
 
@@ -276,9 +277,9 @@ def edit_validate_rule(input: UpdateValidateRuleInput):
     if input.name is not None:
         next_name = (input.name or "").strip()
         if not next_name:
-            return Resp.fail("名称不能为空")
+            return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
         if _name_exists(items, str(next_name), rule_id):
-            return Resp.fail("名称已存在")
+            return Resp.fail(i18n_t("errors.name_already_exists"))
 
     next_desc = current.get("description")
     if input.description is not None:
@@ -292,7 +293,7 @@ def edit_validate_rule(input: UpdateValidateRuleInput):
     if input.validateFn is not None:
         next_fn = str(input.validateFn or "").strip()
         if not next_fn:
-            return Resp.fail("校验函数不能为空")
+            return Resp.fail(i18n_t("errors.validator_cannot_be_empty"))
 
     updated = ValidateRuleItem(
         id=rule_id,
@@ -311,14 +312,14 @@ def edit_validate_rule(input: UpdateValidateRuleInput):
 def delete_validate_rule(input: IdInput):
     rule_id = (input.id or "").strip()
     if not rule_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
 
     path = _validate_rule_conf_path()
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     next_items = [it for it in items if it.get("id") != rule_id]
     if len(next_items) == len(items):
-        return Resp.fail("规则不存在")
+        return Resp.fail(i18n_t("errors.rule_not_found"))
     conf["items"] = next_items
     _write_items_conf(path, conf)
     return Resp.ok()
@@ -334,7 +335,7 @@ def get_icons():
 def add_icon(input: CreateIconInput):
     name = (input.name or "").strip()
     if not name:
-        return Resp.fail("名称不能为空")
+        return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
 
     ok, icon_type = _validate_icon_type(input.iconType)
     if not ok:
@@ -346,7 +347,7 @@ def add_icon(input: CreateIconInput):
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     if _name_exists(items, name, None):
-        return Resp.fail("名称已存在")
+        return Resp.fail(i18n_t("errors.name_already_exists"))
 
     item = IconItem(
         id=uuid.uuid4().__str__(),
@@ -365,14 +366,14 @@ def add_icon(input: CreateIconInput):
 def edit_icon(input: UpdateIconInput):
     icon_id = (input.id or "").strip()
     if not icon_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
 
     path = _icons_conf_path()
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     idx = next((i for i, it in enumerate(items) if it.get("id") == icon_id), -1)
     if idx < 0:
-        return Resp.fail("图标不存在")
+        return Resp.fail(i18n_t("errors.icon_not_found"))
 
     current = dict(items[idx])
 
@@ -380,9 +381,9 @@ def edit_icon(input: UpdateIconInput):
     if input.name is not None:
         next_name = (input.name or "").strip()
         if not next_name:
-            return Resp.fail("名称不能为空")
+            return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
         if _name_exists(items, str(next_name), icon_id):
-            return Resp.fail("名称已存在")
+            return Resp.fail(i18n_t("errors.name_already_exists"))
 
     next_desc = current.get("description")
     if input.description is not None:
@@ -416,14 +417,14 @@ def edit_icon(input: UpdateIconInput):
 def delete_icon(input: IdInput):
     icon_id = (input.id or "").strip()
     if not icon_id:
-        return Resp.fail("id不能为空")
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
 
     path = _icons_conf_path()
     conf = _load_items_conf(path)
     items: List[Dict[str, Any]] = conf.get("items", [])
     next_items = [it for it in items if it.get("id") != icon_id]
     if len(next_items) == len(items):
-        return Resp.fail("图标不存在")
+        return Resp.fail(i18n_t("errors.icon_not_found"))
     conf["items"] = next_items
     _write_items_conf(path, conf)
     return Resp.ok()
@@ -475,7 +476,7 @@ async def upload_icon_file(file: UploadFile = File(...)):
     try:
         content = await file.read()
     except Exception:
-        return Resp.fail("读取文件失败")
+        return Resp.fail(i18n_t("errors.failed_to_read_file"))
 
     if filename.endswith(".svg") or (file.content_type or "").lower() in (
         "image/svg+xml",
@@ -485,9 +486,9 @@ async def upload_icon_file(file: UploadFile = File(...)):
         try:
             svg_text = content.decode("utf-8", errors="ignore").strip()
         except Exception:
-            return Resp.fail("解析SVG失败")
+            return Resp.fail(i18n_t("errors.failed_to_parse_svg"))
         if not svg_text:
-            return Resp.fail("SVG内容为空")
+            return Resp.fail(i18n_t("errors.svg_content_is_empty"))
         return Resp.ok({"svg": _ensure_svg_viewbox(svg_text)})
 
     ok, svg_or_err = _convert_image_bytes_to_svg(content, filename)

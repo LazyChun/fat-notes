@@ -14,6 +14,7 @@ import { onRemoveBlock } from "reducers/board/boardSlice";
 import { getPluginBoardApi } from "@/pluginSdk/pluginBoardBridge";
 import { RootState } from "reducers/store";
 import { block } from "utils";
+import { isComponentMissingMessage } from "@/utils/apiMessage";
 
 // 删除卡片
 export const onDeleteBlock = createAsyncThunk(
@@ -38,7 +39,7 @@ export const onDeleteBlock = createAsyncThunk(
         id: params.id,
         boardId: params.boardId,
       });
-      if (!resp.isOk && !(resp.message || "").includes("组件不存在")) {
+      if (!resp.isOk && !isComponentMissingMessage(resp.message)) {
         return params;
       }
     }

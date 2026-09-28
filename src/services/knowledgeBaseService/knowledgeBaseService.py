@@ -17,6 +17,7 @@ from d_types import Resp
 from services import configService, fileService
 from services.localPkgsService.localPkgsService import resident_process
 from utils import id as idUtils
+from locales import t as i18n_t
 
 knowledgeBaseApp = APIRouter()
 
@@ -165,7 +166,7 @@ def _run_local_script(
         return resp.get("result")
     if isinstance(resp, dict) and resp.get("error"):
         raise RuntimeError(str(resp.get("error")))
-    raise RuntimeError("local script execution failed")
+    raise RuntimeError(i18n_t("errors.local_script_execution_failed"))
 
 
 def _kb_chroma_collection_name() -> str:
@@ -410,7 +411,7 @@ def _extract_text_from_file(path: str) -> str:
                     parts.append(str(text))
         return "\n".join(parts)
 
-    raise ValueError(f"不支持的文件类型: {ext or 'unknown'}")
+    raise ValueError(i18n_t("errors.unsupported_file_type", detail=ext or 'unknown'))
 
 
 def _normalize_whitespace(text: str) -> str:
@@ -502,9 +503,9 @@ def _embed_texts_openai_compat(model: Dict[str, Any], inputs: List[str]) -> List
     api_key = str(model.get("apiKey") or "").strip()
     model_name = str(model.get("model") or model.get("name") or "").strip()
     if not base_url:
-        raise ValueError("Embedding 模型 url 为空")
+        raise ValueError(i18n_t("errors.embedding_model_url_is_empty"))
     if not model_name:
-        raise ValueError("Embedding 模型 model 为空")
+        raise ValueError(i18n_t("errors.embedding_model_name_is_empty"))
 
     custom_params = model.get("customParams")
     provider_tag = ""
@@ -558,10 +559,10 @@ def _embed_texts_openai_compat(model: Dict[str, Any], inputs: List[str]) -> List
                     first_dict = first if isinstance(first, dict) else {}
                     emb = first_dict.get("embedding") or first_dict.get("vector") or first_dict.get("data")
                     if not isinstance(emb, list):
-                        raise ValueError(f"Embedding 响应格式错误: {_safe_json_preview(data)}")
+                        raise ValueError(i18n_t("errors.unexpected_embedding_response", detail=_safe_json_preview(data)))
                     vectors.append([float(x) for x in emb])
                 if len(vectors) != len(inputs):
-                    raise ValueError("Embedding 数量不匹配")
+                    raise ValueError(i18n_t("errors.embedding_count_does_not_match"))
                 return vectors
 
             resp = requests.post(
@@ -591,23 +592,23 @@ def _embed_texts_openai_compat(model: Dict[str, Any], inputs: List[str]) -> List
                 if isinstance(data, dict) and data.get("embedding") is not None:
                     items = [data]
                 else:
-                    raise ValueError(f"Embedding 响应格式错误: {_safe_json_preview(data)}")
+                    raise ValueError(i18n_t("errors.unexpected_embedding_response", detail=_safe_json_preview(data)))
             vectors: List[List[float]] = []
             for it in items:
                 item = it if isinstance(it, dict) else {}
                 emb = item.get("embedding") or item.get("vector") or item.get("data")
                 if not isinstance(emb, list):
-                    raise ValueError(f"Embedding 响应格式错误: {_safe_json_preview(data)}")
+                    raise ValueError(i18n_t("errors.unexpected_embedding_response", detail=_safe_json_preview(data)))
                 vectors.append([float(x) for x in emb])
             if len(vectors) != len(inputs):
-                raise ValueError("Embedding 数量不匹配")
+                raise ValueError(i18n_t("errors.embedding_count_does_not_match"))
             return vectors
         except Exception as e:
             last_err = e
             continue
     if last_err:
         raise last_err
-    raise ValueError("Embedding 请求失败")
+    raise ValueError(i18n_t("errors.embedding_request_failed"))
 
 
 def _get_model_by_id(conf: Dict[str, Any], model_id: str) -> Optional[Dict[str, Any]]:
@@ -765,7 +766,7 @@ def add_knowledge_base(input: Ai.KnowledgeBaseItem):
     kbs: List[Dict[str, Any]] = conf.get("knowledgeBases", [])
 
     if any(k.get("id") == input.id for k in kbs):
-        return Resp.fail("知识库已存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -788,7 +789,7 @@ def edit_knowledge_base(input: Ai.KnowledgeBaseItem):
 
     item = next((k for k in kbs if k.get("id") == input.id), None)
     if not item:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     next_item = normalize_kb_item(input.model_dump())
     next_item["createdAt"] = item.get("createdAt") or next_item.get("createdAt") or iso_now()
@@ -808,7 +809,7 @@ def delete_knowledge_base(input: Ai.IdInput):
     kbs: List[Dict[str, Any]] = conf.get("knowledgeBases", [])
     existed = next((k for k in kbs if k.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
     kbs = [k for k in kbs if k.get("id") != input.id]
     conf["knowledgeBases"] = kbs
     _save_conf(conf)
@@ -837,12 +838,12 @@ def reorder_knowledge_bases(input: Ai.IdListInput):
 def get_kb_docs(input: Ai.KnowledgeBaseDocListInput):
     kb_id = (input.kbId or "").strip()
     if not kb_id:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     conf = _load_conf()
     kb = _kb_find_by_id(conf, kb_id)
     if not kb:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     db_path = _kb_vectors_db_path(kb)
     conn = _kb_db_connect(db_path)
@@ -872,18 +873,18 @@ async def upload_kb_doc(
 ):
     kb_id = (kbId or "").strip()
     if not kb_id:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
     if not file or not file.filename:
-        return Resp.fail("上传失败")
+        return Resp.fail(i18n_t("errors.upload_failed"))
 
     conf = _load_conf()
     kb = _kb_find_by_id(conf, kb_id)
     if not kb:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     content = await file.read()
     if not content:
-        return Resp.fail("上传失败")
+        return Resp.fail(i18n_t("errors.upload_failed"))
 
     doc_id = idUtils.new()
     safe_name = os.path.basename(str(file.filename))
@@ -954,12 +955,12 @@ def delete_kb_doc(input: Ai.KnowledgeBaseDocIdInput):
     kb_id = (input.kbId or "").strip()
     doc_id = (input.docId or "").strip()
     if not kb_id or not doc_id:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
 
     conf = _load_conf()
     kb = _kb_find_by_id(conf, kb_id)
     if not kb:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     db_path = _kb_vectors_db_path(kb)
     conn = _kb_db_connect(db_path)
@@ -970,7 +971,7 @@ def delete_kb_doc(input: Ai.KnowledgeBaseDocIdInput):
             (doc_id, kb_id),
         ).fetchone()
         if not existed:
-            return Resp.fail("文档不存在")
+            return Resp.fail(i18n_t("errors.document_not_found"))
 
         try:
             _kb_chroma_delete(kb, where={"doc_id": doc_id})
@@ -990,12 +991,12 @@ def reindex_kb_doc(background_tasks: BackgroundTasks, input: Ai.KnowledgeBaseDoc
     kb_id = (input.kbId or "").strip()
     doc_id = (input.docId or "").strip()
     if not kb_id or not doc_id:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
 
     conf = _load_conf()
     kb = _kb_find_by_id(conf, kb_id)
     if not kb:
-        return Resp.fail("知识库不存在")
+        return Resp.fail(i18n_t("errors.knowledge_base_not_found"))
 
     db_path = _kb_vectors_db_path(kb)
     conn = _kb_db_connect(db_path)
@@ -1006,19 +1007,19 @@ def reindex_kb_doc(background_tasks: BackgroundTasks, input: Ai.KnowledgeBaseDoc
             (doc_id, kb_id),
         ).fetchone()
         if not existed:
-            return Resp.fail("文档不存在")
+            return Resp.fail(i18n_t("errors.document_not_found"))
 
         storage_path = str(existed[1] or "")
         if not storage_path or not os.path.exists(storage_path):
             _kb_update_doc_status(conn, doc_id, "error", "文件不存在")
-            return Resp.fail("文件不存在")
+            return Resp.fail(i18n_t("errors.file_not_found"))
 
         embedding = kb.get("embedding") if isinstance(kb.get("embedding"), dict) else {}
         embed_model_id = str(embedding.get("modelId") or "").strip()
         model = _get_model_by_id(conf, embed_model_id) if embed_model_id else None
         if not model:
             _kb_update_doc_status(conn, doc_id, "error", "Embedding模型未配置")
-            return Resp.fail("Embedding模型未配置")
+            return Resp.fail(i18n_t("errors.embedding_model_is_not_configured"))
 
         try:
             _embed_texts_openai_compat(model, ["ping"])

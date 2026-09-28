@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Protocol, TYPE_CHECKING
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -537,7 +538,7 @@ async def _call_memory_provider_write(
             return res
         return {"raw": _safe_json(res)}
 
-    raise RuntimeError("Memory provider must be callable or implement write/call/invoke/run(...).")
+    raise RuntimeError(i18n_t("errors.memory_provider_must_be_callable_or_implement_wr"))
 
 
 async def _call_memory_provider_read(
@@ -580,7 +581,7 @@ async def _call_memory_provider_read(
             return res
         return {"raw": _safe_json(res)}
 
-    raise RuntimeError("Memory provider must be callable or implement read/search/call/invoke/run(...).")
+    raise RuntimeError(i18n_t("errors.memory_provider_must_be_callable_or_implement_re"))
 
 
 class MemoryWriteExecutor(BaseNodeExecutor):

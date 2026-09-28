@@ -5,6 +5,7 @@ from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..context.scope import Scope
 from ..core.models import ExecutionStatus, NodeExecutionResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -203,7 +204,7 @@ class VarGroupsExecutor(BaseNodeExecutor):
         if agg == "min":
             return min(self._coerce_scalar(v) for v in valid)
 
-        raise ValueError(f"Unsupported aggregationType: {aggregation_type}")
+        raise ValueError(i18n_t("errors.unsupported_aggregationtype", detail=aggregation_type))
 
     def _coerce_scalar(self, value: Any) -> Any:
         if not isinstance(value, str):

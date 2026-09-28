@@ -9,6 +9,7 @@ from .base import BaseNodeExecutor
 from .llm_executor import call_llm_provider, _to_int
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import QuestionClassificationNode
@@ -148,7 +149,7 @@ class QuestionClassificationExecutor(BaseNodeExecutor):
 
             model_id = str(getattr(node, "modelId", "") or "").strip()
             if not model_id:
-                raise ValueError("modelId is required")
+                raise ValueError(i18n_t("errors.modelid_is_required"))
 
             question = context.resolve_value(getattr(node, "questionText", None))
             if not _to_str(question).strip():

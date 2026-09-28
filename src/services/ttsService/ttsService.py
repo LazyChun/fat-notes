@@ -14,6 +14,7 @@ from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 ttsApp = APIRouter()
 
@@ -144,7 +145,7 @@ def set_default_tts(input: Ai.IdInput):
     tts: List[Dict[str, Any]] = _load_tts()
     item = next((t for t in tts if t.get("id") == input.id), None)
     if not item:
-        return Resp.fail("tts不存在")
+        return Resp.fail(i18n_t("errors.tts_config_not_found"))
 
     for t in tts:
         t["isDefault"] = False
@@ -158,7 +159,7 @@ def set_default_tts(input: Ai.IdInput):
 def add_tts(input: Ai.TtsItem):
     tts: List[Dict[str, Any]] = _load_tts()
     if not idUtils.isNew(input.id) and any(t.get("id") == input.id for t in tts):
-        return Resp.fail("tts已存在")
+        return Resp.fail(i18n_t("errors.tts_config_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -178,7 +179,7 @@ def edit_tts(input: Ai.TtsItem):
     tts: List[Dict[str, Any]] = _load_tts()
     item = next((t for t in tts if t.get("id") == input.id), None)
     if not item:
-        return Resp.fail("tts不存在")
+        return Resp.fail(i18n_t("errors.tts_config_not_found"))
 
     next_item = input.model_dump()
 
@@ -207,10 +208,10 @@ def edit_tts(input: Ai.TtsItem):
 def delete_tts(input: Ai.IdInput):
     tts: List[Dict[str, Any]] = _load_tts()
     if input.id == DEFAULT_SYSTEM_TTS_ID:
-        return Resp.fail("系统tts不允许删除")
+        return Resp.fail(i18n_t("errors.the_built_in_tts_config_cannot_be_deleted"))
     existed = next((t for t in tts if t.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("tts不存在")
+        return Resp.fail(i18n_t("errors.tts_config_not_found"))
 
     was_default = bool(existed.get("isDefault"))
     tts = [t for t in tts if t.get("id") != input.id]
@@ -294,7 +295,7 @@ def _speak_with_pyttsx3(
         stdout, stderr = process.communicate(input=json.dumps(payload))
         
         if process.returncode != 0:
-            return False, f"TTS process failed with code {process.returncode}: {stderr}"
+            return False, i18n_t("errors.tts_process_failed_with_code", detail=process.returncode, extra=stderr)
             
         try:
             result = json.loads(stdout)
@@ -303,10 +304,10 @@ def _speak_with_pyttsx3(
             else:
                 return False, result.get("error") or "Unknown error in TTS runner"
         except json.JSONDecodeError:
-            return False, f"Invalid response from TTS runner: {stdout} (stderr: {stderr})"
+            return False, i18n_t("errors.invalid_response_from_tts_runner_stderr", detail=stdout, extra=stderr)
             
     except Exception as e:
-        return False, f"Failed to execute TTS runner: {str(e)}"
+        return False, i18n_t("errors.failed_to_execute_tts_runner", detail=str(e))
 
 
 def _to_str_headers(value: Any) -> Dict[str, str]:
@@ -485,7 +486,7 @@ def _speak_with_custom_http(
 ) -> tuple[bool, str, Dict[str, Any], str | None]:
     url = str(item.get("url") or "").strip()
     if not url:
-        return False, "自定义 TTS 未配置 url", {}, None
+        return False, i18n_t("errors.custom_tts_url_is_not_configured"), {}, None
     method = str(item.get("method") or "post").strip().lower() or "post"
 
     headers: Dict[str, str] = {"Content-Type": "application/json"}
@@ -526,7 +527,7 @@ def _speak_with_custom_http(
         else:
             resp = requests.request(method, url, json=body, headers=headers, timeout=timeout_s)
     except Exception as e:
-        return False, f"自定义 TTS 请求失败：{str(e)}", {}, adjusted_path
+        return False, i18n_t("errors.custom_tts_request_failed", detail=str(e)), {}, adjusted_path
 
     content_type = (resp.headers.get("Content-Type") or "").lower()
     payload: Any
@@ -554,19 +555,19 @@ def _speak_with_custom_http(
         if isinstance(payload, dict):
             msg = payload.get("message") or payload.get("msg") or payload.get("error")
             msg = str(msg or "").strip()
-            return False, f"自定义 TTS 请求失败：HTTP {resp.status_code}，{msg or json.dumps(raw_for_return.get('response') or payload, ensure_ascii=False)}", raw_for_return, adjusted_path
-        return False, f"自定义 TTS 请求失败：HTTP {resp.status_code}，{str(payload)[:2000]}", raw_for_return, adjusted_path
+            return False, i18n_t("errors.custom_tts_request_failed_http", detail=resp.status_code, extra=msg or json.dumps(raw_for_return.get('response') or payload, ensure_ascii=False)), raw_for_return, adjusted_path
+        return False, i18n_t("errors.custom_tts_request_failed_http", detail=resp.status_code, extra=str(payload)[:2000]), raw_for_return, adjusted_path
 
     audio_bytes, err = _extract_audio_bytes(payload)
     if not audio_bytes:
-        return False, f"自定义 TTS 响应解析失败：{err}", raw_for_return, adjusted_path
+        return False, i18n_t("errors.failed_to_parse_the_custom_tts_response", detail=err), raw_for_return, adjusted_path
 
     if adjusted_path:
         try:
             with open(adjusted_path, "wb") as f:
                 f.write(audio_bytes)
         except Exception as e:
-            return False, f"音频写入失败：{str(e)}", raw_for_return, adjusted_path
+            return False, i18n_t("errors.failed_to_write_audio", detail=str(e)), raw_for_return, adjusted_path
 
     if auto_play and adjusted_path:
         _maybe_auto_play_audio(adjusted_path)
@@ -578,7 +579,7 @@ def _speak_with_custom_http(
 def speak(input: Ai.TtsSpeakInput):
     text = (input.text or "").strip()
     if not text:
-        return Resp.fail("text不能为空")
+        return Resp.fail(i18n_t("errors.text_cannot_be_empty"))
 
     tts: List[Dict[str, Any]] = _load_tts()
     tts_id = input.ttsId
@@ -591,7 +592,7 @@ def speak(input: Ai.TtsSpeakInput):
         )
 
     if not item:
-        return Resp.fail("tts不存在")
+        return Resp.fail(i18n_t("errors.tts_config_not_found"))
     used_tts_id = str(item.get("id") or "").strip()
 
     t = (item.get("type") or "").lower()
@@ -629,4 +630,4 @@ def speak(input: Ai.TtsSpeakInput):
             data["audioFilePath"] = actual_path
         return Resp.ok(data)
 
-    return Resp.fail(f"暂不支持该tts类型：{t or '-'}")
+    return Resp.fail(i18n_t("errors.tts_type_is_not_supported", detail=t or '-'))

@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from services import configService
 from d_types.AssetInput import CategoryInput, AssetListQuery, AssetUpdateInput, CategoryConfig, AssetMeta, AssetDeleteInput, AssetRenameInput, AssetMoveInput, PasteInput, NewFolderInput
 from d_types.Resp import Resp
+from locales import t as i18n_t
 
 try:
     from watchdog.events import FileSystemEvent, FileSystemEventHandler
@@ -473,7 +474,7 @@ def refresh_assets(input: AssetRefreshInput):
     if input.category_id:
         category = _get_category_by_id(input.category_id)
         if not category:
-            return Resp.fail("Asset category not found")
+            return Resp.fail(i18n_t("errors.asset_category_not_found"))
         revision = _sync_category_folders(category)
     else:
         revision = _sync_all_categories()
@@ -490,7 +491,7 @@ def preview_asset(filePath: str):
     if not file_path:
         raise HTTPException(status_code=404)
     if not os.path.isabs(file_path):
-        raise HTTPException(status_code=400, detail="filePath must be absolute")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.filepath_must_be_absolute"))
     if not os.path.exists(file_path) or not os.path.isfile(file_path):
         raise HTTPException(status_code=404)
 

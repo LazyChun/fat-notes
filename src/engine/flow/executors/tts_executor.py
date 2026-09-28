@@ -9,6 +9,7 @@ from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
 from c_types import Ai
 from services.ttsService.ttsService import speak
 from services.configService.configService import get_default_audios_path
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -104,7 +105,7 @@ class TTSExecutor(TextExecutor):
 
             text = str(text or "").strip()
             if not text:
-                raise ValueError("text不能为空")
+                raise ValueError(i18n_t("errors.text_cannot_be_empty"))
 
             raw_params = getattr(node, "params", None)
             resolved_params = self._deep_resolve(raw_params, context)

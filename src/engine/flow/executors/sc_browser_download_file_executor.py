@@ -11,6 +11,7 @@ from c_types.Flow import ScBrowserDownloadFileNode
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import NodeExecutionResult, ExecutionStatus
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from requests import Response
@@ -122,7 +123,7 @@ class ScBrowserDownloadFileExecutor(BaseNodeExecutor):
             download_path_raw = context.resolve_value(getattr(node, "downloadPath", None))
             download_path = _norm_str(download_path_raw)
             if not download_path:
-                raise ValueError("downloadPath is required")
+                raise ValueError(i18n_t("errors.downloadpath_is_required"))
             os.makedirs(download_path, exist_ok=True)
 
             file_name_raw = context.resolve_value(getattr(node, "fileName", None))
@@ -134,9 +135,9 @@ class ScBrowserDownloadFileExecutor(BaseNodeExecutor):
                 file_url_raw = context.resolve_value(getattr(node, "fileUrl", None))
                 file_url = _norm_str(file_url_raw)
                 if not file_url:
-                    raise ValueError("fileUrl is required when downloadType=url")
+                    raise ValueError(i18n_t("errors.fileurl_is_required_when_downloadtype_url"))
                 if not _is_http_url(file_url):
-                    raise ValueError(f"Invalid fileUrl: {file_url}")
+                    raise ValueError(i18n_t("errors.invalid_fileurl", detail=file_url))
 
                 timeout_s = self._get_timeout_s(node)
                 final_path = await self._download_by_url(file_url, download_path, file_name, timeout_s)
@@ -144,11 +145,11 @@ class ScBrowserDownloadFileExecutor(BaseNodeExecutor):
                 selector_raw = context.resolve_value(getattr(node, "triggerSelector", None))
                 selector = _norm_str(selector_raw)
                 if not selector:
-                    raise ValueError("triggerSelector is required when downloadType=trigger")
+                    raise ValueError(i18n_t("errors.triggerselector_is_required_when_downloadtype_tr"))
 
                 final_path = await self._download_by_trigger(selector, download_path, file_name, node, context)
             else:
-                raise ValueError(f"Unsupported downloadType: {download_type}")
+                raise ValueError(i18n_t("errors.unsupported_downloadtype", detail=download_type))
 
             delay_after_action = _to_int(getattr(node, "delayAfterAction", 0), 0)
             delay_after_action = max(delay_after_action, 0)
@@ -228,7 +229,7 @@ class ScBrowserDownloadFileExecutor(BaseNodeExecutor):
     ) -> str:
         session_id = context.get_resource("browser_session_id")
         if not session_id:
-            raise RuntimeError("browser session not found. Please execute scBrowserOpenWebPage first.")
+            raise RuntimeError(i18n_t("errors.browser_session_not_found_please_execute_scbrows"))
 
         before = self._snapshot_dir(download_path)
         try:

@@ -12,6 +12,7 @@ from ..core.executor import FlowExecutor
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
 from ..core.parser import FlowParser
 from ..core.scheduler import FlowScheduler
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Flow, LoopNode
@@ -338,7 +339,7 @@ class LoopExecutor(BaseNodeExecutor):
             return float(time_val) * 60.0 * 60.0
         if unit == "d":
             return float(time_val) * 24.0 * 60.0 * 60.0
-        raise ValueError(f"Unsupported loopIntervalUnit: {unit}")
+        raise ValueError(i18n_t("errors.unsupported_loopintervalunit", detail=unit))
 
     def _aggregate_outputs(self, node: "LoopNode", results_by_index: List[Optional[Dict[str, Any]]]) -> Dict[str, Any]:
         out_params = getattr(node, "outParams", None) or []
@@ -390,12 +391,12 @@ class LoopExecutor(BaseNodeExecutor):
             raw_flow = getattr(node, "flow", None)
             flow: Optional["Flow"] = self._coerce_flow(raw_flow)
             if flow is None:
-                raise ValueError("Flow content is empty")
+                raise ValueError(i18n_t("errors.flow_content_is_empty"))
 
             graph = self._parser.parse(flow)
             validation = self._parser.validate(flow, require_end_node=False)
             if not validation.valid:
-                raise ValueError(f"Flow validation failed: {validation.errors}")
+                raise ValueError(i18n_t("errors.flow_validation_failed", detail=validation.errors))
 
             delay_seconds = self._cron_delay_seconds(node)
 

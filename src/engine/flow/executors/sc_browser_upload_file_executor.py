@@ -10,6 +10,7 @@ from c_types.Flow import ScBrowserUploadFileNode
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import NodeExecutionResult, ExecutionStatus
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from requests import Response
@@ -71,7 +72,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 )
                 selector = _norm_str(selector_raw)
                 if not selector:
-                    raise ValueError("triggerSelector is required when uploadType=trigger")
+                    raise ValueError(i18n_t("errors.triggerselector_is_required_when_uploadtype_trig"))
 
                 file_path_raw = (
                     inputs.get("uploadPath")
@@ -80,7 +81,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 )
                 file_path = _norm_str(file_path_raw)
                 if not file_path:
-                    raise ValueError("uploadPath(local file path) is required when uploadType=trigger")
+                    raise ValueError(i18n_t("errors.uploadpath_local_file_path_is_required_when_uplo"))
                 if not os.path.exists(file_path):
                     raise FileNotFoundError(f"File not found: {file_path}")
 
@@ -102,7 +103,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 )
                 method = _norm_str(method_raw).upper() or "POST"
                 if method not in ("POST", "PUT"):
-                    raise ValueError(f"Unsupported requestType: {method}")
+                    raise ValueError(i18n_t("errors.unsupported_requesttype", detail=method))
 
                 upload_url_raw = (
                     inputs.get("uploadPath")
@@ -111,7 +112,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 )
                 upload_url = _norm_str(upload_url_raw)
                 if not _is_http_url(upload_url):
-                    raise ValueError(f"Invalid uploadPath(url): {upload_url}")
+                    raise ValueError(i18n_t("errors.invalid_uploadpath_url", detail=upload_url))
 
                 file_url_raw = (
                     inputs.get("fileUrl")
@@ -120,7 +121,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 )
                 file_url = _norm_str(file_url_raw)
                 if not file_url:
-                    raise ValueError("fileUrl is required when uploadType=url")
+                    raise ValueError(i18n_t("errors.fileurl_is_required_when_uploadtype_url"))
 
                 local_file_path, tmp_path = await self._ensure_local_file(file_url, node)
                 if not os.path.exists(local_file_path):
@@ -152,7 +153,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                     "respText": getattr(resp, "text", ""),
                 }
             else:
-                raise ValueError(f"Unsupported uploadType: {upload_type}")
+                raise ValueError(i18n_t("errors.unsupported_uploadtype", detail=upload_type))
 
             delay_after_action = _to_int(getattr(node, "delayAfterAction", 0), 0)
             delay_after_action = max(delay_after_action, 0)
@@ -253,7 +254,7 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
     ) -> None:
         session_id = context.get_resource("browser_session_id")
         if not session_id:
-            raise RuntimeError("browser session not found. Please execute scBrowserOpenWebPage first.")
+            raise RuntimeError(i18n_t("errors.browser_session_not_found_please_execute_scbrows"))
 
         try:
             await self._run_local_script(
@@ -266,5 +267,5 @@ class ScBrowserUploadFileExecutor(BaseNodeExecutor):
                 },
             )
         except Exception as e:
-            raise RuntimeError(f"Failed to upload file (ensure selector targets an input[type=file]): {e}")
+            raise RuntimeError(i18n_t("errors.failed_to_upload_file_ensure_selector_targets_an", detail=e))
 

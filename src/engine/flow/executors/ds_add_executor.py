@@ -6,6 +6,7 @@ from ..context.execution_context import ExecutionContext
 from d_types import DbInput
 from services import dbService, dsService
 from utils import arr
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import DsAddNode
@@ -35,19 +36,19 @@ class DsAddExecutor(BaseNodeExecutor):
             ds_id = getattr(node, "dsId", None)
             ds_table_id = getattr(node, "dsTableId", None)
             if not ds_id or not ds_table_id:
-                raise ValueError("dsId and dsTableId are required")
+                raise ValueError(i18n_t("errors.dsid_and_dstableid_are_required"))
 
             # Resolve DataSource
             ds_items = dsService.get_ds_items() or []
             ds_item = arr.find(ds_items, lambda item: item.get("id") == ds_id)
             if not ds_item:
-                raise ValueError(f"DataSource not found: {ds_id}")
+                raise ValueError(i18n_t("errors.datasource_not_found", detail=ds_id))
             
             db_id = ds_item.get("dbId")
             ds_tables = ds_item.get("tables") or []
             ds_table = arr.find(ds_tables, lambda t: t.get("id") == ds_table_id)
             if not ds_table:
-                raise ValueError(f"DataSource table not found: {ds_table_id}")
+                raise ValueError(i18n_t("errors.datasource_table_not_found", detail=ds_table_id))
             
             db_table_id = ds_table.get("dbTableId")
 
@@ -55,11 +56,11 @@ class DsAddExecutor(BaseNodeExecutor):
             items = dbService.get_database_items() or []
             db_item = arr.find(items, lambda item: item.get("id") == db_id)
             if not db_item:
-                raise ValueError(f"Database not found: {db_id}")
+                raise ValueError(i18n_t("errors.database_not_found_2", detail=db_id))
 
             db_table = arr.find(db_item.get("tables") or [], lambda t: t.get("id") == db_table_id)
             if not db_table:
-                raise ValueError(f"Database table not found: {db_table_id}")
+                raise ValueError(i18n_t("errors.database_table_not_found", detail=db_table_id))
 
             # Map DbColumns by ID
             db_col_by_id: Dict[str, Dict[str, Any]] = {}
@@ -90,7 +91,7 @@ class DsAddExecutor(BaseNodeExecutor):
 
                 col = ds_col_map.get(str(ds_col_id))
                 if not col:
-                    raise ValueError(f"DataSource column not found: {ds_col_id}")
+                    raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
 
                 if bool(col.get("autoCreate")):
                     continue
@@ -127,7 +128,7 @@ class DsAddExecutor(BaseNodeExecutor):
                 row[str(col_name)] = resolved
 
             if not row:
-                raise ValueError("colsUpdate is empty")
+                raise ValueError(i18n_t("errors.colsupdate_is_empty"))
 
             resp = dbService.add_rows(
                 DbInput.DbTableRowsAdd(

@@ -10,6 +10,7 @@ from d_types import Resp
 from services import configService, fileService
 from services.blocksboardService.blocksboardService import get_book_path
 from utils import block as blockUtils
+from locales import t as i18n_t
 
 contentSearchApp = APIRouter()
 
@@ -38,7 +39,7 @@ def compile_file_filter(pattern_text: str, label: str):
         try:
             return re.compile(regex_text)
         except Exception:
-            raise ValueError(f"{label}正则表达式错误")
+            raise ValueError(i18n_t("errors.invalid_regular_expression_in", detail=label))
 
     # 显式正则：/.../
     if len(pattern_text) >= 2 and pattern_text.startswith("/") and pattern_text.endswith("/"):
@@ -46,7 +47,7 @@ def compile_file_filter(pattern_text: str, label: str):
         try:
             return re.compile(regex_text)
         except Exception:
-            raise ValueError(f"{label}正则表达式错误")
+            raise ValueError(i18n_t("errors.invalid_regular_expression_in", detail=label))
 
     # 通配符：* 和 ?
     if "*" in pattern_text or "?" in pattern_text:
@@ -58,7 +59,7 @@ def compile_file_filter(pattern_text: str, label: str):
         return re.compile(pattern_text)
     except Exception:
         raise ValueError(
-            f"{label}格式错误，可使用通配符(*, ?)或正则(re:xxx 或 /xxx/)"
+            i18n_t("errors.invalid_format_use_a_wildcard_or_a_regex_re_xxx", detail=label)
         )
 
 def extract_rich_text_content(nodes) -> str:
@@ -94,7 +95,7 @@ async def search_content(input: ContentSearchInput):
     try:
         pattern = re.compile(keyword, flags)
     except Exception:
-        return Resp.fail("正则表达式错误")
+        return Resp.fail(i18n_t("errors.invalid_regular_expression"))
 
     try:
         include_pattern = compile_file_filter(input.filesInclude, "包含文件")

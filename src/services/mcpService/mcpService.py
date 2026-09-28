@@ -22,6 +22,7 @@ from services.flowService.flowService import _load_flow_by_id
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
 from utils import id as idUtils
+from locales import t as i18n_t
 
 mcpApp = APIRouter()
 
@@ -86,14 +87,14 @@ def _safe_rel_path(rel_path: str) -> str:
         raw = raw[1:]
     raw = os.path.normpath(raw)
     if raw in (".", ""):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     if os.path.isabs(raw):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     if ":" in raw:
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     parts = raw.split(os.sep)
     if any(p in ("..", "") for p in parts):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     return raw
 
 
@@ -102,7 +103,7 @@ def _safe_join(root: str, rel_path: str) -> str:
     root_abs = os.path.abspath(root)
     target = os.path.abspath(os.path.join(root_abs, safe_rel))
     if os.path.commonpath([root_abs, target]) != root_abs:
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     return target
 
 
@@ -297,7 +298,7 @@ def add_tool(input: Ai.McpToolItem):
     tools: List[Dict[str, Any]] = conf.get("mcpTools", [])
 
     if any(t.get("id") == input.id for t in tools):
-        return Resp.fail("工具已存在")
+        return Resp.fail(i18n_t("errors.tool_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -314,9 +315,9 @@ def edit_tool(input: Ai.McpToolItem):
     tools: List[Dict[str, Any]] = conf.get("mcpTools", [])
     item = next((t for t in tools if t.get("id") == input.id), None)
     if not item:
-        return Resp.fail("工具不存在")
+        return Resp.fail(i18n_t("errors.tool_not_found"))
     if _is_builtin_mcp_tool(item):
-        return Resp.fail("系统工具不可编辑")
+        return Resp.fail(i18n_t("errors.built_in_tools_cannot_be_edited"))
 
     next_item = input.model_dump()
     for k, v in next_item.items():
@@ -332,9 +333,9 @@ def delete_tool(input: Ai.IdInput):
     tools: List[Dict[str, Any]] = conf.get("mcpTools", [])
     existed = next((t for t in tools if t.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("工具不存在")
+        return Resp.fail(i18n_t("errors.tool_not_found"))
     if _is_builtin_mcp_tool(existed):
-        return Resp.fail("系统工具不可删除")
+        return Resp.fail(i18n_t("errors.built_in_tools_cannot_be_deleted"))
     conf["mcpTools"] = [t for t in tools if t.get("id") != input.id]
     _save_conf(conf)
     return Resp.ok()
@@ -362,7 +363,7 @@ def reorder_tools(input: Ai.IdListInput):
 def open_tool_folder(input: Ai.IdInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     _open_path(tool_root)
     return Resp.ok({"path": tool_root})
@@ -372,12 +373,12 @@ def open_tool_folder(input: Ai.IdInput):
 def ensure_tool_dir(input: ToolEnsureDirInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     _ensure_dir(target)
     if input.open:
         _open_path(target)
@@ -388,12 +389,12 @@ def ensure_tool_dir(input: ToolEnsureDirInput):
 def ensure_tool_file(input: ToolEnsureFileInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
 
     parent = os.path.dirname(target)
     if parent:
@@ -406,13 +407,13 @@ def ensure_tool_file(input: ToolEnsureFileInput):
             with open(target, "w", encoding="utf-8") as f:
                 f.write(str(data))
         except Exception:
-            return Resp.fail("写入失败")
+            return Resp.fail(i18n_t("errors.write_failed"))
 
     if input.open:
         try:
             _open_path(target)
         except Exception:
-            return Resp.fail("打开失败")
+            return Resp.fail(i18n_t("errors.failed_to_open"))
     return Resp.ok({"path": target, "existed": existed})
 
 
@@ -420,7 +421,7 @@ def ensure_tool_file(input: ToolEnsureFileInput):
 def list_tool_fs(input: Ai.IdInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     nodes = _list_dir_tree(tool_root)
     return Resp.ok({"root": tool_root, "nodes": nodes})
@@ -430,14 +431,14 @@ def list_tool_fs(input: Ai.IdInput):
 def read_tool_file(input: ToolRelPathInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target) or os.path.isdir(target):
-        return Resp.fail("文件不存在")
+        return Resp.fail(i18n_t("errors.file_not_found"))
 
     mime_type, _ = mimetypes.guess_type(target)
     is_image = mime_type and mime_type.startswith("image")
@@ -450,7 +451,7 @@ def read_tool_file(input: ToolRelPathInput):
             with open(target, "r", encoding="utf-8", errors="replace") as f:
                 content = f.read()
     except Exception:
-        return Resp.fail("读取失败")
+        return Resp.fail(i18n_t("errors.read_failed"))
     return Resp.ok({"relPath": input.relPath, "content": content})
 
 
@@ -458,12 +459,12 @@ def read_tool_file(input: ToolRelPathInput):
 def write_tool_file(input: ToolWriteFileInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     parent = os.path.dirname(target)
     if parent:
         _ensure_dir(parent)
@@ -471,7 +472,7 @@ def write_tool_file(input: ToolWriteFileInput):
         with open(target, "w", encoding="utf-8") as f:
             f.write(str(input.content))
     except Exception:
-        return Resp.fail("写入失败")
+        return Resp.fail(i18n_t("errors.write_failed"))
     return Resp.ok({"relPath": input.relPath})
 
 
@@ -479,12 +480,12 @@ def write_tool_file(input: ToolWriteFileInput):
 def delete_tool_path(input: ToolDeletePathInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target):
         return Resp.ok()
     try:
@@ -493,7 +494,7 @@ def delete_tool_path(input: ToolDeletePathInput):
         else:
             os.remove(target)
     except Exception:
-        return Resp.fail("删除失败")
+        return Resp.fail(i18n_t("errors.delete_failed"))
     return Resp.ok()
 
 
@@ -501,24 +502,24 @@ def delete_tool_path(input: ToolDeletePathInput):
 def rename_tool_path(input: ToolRenamePathInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         src = _safe_join(tool_root, input.oldRelPath)
         dst = _safe_join(tool_root, input.newRelPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(src):
-        return Resp.fail("路径不存在")
+        return Resp.fail(i18n_t("errors.path_not_found"))
     if os.path.exists(dst):
-        return Resp.fail("目标已存在")
+        return Resp.fail(i18n_t("errors.target_already_exists"))
     parent = os.path.dirname(dst)
     if parent:
         _ensure_dir(parent)
     try:
         os.rename(src, dst)
     except Exception:
-        return Resp.fail("重命名失败")
+        return Resp.fail(i18n_t("errors.rename_failed"))
     return Resp.ok({"oldRelPath": input.oldRelPath, "newRelPath": input.newRelPath})
 
 
@@ -526,14 +527,14 @@ def rename_tool_path(input: ToolRenamePathInput):
 def open_tool_path_in_explorer(input: ToolRelPathInput):
     tid = str(input.id or "").strip()
     if not tid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     tool_root = _resolve_tool_root(tid)
     try:
         target = _safe_join(tool_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target):
-        return Resp.fail("路径不存在")
+        return Resp.fail(i18n_t("errors.path_not_found"))
     _open_path(target)
     return Resp.ok()
 
@@ -549,7 +550,7 @@ def _resolve_flow_conf(tool: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     conf = tool.get("conf") if isinstance(tool.get("conf"), dict) else {}
     flow_id = str(conf.get("flowId") or "").strip()
     if not flow_id:
-        raise RuntimeError("未配置 flowId")
+        raise RuntimeError(i18n_t("errors.flowid_is_not_configured"))
     return flow_id, conf
 
 
@@ -557,7 +558,7 @@ def _resolve_request_conf(tool: Dict[str, Any]) -> Tuple[str, str, Dict[str, Any
     conf = tool.get("conf") if isinstance(tool.get("conf"), dict) else {}
     url = str(conf.get("url") or "").strip()
     if not url:
-        raise RuntimeError("未配置 url")
+        raise RuntimeError(i18n_t("errors.url_is_not_configured"))
     method = str(conf.get("method") or "get").strip().lower()
     return url, method, conf
 
@@ -566,11 +567,11 @@ def _resolve_pyfunc_conf(tool: Dict[str, Any]) -> Tuple[str, str, Dict[str, Any]
     conf = tool.get("conf") if isinstance(tool.get("conf"), dict) else {}
     entry = str(conf.get("entry") or "").strip()
     if not entry:
-        raise RuntimeError("未配置 entry")
+        raise RuntimeError(i18n_t("errors.entry_is_not_configured"))
     code = conf.get("code")
     code = code if isinstance(code, str) else ""
     if not code.strip():
-        raise RuntimeError("未配置 code")
+        raise RuntimeError(i18n_t("errors.code_is_not_configured"))
     return entry, code, conf
 
 
@@ -590,7 +591,7 @@ def _exec_py_func(code: str, entry: str, params: Dict[str, Any]) -> Any:
     exec(code, ns, ns)
     func = ns.get(entry)
     if not callable(func):
-        raise RuntimeError(f"入口函数不存在：{entry}")
+        raise RuntimeError(i18n_t("errors.entry_function_not_found", detail=entry))
     try:
         result = func(params)
     except TypeError:
@@ -605,9 +606,9 @@ async def call_tool(input: Ai.McpToolCallInput):
     conf = _load_conf()
     tool = _pick_tool(conf, input.toolId)
     if not tool:
-        return Resp.fail("工具不存在")
+        return Resp.fail(i18n_t("errors.tool_not_found"))
     if tool.get("enable") is False:
-        return Resp.fail("工具不可用")
+        return Resp.fail(i18n_t("errors.tool_is_unavailable"))
 
     tool_type = str(tool.get("type") or "").strip()
     params = input.params or {}
@@ -623,7 +624,7 @@ async def call_tool(input: Ai.McpToolCallInput):
 
             flow_dict = _load_flow_by_id(flow_id)
             if not flow_dict:
-                return Resp.fail("flow not found")
+                return Resp.fail(i18n_t("errors.flow_not_found"))
 
             try:
                 from services.flowService.flowService import _migrate_flow_asr_audio_oss_path
@@ -687,7 +688,7 @@ async def call_tool(input: Ai.McpToolCallInput):
                 payload = resp.text
 
             if resp.status_code < 200 or resp.status_code >= 300:
-                return Resp.fail(f"请求失败：HTTP {resp.status_code}，{payload}")
+                return Resp.fail(i18n_t("errors.request_failed_http", detail=resp.status_code, extra=payload))
 
             return Resp.ok(
                 {
@@ -719,4 +720,4 @@ async def call_tool(input: Ai.McpToolCallInput):
         except Exception as e:
             return Resp.fail(str(e))
 
-    return Resp.fail("工具类型不支持")
+    return Resp.fail(i18n_t("errors.unsupported_tool_type"))

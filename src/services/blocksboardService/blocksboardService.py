@@ -7,6 +7,7 @@ from d_types import Resp,LayoutInput,Infos,BoardInput
 from utils import arr,fTime,agentHooks,block as blockUtils
 from pydash import collections,clone_deep
 import uuid
+from locales import t as i18n_t
 
 blocksApp = APIRouter()
 
@@ -129,7 +130,7 @@ async def create_board(input:BoardInput.BoardCreateInput):
 
     if parentId is not None:
         if not arr.find(filesInfo,lambda item:item['id'] == parentId):
-            return Resp.fail("父文件不存在")
+            return Resp.fail(i18n_t("errors.parent_file_not_found"))
     
     newBoard = { "id":id, 
                  "parentId":parentId,
@@ -151,7 +152,7 @@ async def create_board(input:BoardInput.BoardCreateInput):
      fileService.write_json(get_files_folder_path()+"/"+fileName,newBoard)   
     except Exception as e:
      print("error",e)
-     return Resp.fail("查询布局配置失败")
+     return Resp.fail(i18n_t("errors.failed_to_load_layout_settings"))
     return  Resp.ok(newBoard)
 
 # 编辑文件
@@ -199,12 +200,12 @@ async def edit_board(input:BoardInput.BoardInput):
             return Resp.ok(edited_file)
         except Exception as e:
             print("error",e)
-            return Resp.fail("编辑失败")
+            return Resp.fail(i18n_t("errors.edit_failed"))
     filesInfo = get_files_info()
     editFileInfo = arr.find(filesInfo,lambda item:item["id"] == input.id)
     
     if not editFileInfo:
-       return Resp.fail("编辑失败，该文件不存在")
+       return Resp.fail(i18n_t("errors.edit_failed_file_not_found"))
     fileName = editFileInfo.get("id")+".json"
     editFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+fileName)
     editFile["name"] = input.name
@@ -234,7 +235,7 @@ async def edit_board(input:BoardInput.BoardInput):
      return Resp.ok(editedFile)
     except Exception as e:
      print("error",e)
-     return Resp.fail("编辑失败")
+     return Resp.fail(i18n_t("errors.edit_failed"))
 
 # 重命名文件
 @blocksApp.post("/renameBoard",response_model=Resp)
@@ -243,7 +244,7 @@ async def rename_board(input:BoardInput.Rename):
     filesInfo = get_files_info()
     editFileInfo = arr.find(filesInfo,lambda item:item["id"] == input.id)
     if not editFileInfo:
-       return Resp.fail("重命名失败，该文件不存在")
+       return Resp.fail(i18n_t("errors.rename_failed_file_not_found"))
     fileName = editFileInfo["id"]+".json"
     editFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+fileName)
     editFileInfo["name"] = input.name
@@ -256,7 +257,7 @@ async def rename_board(input:BoardInput.Rename):
      return Resp.ok(editedFile)
     except Exception as e:
      print("error",e)
-     return Resp.fail("重命名失败")  
+     return Resp.fail(i18n_t("errors.rename_failed"))  
 
 def read_board(id:str):
     parsed = _parse_plugin_board_id(id)
@@ -311,7 +312,7 @@ async def clone_board(input:BoardInput.Clone):
     filesInfo = get_files_info()
     editFileInfo = arr.find(filesInfo,lambda item:item["id"] == input.id)
     if not editFileInfo:
-       return Resp.fail("克隆失败，该文件不存在")
+       return Resp.fail(i18n_t("errors.clone_failed_file_not_found"))
     fileName = editFileInfo['id']+".json"
     editFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+fileName)
     cloneFile = clone_deep(editFile)
@@ -326,7 +327,7 @@ async def clone_board(input:BoardInput.Clone):
      return Resp.ok(cloneFile)
     except Exception as e:
      print("error",e)
-     return Resp.fail("克隆失败")      
+     return Resp.fail(i18n_t("errors.clone_failed"))      
     
 # 删除文件  如果卡片中有数据源，不允许删除，要给出提示，先删除数据源卡片再删除
 @blocksApp.post("/deleteBoard",response_model=Resp)
@@ -335,7 +336,7 @@ async def delete_board(input:BoardInput.Delete, request: Request):
     filesInfo = get_files_info()
     delFile = arr.find(filesInfo,lambda item:item["id"] == input.id)
     if not delFile:
-       return Resp.fail("删除失败，该文件不存在")
+       return Resp.fail(i18n_t("errors.delete_failed_file_not_found"))
     removeFilesInfo = arr.get_all_children(filesInfo,delFile,lambda parent,item: item['parentId'] == parent["id"])
     removeIds = collections.map_(removeFilesInfo,lambda item:item["id"])+[input.id]
     try:
@@ -348,7 +349,7 @@ async def delete_board(input:BoardInput.Delete, request: Request):
        flowService.delete_board_flows(input.id)
     except Exception as e:
        print("error",e)
-       return Resp.fail("删除失败") 
+       return Resp.fail(i18n_t("errors.delete_failed")) 
     newFilesInfo = get_files_info()
     return Resp.ok(newFilesInfo)
 

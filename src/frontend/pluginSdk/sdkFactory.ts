@@ -9,6 +9,7 @@
 import React from "react";
 import { IntlShape } from "react-intl";
 import requests from "@/utils/requests";
+import { isComponentMissingMessage, isFlowNotFoundMessage } from "@/utils/apiMessage";
 import { getServerBase } from "@/utils/serverInfo";
 import store from "@/reducers/store";
 import type {
@@ -253,7 +254,7 @@ function buildFlowApi(): FlowApi {
         flowId,
       });
       if (!resp.isOk) {
-        if (String(resp.message || "").includes("flow not found")) {
+        if (isFlowNotFoundMessage(resp.message)) {
           return null;
         }
         throw new Error(resp.message || "load flow failed");
@@ -961,7 +962,7 @@ function buildPluginBoardsApi(pluginId: string): PluginBoardsApi {
         id: blockId,
         boardId: resolveBoardId(key),
       });
-      if (!resp.isOk && !String(resp.message || "").includes("组件不存在")) {
+      if (!resp.isOk && !isComponentMissingMessage(resp.message)) {
         throw new Error(resp.message || "delete plugin board block failed");
       }
     },

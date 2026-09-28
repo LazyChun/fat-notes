@@ -2,6 +2,7 @@ import asyncio
 import time
 import os
 from typing import Any, Dict, Optional, Tuple, List, TYPE_CHECKING
+from locales import t as i18n_t
 
 try:
     import pyautogui
@@ -69,7 +70,7 @@ class ScFindTextExecutor(BaseNodeExecutor):
             # Parse inputs
             target_text = _norm_str(inputs.get("text", getattr(node, "text", "")))
             if not target_text:
-                raise ValueError("Target text is required")
+                raise ValueError(i18n_t("errors.target_text_is_required"))
 
             region_raw = inputs.get("region", getattr(node, "region", None))
             lang = _norm_str(inputs.get("lang", getattr(node, "lang", "cn"))).lower() or "cn"
@@ -351,4 +352,4 @@ class ScFindTextExecutor(BaseNodeExecutor):
         # Additional actions mentioned in doc but maybe not standard in ScFindImg
         # Just keep these for now.
         
-        raise ValueError(f"Unsupported mouseAction: {a}")
+        raise ValueError(i18n_t("errors.unsupported_mouseaction", detail=a))

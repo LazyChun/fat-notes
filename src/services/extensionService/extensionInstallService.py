@@ -7,6 +7,7 @@ from fastapi import HTTPException
 
 from d_types import Resp
 from services import configService, fileService
+from locales import t as i18n_t
 
 # 获取插件安装路径
 def get_install_path(extension_type:str):
@@ -25,7 +26,7 @@ def get_install_path(extension_type:str):
     elif extension_type == "bespokePlugin":
         return configService.get_extension_bespoke_plugins_path()
     else:
-        raise ValueError(f"Unknown extension type: {extension_type}")
+        raise ValueError(i18n_t("errors.unknown_extension_type", detail=extension_type))
 
 # 安装信息路径
 def get_install_info_path(extension_type:str):
@@ -108,11 +109,11 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
     version = _safe_text(input.version)
 
     if not extension_id:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not download_url:
-        raise HTTPException(status_code=400, detail="下载地址不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_cannot_be_empty"))
     if not extension_type:
-        raise HTTPException(status_code=400, detail="插件类型不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
 
     try:
         install_path = get_install_path(extension_type)
@@ -122,13 +123,13 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
 
     target_dir = os.path.normpath(os.path.join(install_path, "remote", extension_id))
     if not _is_path_inside(install_path, target_dir):
-        raise HTTPException(status_code=400, detail="插件安装路径非法")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.illegal_plugin_install_path"))
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_zip_path = os.path.normpath(os.path.join(tmp_dir, f"{extension_id}.zip"))
         download_result = fileService.download_open_file(download_url, tmp_zip_path)
         if not download_result or not os.path.exists(tmp_zip_path):
-            raise HTTPException(status_code=500, detail="插件下载失败")
+            raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
 
         if os.path.exists(target_dir):
             fileService.remove(target_dir, True)
@@ -145,7 +146,7 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
             install_path=target_dir,
         )
     except Exception:
-        raise HTTPException(status_code=500, detail="插件安装成功，但保存安装信息失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.plugin_installed_but_saving_the_install_record_f"))
 
     return Resp.ok(
         {
@@ -164,9 +165,9 @@ def uninstall_extension(input: ExtensionInput.UninstallExtensionInput):
     extension_type = _safe_text(input.extensionType)
 
     if not extension_id:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not extension_type:
-        raise HTTPException(status_code=400, detail="插件类型不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
 
     try:
         install_path = get_install_path(extension_type)
@@ -204,7 +205,7 @@ def uninstall_extension(input: ExtensionInput.UninstallExtensionInput):
         _write_install_info(install_info_path, remained_install_info)
 
     if not removed_items and not removed_paths:
-        raise HTTPException(status_code=404, detail="插件不存在或未安装")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found_or_not_installed"))
 
     return Resp.ok(
         {
@@ -230,7 +231,7 @@ def get_install_info(input: ExtensionInput.GetInstallExtensionInfoInput):
     if extension_type and extension_type not in extension_types:
         extension_types.append(extension_type)
     if not extension_types:
-        raise HTTPException(status_code=400, detail="插件类型不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
 
     seen = set()
     normalized_extension_types: List[str] = []
@@ -272,9 +273,9 @@ def toggle_extension_active(input: ExtensionInput.ToggleExtensionActiveInput):
     active = bool(input.active)
 
     if not extension_type:
-        raise HTTPException(status_code=400, detail="插件类型不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
     if not extension_id:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
 
     try:
         install_info_path = get_install_info_path(extension_type)
@@ -292,7 +293,7 @@ def toggle_extension_active(input: ExtensionInput.ToggleExtensionActiveInput):
         break
 
     if target_item is None:
-        raise HTTPException(status_code=404, detail="插件不存在或未安装")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found_or_not_installed"))
 
     _write_install_info(install_info_path, install_info)
     return Resp.ok(

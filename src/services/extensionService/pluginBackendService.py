@@ -1,3 +1,4 @@
+from locales import t as i18n_t
 """
 Plugin Backend Service — manages subprocess lifecycle for bespoke plugin backends.
 
@@ -214,7 +215,7 @@ class PluginBackendProcess:
     def invoke(self, handler_name: str, params: Dict[str, Any], timeout: float = 30.0) -> Dict[str, Any]:
         """Send a request to the subprocess and wait for the response."""
         if not self.is_running():
-            raise RuntimeError(f"Plugin backend process is not running (plugin: {self.plugin_id})")
+            raise RuntimeError(i18n_t("errors.plugin_backend_process_is_not_running_plugin", detail=self.plugin_id))
 
         with self.lock:
             self._request_counter += 1
@@ -234,7 +235,7 @@ class PluginBackendProcess:
             self.process.stdin.flush()
         except (BrokenPipeError, OSError) as e:
             self._pending.pop(req_id, None)
-            raise RuntimeError(f"Failed to write to plugin backend: {e}")
+            raise RuntimeError(i18n_t("errors.failed_to_write_to_plugin_backend", detail=e))
 
         # Wait for response
         if not event.wait(timeout=timeout):
@@ -244,7 +245,7 @@ class PluginBackendProcess:
         self._pending.pop(req_id, None)
         result = self._results.pop(req_id, None)
         if result is None:
-            raise RuntimeError("No response received from plugin backend")
+            raise RuntimeError(i18n_t("errors.no_response_received_from_plugin_backend"))
 
         return result
 
@@ -434,9 +435,9 @@ def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
             with open(marker_path, "w") as f:
                 f.write("installed")
         else:
-            raise RuntimeError(f"pip install failed: {result.stderr}")
+            raise RuntimeError(i18n_t("errors.pip_install_failed", detail=result.stderr))
     except subprocess.TimeoutExpired:
-        raise RuntimeError("pip install timed out (120s)")
+        raise RuntimeError(i18n_t("errors.pip_install_timed_out_120s"))
 
 
 # ----------------------- Host Helpers -----------------------
@@ -461,7 +462,7 @@ def _set_plugin_runtime_conf(
         data = _bps.set_bespoke_plugin_conf(plugin_id, config_data, merge)
         return data if isinstance(data, dict) else {}
     except Exception as e:
-        raise RuntimeError(f"set plugin config failed: {e}")
+        raise RuntimeError(i18n_t("errors.set_plugin_config_failed", detail=e))
 
 
 def _build_host_context(plugin_id: str) -> Dict[str, Any]:
@@ -518,7 +519,7 @@ async def _invoke_host_api(plugin_id: str, method: str, params: Optional[Dict[st
         return _invoke_ai_get_models()
     if method_name == "dataSource.register":
         return _invoke_data_source_register(payload)
-    raise RuntimeError(f"unsupported host api: {method_name}")
+    raise RuntimeError(i18n_t("errors.unsupported_host_api", detail=method_name))
 
 
 def _invoke_flow_list() -> List[Dict[str, Any]]:
@@ -592,7 +593,7 @@ async def _invoke_ai_chat(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     raw_messages = payload.get("messages")
     if not isinstance(raw_messages, list) or not raw_messages:
-        raise RuntimeError("ai.chat: messages is required")
+        raise RuntimeError(i18n_t("errors.ai_chat_messages_is_required"))
     messages = [
         _ai.ChatMessage(role=str(m.get("role") or "user"), content=str(m.get("content") or ""))
         for m in raw_messages
@@ -678,12 +679,12 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
     ds_name = str(payload.get("name") or ds_id).strip()
     db_conf = payload.get("db") if isinstance(payload.get("db"), dict) else {}
     if not ds_id:
-        raise RuntimeError("dataSource.register: dsId is required")
+        raise RuntimeError(i18n_t("errors.datasource_register_dsid_is_required"))
     db_id = str(db_conf.get("id") or "").strip()
     db_type = str(db_conf.get("dbType") or "").strip()
     db_name = str(db_conf.get("name") or ds_name).strip()
     if not db_id or not db_type:
-        raise RuntimeError("dataSource.register: db.id / db.dbType are required")
+        raise RuntimeError(i18n_t("errors.datasource_register_db_id_db_dbtype_are_required"))
 
     db_tables = payload.get("dbTables")
     db_tables = db_tables if isinstance(db_tables, list) else None
@@ -769,7 +770,7 @@ async def _invoke_flow_execute(payload: Dict[str, Any]) -> Dict[str, Any]:
     try:
         flow_dict = _fs._resolve_flow_dict(payload.get("flowId"), payload.get("flow"))
         if not flow_dict:
-            raise RuntimeError("flow.execute: flow not found")
+            raise RuntimeError(i18n_t("errors.flow_execute_flow_not_found"))
 
         _fs._migrate_flow_asr_audio_oss_path(flow_dict)
 
@@ -798,7 +799,7 @@ async def _invoke_flow_execute(payload: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         _log.exception("flow.execute 执行失败: %s", e)
         raise RuntimeError(
-            f"flow.execute failed: {type(e).__name__}: {e}"
+            i18n_t("errors.flow_execute_failed", detail=type(e).__name__, extra=e)
         ) from e
 
 
@@ -892,7 +893,7 @@ def _invoke_data_query(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         # 包装为 RuntimeError 让 api_host_call 能正确返回 400
         _log.exception("dataQuery.execute 执行失败: %s", e)
         raise RuntimeError(
-            f"dataQuery.execute failed: {type(e).__name__}: {e}"
+            i18n_t("errors.dataquery_execute_failed", detail=type(e).__name__, extra=e)
         ) from e
 
 
@@ -1082,11 +1083,11 @@ def invoke_plugin_handler(
                 if _processes.get(plugin_id) is proc:
                     _processes.pop(plugin_id, None)
         if not start_plugin_backend(plugin_id):
-            raise RuntimeError(f"Plugin backend is not running: {plugin_id}")
+            raise RuntimeError(i18n_t("errors.plugin_backend_is_not_running", detail=plugin_id))
         with _processes_lock:
             proc = _processes.get(plugin_id)
         if not proc or not proc.is_running():
-            raise RuntimeError(f"Plugin backend is not running: {plugin_id}")
+            raise RuntimeError(i18n_t("errors.plugin_backend_is_not_running", detail=plugin_id))
 
     invoke_params = dict(params or {})
     invoke_params.setdefault("__fatHost", _build_host_context(plugin_id))
@@ -1126,14 +1127,13 @@ def api_start(input: StartStopInput):
     """Start a plugin backend process."""
     plugin_id = input.pluginId.strip()
     if not plugin_id:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
 
     success = start_plugin_backend(plugin_id)
     if not success:
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to start backend for plugin {plugin_id}. "
-                   "Check that backend/main.py exists and Python is available.",
+            detail=i18n_t("errors.failed_to_start_backend_for_plugin_check_that_ba", detail=plugin_id),
         )
     return Resp.ok({"running": True, "pluginId": plugin_id})
 
@@ -1143,7 +1143,7 @@ def api_stop(input: StartStopInput):
     """Stop a plugin backend process."""
     plugin_id = input.pluginId.strip()
     if not plugin_id:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
 
     stop_plugin_backend(plugin_id)
     return Resp.ok({"running": False, "pluginId": plugin_id})
@@ -1155,9 +1155,9 @@ def api_invoke(input: InvokeInput):
     plugin_id = input.pluginId.strip()
     handler_name = input.handler.strip()
     if not plugin_id:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
     if not handler_name:
-        raise HTTPException(status_code=400, detail="handler is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.handler_is_required"))
 
     try:
         result = invoke_plugin_handler(
@@ -1179,7 +1179,7 @@ async def api_status(plugin_id: str):
     """Check if a plugin backend process is running."""
     plugin_id = plugin_id.strip()
     if not plugin_id:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
 
     with _processes_lock:
         proc = _processes.get(plugin_id)
@@ -1199,12 +1199,12 @@ def api_restart(input: StartStopInput):
     """Restart a plugin backend process."""
     plugin_id = input.pluginId.strip()
     if not plugin_id:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
 
     stop_plugin_backend(plugin_id)
     success = start_plugin_backend(plugin_id)
     if not success:
-        raise HTTPException(status_code=500, detail="Failed to restart backend")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_restart_backend"))
 
     return Resp.ok({"running": True, "pluginId": plugin_id})
 
@@ -1214,7 +1214,7 @@ async def api_get_logs(plugin_id: str):
     """Return the buffered log entries for a plugin backend."""
     pid = (plugin_id or "").strip()
     if not pid:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
     return Resp.ok({"entries": get_plugin_logs(pid)})
 
 
@@ -1223,7 +1223,7 @@ async def api_clear_logs(input: StartStopInput):
     """Clear the buffered log entries for a plugin backend."""
     pid = input.pluginId.strip()
     if not pid:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
     clear_plugin_logs(pid)
     return Resp.ok({"cleared": True, "pluginId": pid})
 
@@ -1234,9 +1234,9 @@ async def api_host_call(input: HostCallInput):
     pid = input.pluginId.strip()
     method = input.method.strip()
     if not pid:
-        raise HTTPException(status_code=400, detail="pluginId is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
     if not method:
-        raise HTTPException(status_code=400, detail="method is required")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.method_is_required"))
     try:
         result = await _invoke_host_api(pid, method, input.params or {})
         return Resp.ok(result)

@@ -15,6 +15,7 @@ from c_types import Flow
 from engine.BlockFlowEngine import BlockFlowEngine
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
+from locales import t as i18n_t
 
 actionApp = APIRouter()
 logger = logging.getLogger(__name__)
@@ -215,7 +216,7 @@ def _cleanup_action_jobs()->None:
 async def execute_action(executeInput:ActionInput.Execute):
     action = executeInput.action
     if not (action.actionId in ["relate","update","delete"]):
-        return Resp.fail("事件类型不正确")
+        return Resp.fail(i18n_t("errors.invalid_event_type"))
     # 装载job
     job = Action.Job(id=id.new(), clientId=executeInput.clientId, status="pending")
     task = Action.UnitTask(id=id.new(),jobId=job.id, clientId=executeInput.clientId, parentId="",status="pending",blockId=executeInput.blockId,boardId=executeInput.boardId)

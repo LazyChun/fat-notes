@@ -2,6 +2,7 @@ import sqlite3
 from d_types import DbInput,FilterInput,QueryInput
 from typing import List,Union,Tuple,Dict
 from utils import arr, time,id
+from locales import t as i18n_t
 
 FILTER_VALUES_SPLIT = "$[^_^]$_FatLC"
 
@@ -62,7 +63,7 @@ def filter_to_sql(tableName: str, pagination: FilterInput.Pagination, items: Lis
                     conditions.append(f"{field} BETWEEN ? AND ?")
                     params.extend(value)
                 else:
-                    raise ValueError("BETWEEN operator requires a list of two values.")
+                    raise ValueError(i18n_t("errors.between_operator_requires_a_list_of_two_values"))
         
         where_clause = " AND ".join(conditions)
         if where_clause:
@@ -93,7 +94,7 @@ def search_items_to_sql(tableName: str,
                        searchText: str) -> Tuple[str, list, str, list]:
     # 参数校验
     if not cols:
-        raise ValueError("必须指定至少一个搜索列")
+        raise ValueError(i18n_t("errors.select_at_least_one_search_column"))
 
     # 转义特殊字符（保持SQLite兼容）
     escaped_text = searchText.replace("%", r"\%").replace("_", r"\_")
@@ -142,7 +143,7 @@ def search_items_to_sql(tableName: str,
 # 通过id查询反选值
 def display_sql(tableName: str, ids: Union[List[int],List[str]],idKey:str = "ID") -> str:
     if not ids:
-        raise ValueError("IDs list cannot be empty")
+        raise ValueError(i18n_t("errors.ids_list_cannot_be_empty"))
     
     id_list = ', '.join(map(str, ids))
     return f"SELECT * FROM {tableName} WHERE {idKey} IN ({id_list});"
@@ -263,7 +264,7 @@ def get_filters_where_clause(filters:List[QueryInput.Filter],params):
                     conditions.append(f"{field} BETWEEN ? AND ?")
                     params.extend(value)
                 else:
-                    raise ValueError("BETWEEN operator requires a list of two values.")
+                    raise ValueError(i18n_t("errors.between_operator_requires_a_list_of_two_values"))
       return conditions
   return []
 

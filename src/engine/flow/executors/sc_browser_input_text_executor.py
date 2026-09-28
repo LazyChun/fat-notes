@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserInputTextNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -72,7 +73,7 @@ class ScBrowserInputTextExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             selector_raw = (
@@ -82,7 +83,7 @@ class ScBrowserInputTextExecutor(BaseNodeExecutor):
             )
             selector = _normalize_selector(selector_raw)
             if not selector:
-                raise ValueError("selector is required")
+                raise ValueError(i18n_t("errors.selector_is_required"))
 
             text_raw = inputs.get("text") if "text" in inputs else context.resolve_value(getattr(node, "text", None))
             text = "" if text_raw is None else str(text_raw)

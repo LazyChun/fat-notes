@@ -13,6 +13,7 @@ from . import extensionInstallService
 from d_types import ExtensionInput, Resp
 from services import configService, fileService
 from utils import fTime
+from locales import t as i18n_t
 
 extensionApp = APIRouter()
 
@@ -372,7 +373,7 @@ async def get_active_app(plugin_id: str):
     """Get a single active app with its full dashboard config."""
     pid = _safe_text(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="应用ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.app_id_cannot_be_empty"))
 
     apps_json_path = os.path.normpath(
         os.path.join(configService.get_extension_apps_path(), "apps.json")
@@ -387,7 +388,7 @@ async def get_active_app(plugin_id: str):
     # Find the app
     app = next((a for a in apps_data if isinstance(a, dict) and a.get("id") == pid), None)
     if not app:
-        raise HTTPException(status_code=404, detail="未找到应用")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.application_was_not_found"))
 
     local_dir = os.path.normpath(
         os.path.join(configService.get_extension_apps_path(), "local", pid)
@@ -452,9 +453,9 @@ async def create_mcp_server(input: CreateMcpServerInput):
     description = _safe_text(input.description) or None
     github_url = _safe_text(input.githubUrl) or None
     if not name:
-        raise HTTPException(status_code=400, detail="MCP Server名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_name_cannot_be_empty"))
     if not re.fullmatch(r"[A-Za-z]+", name):
-        raise HTTPException(status_code=400, detail="MCP Server名称只能为英文")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_name_must_be_in_english"))
 
     now = fTime.now()
     server_id = uuid.uuid4().__str__()
@@ -482,11 +483,11 @@ async def create_mcp_server(input: CreateMcpServerInput):
 async def build_plugin(input: BuildPluginInput):
     pid = _safe_text(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="应用ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.app_id_cannot_be_empty"))
 
     source_dir = _plugin_dir(pid)
     if not os.path.exists(source_dir):
-        raise HTTPException(status_code=404, detail="应用不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.app_not_found"))
 
     target_dir = os.path.normpath(os.path.join(configService.get_extension_apps_path(), "local", pid))
 
@@ -558,7 +559,7 @@ async def build_plugin(input: BuildPluginInput):
     try:
         fileService.write_json(apps_json_path, apps_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="保存应用配置失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_app_settings"))
 
     return Resp.ok({"success": True, "active": True})
 
@@ -566,7 +567,7 @@ async def build_plugin(input: BuildPluginInput):
 async def get_plugin_build_status(plugin_id: str):
     pid = _safe_text(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="应用ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.app_id_cannot_be_empty"))
 
     apps_json_path = os.path.normpath(os.path.join(configService.get_extension_apps_path(), "apps.json"))
     try:
@@ -592,7 +593,7 @@ async def get_plugin_build_status(plugin_id: str):
 async def toggle_plugin_active(input: TogglePluginActiveInput):
     pid = _safe_text(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="应用ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.app_id_cannot_be_empty"))
 
     apps_json_path = os.path.normpath(os.path.join(configService.get_extension_apps_path(), "apps.json"))
     try:
@@ -610,12 +611,12 @@ async def toggle_plugin_active(input: TogglePluginActiveInput):
             break
 
     if not found:
-        raise HTTPException(status_code=404, detail="未找到已构建的应用记录")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.no_built_app_record_was_found"))
 
     try:
         fileService.write_json(apps_json_path, apps_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="更新应用状态失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_update_app_status"))
 
     return Resp.ok({"success": True})
 
@@ -648,11 +649,11 @@ async def toggle_extension_active(input: ExtensionInput.ToggleExtensionActiveInp
 async def build_skill(input: BuildSkillInput):
     sid = _safe_text(input.skillId)
     if not sid:
-        raise HTTPException(status_code=400, detail="Skill ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_id_cannot_be_empty"))
 
     source_dir = _skill_dir(sid)
     if not os.path.exists(source_dir):
-        raise HTTPException(status_code=404, detail="Skill不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.skill_record_not_found"))
 
     target_dir = os.path.normpath(
         os.path.join(configService.get_extension_skills_path(), "local", sid)
@@ -713,7 +714,7 @@ async def build_skill(input: BuildSkillInput):
         os.makedirs(os.path.dirname(built_index_path), exist_ok=True)
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="保存Skill配置失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_skill_settings"))
 
     return Resp.ok({"success": True, "active": True})
 
@@ -722,7 +723,7 @@ async def build_skill(input: BuildSkillInput):
 async def get_skill_build_status(skill_id: str):
     sid = _safe_text(skill_id)
     if not sid:
-        raise HTTPException(status_code=400, detail="Skill ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_skills_path(), "skills.json")
@@ -751,7 +752,7 @@ async def get_skill_build_status(skill_id: str):
 async def toggle_skill_active(input: ToggleSkillActiveInput):
     sid = _safe_text(input.skillId)
     if not sid:
-        raise HTTPException(status_code=400, detail="Skill ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_skills_path(), "skills.json")
@@ -771,12 +772,12 @@ async def toggle_skill_active(input: ToggleSkillActiveInput):
             break
 
     if not found:
-        raise HTTPException(status_code=404, detail="未找到已构建的Skill记录")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.no_built_skill_record_was_found"))
 
     try:
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="更新Skill状态失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_update_skill_status"))
 
     return Resp.ok({"success": True})
 
@@ -785,11 +786,11 @@ async def toggle_skill_active(input: ToggleSkillActiveInput):
 async def build_mcp_tool(input: BuildMcpToolInput):
     tid = _safe_text(input.toolId)
     if not tid:
-        raise HTTPException(status_code=400, detail="MCP Tool ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_id_cannot_be_empty"))
 
     source_dir = _mcp_tool_dir(tid)
     if not os.path.exists(source_dir):
-        raise HTTPException(status_code=404, detail="MCP Tool不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.mcp_tool_not_found"))
 
     target_dir = os.path.normpath(
         os.path.join(configService.get_extension_mcp_tools_path(), "local", tid)
@@ -847,7 +848,7 @@ async def build_mcp_tool(input: BuildMcpToolInput):
         os.makedirs(os.path.dirname(built_index_path), exist_ok=True)
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="保存MCP Tool配置失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_mcp_tool_settings"))
 
     return Resp.ok({"success": True, "active": True})
 
@@ -856,7 +857,7 @@ async def build_mcp_tool(input: BuildMcpToolInput):
 async def get_mcp_tool_build_status(tool_id: str):
     tid = _safe_text(tool_id)
     if not tid:
-        raise HTTPException(status_code=400, detail="MCP Tool ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_mcp_tools_path(), "tools.json")
@@ -885,7 +886,7 @@ async def get_mcp_tool_build_status(tool_id: str):
 async def toggle_mcp_tool_active(input: ToggleMcpToolActiveInput):
     tid = _safe_text(input.toolId)
     if not tid:
-        raise HTTPException(status_code=400, detail="MCP Tool ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_mcp_tools_path(), "tools.json")
@@ -905,12 +906,12 @@ async def toggle_mcp_tool_active(input: ToggleMcpToolActiveInput):
             break
 
     if not found:
-        raise HTTPException(status_code=404, detail="未找到已构建的MCP Tool记录")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.no_built_mcp_tool_record_was_found"))
 
     try:
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="更新MCP Tool状态失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_update_mcp_tool_status"))
 
     return Resp.ok({"success": True})
 
@@ -919,14 +920,14 @@ async def toggle_mcp_tool_active(input: ToggleMcpToolActiveInput):
 async def get_mcp_server(server_id: str):
     sid = _safe_text(server_id)
     if not sid:
-        raise HTTPException(status_code=400, detail="MCP Server ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_id_cannot_be_empty"))
 
     index_path = _mcp_servers_index_path()
     _ensure_mcp_servers_index(index_path)
     servers_index = _read_mcp_servers_index(index_path)
     item = next((x for x in servers_index if _safe_text(x.get("id")) == sid), None)
     if not item:
-        raise HTTPException(status_code=404, detail="MCP Server不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.mcp_server_not_found"))
 
     transport_type = _safe_text(item.get("transportType"))
     if not transport_type:
@@ -959,22 +960,22 @@ async def update_mcp_server(input: UpdateMcpServerInput):
     )
 
     if not sid:
-        raise HTTPException(status_code=400, detail="MCP Server ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_id_cannot_be_empty"))
     if not name:
-        raise HTTPException(status_code=400, detail="MCP Server名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_name_cannot_be_empty"))
     if not re.fullmatch(r"[A-Za-z]+", name):
-        raise HTTPException(status_code=400, detail="MCP Server名称只能为英文")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_name_must_be_in_english"))
     if not command:
-        raise HTTPException(status_code=400, detail="MCP Server command不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_command_cannot_be_empty"))
     if not github_url:
-        raise HTTPException(status_code=400, detail="MCP Server Github URL不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_github_url_cannot_be_empty"))
 
     index_path = _mcp_servers_index_path()
     _ensure_mcp_servers_index(index_path)
     servers_index = _read_mcp_servers_index(index_path)
     item = next((x for x in servers_index if _safe_text(x.get("id")) == sid), None)
     if not item:
-        raise HTTPException(status_code=404, detail="MCP Server不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.mcp_server_not_found"))
 
     now = fTime.now()
     item["name"] = name
@@ -994,14 +995,14 @@ async def update_mcp_server(input: UpdateMcpServerInput):
 async def build_mcp_server(input: BuildMcpServerInput):
     sid = _safe_text(input.serverId)
     if not sid:
-        raise HTTPException(status_code=400, detail="MCP Server ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_id_cannot_be_empty"))
 
     index_path = _mcp_servers_index_path()
     _ensure_mcp_servers_index(index_path)
     servers_index = _read_mcp_servers_index(index_path)
     server_item = next((x for x in servers_index if _safe_text(str(x.get("id") or "")) == sid), None)
     if not server_item:
-        raise HTTPException(status_code=404, detail="MCP Server不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.mcp_server_not_found"))
 
     server_name = _safe_text(server_item.get("name")) or "未命名MCP Server"
     description = _safe_text(server_item.get("description")) or ""
@@ -1055,7 +1056,7 @@ async def build_mcp_server(input: BuildMcpServerInput):
         os.makedirs(os.path.dirname(built_index_path), exist_ok=True)
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="保存MCP Server配置失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_mcp_server_settings"))
 
     return Resp.ok({"success": True, "active": True})
 
@@ -1064,7 +1065,7 @@ async def build_mcp_server(input: BuildMcpServerInput):
 async def get_mcp_server_build_status(server_id: str):
     sid = _safe_text(server_id)
     if not sid:
-        raise HTTPException(status_code=400, detail="MCP Server ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_mcp_servers_path(), "servers.json")
@@ -1093,7 +1094,7 @@ async def get_mcp_server_build_status(server_id: str):
 async def toggle_mcp_server_active(input: ToggleMcpServerActiveInput):
     sid = _safe_text(input.serverId)
     if not sid:
-        raise HTTPException(status_code=400, detail="MCP Server ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_server_id_cannot_be_empty"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_mcp_servers_path(), "servers.json")
@@ -1113,12 +1114,12 @@ async def toggle_mcp_server_active(input: ToggleMcpServerActiveInput):
             break
 
     if not found:
-        raise HTTPException(status_code=404, detail="未找到已构建的MCP Server记录")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.no_built_mcp_server_record_was_found"))
 
     try:
         fileService.write_json(built_index_path, built_data)
     except Exception:
-        raise HTTPException(status_code=500, detail="更新MCP Server状态失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_update_mcp_server_status"))
 
     return Resp.ok({"success": True})
 
@@ -1127,14 +1128,14 @@ async def toggle_mcp_server_active(input: ToggleMcpServerActiveInput):
 async def get_plugin(plugin_id: str):
     pid = _safe_text(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     detail_path = _plugin_detail_path(pid)
     try:
         detail = fileService.read_json_to_dict(detail_path, True)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
     except Exception:
-        raise HTTPException(status_code=500, detail="读取插件信息失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_plugin_info"))
     if not isinstance(detail, dict):
         detail = {}
     detail["id"] = pid
@@ -1147,7 +1148,7 @@ async def create_plugin(input: CreatePluginInput):
     description = _safe_text(input.description) or None
     icon = _safe_text(input.icon) or None
     if not name:
-        raise HTTPException(status_code=400, detail="插件名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
 
     now = fTime.now()
     plugins_root = _plugins_root_dir()
@@ -1158,7 +1159,7 @@ async def create_plugin(input: CreatePluginInput):
     files_dir = os.path.normpath(os.path.join(plugin_dir, "files"))
 
     if os.path.exists(plugin_dir):
-        raise HTTPException(status_code=409, detail="插件目录已存在")
+        raise HTTPException(status_code=409, detail=i18n_t("errors.plugin_directory_already_exists"))
 
     try:
         os.makedirs(files_dir, exist_ok=True)
@@ -1198,7 +1199,7 @@ async def create_plugin(input: CreatePluginInput):
             fileService.remove(plugin_dir, True)
         except Exception:
             pass
-        raise HTTPException(status_code=500, detail=f"创建插件失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_create_plugin", detail=e))
 
 
 @extensionApp.post("/updatePlugin")
@@ -1209,17 +1210,17 @@ async def update_plugin(input: UpdatePluginInput):
     icon = _safe_text(input.icon) or None
 
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not name:
-        raise HTTPException(status_code=400, detail="插件名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
 
     detail_path = _plugin_detail_path(pid)
     try:
         detail = fileService.read_json_to_dict(detail_path, True)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
     except Exception:
-        raise HTTPException(status_code=500, detail="读取插件信息失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_plugin_info"))
 
     if not isinstance(detail, dict):
         detail = {}
@@ -1234,7 +1235,7 @@ async def update_plugin(input: UpdatePluginInput):
     try:
         fileService.write_json(detail_path, detail)
     except Exception:
-        raise HTTPException(status_code=500, detail="保存插件信息失败")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_plugin_info"))
 
     index_path = _apps_index_path()
     apps_index = _read_apps_index(index_path)
@@ -1268,7 +1269,7 @@ async def update_plugin(input: UpdatePluginInput):
 async def delete_plugin(input: DeletePluginInput):
     pid = _safe_text(input.id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
 
     index_path = _apps_index_path()
     apps_index = _read_apps_index(index_path)
@@ -1277,7 +1278,7 @@ async def delete_plugin(input: DeletePluginInput):
         None,
     )
     if not existed:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
 
     next_apps_index = [
         item for item in apps_index if _safe_text(str(item.get("id") or "")) != pid
@@ -1289,7 +1290,7 @@ async def delete_plugin(input: DeletePluginInput):
         try:
             fileService.remove(plugin_path, True)
         except Exception:
-            raise HTTPException(status_code=500, detail="删除插件目录失败")
+            raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_delete_the_plugin_directory"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_apps_path(), "apps.json")
@@ -1329,7 +1330,7 @@ async def create_skill(
 ):
     current_mode = _safe_text(mode).lower() or "custom"
     if current_mode not in ("custom", "local", "url"):
-        raise HTTPException(status_code=400, detail="Skill创建类型不支持")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unsupported_skill_creation_type"))
 
     now = fTime.now()
     skill_id = uuid.uuid4().__str__()
@@ -1340,7 +1341,7 @@ async def create_skill(
     os.makedirs(skills_root, exist_ok=True)
 
     if os.path.exists(skill_path):
-        raise HTTPException(status_code=409, detail="Skill目录已存在")
+        raise HTTPException(status_code=409, detail=i18n_t("errors.skill_directory_already_exists"))
 
     try:
         os.makedirs(skill_path, exist_ok=True)
@@ -1348,24 +1349,24 @@ async def create_skill(
         if current_mode == "custom":
             skill_name = _safe_text(name)
             if not skill_name:
-                raise HTTPException(status_code=400, detail="Skill名称不能为空")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.skill_name_cannot_be_empty"))
             if not skill_desc:
-                raise HTTPException(status_code=400, detail="Skill描述不能为空")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.skill_description_cannot_be_empty"))
         elif current_mode == "url":
             skill_url = _safe_text(url)
             if not skill_url:
-                raise HTTPException(status_code=400, detail="Skill URL不能为空")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.skill_url_cannot_be_empty"))
             if not (
                 skill_url.startswith("http://") or skill_url.startswith("https://")
             ):
-                raise HTTPException(status_code=400, detail="Skill URL格式错误")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.invalid_skill_url"))
 
             downloaded_filename = _build_download_filename_from_url(skill_url)
             skill_name = _skill_name_from_zip_filename(downloaded_filename)
             if not skill_name:
-                raise HTTPException(status_code=400, detail="无法识别Skill压缩包名称")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.could_not_detect_the_skill_archive_name"))
             if not downloaded_filename.lower().endswith(".zip"):
-                raise HTTPException(status_code=400, detail="Skill URL必须指向zip文件")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.skill_url_must_point_to_a_zip_file"))
 
             with tempfile.TemporaryDirectory() as tmp_dir:
                 local_zip_path = os.path.normpath(
@@ -1373,16 +1374,16 @@ async def create_skill(
                 )
                 download_result = fileService.download_open_file(skill_url, local_zip_path)
                 if not download_result or not os.path.exists(local_zip_path):
-                    raise HTTPException(status_code=500, detail="Skill下载失败")
+                    raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_skill"))
                 _extract_zip_to_dir(local_zip_path, skill_path)
         else:
             upload_files = [it for it in (files or []) if it is not None]
             if zipFile is not None:
                 skill_name = _skill_name_from_zip_filename(zipFile.filename)
                 if not skill_name:
-                    raise HTTPException(status_code=400, detail="zip文件名称不能为空")
+                    raise HTTPException(status_code=400, detail=i18n_t("errors.zip_file_name_cannot_be_empty"))
                 if not _safe_text(zipFile.filename).lower().endswith(".zip"):
-                    raise HTTPException(status_code=400, detail="仅支持zip文件")
+                    raise HTTPException(status_code=400, detail=i18n_t("errors.only_zip_files_are_supported"))
                 with tempfile.TemporaryDirectory() as tmp_dir:
                     zip_name = os.path.basename(_safe_text(zipFile.filename))
                     zip_path = os.path.normpath(os.path.join(tmp_dir, zip_name))
@@ -1406,12 +1407,12 @@ async def create_skill(
                         continue
                     target_path = os.path.normpath(os.path.join(skill_path, file_path))
                     if not _is_path_inside(skill_path, target_path):
-                        raise HTTPException(status_code=400, detail="文件路径非法")
+                        raise HTTPException(status_code=400, detail=i18n_t("errors.illegal_file_path"))
                     os.makedirs(os.path.dirname(target_path), exist_ok=True)
                     with open(target_path, "wb") as wf:
                         shutil.copyfileobj(upload_item.file, wf)
             else:
-                raise HTTPException(status_code=400, detail="请选择zip文件或文件夹")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.select_a_zip_file_or_a_folder"))
 
         _ensure_default_skill_md(skill_path)
 
@@ -1438,7 +1439,7 @@ async def create_skill(
             fileService.remove(skill_path, True)
         except Exception:
             pass
-        raise HTTPException(status_code=500, detail=f"创建Skill失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_create_skill", detail=e))
 
 
 @extensionApp.post("/updateSkill")
@@ -1448,9 +1449,9 @@ async def update_skill(input: UpdateSkillInput):
     description = _safe_text(input.description) or None
 
     if not sid:
-        raise HTTPException(status_code=400, detail="Skill ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_id_cannot_be_empty"))
     if not name:
-        raise HTTPException(status_code=400, detail="Skill名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_name_cannot_be_empty"))
 
     index_path = _skills_index_path()
     skills_index = _read_skills_index(index_path)
@@ -1465,7 +1466,7 @@ async def update_skill(input: UpdateSkillInput):
         break
 
     if target_item is None:
-        raise HTTPException(status_code=404, detail="Skill不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.skill_record_not_found"))
 
     _write_skills_index(index_path, skills_index)
     return Resp.ok(target_item)
@@ -1475,7 +1476,7 @@ async def update_skill(input: UpdateSkillInput):
 async def delete_skill(input: DeleteSkillInput):
     sid = _safe_text(input.id)
     if not sid:
-        raise HTTPException(status_code=400, detail="Skill ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.skill_id_cannot_be_empty"))
 
     index_path = _skills_index_path()
     skills_index = _read_skills_index(index_path)
@@ -1484,7 +1485,7 @@ async def delete_skill(input: DeleteSkillInput):
         None,
     )
     if not existed:
-        raise HTTPException(status_code=404, detail="Skill不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.skill_record_not_found"))
 
     next_skills_index = [
         item for item in skills_index if _safe_text(str(item.get("id") or "")) != sid
@@ -1496,7 +1497,7 @@ async def delete_skill(input: DeleteSkillInput):
         try:
             fileService.remove(skill_path, True)
         except Exception:
-            raise HTTPException(status_code=500, detail="删除Skill目录失败")
+            raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_delete_the_skill_directory"))
 
     built_index_path = os.path.normpath(
         os.path.join(configService.get_extension_skills_path(), "skills.json")
@@ -1536,7 +1537,7 @@ async def create_mcp_tool(
 ):
     current_mode = _safe_text(mode).lower() or "custom"
     if current_mode not in ("custom", "local", "url"):
-        raise HTTPException(status_code=400, detail="MCP Tool创建类型不支持")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unsupported_mcp_tool_creation_type"))
 
     now = fTime.now()
     tool_id = uuid.uuid4().__str__()
@@ -1547,7 +1548,7 @@ async def create_mcp_tool(
     os.makedirs(tools_root, exist_ok=True)
 
     if os.path.exists(tool_path):
-        raise HTTPException(status_code=409, detail="MCP Tool目录已存在")
+        raise HTTPException(status_code=409, detail=i18n_t("errors.mcp_tool_directory_already_exists"))
 
     try:
         os.makedirs(tool_path, exist_ok=True)
@@ -1555,20 +1556,20 @@ async def create_mcp_tool(
         if current_mode == "custom":
             tool_name = _safe_text(name)
             if not tool_name:
-                raise HTTPException(status_code=400, detail="MCP Tool名称不能为空")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_name_cannot_be_empty"))
         elif current_mode == "url":
             tool_url = _safe_text(url)
             if not tool_url:
-                raise HTTPException(status_code=400, detail="MCP Tool URL不能为空")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_url_cannot_be_empty"))
             if not (tool_url.startswith("http://") or tool_url.startswith("https://")):
-                raise HTTPException(status_code=400, detail="MCP Tool URL格式错误")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.invalid_mcp_tool_url"))
 
             downloaded_filename = _build_download_filename_from_url(tool_url)
             tool_name = _skill_name_from_zip_filename(downloaded_filename)
             if not tool_name:
-                raise HTTPException(status_code=400, detail="无法识别MCP Tool压缩包名称")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.could_not_detect_the_mcp_tool_archive_name"))
             if not downloaded_filename.lower().endswith(".zip"):
-                raise HTTPException(status_code=400, detail="MCP Tool URL必须指向zip文件")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.mcp_tool_url_must_point_to_a_zip_file"))
 
             with tempfile.TemporaryDirectory() as tmp_dir:
                 local_zip_path = os.path.normpath(
@@ -1576,16 +1577,16 @@ async def create_mcp_tool(
                 )
                 download_result = fileService.download_open_file(tool_url, local_zip_path)
                 if not download_result or not os.path.exists(local_zip_path):
-                    raise HTTPException(status_code=500, detail="MCP Tool下载失败")
+                    raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_mcp_tool"))
                 _extract_zip_to_dir(local_zip_path, tool_path)
         else:
             upload_files = [it for it in (files or []) if it is not None]
             if zipFile is not None:
                 tool_name = _skill_name_from_zip_filename(zipFile.filename)
                 if not tool_name:
-                    raise HTTPException(status_code=400, detail="zip文件名称不能为空")
+                    raise HTTPException(status_code=400, detail=i18n_t("errors.zip_file_name_cannot_be_empty"))
                 if not _safe_text(zipFile.filename).lower().endswith(".zip"):
-                    raise HTTPException(status_code=400, detail="仅支持zip文件")
+                    raise HTTPException(status_code=400, detail=i18n_t("errors.only_zip_files_are_supported"))
                 with tempfile.TemporaryDirectory() as tmp_dir:
                     zip_name = os.path.basename(_safe_text(zipFile.filename))
                     zip_path = os.path.normpath(os.path.join(tmp_dir, zip_name))
@@ -1609,12 +1610,12 @@ async def create_mcp_tool(
                         continue
                     target_path = os.path.normpath(os.path.join(tool_path, file_path))
                     if not _is_path_inside(tool_path, target_path):
-                        raise HTTPException(status_code=400, detail="文件路径非法")
+                        raise HTTPException(status_code=400, detail=i18n_t("errors.illegal_file_path"))
                     os.makedirs(os.path.dirname(target_path), exist_ok=True)
                     with open(target_path, "wb") as wf:
                         shutil.copyfileobj(upload_item.file, wf)
             else:
-                raise HTTPException(status_code=400, detail="请选择zip文件或文件夹")
+                raise HTTPException(status_code=400, detail=i18n_t("errors.select_a_zip_file_or_a_folder"))
 
         _ensure_default_mcp_tool_py(tool_path)
 
@@ -1642,4 +1643,4 @@ async def create_mcp_tool(
             fileService.remove(tool_path, True)
         except Exception:
             pass
-        raise HTTPException(status_code=500, detail=f"创建MCP Tool失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_create_mcp_tool", detail=e))

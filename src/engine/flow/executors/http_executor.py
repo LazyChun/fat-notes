@@ -10,6 +10,7 @@ from .base import BaseNodeExecutor
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
 from ..context.scope import Scope
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import HttpNode, OutParam
@@ -193,7 +194,7 @@ class HttpExecutor(BaseNodeExecutor):
             url_val = render(_get_attr(node, "reqUrl", None) or "")
             url = "" if url_val is None else str(url_val)
             if not _is_http_url(url):
-                raise ValueError(f"Invalid reqUrl: {url}")
+                raise ValueError(i18n_t("errors.invalid_requrl", detail=url))
 
             query = _build_kv_dict(_get_attr(node, "reqParams", None), render)
             headers = _build_kv_dict(_get_attr(node, "reqHeader", None), render)
@@ -287,7 +288,7 @@ class HttpExecutor(BaseNodeExecutor):
 
         if last_exc:
             raise last_exc
-        raise RuntimeError("HTTP request failed without exception")
+        raise RuntimeError(i18n_t("errors.http_request_failed_without_exception"))
 
     async def _send_request(
         self,

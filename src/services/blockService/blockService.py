@@ -8,6 +8,7 @@ import uuid
 import os
 import base64
 import json
+from locales import t as i18n_t
 
 blockApp = APIRouter()
 
@@ -105,13 +106,13 @@ async def read_excel_file(request: Request):
     try:
         body = await request.json()
     except Exception:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     file_path = str((body or {}).get("filePath") or "").strip()
     if not file_path:
-        return Resp.fail("文件路径不能为空")
+        return Resp.fail(i18n_t("errors.file_path_cannot_be_empty"))
     abs_path = fileService.get_absolute_path(file_path, True)
     if not os.path.isfile(abs_path):
-        return Resp.fail("文件不存在")
+        return Resp.fail(i18n_t("errors.file_not_found"))
     lower_path = abs_path.lower()
     try:
         if lower_path.endswith(".docx"):
@@ -124,9 +125,9 @@ async def read_excel_file(request: Request):
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return Resp.fail(f"读取文件失败: {str(e)}")
+        return Resp.fail(i18n_t("errors.failed_to_read_file_2", detail=str(e)))
     if not file_bytes:
-        return Resp.fail("文件内容为空")
+        return Resp.fail(i18n_t("errors.file_content_is_empty"))
     encoded = base64.b64encode(file_bytes).decode("utf-8")
     return Resp.ok({
         "base64": encoded,
@@ -139,18 +140,18 @@ async def save_excel_file(request: Request):
     try:
         body = await request.json()
     except Exception:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     file_path = str((body or {}).get("filePath") or "").strip()
     base64_content = str((body or {}).get("base64") or "").strip()
     if not file_path:
-        return Resp.fail("文件路径不能为空")
+        return Resp.fail(i18n_t("errors.file_path_cannot_be_empty"))
     if not base64_content:
-        return Resp.fail("文件内容不能为空")
+        return Resp.fail(i18n_t("errors.file_content_cannot_be_empty"))
     abs_path = fileService.get_absolute_path(file_path, True)
     try:
         file_bytes = base64.b64decode(base64_content)
     except Exception:
-        return Resp.fail("文件内容格式错误")
+        return Resp.fail(i18n_t("errors.invalid_file_content"))
     try:
         parent_dir = os.path.dirname(abs_path)
         if parent_dir:
@@ -158,16 +159,16 @@ async def save_excel_file(request: Request):
         lower_path = abs_path.lower()
         if lower_path.endswith(".pptx"):
             if not office.write_pptx_from_document_data(abs_path, file_bytes):
-                return Resp.fail("PPTX内容格式错误")
+                return Resp.fail(i18n_t("errors.invalid_pptx_content"))
         elif lower_path.endswith(".docx"):
             if not office.write_docx_from_document_data(abs_path, file_bytes):
-                return Resp.fail("DOCX内容格式错误")
+                return Resp.fail(i18n_t("errors.invalid_docx_content"))
         else:
             with open(abs_path, "wb") as f:
                 f.write(file_bytes)
     except Exception as e:
         print("error", e)
-        return Resp.fail("保存文件失败")
+        return Resp.fail(i18n_t("errors.failed_to_save_file"))
     return Resp.ok({
         "filePath": abs_path,
         "fileName": os.path.basename(abs_path)
@@ -189,7 +190,7 @@ def _dump_block(input: BlockInput.Input):
 async def add_block(input:BlockInput.Input):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     # 新建卡片id
     id = uuid.uuid4().__str__()
@@ -212,7 +213,7 @@ async def add_block(input:BlockInput.Input):
           except Exception as e:
              import traceback
              traceback.print_exc()
-             return Resp.fail(f"数据源同步失败: {str(e)}")
+             return Resp.fail(i18n_t("errors.failed_to_sync_data_source", detail=str(e)))
     arr.push(blocks, newBlock)
     blockUtils.set_blocks(boardFile, blocks)
     boardFile["lastUpdatedTime"] = fTime.now()
@@ -221,7 +222,7 @@ async def add_block(input:BlockInput.Input):
     except Exception as e:
        import traceback
        traceback.print_exc()
-       return Resp.fail(f"编辑失败: {str(e)}") 
+       return Resp.fail(i18n_t("errors.edit_failed_2", detail=str(e))) 
     if plugin_id:
         outBlock = clone_deep(newBlock)
         outBlock["boardId"] = input.boardId
@@ -233,11 +234,11 @@ async def add_block(input:BlockInput.Input):
 async def edit_block(input:BlockInput.Input):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     editBlock = arr.find(blocks, lambda item: item["id"] == input.id)
     if not editBlock:
-        return Resp.fail("编辑失败，组件不存在")
+        return Resp.fail(i18n_t("errors.edit_failed_component_does_not_exist"))
     payload = _dump_block(input)
     payload.pop("id", None)
     payload.pop("createTime", None)
@@ -254,7 +255,7 @@ async def edit_block(input:BlockInput.Input):
        sync_blocks(blocks)
     except Exception as e:
        print("error",e)
-       return Resp.fail("编辑失败") 
+       return Resp.fail(i18n_t("errors.edit_failed")) 
     if plugin_id:
         outBlock = clone_deep(editBlock)
         outBlock["boardId"] = input.boardId
@@ -266,11 +267,11 @@ async def edit_block(input:BlockInput.Input):
 async def edit_block_actions(input:BlockInput.ActionsInput):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     editBlock = arr.find(blocks, lambda item: item["id"] == input.id)
     if not editBlock:
-        return Resp.fail("事件编辑失败，组件不存在")
+        return Resp.fail(i18n_t("errors.failed_to_edit_the_event_component_does_not_exis"))
     editBlock["actions"] = input.actions
     blockUtils.normalize_block(editBlock)
     blockUtils.set_blocks(boardFile, blocks)
@@ -279,7 +280,7 @@ async def edit_block_actions(input:BlockInput.ActionsInput):
        fileService.write_json(filePath, boardFile)
     except Exception as e:
        print("error",e)
-       return Resp.fail("事件编辑失败") 
+       return Resp.fail(i18n_t("errors.failed_to_edit_the_event")) 
     if plugin_id:
         outBlock = clone_deep(editBlock)
         outBlock["boardId"] = input.boardId
@@ -291,11 +292,11 @@ async def edit_block_actions(input:BlockInput.ActionsInput):
 async def edit_block_lines(input:BlockInput.LinesInput):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     editBlock = arr.find(blocks, lambda item: item["id"] == input.id)
     if not editBlock:
-        return Resp.fail("事件编辑失败，组件不存在")
+        return Resp.fail(i18n_t("errors.failed_to_edit_the_event_component_does_not_exis"))
     editBlock["lines"] = input.lines
     blockUtils.normalize_block(editBlock)
     blockUtils.set_blocks(boardFile, blocks)
@@ -304,7 +305,7 @@ async def edit_block_lines(input:BlockInput.LinesInput):
        fileService.write_json(filePath, boardFile)
     except Exception as e:
        print("error",e)
-       return Resp.fail("事件编辑失败") 
+       return Resp.fail(i18n_t("errors.failed_to_edit_the_event")) 
     if plugin_id:
         outBlock = clone_deep(editBlock)
         outBlock["boardId"] = input.boardId
@@ -316,11 +317,11 @@ async def edit_block_lines(input:BlockInput.LinesInput):
 async def edit_block_link_lines(input:BlockInput.LinkLinesInput):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     editBlock = arr.find(blocks, lambda item: item["id"] == input.id)
     if not editBlock:
-        return Resp.fail("事件编辑失败，组件不存在")
+        return Resp.fail(i18n_t("errors.failed_to_edit_the_event_component_does_not_exis"))
     editBlock["linkLines"] = input.linkLines
     blockUtils.normalize_block(editBlock)
     blockUtils.set_blocks(boardFile, blocks)
@@ -329,7 +330,7 @@ async def edit_block_link_lines(input:BlockInput.LinkLinesInput):
        fileService.write_json(filePath, boardFile)
     except Exception as e:
        print("error",e)
-       return Resp.fail("事件编辑失败") 
+       return Resp.fail(i18n_t("errors.failed_to_edit_the_event")) 
     if plugin_id:
         outBlock = clone_deep(editBlock)
         outBlock["boardId"] = input.boardId
@@ -358,16 +359,16 @@ async def action_triggers(input:BlockInput.Trigger):
 async def clone_block(clonedInput:BlockInput.Clone):
     board_id = clonedInput.boardId or (clonedInput.inputs[0].boardId if clonedInput.inputs else None)
     if not board_id:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(board_id)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     blockIds = collections.map_(blocks,lambda item:item["id"])
     inputIds = collections.map_(clonedInput.inputs,lambda item:item.id)
     # 检查id是否重复
     if arr.find(blockIds,lambda wId:arr.find(inputIds,lambda iId:iId == wId)):
-        return Resp.fail("克隆的卡片ID与已存在的卡片重复")
+        return Resp.fail(i18n_t("errors.the_cloned_card_id_already_exists"))
     for input in clonedInput.inputs:
         new_w = _dump_block(input)
         if plugin_id:
@@ -379,7 +380,7 @@ async def clone_block(clonedInput:BlockInput.Clone):
        fileService.write_json(filePath, boardFile)
     except Exception as e:
        print("error",e)
-       return Resp.fail("克隆失败") 
+       return Resp.fail(i18n_t("errors.clone_failed")) 
     return Resp.ok()
 
 # 删除组件
@@ -387,11 +388,11 @@ async def clone_block(clonedInput:BlockInput.Clone):
 async def remove_block(input:BlockInput.Delete):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
-        return Resp.fail("面板文件不存在")
+        return Resp.fail(i18n_t("errors.board_file_not_found"))
     blocks = blockUtils.get_blocks(boardFile)
     delBlock = arr.find(blocks, lambda item: item["id"] == input.id)
     if not delBlock:
-        return Resp.fail("删除失败，组件不存在")
+        return Resp.fail(i18n_t("errors.delete_failed_component_does_not_exist"))
     # 有些组件如容器可能存在子组件
     removeBlockIds = blockUtils.get_all_descendant_block_ids(blocks, delBlock) + [input.id]
     
@@ -411,7 +412,7 @@ async def remove_block(input:BlockInput.Delete):
        sync_blocks(newBlocks)
     except Exception as e:
        print("error",e)
-       return Resp.fail("删除失败") 
+       return Resp.fail(i18n_t("errors.delete_failed")) 
     return Resp.ok(newBlocks)
 
 # 同步卡片配置信息到一些提取的公共文件

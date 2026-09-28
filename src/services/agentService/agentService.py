@@ -9,6 +9,7 @@ from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 agentApp = APIRouter()
 
@@ -142,7 +143,7 @@ def add_agent_strategy(input: Ai.AgentStrategyItem):
     conf = _load_conf()
     items: List[Dict[str, Any]] = conf.get("agentStrategies", [])
     if any(s.get("id") == input.id for s in items):
-        return Resp.fail("Agent策略已存在")
+        return Resp.fail(i18n_t("errors.agent_policy_already_exists"))
 
     item = normalize_agent_strategy_item(input.model_dump())
     if idUtils.isNew(item.get("id", "")):
@@ -162,7 +163,7 @@ def edit_agent_strategy(input: Ai.AgentStrategyItem):
     items: List[Dict[str, Any]] = conf.get("agentStrategies", [])
     item = next((s for s in items if s.get("id") == input.id), None)
     if not item:
-        return Resp.fail("Agent策略不存在")
+        return Resp.fail(i18n_t("errors.agent_policy_not_found"))
 
     next_item = normalize_agent_strategy_item(input.model_dump())
     for k, v in next_item.items():
@@ -179,7 +180,7 @@ def delete_agent_strategy(input: Ai.IdInput):
     items: List[Dict[str, Any]] = conf.get("agentStrategies", [])
     existed = next((s for s in items if s.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("Agent策略不存在")
+        return Resp.fail(i18n_t("errors.agent_policy_not_found"))
     items = [s for s in items if s.get("id") != input.id]
     conf["agentStrategies"] = items
     _save_conf(conf)

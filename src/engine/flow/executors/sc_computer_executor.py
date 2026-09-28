@@ -6,6 +6,7 @@ from typing import Any, Dict, TYPE_CHECKING
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ScComputerNode
@@ -48,7 +49,7 @@ class ScComputerExecutor(BaseNodeExecutor):
             delay_ms = int(delay_val or 0)
 
             if delay_ms < 0:
-                raise ValueError("ScComputerNode.delayAfterAction must be >= 0")
+                raise ValueError(i18n_t("errors.sccomputernode_delayafteraction_must_be_0"))
 
             self._perform_action(action)
 
@@ -83,7 +84,7 @@ class ScComputerExecutor(BaseNodeExecutor):
                     check=True,
                 )
                 return
-            raise ValueError(f"Unsupported action: {action}")
+            raise ValueError(i18n_t("errors.unsupported_action", detail=action))
 
         if system == "Linux":
             if action == "shutdown":
@@ -95,7 +96,7 @@ class ScComputerExecutor(BaseNodeExecutor):
             if action == "sleep":
                 subprocess.run(["systemctl", "suspend"], check=True)
                 return
-            raise ValueError(f"Unsupported action: {action}")
+            raise ValueError(i18n_t("errors.unsupported_action", detail=action))
 
         if system == "Darwin":
             if action == "shutdown":
@@ -119,7 +120,7 @@ class ScComputerExecutor(BaseNodeExecutor):
             if action == "sleep":
                 subprocess.run(["pmset", "sleepnow"], check=True)
                 return
-            raise ValueError(f"Unsupported action: {action}")
+            raise ValueError(i18n_t("errors.unsupported_action", detail=action))
 
-        raise ValueError(f"Unsupported system: {system}")
+        raise ValueError(i18n_t("errors.unsupported_system", detail=system))
 

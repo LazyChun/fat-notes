@@ -6,6 +6,7 @@ from typing import Dict, Any, Optional, TYPE_CHECKING, List
 
 from ..core.models import NodeExecutionResult, ValidationResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -284,7 +285,7 @@ class BaseNodeExecutor(ABC):
             return resp.get("result")
         if isinstance(resp, dict) and resp.get("error"):
             raise RuntimeError(str(resp.get("error")))
-        raise RuntimeError("local script execution failed")
+        raise RuntimeError(i18n_t("errors.local_script_execution_failed"))
 
     async def _run_local_script(
         self,

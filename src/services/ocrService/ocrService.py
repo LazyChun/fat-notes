@@ -9,6 +9,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import BaseModel
 
 from d_types import Resp
+from locales import t as i18n_t
 
 ocrApp = APIRouter()
 
@@ -56,7 +57,7 @@ def _run_local_script_sync(
         return resp.get("result")
     if isinstance(resp, dict) and resp.get("error"):
         raise RuntimeError(str(resp.get("error")))
-    raise RuntimeError("local script execution failed")
+    raise RuntimeError(i18n_t("errors.local_script_execution_failed"))
 
 
 def _is_local_paddleocr_available() -> bool:
@@ -290,7 +291,7 @@ async def recognize_region(input: ScreenshotRecognizeInput):
     try:
         import pyautogui
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     try:
         x = int(region.get("x", 0) or 0)
@@ -307,7 +308,7 @@ async def recognize_region(input: ScreenshotRecognizeInput):
     try:
         img = pyautogui.screenshot(region=region_tuple)
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     try:
         import io
@@ -316,7 +317,7 @@ async def recognize_region(input: ScreenshotRecognizeInput):
         img.save(buf, format="PNG")
         image_bytes = buf.getvalue()
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     try:
         engine_used, result = await recognize_text(image_bytes, input.ocrType, input.lang)

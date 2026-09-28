@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserRefreshWebPageNode
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -78,7 +79,7 @@ class ScBrowserRefreshWebPageExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             refresh_type_raw = (

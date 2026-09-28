@@ -26,7 +26,7 @@ echo version updated
 
 @REM Python packing  
 echo py pack start
-pyinstaller --add-data dist/static/web;./dist/static/web --name FatNotes ./src/main.py --clean --noconfirm --exclude-module torch --exclude-module torchvision --exclude-module torchaudio --exclude-module paddle --exclude-module paddleocr --exclude-module opencv-python --exclude-module cv2 --exclude-module onnxruntime --exclude-module scipy --exclude-module matplotlib --exclude-module chromadb
+pyinstaller --add-data dist/static/web;./dist/static/web --add-data src/locales;locales --name FatNotes ./src/main.py --clean --noconfirm --exclude-module torch --exclude-module torchvision --exclude-module torchaudio --exclude-module paddle --exclude-module paddleocr --exclude-module opencv-python --exclude-module cv2 --exclude-module onnxruntime --exclude-module scipy --exclude-module matplotlib --exclude-module chromadb
 if %ERRORLEVEL% neq 0 (
      echo pack fail!!
      exit /b 0

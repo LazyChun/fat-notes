@@ -7,6 +7,7 @@ from d_types import DbInput, FilterInput
 from services import dbService, dsService
 from utils import arr, id as id_util
 from utils.db import FILTER_VALUES_SPLIT
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import DsQueryNode, DsCondition, IfConditionItem, DsColSort, DsQueryCol
@@ -36,13 +37,13 @@ class DsQueryExecutor(BaseNodeExecutor):
             ds_id = getattr(node, "dsId", None)
             ds_table_id = getattr(node, "dsTableId", None)
             if not ds_id or not ds_table_id:
-                raise ValueError("dsId and dsTableId are required")
+                raise ValueError(i18n_t("errors.dsid_and_dstableid_are_required"))
 
             limit_raw = getattr(node, "limit", 100)
             try:
                 limit = int(limit_raw)
             except Exception:
-                raise ValueError("limit must be a number")
+                raise ValueError(i18n_t("errors.limit_must_be_a_number"))
             if limit <= 0:
                 outputs = {
                     "outputList": [],
@@ -64,13 +65,13 @@ class DsQueryExecutor(BaseNodeExecutor):
             ds_items = dsService.get_ds_items() or []
             ds_item = arr.find(ds_items, lambda item: item.get("id") == ds_id)
             if not ds_item:
-                raise ValueError(f"DataSource not found: {ds_id}")
+                raise ValueError(i18n_t("errors.datasource_not_found", detail=ds_id))
             
             db_id = ds_item.get("dbId")
             ds_tables = ds_item.get("tables") or []
             ds_table = arr.find(ds_tables, lambda t: t.get("id") == ds_table_id)
             if not ds_table:
-                raise ValueError(f"DataSource table not found: {ds_table_id}")
+                raise ValueError(i18n_t("errors.datasource_table_not_found", detail=ds_table_id))
             
             db_table_id = ds_table.get("dbTableId")
 
@@ -78,11 +79,11 @@ class DsQueryExecutor(BaseNodeExecutor):
             items = dbService.get_database_items() or []
             db_item = arr.find(items, lambda item: item.get("id") == db_id)
             if not db_item:
-                raise ValueError(f"Database not found: {db_id}")
+                raise ValueError(i18n_t("errors.database_not_found_2", detail=db_id))
 
             db_table = arr.find(db_item.get("tables") or [], lambda t: t.get("id") == db_table_id)
             if not db_table:
-                raise ValueError(f"Database table not found: {db_table_id}")
+                raise ValueError(i18n_t("errors.database_table_not_found", detail=db_table_id))
 
             # Map DbColumns by ID
             db_col_by_id: Dict[str, Dict[str, Any]] = {}
@@ -244,7 +245,7 @@ class DsQueryExecutor(BaseNodeExecutor):
                 filter_items.append(filter_item)
 
         if not filter_items:
-            raise ValueError("condition items is empty")
+            raise ValueError(i18n_t("errors.condition_items_is_empty"))
 
         if logic == "or":
             ids_set: Set[int] = set()
@@ -304,7 +305,7 @@ class DsQueryExecutor(BaseNodeExecutor):
 
         col = col_map.get(str(ds_col_id))
         if not col:
-            raise ValueError(f"DataSource column not found: {ds_col_id}")
+            raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
 
         keyword = col.get("tableColumnName") or col.get("name")
         if not keyword:
@@ -362,7 +363,7 @@ class DsQueryExecutor(BaseNodeExecutor):
             return None, None
         col = col_map.get(str(ds_col_id))
         if not col:
-            raise ValueError(f"DataSource column not found: {ds_col_id}")
+            raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
         keyword = col.get("tableColumnName") or col.get("name")
         if not keyword:
             return None, None
@@ -426,7 +427,7 @@ class DsQueryExecutor(BaseNodeExecutor):
                 continue
             col = col_map.get(str(ds_col_id))
             if not col:
-                raise ValueError(f"DataSource column not found: {ds_col_id}")
+                raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
             keyword = col.get("tableColumnName") or col.get("name")
             if not keyword:
                 continue

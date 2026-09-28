@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse, unquote
 from urllib.request import url2pathname
+from locales import t as i18n_t
 
 
 class PlayVideoExecutor(BaseNodeExecutor):
@@ -728,11 +729,11 @@ class PlayVideoExecutor(BaseNodeExecutor):
         video_path = self._normalize_video_path(video_path_raw)
 
         if not video_path:
-            raise ValueError("Video path is required")
+            raise ValueError(i18n_t("errors.video_path_is_required"))
         if not os.path.exists(video_path):
             raise FileNotFoundError(f"Video file not found: {video_path}")
         if not os.path.isfile(video_path):
-            raise ValueError(f"Video path must be a file: {video_path}")
+            raise ValueError(i18n_t("errors.video_path_must_be_a_file", detail=video_path))
 
         ext = os.path.splitext(video_path)[1].lower()
         is_animated_image = ext in (".gif", ".webp")
@@ -742,7 +743,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                 uri = Path(os.path.abspath(video_path)).as_uri()
                 ok = await asyncio.to_thread(webbrowser.open, uri)
                 if not ok:
-                    raise RuntimeError("webbrowser.open returned False")
+                    raise RuntimeError(i18n_t("errors.webbrowser_open_returned_false"))
                 time_used_ms = int((time.perf_counter() - started_at) * 1000)
                 return NodeExecutionResult(
                     status=ExecutionStatus.SUCCESS,
@@ -751,7 +752,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                     logs=[f"Opened {ext} file in browser ({reason}): {video_path}"],
                 )
             except Exception as e:
-                raise RuntimeError(f"Failed to open browser for {ext}: {e}") from e
+                raise RuntimeError(i18n_t("errors.failed_to_open_browser_for", detail=ext, extra=e)) from e
 
         volume = self._clamp_int(inputs.get("volume", getattr(node, "volume", 50)), 0, 100, 50)
         play_speed = self._clamp_float(
@@ -787,9 +788,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
             except Exception as e:
                 msg = str(e).strip() or repr(e)
                 raise RuntimeError(
-                    "ffplay 未找到（请安装 ffmpeg 并将其加入 PATH，或设置 FFPLAY_PATH/FFMPEG_HOME 指向 ffplay/ffmpeg 目录）；"
-                    f"且系统播放器打开失败：{msg}。"
-                    "你也可以设置环境变量 FN_VIDEO_PLAYER 指向播放器可执行文件（如 VLC/PotPlayer）。"
+                    i18n_t("errors.ffplay_was_not_found_install_ffmpeg_and_add_it_t", detail=msg)
                 ) from e
 
         region = getattr(node, "region", None)
@@ -901,9 +900,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                         if not msg:
                             msg = repr(e)
                         raise RuntimeError(
-                            "视频编码为 H.265（hvc1/hev1），且已设置强制使用系统播放器；"
-                            f"但系统播放器打开失败：{msg}。"
-                            "你可以安装 VLC / PotPlayer 并设置为默认播放器，或设置环境变量 FN_VIDEO_PLAYER 指向播放器可执行文件。"
+                            i18n_t("errors.the_video_is_h_265_hvc1_hev1_and_the_system_play", detail=msg)
                         ) from e
         logs: List[str] = list(pre_logs)
 

@@ -5,6 +5,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 import requests
+from locales import t as i18n_t
 
 
 def is_ark_base_url(base_url: str) -> bool:
@@ -15,9 +16,9 @@ def is_ark_base_url(base_url: str) -> bool:
 def _build_ark_responses_endpoint(base_url: str) -> str:
     u = (base_url or "").strip()
     if not u:
-        raise RuntimeError("模型 URL 为空，请在 AI 设置里配置模型 URL。")
+        raise RuntimeError(i18n_t("errors.model_url_is_empty_set_it_in_ai_settings"))
     if not (u.startswith("http://") or u.startswith("https://")):
-        raise RuntimeError(f"模型 URL 无效：{u}")
+        raise RuntimeError(i18n_t("errors.invalid_model_url", detail=u))
     u2 = u.rstrip("/")
     if u2.endswith("/responses"):
         return u2
@@ -209,7 +210,7 @@ async def invoke_ark_responses(
                 text = json.dumps(resp.json(), ensure_ascii=False)
         except Exception:
             pass
-        raise RuntimeError(f"LLM 请求失败：HTTP {resp.status_code}，{text}")
+        raise RuntimeError(i18n_t("errors.llm_request_failed_http", detail=resp.status_code, extra=text))
 
     data: Any
     if "application/json" in content_type.lower():
@@ -263,7 +264,7 @@ async def invoke_ark_responses_stream(
                 text = json.dumps(resp.json(), ensure_ascii=False)
         except Exception:
             pass
-        raise RuntimeError(f"LLM 流式请求失败：HTTP {resp.status_code}，{text}")
+        raise RuntimeError(i18n_t("errors.llm_streaming_request_failed_http", detail=resp.status_code, extra=text))
 
     accumulated_content = ""
     accumulated_thinking = ""

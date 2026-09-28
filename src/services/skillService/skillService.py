@@ -15,6 +15,7 @@ from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 skillApp = APIRouter()
 
@@ -144,14 +145,14 @@ def _safe_rel_path(rel_path: str) -> str:
         raw = raw[1:]
     raw = os.path.normpath(raw)
     if raw in (".", ""):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     if os.path.isabs(raw):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     if ":" in raw:
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     parts = raw.split(os.sep)
     if any(p in ("..", "") for p in parts):
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     return raw
 
 
@@ -160,7 +161,7 @@ def _safe_join(root: str, rel_path: str) -> str:
     root_abs = os.path.abspath(root)
     target = os.path.abspath(os.path.join(root_abs, safe_rel))
     if os.path.commonpath([root_abs, target]) != root_abs:
-        raise ValueError("Invalid relative path")
+        raise ValueError(i18n_t("errors.invalid_relative_path"))
     return target
 
 
@@ -292,7 +293,7 @@ def add_skill(input: Ai.SkillItem):
     skills: List[Dict[str, Any]] = conf.get("skills", [])
 
     if any(s.get("id") == input.id for s in skills):
-        return Resp.fail("技能已存在")
+        return Resp.fail(i18n_t("errors.skill_already_exists"))
 
     item = _normalize_skill_item(input.model_dump())
     if idUtils.isNew(item.get("id", "")):
@@ -325,7 +326,7 @@ def edit_skill(input: Ai.SkillItem):
 
     item = next((s for s in skills if s.get("id") == input.id), None)
     if not item:
-        return Resp.fail("技能不存在")
+        return Resp.fail(i18n_t("errors.skill_not_found"))
 
     next_item = _normalize_skill_item(input.model_dump())
     next_item["createdAt"] = item.get("createdAt") or next_item.get("createdAt") or iso_now()
@@ -353,7 +354,7 @@ def delete_skill(input: Ai.IdInput):
     skills: List[Dict[str, Any]] = conf.get("skills", [])
     existed = next((s for s in skills if s.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("技能不存在")
+        return Resp.fail(i18n_t("errors.skill_not_found"))
     conf["skills"] = [s for s in skills if s.get("id") != input.id]
     _save_conf(conf)
     return Resp.ok()
@@ -381,7 +382,7 @@ def reorder_skills(input: Ai.IdListInput):
 def open_skill_folder(input: Ai.IdInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     conf = _load_conf()
     item = _find_skill_item(conf, sid) or {"id": sid}
     skill_path = _effective_skill_path(sid, item.get("skillPath"))
@@ -394,7 +395,7 @@ def open_skill_folder(input: Ai.IdInput):
 def ensure_skill_dir(input: SkillEnsureDirInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     conf = _load_conf()
     item = _find_skill_item(conf, sid) or {"id": sid}
     skill_root = _effective_skill_path(sid, item.get("skillPath"))
@@ -402,7 +403,7 @@ def ensure_skill_dir(input: SkillEnsureDirInput):
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     _ensure_dir(target)
     if input.open:
         _open_path(target)
@@ -413,7 +414,7 @@ def ensure_skill_dir(input: SkillEnsureDirInput):
 def ensure_skill_file(input: SkillEnsureFileInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     conf = _load_conf()
     item = _find_skill_item(conf, sid) or {"id": sid}
     skill_root = _effective_skill_path(sid, item.get("skillPath"))
@@ -422,7 +423,7 @@ def ensure_skill_file(input: SkillEnsureFileInput):
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
 
     parent = os.path.dirname(target)
     if parent:
@@ -435,13 +436,13 @@ def ensure_skill_file(input: SkillEnsureFileInput):
             with open(target, "w", encoding="utf-8") as f:
                 f.write(str(data))
         except Exception:
-            return Resp.fail("写入失败")
+            return Resp.fail(i18n_t("errors.write_failed"))
 
     if input.open:
         try:
             _open_path(target)
         except Exception:
-            return Resp.fail("打开失败")
+            return Resp.fail(i18n_t("errors.failed_to_open"))
 
     return Resp.ok({"path": target, "existed": existed})
 
@@ -450,7 +451,7 @@ def ensure_skill_file(input: SkillEnsureFileInput):
 def list_skill_fs(input: Ai.IdInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     nodes = _list_dir_tree(skill_root)
     return Resp.ok({"root": skill_root, "nodes": nodes})
@@ -462,14 +463,14 @@ import mimetypes
 def read_skill_file(input: SkillRelPathInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target) or os.path.isdir(target):
-        return Resp.fail("文件不存在")
+        return Resp.fail(i18n_t("errors.file_not_found"))
     
     mime_type, _ = mimetypes.guess_type(target)
     is_image = mime_type and mime_type.startswith("image")
@@ -483,7 +484,7 @@ def read_skill_file(input: SkillRelPathInput):
             with open(target, "r", encoding="utf-8", errors="replace") as f:
                 content = f.read()
     except Exception:
-        return Resp.fail("读取失败")
+        return Resp.fail(i18n_t("errors.read_failed"))
     return Resp.ok({"relPath": input.relPath, "content": content})
 
 
@@ -491,12 +492,12 @@ def read_skill_file(input: SkillRelPathInput):
 def write_skill_file(input: SkillWriteFileInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     parent = os.path.dirname(target)
     if parent:
         _ensure_dir(parent)
@@ -504,7 +505,7 @@ def write_skill_file(input: SkillWriteFileInput):
         with open(target, "w", encoding="utf-8") as f:
             f.write(str(input.content))
     except Exception:
-        return Resp.fail("写入失败")
+        return Resp.fail(i18n_t("errors.write_failed"))
     return Resp.ok({"relPath": input.relPath})
 
 
@@ -512,12 +513,12 @@ def write_skill_file(input: SkillWriteFileInput):
 def delete_skill_path(input: SkillDeletePathInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target):
         return Resp.ok()
     try:
@@ -526,7 +527,7 @@ def delete_skill_path(input: SkillDeletePathInput):
         else:
             os.remove(target)
     except Exception:
-        return Resp.fail("删除失败")
+        return Resp.fail(i18n_t("errors.delete_failed"))
     return Resp.ok()
 
 
@@ -534,24 +535,24 @@ def delete_skill_path(input: SkillDeletePathInput):
 def rename_skill_path(input: SkillRenamePathInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     try:
         src = _safe_join(skill_root, input.oldRelPath)
         dst = _safe_join(skill_root, input.newRelPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(src):
-        return Resp.fail("路径不存在")
+        return Resp.fail(i18n_t("errors.path_not_found"))
     if os.path.exists(dst):
-        return Resp.fail("目标已存在")
+        return Resp.fail(i18n_t("errors.target_already_exists"))
     parent = os.path.dirname(dst)
     if parent:
         _ensure_dir(parent)
     try:
         os.rename(src, dst)
     except Exception:
-        return Resp.fail("重命名失败")
+        return Resp.fail(i18n_t("errors.rename_failed"))
     return Resp.ok({"oldRelPath": input.oldRelPath, "newRelPath": input.newRelPath})
 
 
@@ -559,20 +560,20 @@ def rename_skill_path(input: SkillRenamePathInput):
 def import_skill_file(input: SkillImportFileInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     
     rel_dir = str(input.relPath or "").strip()
     file_name = str(input.fileName or "").strip()
     if not file_name:
-        return Resp.fail("文件名不能为空")
+        return Resp.fail(i18n_t("errors.file_name_cannot_be_empty"))
 
     full_rel = os.path.join(rel_dir, file_name)
 
     try:
         target_file = _safe_join(skill_root, full_rel)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     
     target_dir = os.path.dirname(target_file)
     _ensure_dir(target_dir)
@@ -582,7 +583,7 @@ def import_skill_file(input: SkillImportFileInput):
         with open(target_file, "wb") as f:
             f.write(content)
     except Exception:
-        return Resp.fail("写入失败")
+        return Resp.fail(i18n_t("errors.write_failed"))
     
     rel_path = os.path.relpath(target_file, skill_root).replace("\\", "/")
     return Resp.ok({"relPath": rel_path})
@@ -592,13 +593,13 @@ def import_skill_file(input: SkillImportFileInput):
 def open_skill_path_in_explorer(input: SkillRelPathInput):
     sid = str(input.id or "").strip()
     if not sid:
-        return Resp.fail("参数错误")
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
     skill_root = _resolve_skill_root(sid)
     try:
         target = _safe_join(skill_root, input.relPath)
     except Exception:
-        return Resp.fail("路径不合法")
+        return Resp.fail(i18n_t("errors.invalid_path"))
     if not os.path.exists(target):
-        return Resp.fail("路径不存在")
+        return Resp.fail(i18n_t("errors.path_not_found"))
     _open_path(target)
     return Resp.ok()

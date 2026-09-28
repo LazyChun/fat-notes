@@ -1,0 +1,432 @@
+en_US:
+  afplay_error: 'afplay error: %{detail}'
+  agent_policy_already_exists: Agent policy already exists
+  agent_policy_not_found: Agent policy not found
+  agent_provider_is_not_configured_executioncontex: 'Agent provider is not configured (ExecutionContext resource: agent_provider).'
+  agent_provider_must_be_callable_or_implement_cal: Agent provider must be callable or implement call/invoke/run(payload).
+  agentid_is_required: agentId is required
+  ai_chat_messages_is_required: 'ai.chat: messages is required'
+  app_id_cannot_be_empty: App ID cannot be empty
+  app_not_found: App not found
+  application_was_not_found: Application was not found
+  asr_config_already_exists: ASR config already exists
+  asr_config_not_found: ASR config not found
+  asr_failed: ASR failed
+  asr_query_failed: 'ASR query failed: %{detail}'
+  asr_query_failed_http: 'ASR query failed: HTTP %{detail}, %{extra}'
+  asr_query_timed_out: 'ASR query timed out: %{detail}'
+  asr_request_failed_body: 'ASR request failed: %{detail} (Body: %{extra})'
+  asr_request_failed_http_body: 'ASR request failed: HTTP %{detail}, %{extra} (Body: %{more})'
+  asr_returned_no_text: ASR returned no text
+  asset_category_not_found: Asset category not found
+  audio_file_not_found: 'Audio file not found: %{detail}'
+  audio_file_path_cannot_be_empty: Audio file path cannot be empty
+  audio_path_cannot_be_empty: Audio path cannot be empty
+  audio_path_is_required: Audio path is required
+  audio_path_must_be_a_file: 'Audio path must be a file: %{detail}'
+  audio_url_cannot_be_empty: Audio URL cannot be empty
+  audio_url_must_start_with_http: Audio URL must start with http
+  between_operator_requires_a_list_of_two_values: BETWEEN operator requires a list of two values.
+  board_file_not_found: Board file not found
+  board_id_cannot_be_empty: Board ID cannot be empty
+  book_not_found: Book not found
+  browser_driver_not_initialized: Browser driver not initialized
+  browser_session_not_found_in_context_please_ensu: Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first.
+  browser_session_not_found_please_execute_scbrows: browser session not found. Please execute scBrowserOpenWebPage first.
+  built_in_tools_cannot_be_deleted: Built-in tools cannot be deleted
+  built_in_tools_cannot_be_edited: Built-in tools cannot be edited
+  cachekey_is_required: cacheKey is required
+  chat_not_found: Chat not found
+  clone_failed: Clone failed
+  clone_failed_file_not_found: Clone failed, file not found
+  code_is_not_configured: code is not configured
+  color_is_required: color is required
+  colsupdate_is_empty: colsUpdate is empty
+  colsupdate_is_empty_2: colsUpdate is empty (%{detail})
+  column_not_found: Column not found
+  command_is_required: command is required
+  condition_items_is_empty: condition items is empty
+  conditions_is_empty: conditions is empty
+  configuration_file_not_found: Configuration file not found
+  could_not_detect_the_mcp_tool_archive_name: Could not detect the MCP tool archive name
+  could_not_detect_the_skill_archive_name: Could not detect the skill archive name
+  could_not_read_taskid_from_the_asr_submit_respon: 'Could not read taskId from the ASR submit response: %{detail}'
+  could_not_read_text_from_the_asr_query_response: 'Could not read text from the ASR query response: %{detail}'
+  could_not_read_text_from_the_asr_response: 'Could not read text from the ASR response: %{detail}'
+  custom_tts_request_failed: 'Custom TTS request failed: %{detail}'
+  custom_tts_request_failed_http: 'Custom TTS request failed: HTTP %{detail}, %{extra}'
+  custom_tts_url_is_not_configured: Custom TTS url is not configured
+  customclosetype_is_required_when_closetype_is_cu: customCloseType is required when closeType is custom
+  dashboard_not_found: Dashboard not found
+  data_source_not_found: Data source not found
+  database_connection_failed_please_check_the_sett: Database connection failed, please check the settings
+  database_not_found: Database not found
+  database_not_found_2: 'Database not found: %{detail}'
+  database_operation_failed: 'Database operation failed: %{detail}'
+  database_table_not_found: 'Database table not found: %{detail}'
+  dataquery_execute_failed: 'dataQuery.execute failed: %{detail}: %{extra}'
+  datasource_column_not_found: 'DataSource column not found: %{detail}'
+  datasource_not_found: 'DataSource not found: %{detail}'
+  datasource_register_db_id_db_dbtype_are_required: 'dataSource.register: db.id / db.dbType are required'
+  datasource_register_dsid_is_required: 'dataSource.register: dsId is required'
+  datasource_table_not_found: 'DataSource table not found: %{detail}'
+  delete_failed: Delete failed
+  delete_failed_component_does_not_exist: Delete failed, component does not exist
+  delete_failed_file_not_found: Delete failed, file not found
+  dev_mode_disabled: dev mode disabled
+  dev_mode_needs_a_valid_development_directory: Dev mode needs a valid development directory
+  dev_path_not_found: dev path not found
+  dev_service_unavailable: dev service unavailable
+  development_directory_is_invalid_or_does_not_exi: Development directory is invalid or does not exist
+  development_directory_not_found: 'Development directory not found: %{detail}'
+  direction_must_be_left_right_when_orientation_is: direction must be left/right when orientation is horizontal
+  direction_must_be_up_down_when_orientation_is_ve: direction must be up/down when orientation is vertical
+  directory_not_found: 'Directory not found: %{detail}'
+  document_not_found: Document not found
+  documentpath_is_required: documentPath is required
+  download_url_cannot_be_empty: Download URL cannot be empty
+  downloadpath_is_required: downloadPath is required
+  dsid_and_dstableid_are_required: dsId and dsTableId are required
+  duplicate_data_source_column_name: Duplicate data source column name
+  duplicate_data_source_table_name: Duplicate data source table name
+  edit_failed: Edit failed
+  edit_failed_2: 'Edit failed: %{detail}'
+  edit_failed_component_does_not_exist: Edit failed, component does not exist
+  edit_failed_file_not_found: Edit failed, file not found
+  embedding_count_does_not_match: Embedding count does not match
+  embedding_model_is_not_configured: Embedding model is not configured
+  embedding_model_name_is_empty: Embedding model name is empty
+  embedding_model_url_is_empty: Embedding model URL is empty
+  embedding_request_failed: Embedding request failed
+  empty_image_content: empty image content
+  empty_numeric_string: Empty numeric string
+  entry_function_not_found: 'Entry function not found: %{detail}'
+  entry_is_not_configured: entry is not configured
+  equation_has_zero_coefficient_for_unknown: Equation has zero coefficient for unknown
+  equation_is_empty: Equation is empty
+  equation_is_not_linear_in_the_unknown_variable: Equation is not linear in the unknown variable
+  equation_must_contain_exactly_one: Equation must contain exactly one '='
+  equation_side_is_empty: Equation side is empty
+  equation_system_must_have_the_same_number_of_equ: Equation system must have the same number of equations and unknowns
+  error: error
+  error_starting_selector: 'Error starting selector: %{detail}'
+  executable_path_is_required: Executable path is required
+  execution_failed: 'Execution failed: %{detail}'
+  expression_is_empty: Expression is empty
+  extension_type_cannot_be_empty: Extension type cannot be empty
+  failed_to_copy_build_output: 'Failed to copy build output: %{detail}'
+  failed_to_copy_logo: Failed to copy logo%{detail}
+  failed_to_copy_the_dashboard: Failed to copy the dashboard%{detail}
+  failed_to_create_bespoke_plugin: 'Failed to create bespoke plugin: %{detail}'
+  failed_to_create_chat: Failed to create chat
+  failed_to_create_mcp_tool: 'Failed to create MCP tool: %{detail}'
+  failed_to_create_plugin: 'Failed to create plugin: %{detail}'
+  failed_to_create_skill: 'Failed to create skill: %{detail}'
+  failed_to_create_the_function_directory: Failed to create the function directory%{detail}
+  failed_to_create_workspace: 'Failed to create workspace: %{detail}'
+  failed_to_delete_chat: Failed to delete chat
+  failed_to_delete_the_plugin_directory: Failed to delete the plugin directory
+  failed_to_delete_the_plugin_source_directory: Failed to delete the plugin source directory
+  failed_to_delete_the_skill_directory: Failed to delete the skill directory
+  failed_to_download_mcp_tool: Failed to download MCP tool
+  failed_to_download_plugin: Failed to download plugin
+  failed_to_download_skill: Failed to download skill
+  failed_to_edit_the_event: Failed to edit the event
+  failed_to_edit_the_event_component_does_not_exis: Failed to edit the event, component does not exist
+  failed_to_execute_command: 'Failed to execute command ''%{detail}'': %{extra}'
+  failed_to_execute_tts_runner: 'Failed to execute TTS runner: %{detail}'
+  failed_to_list_installed_packages: 'Failed to list installed packages: %{detail}'
+  failed_to_load_hidden_menus: Failed to load hidden menus
+  failed_to_load_layout_settings: Failed to load layout settings
+  failed_to_load_menu_order: Failed to load menu order
+  failed_to_move_the_file: Failed to move the file
+  failed_to_open: Failed to open
+  failed_to_open_browser_for: 'Failed to open browser for %{detail}: %{extra}'
+  failed_to_parse_svg: Failed to parse SVG
+  failed_to_parse_the_custom_tts_response: 'Failed to parse the custom TTS response: %{detail}'
+  failed_to_play_audio: 'Failed to play audio: %{detail}'
+  failed_to_query: Failed to query %{detail}
+  failed_to_read_chat_content: Failed to read chat content
+  failed_to_read_config: 'Failed to read config: %{detail}'
+  failed_to_read_file: Failed to read file
+  failed_to_read_file_2: 'Failed to read file: %{detail}'
+  failed_to_read_funcs_json: 'Failed to read funcs.json: %{detail}'
+  failed_to_read_image: Failed to read image
+  failed_to_read_plugin_info: Failed to read plugin info
+  failed_to_read_the_dashboard: Failed to read the dashboard
+  failed_to_refresh_queries: Failed to refresh queries
+  failed_to_restart_backend: Failed to restart backend
+  failed_to_save_app_settings: Failed to save app settings
+  failed_to_save_directory_settings: Failed to save directory settings
+  failed_to_save_file: Failed to save file
+  failed_to_save_hidden_menus: Failed to save hidden menus
+  failed_to_save_mcp_server_settings: Failed to save MCP server settings
+  failed_to_save_mcp_tool_settings: Failed to save MCP tool settings
+  failed_to_save_menu_order: Failed to save menu order
+  failed_to_save_plugin_info: Failed to save plugin info
+  failed_to_save_settings: Failed to save settings
+  failed_to_save_skill_settings: Failed to save skill settings
+  failed_to_save_unit: Failed to save unit
+  failed_to_solve_equation_system: Failed to solve equation system
+  failed_to_start_backend_for_plugin_check_that_ba: Failed to start backend for plugin %{detail}. Check that backend/main.py exists and Python is available.
+  failed_to_start_playwright_driver_loop: Failed to start Playwright driver loop
+  failed_to_sync_data_source: 'Failed to sync data source: %{detail}'
+  failed_to_update_app_status: Failed to update app status
+  failed_to_update_chat: Failed to update chat
+  failed_to_update_mcp_server_status: Failed to update MCP server status
+  failed_to_update_mcp_tool_status: Failed to update MCP tool status
+  failed_to_update_skill_status: Failed to update skill status
+  failed_to_upload_file_ensure_selector_targets_an: 'Failed to upload file (ensure selector targets an input[type=file]): %{detail}'
+  failed_to_write_audio: 'Failed to write audio: %{detail}'
+  failed_to_write_funcs_json: Failed to write funcs.json%{detail}
+  failed_to_write_to_plugin_backend: 'Failed to write to plugin backend: %{detail}'
+  ffmpeg_is_not_available: ffmpeg is not available
+  ffplay_was_not_found_install_ffmpeg_and_add_it_t: 'ffplay was not found (install ffmpeg and add it to PATH, or set FFPLAY_PATH/FFMPEG_HOME to the ffplay/ffmpeg directory); opening the system player also failed: %{detail}. You can set FN_VIDEO_PLAYER to a player executable (such as VLC or PotPlayer).'
+  file_content_cannot_be_empty: File content cannot be empty
+  file_content_is_empty: File content is empty
+  file_name_cannot_be_empty: File name cannot be empty
+  file_not_found: File not found
+  file_path_cannot_be_empty: File path cannot be empty
+  file_path_is_required: File path is required
+  filepath_must_be_absolute: filePath must be absolute
+  fileurl_is_required_when_downloadtype_url: fileUrl is required when downloadType=url
+  fileurl_is_required_when_uploadtype_url: fileUrl is required when uploadType=url
+  flow_content_is_empty: Flow content is empty
+  flow_execute_failed: 'flow.execute failed: %{detail}: %{extra}'
+  flow_execute_flow_not_found: 'flow.execute: flow not found'
+  flow_not_found: flow not found
+  flow_validation_failed: 'Flow validation failed: %{detail}'
+  flowid_is_not_configured: flowId is not configured
+  forbidden: forbidden
+  frame_rate_must_be_greater_than_0: Frame rate must be greater than 0
+  function_component_container_not_found: Function component container not found
+  function_component_not_found: Function component not found
+  function_dashboard_not_found: Function dashboard not found
+  function_name_cannot_be_empty: Function name cannot be empty
+  function_not_found: Function not found
+  handler_is_required: handler is required
+  http_request_failed_without_exception: HTTP request failed without exception
+  icon_not_found: Icon not found
+  id_cannot_be_empty: ID cannot be empty
+  ids_list_cannot_be_empty: IDs list cannot be empty
+  illegal_file_path: Illegal file path
+  illegal_plugin_install_path: Illegal plugin install path
+  image_not_found: Image not found
+  image_path_cannot_be_empty: Image path cannot be empty
+  image_path_must_be_a_file: 'Image path must be a file: %{detail}'
+  imagepath_or_imagerefkey_is_required: imagePath or imageRefKey is required
+  input_value_is_none: Input value is None
+  installation_failed: 'Installation failed: %{detail}'
+  invalid_book_id: Invalid book ID
+  invalid_color: 'invalid color: %{detail}'
+  invalid_dashboard_file_format: Invalid dashboard file format
+  invalid_docx_content: Invalid DOCX content
+  invalid_event_type: Invalid event type
+  invalid_file_content: Invalid file content
+  invalid_fileurl: 'Invalid fileUrl: %{detail}'
+  invalid_format_use_a_wildcard_or_a_regex_re_xxx: Invalid %{detail} format. Use a wildcard (*, ?) or a regex (re:xxx or /xxx/)
+  invalid_framerate: 'Invalid frameRate: %{detail}'
+  invalid_function_dashboard_format: Invalid function dashboard format
+  invalid_function_id: Invalid function ID
+  invalid_image_url: 'invalid image url: %{detail}'
+  invalid_mcp_tool_url: Invalid MCP tool URL
+  invalid_model_url: 'Invalid model URL: %{detail}'
+  invalid_parameters: Invalid parameters
+  invalid_path: Invalid path
+  invalid_port_use_1_65535_or_1_for_automatic: Invalid port. Use 1-65535, or -1 for automatic
+  invalid_pptx_content: Invalid PPTX content
+  invalid_query_item: 'invalid query item %{detail}: %{extra}: %{more}'
+  invalid_regular_expression: Invalid regular expression
+  invalid_regular_expression_in: Invalid regular expression in %{detail}
+  invalid_relative_path: Invalid relative path
+  invalid_relativetimeunit: 'Invalid relativeTimeUnit: %{detail}'
+  invalid_requrl: 'Invalid reqUrl: %{detail}'
+  invalid_response_from_tts_runner_stderr: 'Invalid response from TTS runner: %{detail} (stderr: %{extra})'
+  invalid_selected_type: Invalid selected type
+  invalid_skill_url: Invalid Skill URL
+  invalid_uploadpath_url: 'Invalid uploadPath(url): %{detail}'
+  invalid_value: 'Invalid%{detail} value: %{extra}'
+  invalid_volume: 'Invalid volume: %{detail}'
+  is_required: '%{detail} is required'
+  javascript_execution_error: 'JavaScript execution error: %{detail}'
+  knowledge_base_already_exists: Knowledge base already exists
+  knowledge_base_not_found: Knowledge base not found
+  knowledge_retrieval_provider_must_be_callable_or: Knowledge retrieval provider must be callable or implement search/call/invoke/run(...).
+  limit_must_be_a_number: limit must be a number
+  llm_provider_is_not_configured_executioncontext: 'LLM provider is not configured (ExecutionContext resource: llm_provider).'
+  llm_provider_must_be_callable_or_implement_call: LLM provider must be callable or implement call/invoke/chat/complete/run(payload).
+  llm_request_failed_http: 'LLM request failed: HTTP %{detail}, %{extra}'
+  llm_streaming_request_failed_http: 'LLM streaming request failed: HTTP %{detail}, %{extra}'
+  local_script_execution_failed: local script execution failed
+  logo_not_found: Logo not found%{detail}
+  matchvalue_is_required: matchValue is required
+  mcp_server_command_cannot_be_empty: MCP server command cannot be empty
+  mcp_server_github_url_cannot_be_empty: MCP server GitHub URL cannot be empty
+  mcp_server_id_cannot_be_empty: MCP server ID cannot be empty
+  mcp_server_name_cannot_be_empty: MCP server name cannot be empty
+  mcp_server_name_must_be_in_english: MCP server name must be in English
+  mcp_server_not_found: MCP server not found
+  mcp_tool_directory_already_exists: MCP tool directory already exists
+  mcp_tool_id_cannot_be_empty: MCP tool ID cannot be empty
+  mcp_tool_name_cannot_be_empty: MCP tool name cannot be empty
+  mcp_tool_not_found: MCP tool not found
+  mcp_tool_url_cannot_be_empty: MCP tool URL cannot be empty
+  mcp_tool_url_must_point_to_a_zip_file: MCP tool URL must point to a zip file
+  member_name_already_exists: Member name already exists
+  member_name_cannot_be_empty: Member name cannot be empty
+  member_not_found: Member not found
+  memory_already_exists: Memory already exists
+  memory_not_found: Memory not found
+  memory_provider_must_be_callable_or_implement_re: Memory provider must be callable or implement read/search/call/invoke/run(...).
+  memory_provider_must_be_callable_or_implement_wr: Memory provider must be callable or implement write/call/invoke/run(...).
+  message_not_found: Message not found
+  method_is_required: method is required
+  model_already_exists: Model already exists
+  model_configuration_was_not_found_add_the_model: Model configuration %{detail} was not found. Add the model in AI settings and select its modelId.
+  model_field_is_not_set: 'Model field is not set: %{detail}'
+  model_not_found: Model not found
+  model_url_is_empty_set_it_in_ai_settings: Model URL is empty. Set it in AI settings.
+  modelid_is_required: modelId is required
+  move_failed: Move failed
+  must_be_an_integer: '%{detail} must be an integer'
+  name_already_exists: Name already exists
+  name_cannot_be_empty: Name cannot be empty
+  no_built_app_record_was_found: No built app record was found
+  no_built_mcp_server_record_was_found: No built MCP server record was found
+  no_built_mcp_tool_record_was_found: No built MCP tool record was found
+  no_built_or_installed_plugin_was_found: No built or installed plugin was found
+  no_built_skill_record_was_found: No built skill record was found
+  no_development_directory_is_set_choose_a_local_d: No development directory is set. Choose a local dist directory on the plugin card before building.
+  no_element_selected: No element selected
+  no_file_provided: No file provided
+  no_response_received_from_plugin_backend: No response received from plugin backend
+  ocr_config_already_exists: OCR config already exists
+  ocr_config_not_found: OCR config not found
+  only_zip_files_are_supported: Only zip files are supported
+  output_audio_path_must_differ_from_the_audio_pat: Output audio path must differ from the audio path
+  output_image_path_must_differ_from_the_image_pat: Output image path must differ from the image path
+  output_video_path_must_differ_from_the_video_pat: Output video path must differ from the video path
+  package_not_found_in_config: Package %{detail} not found in config
+  parent_file_not_found: Parent file not found
+  path_not_found: Path not found
+  path_required: path required
+  pip_install_failed: 'pip install failed: %{detail}'
+  pip_install_timed_out_120s: pip install timed out (120s)
+  plugin_backend_is_not_running: 'Plugin backend is not running: %{detail}'
+  plugin_backend_process_is_not_running_plugin: 'Plugin backend process is not running (plugin: %{detail})'
+  plugin_directory_already_exists: Plugin directory already exists
+  plugin_id_cannot_be_empty: Plugin ID cannot be empty
+  plugin_installed_but_saving_the_install_record_f: Plugin installed, but saving the install record failed
+  plugin_manifest_not_found: Plugin manifest not found
+  plugin_name_cannot_be_empty: Plugin name cannot be empty
+  plugin_not_found: Plugin not found
+  plugin_not_found_or_not_installed: Plugin not found or not installed
+  plugin_source_not_found: Plugin source not found
+  plugin_type_cannot_be_empty: Plugin type cannot be empty
+  pluginid_is_required: pluginId is required
+  powershell_error_code: 'PowerShell error (code %{detail}): %{extra}'
+  prefix_already_exists: Prefix already exists
+  prefix_cannot_be_empty: Prefix cannot be empty
+  python_executable_not_found_in_path: Python executable not found in PATH
+  python_execution_error: 'Python execution error: %{detail}'
+  python_not_found_or_error_checking_version: Python not found or error checking version
+  read_failed: Read failed
+  remoteentry_js_was_not_found_in_the_development: 'remoteEntry.js was not found in the development directory: %{detail}. Run `fat-notes-plugin build` in the plugin project to generate dist.'
+  rename_failed: Rename failed
+  rename_failed_file_not_found: Rename failed, file not found
+  request_failed_http: 'Request failed: HTTP %{detail}, %{extra}'
+  row_has_different_fields_expected_actual: 'Row %{detail} has different fields. Expected: %{extra}. Actual: %{more}'
+  rule_not_found: Rule not found
+  run_record_not_found: Run record not found
+  sccomputernode_delayafteraction_must_be_0: ScComputerNode.delayAfterAction must be >= 0
+  schedule_rule_not_found: Schedule rule not found
+  screenshot_failed: Screenshot failed
+  select_a_zip_file_or_a_folder: Select a zip file or a folder
+  select_at_least_one_search_column: Select at least one search column
+  selected_id_cannot_be_empty: Selected ID cannot be empty
+  selected_name_cannot_be_empty: Selected name cannot be empty
+  selector_is_required: selector is required
+  set_plugin_config_failed: 'set plugin config failed: %{detail}'
+  skill_already_exists: Skill already exists
+  skill_description_cannot_be_empty: Skill description cannot be empty
+  skill_directory_already_exists: Skill directory already exists
+  skill_id_cannot_be_empty: Skill ID cannot be empty
+  skill_name_cannot_be_empty: Skill name cannot be empty
+  skill_not_found: Skill not found
+  skill_record_not_found: Skill record not found
+  skill_url_cannot_be_empty: Skill URL cannot be empty
+  skill_url_must_point_to_a_zip_file: Skill URL must point to a zip file
+  svg_content_is_empty: SVG content is empty
+  table_not_found: Table not found
+  tag_name_already_exists: Tag name already exists
+  tag_name_cannot_be_empty: Tag name cannot be empty
+  tag_not_found: Tag not found
+  target_already_exists: Target already exists
+  target_file_not_found: Target file not found
+  target_row_id_does_not_exist: Target row ID %{detail} does not exist
+  target_text_is_required: Target text is required
+  targetselector_is_required: targetSelector is required
+  text_cannot_be_empty: Text cannot be empty
+  text_content_cannot_be_empty: Text content cannot be empty
+  the_built_in_tts_config_cannot_be_deleted: The built-in TTS config cannot be deleted
+  the_cloned_card_id_already_exists: The cloned card ID already exists
+  the_default_ocr_config_cannot_be_deleted: The default OCR config cannot be deleted
+  the_dragged_file_does_not_exist: The dragged file does not exist
+  the_function_board_id_does_not_exist: The function board ID does not exist
+  the_video_is_h_265_hvc1_hev1_and_the_system_play: 'The video is H.265 (hvc1/hev1) and the system player is required, but opening it failed: %{detail}. Install VLC or PotPlayer and set it as the default player, or set FN_VIDEO_PLAYER to a player executable.'
+  this_database_name_is_already_in_use: This database name is already in use
+  this_name_duplicates_another_column: This name duplicates another column
+  tool_already_exists: Tool already exists
+  tool_is_unavailable: Tool is unavailable
+  tool_not_found: Tool not found
+  tool_provider_is_not_configured_executioncontext: 'Tool provider is not configured (ExecutionContext resource: agent_tool_provider).'
+  tool_provider_must_be_callable_or_implement_exec: Tool provider must be callable or implement execute/call/invoke/run(payload).
+  translation_text_not_found: Translation text not found
+  triggerselector_is_required_when_downloadtype_tr: triggerSelector is required when downloadType=trigger
+  triggerselector_is_required_when_uploadtype_trig: triggerSelector is required when uploadType=trigger
+  tts_config_already_exists: TTS config already exists
+  tts_config_not_found: TTS config not found
+  tts_failed: TTS failed
+  tts_process_failed_with_code: 'TTS process failed with code %{detail}: %{extra}'
+  tts_type_is_not_supported: 'TTS type is not supported: %{detail}'
+  undefined_variable: 'Undefined variable: %{detail}'
+  unexpected_embedding_response: 'Unexpected embedding response: %{detail}'
+  unique_key_cannot_be_empty: Unique key cannot be empty
+  unknown: Something went wrong
+  unknown_extension_type: 'Unknown extension type: %{detail}'
+  unknown_runtype: 'Unknown runType: %{detail}'
+  unsupported_action: 'Unsupported action: %{detail}'
+  unsupported_actiontype: 'Unsupported actionType: %{detail}'
+  unsupported_aggregationtype: 'Unsupported aggregationType: %{detail}'
+  unsupported_downloadtype: 'Unsupported downloadType: %{detail}'
+  unsupported_file_type: 'Unsupported file type: %{detail}'
+  unsupported_host_api: 'unsupported host api: %{detail}'
+  unsupported_loopintervalunit: 'Unsupported loopIntervalUnit: %{detail}'
+  unsupported_mcp_tool_creation_type: Unsupported MCP tool creation type
+  unsupported_mouseaction: 'Unsupported mouseAction: %{detail}'
+  unsupported_numeric_value: 'Unsupported numeric value: %{detail}'
+  unsupported_orientation: 'Unsupported orientation: %{detail}'
+  unsupported_requesttype: 'Unsupported requestType: %{detail}'
+  unsupported_skill_creation_type: Unsupported skill creation type
+  unsupported_system: 'Unsupported system: %{detail}'
+  unsupported_timeunit: 'Unsupported timeUnit: %{detail}'
+  unsupported_tool_type: Unsupported tool type
+  unsupported_uploadtype: 'Unsupported uploadType: %{detail}'
+  unsupported_write_type: 'Unsupported write type: %{detail}'
+  upload_failed: Upload failed
+  uploadpath_local_file_path_is_required_when_uplo: uploadPath(local file path) is required when uploadType=trigger
+  url_is_not_configured: url is not configured
+  url_is_required: url is required
+  url_must_start_with_http_or_https: url must start with http:// or https://
+  validator_cannot_be_empty: Validator cannot be empty
+  variable_name_already_exists: Variable name already exists
+  variable_name_cannot_be_empty: Variable name cannot be empty
+  variable_not_found: Variable not found
+  video_path_cannot_be_empty: Video path cannot be empty
+  video_path_is_required: Video path is required
+  video_path_must_be_a_file: 'Video path must be a file: %{detail}'
+  waitnode_time_must_be_0: WaitNode.time must be >= 0
+  webbrowser_open_returned_false: webbrowser.open returned False
+  window_not_found: window not found
+  write_failed: Write failed
+  zip_file_name_cannot_be_empty: Zip file name cannot be empty

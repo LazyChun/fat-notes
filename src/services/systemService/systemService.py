@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService
+from locales import t as i18n_t
 
 # 系统级 API
 systemApp = APIRouter()
@@ -85,7 +86,7 @@ def get_port_info():
 def set_server_port(req: SetServerPortReq):
     """设置后端服务启动端口（-1 表示自动），重启应用后生效"""
     if req.port != -1 and not (1 <= req.port <= 65535):
-        return Resp.fail("端口无效，需为 1-65535 或 -1（自动）")
+        return Resp.fail(i18n_t("errors.invalid_port_use_1_65535_or_1_for_automatic"))
     configService.set_server_port(req.port)
     return Resp.ok({"port": req.port})
 
@@ -94,7 +95,7 @@ def set_server_port(req: SetServerPortReq):
 def set_ui_port(req: SetServerPortReq):
     """设置UI服务器启动端口（-1 表示自动），重启应用后生效"""
     if req.port != -1 and not (1 <= req.port <= 65535):
-        return Resp.fail("端口无效，需为 1-65535 或 -1（自动）")
+        return Resp.fail(i18n_t("errors.invalid_port_use_1_65535_or_1_for_automatic"))
     configService.set_ui_port(req.port)
     return Resp.ok({"port": req.port})
 
@@ -115,7 +116,7 @@ def inspect_workspace(req: InspectWorkspaceReq):
     """查看目录是否已经有默认书籍，用于决定新建工作区时要不要询问书名"""
     path = os.path.normpath(req.path or "")
     if not path or not os.path.isdir(path):
-        return Resp.fail("目录不存在: " + (req.path or ""))
+        return Resp.fail(i18n_t("errors.directory_not_found", detail=req.path or ""))
     book_name = configService.find_existing_book_name(path)
     return Resp.ok({
         "hasBook": bool(book_name),
@@ -131,7 +132,7 @@ def switch_workspace(req: SwitchWorkspaceReq):
     """
     path = os.path.normpath(req.path or "")
     if not path or not os.path.isdir(path):
-        return Resp.fail("目录不存在: " + (req.path or ""))
+        return Resp.fail(i18n_t("errors.directory_not_found", detail=req.path or ""))
     current = configService.get_last_closed_folder()
     current_book = configService.find_existing_book_name(current)
     next_book = configService.resolve_book_name(path, req.bookName)
@@ -142,7 +143,7 @@ def switch_workspace(req: SwitchWorkspaceReq):
     try:
         configService.set_last_closed_folder(path, req.bookName)
     except Exception as e:
-        return Resp.fail("创建工作区失败: " + str(e))
+        return Resp.fail(i18n_t("errors.failed_to_create_workspace", detail=str(e)))
     book_name = os.path.basename(configService.get_current_opening_book())
     return Resp.ok({"folder": path, "switched": True, "bookName": book_name})
 

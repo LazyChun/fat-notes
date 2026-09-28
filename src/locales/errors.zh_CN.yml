@@ -1,0 +1,432 @@
+zh_CN:
+  afplay_error: afplay 错误：%{detail}
+  agent_policy_already_exists: Agent策略已存在
+  agent_policy_not_found: Agent策略不存在
+  agent_provider_is_not_configured_executioncontex: 未配置 Agent 提供者（ExecutionContext 资源 agent_provider）。
+  agent_provider_must_be_callable_or_implement_cal: Agent 提供者必须可调用，或实现 call/invoke/run(payload)。
+  agentid_is_required: 必须提供 agentId
+  ai_chat_messages_is_required: AI 对话必须提供 messages
+  app_id_cannot_be_empty: 应用ID不能为空
+  app_not_found: 应用不存在
+  application_was_not_found: 未找到应用
+  asr_config_already_exists: asr已存在
+  asr_config_not_found: asr不存在
+  asr_failed: asr失败
+  asr_query_failed: ASR查询失败：%{detail}
+  asr_query_failed_http: ASR查询失败：HTTP %{detail}，%{extra}
+  asr_query_timed_out: ASR查询超时：%{detail}
+  asr_request_failed_body: 'ASR请求失败：%{detail} (Body: %{extra})'
+  asr_request_failed_http_body: 'ASR请求失败：HTTP %{detail}，%{extra} (Body: %{more})'
+  asr_returned_no_text: asr未返回文本
+  asset_category_not_found: 找不到资源分类
+  audio_file_not_found: 音频文件不存在：%{detail}
+  audio_file_path_cannot_be_empty: audioFilePath不能为空
+  audio_path_cannot_be_empty: audioPath不能为空
+  audio_path_is_required: 必须提供音频路径
+  audio_path_must_be_a_file: 音频路径必须是文件：%{detail}
+  audio_url_cannot_be_empty: audioOSSPath不能为空
+  audio_url_must_start_with_http: audioOSSPath必须以http开头
+  between_operator_requires_a_list_of_two_values: BETWEEN 运算符需要两个值。
+  board_file_not_found: 面板文件不存在
+  board_id_cannot_be_empty: boardId不能为空
+  book_not_found: 书籍不存在
+  browser_driver_not_initialized: 浏览器驱动未初始化
+  browser_session_not_found_in_context_please_ensu: 上下文中没有浏览器会话，请先执行打开网页节点。
+  browser_session_not_found_please_execute_scbrows: 没有浏览器会话，请先执行打开网页。
+  built_in_tools_cannot_be_deleted: 系统工具不可删除
+  built_in_tools_cannot_be_edited: 系统工具不可编辑
+  cachekey_is_required: 必须提供 cacheKey
+  chat_not_found: 对话不存在
+  clone_failed: 克隆失败
+  clone_failed_file_not_found: 克隆失败，该文件不存在
+  code_is_not_configured: 未配置 code
+  color_is_required: 必须提供颜色
+  colsupdate_is_empty: 更新列为空
+  colsupdate_is_empty_2: 更新列为空（%{detail}）
+  column_not_found: column 未找到
+  command_is_required: 必须提供命令
+  condition_items_is_empty: 条件项为空
+  conditions_is_empty: 条件为空
+  configuration_file_not_found: 找不到配置文件
+  could_not_detect_the_mcp_tool_archive_name: 无法识别MCP Tool压缩包名称
+  could_not_detect_the_skill_archive_name: 无法识别Skill压缩包名称
+  could_not_read_taskid_from_the_asr_submit_respon: ASR提交响应未解析出taskId：%{detail}
+  could_not_read_text_from_the_asr_query_response: ASR查询响应未解析出文本：%{detail}
+  could_not_read_text_from_the_asr_response: ASR响应未解析出文本：%{detail}
+  custom_tts_request_failed: 自定义 TTS 请求失败：%{detail}
+  custom_tts_request_failed_http: 自定义 TTS 请求失败：HTTP %{detail}，%{extra}
+  custom_tts_url_is_not_configured: 自定义 TTS 未配置 url
+  customclosetype_is_required_when_closetype_is_cu: 关闭类型为自定义时必须提供自定义关闭类型
+  dashboard_not_found: 仪表不存在
+  data_source_not_found: 数据源不存在
+  database_connection_failed_please_check_the_sett: 数据库连接失败，请检查配置
+  database_not_found: 数据库不存在
+  database_not_found_2: 数据库不存在：%{detail}
+  database_operation_failed: '数据库操作失败: %{detail}'
+  database_table_not_found: 数据表不存在：%{detail}
+  dataquery_execute_failed: 执行数据查询失败：%{detail}：%{extra}
+  datasource_column_not_found: 数据源列不存在：%{detail}
+  datasource_not_found: 数据源不存在：%{detail}
+  datasource_register_db_id_db_dbtype_are_required: 注册数据源时必须提供 db.id 和 db.dbType
+  datasource_register_dsid_is_required: 注册数据源时必须提供 dsId
+  datasource_table_not_found: 数据源表不存在：%{detail}
+  delete_failed: 删除失败
+  delete_failed_component_does_not_exist: 删除失败，组件不存在
+  delete_failed_file_not_found: 删除失败，该文件不存在
+  dev_mode_disabled: 未开启开发模式
+  dev_mode_needs_a_valid_development_directory: 开发模式需要指定有效的开发目录
+  dev_path_not_found: 开发目录不存在
+  dev_service_unavailable: 开发服务不可用
+  development_directory_is_invalid_or_does_not_exi: 开发目录无效或不存在
+  development_directory_not_found: '开发目录不存在: %{detail}'
+  direction_must_be_left_right_when_orientation_is: 方向为水平时，移动方向必须是左或右
+  direction_must_be_up_down_when_orientation_is_ve: 方向为垂直时，移动方向必须是上或下
+  directory_not_found: '目录不存在: %{detail}'
+  document_not_found: 文档不存在
+  documentpath_is_required: 必须提供文档路径
+  download_url_cannot_be_empty: 下载地址不能为空
+  downloadpath_is_required: 必须提供下载路径
+  dsid_and_dstableid_are_required: 必须提供 dsId 和 dsTableId
+  duplicate_data_source_column_name: 数据源数据列名称重复
+  duplicate_data_source_table_name: 数据源表名称重复
+  edit_failed: 编辑失败
+  edit_failed_2: '编辑失败: %{detail}'
+  edit_failed_component_does_not_exist: 编辑失败，组件不存在
+  edit_failed_file_not_found: 编辑失败，该文件不存在
+  embedding_count_does_not_match: Embedding 数量不匹配
+  embedding_model_is_not_configured: Embedding模型未配置
+  embedding_model_name_is_empty: Embedding 模型 model 为空
+  embedding_model_url_is_empty: Embedding 模型 url 为空
+  embedding_request_failed: Embedding 请求失败
+  empty_image_content: 图片内容为空
+  empty_numeric_string: 数字为空
+  entry_function_not_found: 入口函数不存在：%{detail}
+  entry_is_not_configured: 未配置 entry
+  equation_has_zero_coefficient_for_unknown: 未知数的系数为 0
+  equation_is_empty: 方程式为空
+  equation_is_not_linear_in_the_unknown_variable: 方程式对未知数不是线性的
+  equation_must_contain_exactly_one: 方程式必须且只能包含一个等号
+  equation_side_is_empty: 方程式的一边为空
+  equation_system_must_have_the_same_number_of_equ: 方程组中方程数量必须和未知数数量相同
+  error: 出错了
+  error_starting_selector: 启动选择器失败：%{detail}
+  executable_path_is_required: 必须提供可执行文件路径
+  execution_failed: 执行失败：%{detail}
+  expression_is_empty: 表达式为空
+  extension_type_cannot_be_empty: extension_type不能为空
+  failed_to_copy_build_output: '拷贝构建产物失败: %{detail}'
+  failed_to_copy_logo: 复制logo失败%{detail}
+  failed_to_copy_the_dashboard: 复制仪表失败%{detail}
+  failed_to_create_bespoke_plugin: '创建高级插件失败: %{detail}'
+  failed_to_create_chat: 创建对话失败
+  failed_to_create_mcp_tool: '创建MCP Tool失败: %{detail}'
+  failed_to_create_plugin: '创建插件失败: %{detail}'
+  failed_to_create_skill: '创建Skill失败: %{detail}'
+  failed_to_create_the_function_directory: 创建功能目录失败%{detail}
+  failed_to_create_workspace: '创建工作区失败: %{detail}'
+  failed_to_delete_chat: 删除对话失败
+  failed_to_delete_the_plugin_directory: 删除插件目录失败
+  failed_to_delete_the_plugin_source_directory: 删除插件源码目录失败
+  failed_to_delete_the_skill_directory: 删除Skill目录失败
+  failed_to_download_mcp_tool: MCP Tool下载失败
+  failed_to_download_plugin: 插件下载失败
+  failed_to_download_skill: Skill下载失败
+  failed_to_edit_the_event: 事件编辑失败
+  failed_to_edit_the_event_component_does_not_exis: 事件编辑失败，组件不存在
+  failed_to_execute_command: 执行命令「%{detail}」失败：%{extra}
+  failed_to_execute_tts_runner: 执行 TTS 运行器失败：%{detail}
+  failed_to_list_installed_packages: 读取已安装包失败：%{detail}
+  failed_to_load_hidden_menus: 查询隐藏菜单配置失败
+  failed_to_load_layout_settings: 查询布局配置失败
+  failed_to_load_menu_order: 查询菜单排序配置失败
+  failed_to_move_the_file: 文件移动失败
+  failed_to_open: 打开失败
+  failed_to_open_browser_for: 打开浏览器失败（%{detail}）：%{extra}
+  failed_to_parse_svg: 解析SVG失败
+  failed_to_parse_the_custom_tts_response: 自定义 TTS 响应解析失败：%{detail}
+  failed_to_play_audio: 播放音频失败：%{detail}
+  failed_to_query: 查询%{detail}失败
+  failed_to_read_chat_content: 读取对话内容失败
+  failed_to_read_config: 读取配置失败：%{detail}
+  failed_to_read_file: 读取文件失败
+  failed_to_read_file_2: '读取文件失败: %{detail}'
+  failed_to_read_funcs_json: '读取funcs.json失败: %{detail}'
+  failed_to_read_image: 读取图片失败
+  failed_to_read_plugin_info: 读取插件信息失败
+  failed_to_read_the_dashboard: 读取仪表失败
+  failed_to_refresh_queries: 刷新queries失败
+  failed_to_restart_backend: 重启插件后端失败
+  failed_to_save_app_settings: 保存应用配置失败
+  failed_to_save_directory_settings: 保存目录配置失败
+  failed_to_save_file: 保存文件失败
+  failed_to_save_hidden_menus: 保存隐藏菜单配置失败
+  failed_to_save_mcp_server_settings: 保存MCP Server配置失败
+  failed_to_save_mcp_tool_settings: 保存MCP Tool配置失败
+  failed_to_save_menu_order: 保存菜单排序配置失败
+  failed_to_save_plugin_info: 保存插件信息失败
+  failed_to_save_settings: 保持配置失败
+  failed_to_save_skill_settings: 保存Skill配置失败
+  failed_to_save_unit: 保持单位失败
+  failed_to_solve_equation_system: 解方程组失败
+  failed_to_start_backend_for_plugin_check_that_ba: 启动插件 %{detail} 的后端失败。请确认存在 backend/main.py，并且本机可用 Python。
+  failed_to_start_playwright_driver_loop: 启动 Playwright 驱动循环失败
+  failed_to_sync_data_source: '数据源同步失败: %{detail}'
+  failed_to_update_app_status: 更新应用状态失败
+  failed_to_update_chat: 更新对话失败
+  failed_to_update_mcp_server_status: 更新MCP Server状态失败
+  failed_to_update_mcp_tool_status: 更新MCP Tool状态失败
+  failed_to_update_skill_status: 更新Skill状态失败
+  failed_to_upload_file_ensure_selector_targets_an: 上传文件失败（选择器需要指向 input[type=file]）：%{detail}
+  failed_to_write_audio: 音频写入失败：%{detail}
+  failed_to_write_funcs_json: 写入funcs.json失败%{detail}
+  failed_to_write_to_plugin_backend: 写入插件后端失败：%{detail}
+  ffmpeg_is_not_available: ffmpeg不可用
+  ffplay_was_not_found_install_ffmpeg_and_add_it_t: ffplay 未找到（请安装 ffmpeg 并将其加入 PATH，或设置 FFPLAY_PATH/FFMPEG_HOME 指向 ffplay/ffmpeg 目录）；且系统播放器打开失败：%{detail}。你也可以设置环境变量 FN_VIDEO_PLAYER 指向播放器可执行文件（如 VLC/PotPlayer）。
+  file_content_cannot_be_empty: 文件内容不能为空
+  file_content_is_empty: 文件内容为空
+  file_name_cannot_be_empty: 文件名不能为空
+  file_not_found: 文件不存在
+  file_path_cannot_be_empty: 文件路径不能为空
+  file_path_is_required: 必须提供文件路径
+  filepath_must_be_absolute: 文件路径必须是绝对路径
+  fileurl_is_required_when_downloadtype_url: 下载类型为 URL 时必须提供文件地址
+  fileurl_is_required_when_uploadtype_url: 上传类型为 URL 时必须提供文件地址
+  flow_content_is_empty: 流程内容为空
+  flow_execute_failed: 执行流程失败：%{detail}：%{extra}
+  flow_execute_flow_not_found: 执行流程失败：流程不存在
+  flow_not_found: 流程不存在
+  flow_validation_failed: 流程校验失败：%{detail}
+  flowid_is_not_configured: 未配置 flowId
+  forbidden: 禁止访问
+  frame_rate_must_be_greater_than_0: frameRate必须大于0
+  function_component_container_not_found: 功能组件box不存在
+  function_component_not_found: 功能组件不存在
+  function_dashboard_not_found: 功能仪表不存在
+  function_name_cannot_be_empty: funcName不能为空
+  function_not_found: 功能不存在
+  handler_is_required: 必须提供 handler
+  http_request_failed_without_exception: HTTP 请求失败
+  icon_not_found: 图标不存在
+  id_cannot_be_empty: id不能为空
+  ids_list_cannot_be_empty: ID 列表不能为空
+  illegal_file_path: 文件路径非法
+  illegal_plugin_install_path: 插件安装路径非法
+  image_not_found: 找不到图片
+  image_path_cannot_be_empty: imagePath不能为空
+  image_path_must_be_a_file: 图片路径必须是文件：%{detail}
+  imagepath_or_imagerefkey_is_required: 必须提供图片路径或图片引用
+  input_value_is_none: 输入值为空
+  installation_failed: 安装失败：%{detail}
+  invalid_book_id: bookId不合法
+  invalid_color: 颜色无效：%{detail}
+  invalid_dashboard_file_format: 仪表文件格式错误
+  invalid_docx_content: DOCX内容格式错误
+  invalid_event_type: 事件类型不正确
+  invalid_file_content: 文件内容格式错误
+  invalid_fileurl: 文件地址无效：%{detail}
+  invalid_format_use_a_wildcard_or_a_regex_re_xxx: '%{detail}格式错误，可使用通配符(*, ?)或正则(re:xxx 或 /xxx/)'
+  invalid_framerate: 帧率无效：%{detail}
+  invalid_function_dashboard_format: 功能仪表格式错误
+  invalid_function_id: funcId不合法
+  invalid_image_url: 图片地址无效：%{detail}
+  invalid_mcp_tool_url: MCP Tool URL格式错误
+  invalid_model_url: 模型 URL 无效：%{detail}
+  invalid_parameters: 参数错误
+  invalid_path: 路径不合法
+  invalid_port_use_1_65535_or_1_for_automatic: 端口无效，需为 1-65535 或 -1（自动）
+  invalid_pptx_content: PPTX内容格式错误
+  invalid_query_item: 查询项无效 %{detail}：%{extra}：%{more}
+  invalid_regular_expression: 正则表达式错误
+  invalid_regular_expression_in: '%{detail}正则表达式错误'
+  invalid_relative_path: 相对路径无效
+  invalid_relativetimeunit: 相对时间单位无效：%{detail}
+  invalid_requrl: 请求地址无效：%{detail}
+  invalid_response_from_tts_runner_stderr: TTS 运行器返回了无效响应：%{detail}（stderr：%{extra}）
+  invalid_selected_type: selected_type不合法
+  invalid_skill_url: Skill URL格式错误
+  invalid_uploadpath_url: 上传地址无效：%{detail}
+  invalid_value: '%{detail}的值无效：%{extra}'
+  invalid_volume: 音量无效：%{detail}
+  is_required: '%{detail}不能为空'
+  javascript_execution_error: JavaScript 执行错误：%{detail}
+  knowledge_base_already_exists: 知识库已存在
+  knowledge_base_not_found: 知识库不存在
+  knowledge_retrieval_provider_must_be_callable_or: 知识检索提供者必须可调用，或实现 search/call/invoke/run(...)。
+  limit_must_be_a_number: limit 必须是数字
+  llm_provider_is_not_configured_executioncontext: 未配置 LLM 提供者（ExecutionContext 资源 llm_provider）。
+  llm_provider_must_be_callable_or_implement_call: LLM 提供者必须可调用，或实现 call/invoke/chat/complete/run(payload)。
+  llm_request_failed_http: LLM 请求失败：HTTP %{detail}，%{extra}
+  llm_streaming_request_failed_http: LLM 流式请求失败：HTTP %{detail}，%{extra}
+  local_script_execution_failed: 本地脚本执行失败
+  logo_not_found: logo不存在%{detail}
+  matchvalue_is_required: 必须提供匹配值
+  mcp_server_command_cannot_be_empty: MCP Server command不能为空
+  mcp_server_github_url_cannot_be_empty: MCP Server Github URL不能为空
+  mcp_server_id_cannot_be_empty: MCP Server ID不能为空
+  mcp_server_name_cannot_be_empty: MCP Server名称不能为空
+  mcp_server_name_must_be_in_english: MCP Server名称只能为英文
+  mcp_server_not_found: MCP Server不存在
+  mcp_tool_directory_already_exists: MCP Tool目录已存在
+  mcp_tool_id_cannot_be_empty: MCP Tool ID不能为空
+  mcp_tool_name_cannot_be_empty: MCP Tool名称不能为空
+  mcp_tool_not_found: MCP Tool不存在
+  mcp_tool_url_cannot_be_empty: MCP Tool URL不能为空
+  mcp_tool_url_must_point_to_a_zip_file: MCP Tool URL必须指向zip文件
+  member_name_already_exists: 成员名称已存在
+  member_name_cannot_be_empty: 成员名称不能为空
+  member_not_found: 成员不存在
+  memory_already_exists: 记忆已存在
+  memory_not_found: 记忆不存在
+  memory_provider_must_be_callable_or_implement_re: 记忆读取提供者必须可调用，或实现 read/search/call/invoke/run(...)。
+  memory_provider_must_be_callable_or_implement_wr: 记忆写入提供者必须可调用，或实现 write/call/invoke/run(...)。
+  message_not_found: 消息不存在
+  method_is_required: 必须提供 method
+  model_already_exists: 模型已存在
+  model_configuration_was_not_found_add_the_model: 未找到模型配置：%{detail}。请在 AI 设置里添加模型并选择对应 modelId。
+  model_field_is_not_set: 模型未配置 model 字段：%{detail}
+  model_not_found: 模型不存在
+  model_url_is_empty_set_it_in_ai_settings: 模型 URL 为空，请在 AI 设置里配置模型 URL。
+  modelid_is_required: 必须提供 modelId
+  move_failed: 移动失败
+  must_be_an_integer: '%{detail}必须是整数'
+  name_already_exists: 名称已存在
+  name_cannot_be_empty: 名称不能为空
+  no_built_app_record_was_found: 未找到已构建的应用记录
+  no_built_mcp_server_record_was_found: 未找到已构建的MCP Server记录
+  no_built_mcp_tool_record_was_found: 未找到已构建的MCP Tool记录
+  no_built_or_installed_plugin_was_found: 未找到已构建/已安装的插件
+  no_built_skill_record_was_found: 未找到已构建的Skill记录
+  no_development_directory_is_set_choose_a_local_d: 未配置开发目录。请在插件卡片上选择本地 dist 目录后再构建。
+  no_element_selected: 未选择元素
+  no_file_provided: 未提供文件
+  no_response_received_from_plugin_backend: 没有收到插件后端的响应
+  ocr_config_already_exists: ocr已存在
+  ocr_config_not_found: ocr不存在
+  only_zip_files_are_supported: 仅支持zip文件
+  output_audio_path_must_differ_from_the_audio_pat: outputAudioPath不能与audioPath相同
+  output_image_path_must_differ_from_the_image_pat: outputImagePath不能与imagePath相同
+  output_video_path_must_differ_from_the_video_pat: outputVideoPath不能与videoPath相同
+  package_not_found_in_config: 配置中找不到包 %{detail}
+  parent_file_not_found: 父文件不存在
+  path_not_found: 路径不存在
+  path_required: 必须提供路径
+  pip_install_failed: pip 安装失败：%{detail}
+  pip_install_timed_out_120s: pip 安装超时（120 秒）
+  plugin_backend_is_not_running: 插件后端未运行：%{detail}
+  plugin_backend_process_is_not_running_plugin: 插件后端进程未运行（插件：%{detail}）
+  plugin_directory_already_exists: 插件目录已存在
+  plugin_id_cannot_be_empty: 插件ID不能为空
+  plugin_installed_but_saving_the_install_record_f: 插件安装成功，但保存安装信息失败
+  plugin_manifest_not_found: 插件清单不存在
+  plugin_name_cannot_be_empty: 插件名称不能为空
+  plugin_not_found: 插件不存在
+  plugin_not_found_or_not_installed: 插件不存在或未安装
+  plugin_source_not_found: 插件源码不存在
+  plugin_type_cannot_be_empty: 插件类型不能为空
+  pluginid_is_required: 必须提供插件 ID
+  powershell_error_code: PowerShell 错误（代码 %{detail}）：%{extra}
+  prefix_already_exists: 前缀已存在
+  prefix_cannot_be_empty: 前缀不能为空
+  python_executable_not_found_in_path: 在 PATH 中找不到 Python
+  python_execution_error: Python 执行错误：%{detail}
+  python_not_found_or_error_checking_version: 找不到 Python，或读取版本失败
+  read_failed: 读取失败
+  remoteentry_js_was_not_found_in_the_development: '开发目录中未找到 remoteEntry.js: %{detail}。请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。'
+  rename_failed: 重命名失败
+  rename_failed_file_not_found: 重命名失败，该文件不存在
+  request_failed_http: 请求失败：HTTP %{detail}，%{extra}
+  row_has_different_fields_expected_actual: 第%{detail}行字段不一致，期望字段：%{extra}，实际字段：%{more}
+  rule_not_found: 规则不存在
+  run_record_not_found: 找不到运行记录
+  sccomputernode_delayafteraction_must_be_0: 操作后延迟必须大于或等于 0
+  schedule_rule_not_found: 找不到调度规则
+  screenshot_failed: 截图失败
+  select_a_zip_file_or_a_folder: 请选择zip文件或文件夹
+  select_at_least_one_search_column: 必须指定至少一个搜索列
+  selected_id_cannot_be_empty: selected_id不能为空
+  selected_name_cannot_be_empty: selected_name不能为空
+  selector_is_required: 必须提供选择器
+  set_plugin_config_failed: 保存插件配置失败：%{detail}
+  skill_already_exists: 技能已存在
+  skill_description_cannot_be_empty: Skill描述不能为空
+  skill_directory_already_exists: Skill目录已存在
+  skill_id_cannot_be_empty: Skill ID不能为空
+  skill_name_cannot_be_empty: Skill名称不能为空
+  skill_not_found: 技能不存在
+  skill_record_not_found: Skill不存在
+  skill_url_cannot_be_empty: Skill URL不能为空
+  skill_url_must_point_to_a_zip_file: Skill URL必须指向zip文件
+  svg_content_is_empty: SVG内容为空
+  table_not_found: 数据表不存在
+  tag_name_already_exists: 标签名已存在
+  tag_name_cannot_be_empty: 标签名不能为空
+  tag_not_found: 标签不存在
+  target_already_exists: 目标已存在
+  target_file_not_found: 目标文件不存在
+  target_row_id_does_not_exist: 目标行 ID %{detail} 不存在
+  target_text_is_required: 必须提供目标文本
+  targetselector_is_required: 必须提供目标选择器
+  text_cannot_be_empty: text不能为空
+  text_content_cannot_be_empty: 文本不能为空
+  the_built_in_tts_config_cannot_be_deleted: 系统tts不允许删除
+  the_cloned_card_id_already_exists: 克隆的卡片ID与已存在的卡片重复
+  the_default_ocr_config_cannot_be_deleted: 默认OCR不可删除
+  the_dragged_file_does_not_exist: 拖动的文件不存在
+  the_function_board_id_does_not_exist: 功能boardId不存在
+  the_video_is_h_265_hvc1_hev1_and_the_system_play: 视频编码为 H.265（hvc1/hev1），且已设置强制使用系统播放器；但系统播放器打开失败：%{detail}。你可以安装 VLC / PotPlayer 并设置为默认播放器，或设置环境变量 FN_VIDEO_PLAYER 指向播放器可执行文件。
+  this_database_name_is_already_in_use: 该数据库名称已被使用，请更换
+  this_name_duplicates_another_column: 该名称与其它列名称重复
+  tool_already_exists: 工具已存在
+  tool_is_unavailable: 工具不可用
+  tool_not_found: 工具不存在
+  tool_provider_is_not_configured_executioncontext: 未配置工具提供者（ExecutionContext 资源 agent_tool_provider）。
+  tool_provider_must_be_callable_or_implement_exec: 工具提供者必须可调用，或实现 execute/call/invoke/run(payload)。
+  translation_text_not_found: 国际化文本不存在
+  triggerselector_is_required_when_downloadtype_tr: 下载类型为触发器时必须提供触发选择器
+  triggerselector_is_required_when_uploadtype_trig: 上传类型为触发器时必须提供触发选择器
+  tts_config_already_exists: tts已存在
+  tts_config_not_found: tts不存在
+  tts_failed: tts失败
+  tts_process_failed_with_code: TTS 进程失败，退出码 %{detail}：%{extra}
+  tts_type_is_not_supported: 暂不支持该tts类型：%{detail}
+  undefined_variable: 未定义的变量：%{detail}
+  unexpected_embedding_response: 'Embedding 响应格式错误: %{detail}'
+  unique_key_cannot_be_empty: 唯一Key不能为空
+  unknown: 出错了
+  unknown_extension_type: 未知的扩展类型：%{detail}
+  unknown_runtype: 未知的运行类型：%{detail}
+  unsupported_action: 不支持的操作：%{detail}
+  unsupported_actiontype: 不支持的动作类型：%{detail}
+  unsupported_aggregationtype: 不支持的聚合类型：%{detail}
+  unsupported_downloadtype: 不支持的下载类型：%{detail}
+  unsupported_file_type: '不支持的文件类型: %{detail}'
+  unsupported_host_api: 不支持的宿主接口：%{detail}
+  unsupported_loopintervalunit: 不支持的循环间隔单位：%{detail}
+  unsupported_mcp_tool_creation_type: MCP Tool创建类型不支持
+  unsupported_mouseaction: 不支持的鼠标操作：%{detail}
+  unsupported_numeric_value: 不支持的数值：%{detail}
+  unsupported_orientation: 不支持的方向：%{detail}
+  unsupported_requesttype: 不支持的请求类型：%{detail}
+  unsupported_skill_creation_type: Skill创建类型不支持
+  unsupported_system: 不支持的系统：%{detail}
+  unsupported_timeunit: 不支持的时间单位：%{detail}
+  unsupported_tool_type: 工具类型不支持
+  unsupported_uploadtype: 不支持的上传类型：%{detail}
+  unsupported_write_type: 不支持的写入类型：%{detail}
+  upload_failed: 上传失败
+  uploadpath_local_file_path_is_required_when_uplo: 上传类型为触发器时必须提供本地上传路径
+  url_is_not_configured: 未配置 url
+  url_is_required: 必须提供 URL
+  url_must_start_with_http_or_https: URL 必须以 http:// 或 https:// 开头
+  validator_cannot_be_empty: 校验函数不能为空
+  variable_name_already_exists: 变量名已存在
+  variable_name_cannot_be_empty: 变量名不能为空
+  variable_not_found: 变量不存在
+  video_path_cannot_be_empty: videoPath不能为空
+  video_path_is_required: 必须提供视频路径
+  video_path_must_be_a_file: 视频路径必须是文件：%{detail}
+  waitnode_time_must_be_0: 等待时间必须大于或等于 0
+  webbrowser_open_returned_false: 调用系统浏览器打开失败
+  window_not_found: 窗口不存在
+  write_failed: 写入失败
+  zip_file_name_cannot_be_empty: zip文件名称不能为空

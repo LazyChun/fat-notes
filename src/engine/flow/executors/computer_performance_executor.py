@@ -8,6 +8,7 @@ import psutil
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ComputerPerformanceNode
@@ -151,7 +152,7 @@ class ComputerPerformanceExecutor(BaseNodeExecutor):
             unit = _norm_str(raw_unit or "s") or "s"
             unit_ms = _unit_to_ms(unit)
             if unit_ms is None:
-                raise ValueError(f"Invalid relativeTimeUnit: {unit}")
+                raise ValueError(i18n_t("errors.invalid_relativetimeunit", detail=unit))
             step_ms = unit_ms
             window_ms = int(n * step_ms)
 

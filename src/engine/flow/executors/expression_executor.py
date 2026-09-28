@@ -6,6 +6,7 @@ from py_expression_eval import Parser
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ExpressionNode, ExpressionVar, ExpressionEquation
@@ -29,7 +30,7 @@ def _normalize_value_type(value_type: Any) -> str:
 
 def _as_number(value: Any) -> float:
     if value is None:
-        raise ValueError("Input value is None")
+        raise ValueError(i18n_t("errors.input_value_is_none"))
     if isinstance(value, bool):
         return float(int(value))
     if isinstance(value, (int, float)):
@@ -37,9 +38,9 @@ def _as_number(value: Any) -> float:
     if isinstance(value, str):
         s = value.strip()
         if not s:
-            raise ValueError("Empty numeric string")
+            raise ValueError(i18n_t("errors.empty_numeric_string"))
         return float(s)
-    raise ValueError(f"Unsupported numeric value: {type(value)}")
+    raise ValueError(i18n_t("errors.unsupported_numeric_value", detail=type(value)))
 
 
 def _normalize_solution_value(value: Any) -> float:
@@ -72,12 +73,12 @@ def _safe_eval(parser: Parser, expr: str, vars_by_name: Dict[str, Any]) -> float
     rendered = _strip_dollar(expr or "")
     rendered = str(rendered).strip()
     if not rendered:
-        raise ValueError("Expression is empty")
+        raise ValueError(i18n_t("errors.expression_is_empty"))
     used_vars = _parse_expression_vars(parser, rendered)
     env: Dict[str, Any] = {}
     for k in used_vars:
         if k not in vars_by_name:
-            raise ValueError(f"Undefined variable: {k}")
+            raise ValueError(i18n_t("errors.undefined_variable", detail=k))
         env[k] = _as_number(vars_by_name[k])
     val = parser.parse(rendered).evaluate(env)
     return _as_number(val)
@@ -95,7 +96,7 @@ def _solve_linear_single_unknown(
         if k == unknown:
             continue
         if k not in vars_by_name:
-            raise ValueError(f"Undefined variable: {k}")
+            raise ValueError(i18n_t("errors.undefined_variable", detail=k))
         base_env[k] = _as_number(vars_by_name[k])
 
     def f(x: float) -> float:
@@ -108,30 +109,30 @@ def _solve_linear_single_unknown(
     a = y1 - y0
     b = y0
     if abs(a) < 1e-12:
-        raise ValueError("Equation has zero coefficient for unknown")
+        raise ValueError(i18n_t("errors.equation_has_zero_coefficient_for_unknown"))
 
     y2 = f(2.0)
     expected_y2 = 2.0 * a + b
     tol = 1e-6 * max(1.0, abs(y2), abs(expected_y2))
     if abs(y2 - expected_y2) > tol:
-        raise ValueError("Equation is not linear in the unknown variable")
+        raise ValueError(i18n_t("errors.equation_is_not_linear_in_the_unknown_variable"))
 
     return (-b) / a
 
 
 def _split_equation(text: str) -> Tuple[str, str]:
     if text is None:
-        raise ValueError("Equation is empty")
+        raise ValueError(i18n_t("errors.equation_is_empty"))
     s = str(text).strip()
     if not s:
-        raise ValueError("Equation is empty")
+        raise ValueError(i18n_t("errors.equation_is_empty"))
     if s.count("=") != 1:
-        raise ValueError("Equation must contain exactly one '='")
+        raise ValueError(i18n_t("errors.equation_must_contain_exactly_one"))
     left, right = s.split("=", 1)
     left_s = left.strip()
     right_s = right.strip()
     if not left_s or not right_s:
-        raise ValueError("Equation side is empty")
+        raise ValueError(i18n_t("errors.equation_side_is_empty"))
     return left_s, right_s
 
 
@@ -316,7 +317,7 @@ def _newton_solve_system(
         if k in unknown_set:
             continue
         if k not in vars_by_name:
-            raise ValueError(f"Undefined variable: {k}")
+            raise ValueError(i18n_t("errors.undefined_variable", detail=k))
         base_env[k] = _as_number(vars_by_name[k])
 
     def eval_f(x: List[float]) -> List[float]:
@@ -404,7 +405,7 @@ def _try_solve_linear_equation_system(
         if k in unknown_set:
             continue
         if k not in vars_by_name:
-            raise ValueError(f"Undefined variable: {k}")
+            raise ValueError(i18n_t("errors.undefined_variable", detail=k))
         base_env[k] = _as_number(vars_by_name[k])
 
     def eval_obj(obj, x: List[float]) -> float:
@@ -472,7 +473,7 @@ def _solve_equation_system(
         if sol is None:
             continue
         return {name: _normalize_solution_value(val) for name, val in zip(unknowns, sol)}
-    raise ValueError("Failed to solve equation system")
+    raise ValueError(i18n_t("errors.failed_to_solve_equation_system"))
 
 
 class ExpressionExecutor(BaseNodeExecutor):
@@ -617,7 +618,7 @@ class ExpressionExecutor(BaseNodeExecutor):
                         unknown_order.append(v)
 
                 if len(unknown_order) != len(remaining_exprs):
-                    raise ValueError("Equation system must have the same number of equations and unknowns")
+                    raise ValueError(i18n_t("errors.equation_system_must_have_the_same_number_of_equ"))
 
                 system_solved = _solve_equation_system(self._parser, remaining_exprs, unknown_order, var_values)
                 for unknown, x_val in system_solved.items():

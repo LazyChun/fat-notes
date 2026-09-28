@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from utils import arr,fTime,id,db,expression
 from services import configService,updateService,fileService,dbService,dsService
 import logging
+from locales import t as i18n_t
 
 queryApp = APIRouter()
 
@@ -26,11 +27,11 @@ async def run_raw(input: RunRawInput):
     sources = dsService.get_ds_items()
     source = arr.find(sources, lambda s: s.get("id") == input.dsId)
     if not source:
-        return Resp.fail("数据源不存在")
+        return Resp.fail(i18n_t("errors.data_source_not_found"))
     dbItems = dbService.get_database_items()
     dbItem = arr.find(dbItems, lambda d: d.get("id") == source.get("dbId"))
     if not dbItem:
-        return Resp.fail("数据库不存在")
+        return Resp.fail(i18n_t("errors.database_not_found"))
     dbType = dbItem.get("dbType")
     rows = []
     try:

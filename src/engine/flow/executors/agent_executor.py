@@ -9,6 +9,7 @@ from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
 from .llm_executor import call_llm_provider
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import AgentNode
@@ -45,7 +46,7 @@ async def call_agent_provider(context: ExecutionContext, payload: Dict[str, Any]
         or context.get_resource("agent")
     )
     if provider is None:
-        raise RuntimeError("Agent provider is not configured (ExecutionContext resource: agent_provider).")
+        raise RuntimeError(i18n_t("errors.agent_provider_is_not_configured_executioncontex"))
 
     if callable(provider):
         res = provider(payload)
@@ -66,7 +67,7 @@ async def call_agent_provider(context: ExecutionContext, payload: Dict[str, Any]
             return res
         return {"content": "" if res is None else str(res), "raw": res}
 
-    raise RuntimeError("Agent provider must be callable or implement call/invoke/run(payload).")
+    raise RuntimeError(i18n_t("errors.agent_provider_must_be_callable_or_implement_cal"))
 
 
 async def _execute_tool_calls(
@@ -84,7 +85,7 @@ async def _execute_tool_calls(
         or context.get_resource("skillProvider")
     )
     if provider is None:
-        raise RuntimeError("Tool provider is not configured (ExecutionContext resource: agent_tool_provider).")
+        raise RuntimeError(i18n_t("errors.tool_provider_is_not_configured_executioncontext"))
 
     payload = {
         **payload_base,
@@ -115,7 +116,7 @@ async def _execute_tool_calls(
             return [res]
         return [{"content": "" if res is None else str(res), "raw": res}]
 
-    raise RuntimeError("Tool provider must be callable or implement execute/call/invoke/run(payload).")
+    raise RuntimeError(i18n_t("errors.tool_provider_must_be_callable_or_implement_exec"))
 
 
 def _norm_content(resp: Dict[str, Any]) -> str:
@@ -229,9 +230,9 @@ class AgentExecutor(BaseNodeExecutor):
             agent_id = str(getattr(node, "agentId", "") or "").strip()
             model_id = str(getattr(node, "modelId", "") or "").strip()
             if not agent_id:
-                raise ValueError("agentId is required")
+                raise ValueError(i18n_t("errors.agentid_is_required"))
             if not model_id:
-                raise ValueError("modelId is required")
+                raise ValueError(i18n_t("errors.modelid_is_required"))
 
             instruction = context.resolve_value(getattr(node, "instruction", None))
             ctx_text = context.resolve_value(getattr(node, "contextText", None))

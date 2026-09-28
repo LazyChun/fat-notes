@@ -1,3 +1,4 @@
+from locales import t as i18n_t
 """
 高级插件（Bespoke Plugin）服务
 
@@ -902,10 +903,10 @@ async def list_bespoke_plugins():
 async def get_bespoke_plugin(plugin_id: str):
     pid = _safe(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     detail = _read_manifest(pid)
     if not detail:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
     detail["id"] = pid
     return Resp.ok(detail)
 
@@ -918,9 +919,9 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
     dev_path = _normalize_dev_path(input.devPath)
     dev_mode = bool(input.devMode) and bool(dev_path)
     if not name:
-        raise HTTPException(status_code=400, detail="插件名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
     if dev_path and not os.path.isdir(dev_path):
-        raise HTTPException(status_code=400, detail="开发目录无效或不存在")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.development_directory_is_invalid_or_does_not_exi"))
 
     # If the user points us at an existing plugin project (created via the
     # scaffold CLI), reuse its id + mfName from plugin.json. This is what
@@ -943,7 +944,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
 
     src_dir = _src_dir(plugin_id)
     if os.path.exists(src_dir):
-        raise HTTPException(status_code=409, detail="插件目录已存在")
+        raise HTTPException(status_code=409, detail=i18n_t("errors.plugin_directory_already_exists"))
 
     try:
         os.makedirs(src_dir, exist_ok=True)
@@ -974,7 +975,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             fileService.remove(src_dir, True)
         except Exception:
             pass
-        raise HTTPException(status_code=500, detail=f"创建高级插件失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_create_bespoke_plugin", detail=e))
 
 
 @bespokePluginApp.post("/updateBespokePlugin")
@@ -984,13 +985,13 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     description = _safe(input.description)
     icon = _safe(input.icon) or None
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not name:
-        raise HTTPException(status_code=400, detail="插件名称不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
 
     manifest = _read_manifest(pid)
     if not manifest:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
 
     now = fTime.now()
     manifest["id"] = pid
@@ -1032,7 +1033,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
 async def delete_bespoke_plugin(input: DeleteBespokePluginInput):
     pid = _safe(input.id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
 
     # Remove from source index
     index_path = _src_index_path()
@@ -1049,7 +1050,7 @@ async def delete_bespoke_plugin(input: DeleteBespokePluginInput):
         try:
             fileService.remove(src_dir, True)
         except Exception:
-            raise HTTPException(status_code=500, detail="删除插件源码目录失败")
+            raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_delete_the_plugin_source_directory"))
 
     # Remove built local dir
     built_dir = _built_local_dir(pid)
@@ -1076,15 +1077,15 @@ async def delete_bespoke_plugin(input: DeleteBespokePluginInput):
 async def build_bespoke_plugin(input: BuildBespokePluginInput):
     pid = _safe(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
 
     src_dir = _src_dir(pid)
     if not os.path.exists(src_dir):
-        raise HTTPException(status_code=404, detail="插件源码不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_source_not_found"))
 
     manifest = _read_manifest(pid)
     if not manifest:
-        raise HTTPException(status_code=404, detail="插件清单不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_manifest_not_found"))
 
     # Stop any running plugin backend subprocess before rebuilding.
     # On Windows the subprocess's cwd (= <target_dist>/backend) locks the directory,
@@ -1111,12 +1112,12 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
     if not dev_path:
         raise HTTPException(
             status_code=400,
-            detail="未配置开发目录。请在插件卡片上选择本地 dist 目录后再构建。",
+            detail=i18n_t("errors.no_development_directory_is_set_choose_a_local_d"),
         )
     if not os.path.isdir(dev_path):
         raise HTTPException(
             status_code=400,
-            detail=f"开发目录不存在: {dev_path}",
+            detail=i18n_t("errors.development_directory_not_found", detail=dev_path),
         )
 
     remote_entry = os.path.join(dev_path, "remoteEntry.js")
@@ -1124,8 +1125,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
         raise HTTPException(
             status_code=500,
             detail=(
-                f"开发目录中未找到 remoteEntry.js: {dev_path}。"
-                "请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。"
+                i18n_t("errors.remoteentry_js_was_not_found_in_the_development", detail=dev_path)
             ),
         )
 
@@ -1149,7 +1149,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
         # overwrite the remaining files in place rather than raising.
         shutil.copytree(src_dist, target_dist, dirs_exist_ok=True)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"拷贝构建产物失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_copy_build_output", detail=e))
 
     # Also copy the manifest next to dist/
     try:
@@ -1211,7 +1211,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
 async def get_bespoke_plugin_build_status(plugin_id: str):
     pid = _safe(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     items = _read_json_list(_built_index_path())
     for it in items:
         if _safe(str(it.get("id") or "")) == pid:
@@ -1223,7 +1223,7 @@ async def get_bespoke_plugin_build_status(plugin_id: str):
 async def toggle_bespoke_plugin_active(input: ToggleBespokePluginActiveInput):
     pid = _safe(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     built_index_path = _built_index_path()
     items = _read_json_list(built_index_path)
     found = False
@@ -1244,7 +1244,7 @@ async def toggle_bespoke_plugin_active(input: ToggleBespokePluginActiveInput):
         if found:
             _write_json_list(install_path, install_items)
         else:
-            raise HTTPException(status_code=404, detail="未找到已构建/已安装的插件")
+            raise HTTPException(status_code=404, detail=i18n_t("errors.no_built_or_installed_plugin_was_found"))
     else:
         _write_json_list(built_index_path, items)
     return Resp.ok({"success": True, "active": bool(input.active)})
@@ -1387,10 +1387,10 @@ async def list_active_bespoke_plugins():
 async def update_bespoke_plugin_dev(input: UpdateBespokePluginDevInput):
     pid = _safe(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     manifest = _read_manifest(pid)
     if not manifest:
-        raise HTTPException(status_code=404, detail="插件不存在")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_not_found"))
 
     # Preserve existing values when input field is None.
     current_dev_path = _safe(manifest.get("devPath"))
@@ -1401,7 +1401,7 @@ async def update_bespoke_plugin_dev(input: UpdateBespokePluginDevInput):
     else:
         new_dev_path = _normalize_dev_path(input.devPath)
         if new_dev_path and not os.path.isdir(new_dev_path):
-            raise HTTPException(status_code=400, detail="开发目录无效或不存在")
+            raise HTTPException(status_code=400, detail=i18n_t("errors.development_directory_is_invalid_or_does_not_exi"))
 
     if input.devMode is None:
         new_dev_mode = current_dev_mode
@@ -1410,7 +1410,7 @@ async def update_bespoke_plugin_dev(input: UpdateBespokePluginDevInput):
 
     # Cannot enable devMode without a valid devPath.
     if new_dev_mode and not new_dev_path:
-        raise HTTPException(status_code=400, detail="开发模式需要指定有效的开发目录")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.dev_mode_needs_a_valid_development_directory"))
 
     now = fTime.now()
     manifest["devMode"] = new_dev_mode
@@ -1480,7 +1480,7 @@ async def get_active_bespoke_plugin(plugin_id: str):
     """
     pid = _safe(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     all_active = await list_active_bespoke_plugins()
     # list_active_bespoke_plugins already returns Resp.ok(list); unwrap it.
     data = None
@@ -1500,7 +1500,7 @@ async def get_active_bespoke_plugin(plugin_id: str):
 async def get_bespoke_plugin_config(plugin_id: str):
     pid = _safe(plugin_id)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     return Resp.ok(get_bespoke_plugin_conf(pid))
 
 
@@ -1508,7 +1508,7 @@ async def get_bespoke_plugin_config(plugin_id: str):
 async def set_bespoke_plugin_config(input: SetBespokePluginConfigInput):
     pid = _safe(input.pluginId)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     data = set_bespoke_plugin_conf(
         pid,
         input.config if isinstance(input.config, dict) else {},
@@ -1522,9 +1522,9 @@ async def get_bespoke_plugin_board_config(plugin_id: str, unique_key: str):
     pid = _safe(plugin_id)
     key = _safe_board_key(unique_key)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not key:
-        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unique_key_cannot_be_empty"))
     return Resp.ok(get_bespoke_plugin_board_conf(pid, key))
 
 
@@ -1533,9 +1533,9 @@ async def set_bespoke_plugin_board_config(input: SetBespokePluginBoardConfigInpu
     pid = _safe(input.pluginId)
     key = _safe_board_key(input.uniqueKey)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not key:
-        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unique_key_cannot_be_empty"))
     data = set_bespoke_plugin_board_conf(
         pid,
         key,
@@ -1550,9 +1550,9 @@ async def get_bespoke_plugin_board_dependencies_endpoint(plugin_id: str, unique_
     pid = _safe(plugin_id)
     key = _safe_board_key(unique_key)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not key:
-        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unique_key_cannot_be_empty"))
     return Resp.ok(get_bespoke_plugin_board_dependencies(pid, key))
 
 
@@ -1563,9 +1563,9 @@ async def set_bespoke_plugin_board_dependencies_endpoint(
     pid = _safe(input.pluginId)
     key = _safe_board_key(input.uniqueKey)
     if not pid:
-        raise HTTPException(status_code=400, detail="插件ID不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not key:
-        raise HTTPException(status_code=400, detail="唯一Key不能为空")
+        raise HTTPException(status_code=400, detail=i18n_t("errors.unique_key_cannot_be_empty"))
     data = set_bespoke_plugin_board_dependencies(
         pid,
         key,

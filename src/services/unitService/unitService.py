@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from d_types import Resp,LayoutInput,Infos,UnitInput
 from services import configService,updateService,fileService
+from locales import t as i18n_t
 
 unitApp = APIRouter()
 
@@ -106,7 +107,7 @@ async def save_unit_lines(input:UnitInput.UnitLines):
      fileService.write_json(get_units_path(), units)
     except Exception as e:
      print("error",e)
-     return Resp.fail("保持单位失败")
+     return Resp.fail(i18n_t("errors.failed_to_save_unit"))
     return Resp.ok()
 
 # 查询单位

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from d_types import Resp
 from services import configService
+from locales import t as i18n_t
 
 try:
     from pyripgrep import Grep as RipGrepEngine
@@ -822,11 +823,11 @@ def record_global_search(input: GlobalSearchRecordInput):
     selected_name = _normalize_text(input.selected_name)
     search_text = _normalize_text(input.search_text)[:MAX_QUERY_LENGTH]
     if selected_type not in ALLOWED_TYPES:
-        return Resp.fail("selected_type不合法")
+        return Resp.fail(i18n_t("errors.invalid_selected_type"))
     if not selected_id:
-        return Resp.fail("selected_id不能为空")
+        return Resp.fail(i18n_t("errors.selected_id_cannot_be_empty"))
     if not selected_name:
-        return Resp.fail("selected_name不能为空")
+        return Resp.fail(i18n_t("errors.selected_name_cannot_be_empty"))
 
     _ensure_search_db()
     db_path = _get_search_db_path()

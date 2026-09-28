@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserClickWebElementNode
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -65,13 +66,13 @@ class ScBrowserClickWebElementExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             selector = context.resolve_value(getattr(node, "selector", None))
             selector = _normalize_selector(selector)
             if not selector:
-                raise ValueError("selector is required")
+                raise ValueError(i18n_t("errors.selector_is_required"))
 
             action = _normalize_action(getattr(node, "action", None))
             modifiers_raw = getattr(node, "modifiers", None) or []

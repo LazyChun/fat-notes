@@ -8,6 +8,7 @@ from utils import arr,fTime,id,db
 from typing import List,Union,Dict
 import pandas as pd
 from utils.sqlBuilder import SqliteQueryBuilder
+from locales import t as i18n_t
 
 FILTER_VALUES_SPLIT = "$[^_^]$_FatLC"
 
@@ -328,7 +329,7 @@ def add_sqlite_rows(database_path: str, table_name: str, new_rows: List[Dict]):
     for idx, row in enumerate(new_rows):
         current_keys = set(row.keys())
         if current_keys != expected_keys:
-            raise ValueError(f"第{idx}行字段不一致，期望字段：{expected_keys}，实际字段：{current_keys}")
+            raise ValueError(i18n_t("errors.row_has_different_fields_expected_actual", detail=idx, extra=expected_keys, more=current_keys))
 
     # 构建SQL语句
     columns_str = ", ".join(columns)
@@ -351,7 +352,7 @@ def add_sqlite_rows(database_path: str, table_name: str, new_rows: List[Dict]):
         conn.commit()
     except Exception as e:
         conn.rollback()
-        raise RuntimeError(f"数据库操作失败: {str(e)}")
+        raise RuntimeError(i18n_t("errors.database_operation_failed", detail=str(e)))
     finally:
         conn.close()
     return inserted_ids
@@ -378,7 +379,7 @@ def add_sqlite_rows_before(database_path: str, table_name: str, new_rows: List[D
         cursor.execute(f"SELECT P_INDEX FROM {table_name} WHERE id = ?", (target_row_id,))
         result = cursor.fetchone()
         if not result:
-            raise ValueError(f"目标行 ID {target_row_id} 不存在")
+            raise ValueError(i18n_t("errors.target_row_id_does_not_exist", detail=target_row_id))
 
         target_p_index = result[0]
 
@@ -400,7 +401,7 @@ def add_sqlite_rows_before(database_path: str, table_name: str, new_rows: List[D
     except Exception as e:
         # 发生错误时回滚
         conn.rollback()
-        raise RuntimeError(f"数据库操作失败: {str(e)}")
+        raise RuntimeError(i18n_t("errors.database_operation_failed", detail=str(e)))
     finally:
         # 关闭连接
         conn.close()
@@ -416,7 +417,7 @@ def add_sqlite_rows_after(database_path: str, table_name: str, new_rows: List[Di
         cursor.execute(f"SELECT P_INDEX FROM {table_name} WHERE id = ?", (target_row_id,))
         result = cursor.fetchone()
         if not result:
-            raise ValueError(f"目标行 ID {target_row_id} 不存在")
+            raise ValueError(i18n_t("errors.target_row_id_does_not_exist", detail=target_row_id))
 
         target_p_index = result[0]
 
@@ -438,7 +439,7 @@ def add_sqlite_rows_after(database_path: str, table_name: str, new_rows: List[Di
     except Exception as e:
         # 发生错误时回滚
         conn.rollback()
-        raise RuntimeError(f"数据库操作失败: {str(e)}")
+        raise RuntimeError(i18n_t("errors.database_operation_failed", detail=str(e)))
     finally:
         # 关闭连接
         conn.close()
@@ -468,7 +469,7 @@ def delete_sqlite_rows(database_path: str, table_name: str, ids: List[int]):
         conn.commit()
     except Exception as e:
         conn.rollback()
-        raise RuntimeError(f"数据库操作失败: {str(e)}")
+        raise RuntimeError(i18n_t("errors.database_operation_failed", detail=str(e)))
     finally:
         conn.close()
     return True

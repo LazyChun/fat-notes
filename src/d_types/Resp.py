@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Union,List,Any
+from locales import t as i18n_t
 class Resp(BaseModel):
     code:int = 200
     message:str ='success'
@@ -12,8 +13,9 @@ class Resp(BaseModel):
     def ok(data={}):
         return vars(Resp(200,'success',data))
     
-    def fail(msg:str='error'):
-        return vars(Resp(300,msg,{},False))
+    def fail(msg:str='errors.unknown', **kwargs):
+        text = i18n_t(msg, **kwargs) if isinstance(msg, str) else msg
+        return vars(Resp(300,text,{},False))
     
     
     

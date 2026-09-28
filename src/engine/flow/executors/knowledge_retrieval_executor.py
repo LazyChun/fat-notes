@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Protocol, TYPE_CHECKING
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import KnowledgeRetrievalNode
@@ -134,7 +135,7 @@ async def call_knowledge_retrieval_provider(
             return res
         return {"passages": _pick_passages(res), "raw": res}
 
-    raise RuntimeError("Knowledge retrieval provider must be callable or implement search/call/invoke/run(...).")
+    raise RuntimeError(i18n_t("errors.knowledge_retrieval_provider_must_be_callable_or"))
 
 
 class KnowledgeRetrievalExecutor(BaseNodeExecutor):

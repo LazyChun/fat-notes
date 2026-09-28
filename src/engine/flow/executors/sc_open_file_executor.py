@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Optional
 from .base import BaseNodeExecutor
 from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ScOpenFileNode
@@ -28,7 +29,7 @@ class ScOpenFileExecutor(BaseNodeExecutor):
         try:
             # 2. 检查文件是否存在
             if not file_path:
-                 raise ValueError("File path is required")
+                 raise ValueError(i18n_t("errors.file_path_is_required"))
                  
             file_path = str(file_path)
             

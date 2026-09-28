@@ -15,6 +15,7 @@ from d_types import Resp
 from services import configService
 from services.searchService.globalSearchService import globalSearchApp
 from services.searchService.contentSearchService import contentSearchApp
+from locales import t as i18n_t
 
 searchApp = APIRouter()
 searchApp.include_router(globalSearchApp)
@@ -264,7 +265,7 @@ def refresh_queries_api():
     ok = refresh_queries()
     if ok:
         return Resp.ok({"refreshed": True})
-    return Resp.fail("刷新queries失败")
+    return Resp.fail(i18n_t("errors.failed_to_refresh_queries"))
 
 
 def _safe_int(value: Any, default_value: int) -> int:
@@ -310,7 +311,7 @@ def _query_extensions_by_type(
     status_text = str(status or "").strip()
     type_text = str(extension_type or "").strip()
     if not type_text:
-        return Resp.fail("extension_type不能为空")
+        return Resp.fail(i18n_t("errors.extension_type_cannot_be_empty"))
 
     where_clauses: List[str] = ["extension_type = ?"]
     where_params: List[Any] = [type_text]
@@ -439,7 +440,7 @@ def _query_extensions_by_type(
         )
     except Exception as e:
         print(f"[query_extensions:{type_text}] 查询失败: {e}")
-        return Resp.fail(f"查询{type_text}失败")
+        return Resp.fail(i18n_t("errors.failed_to_query", detail=type_text))
     finally:
         try:
             if conn:

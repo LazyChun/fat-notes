@@ -4,6 +4,7 @@ from typing import Any, Dict, Optional, TYPE_CHECKING
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import NodeExecutionResult, ExecutionStatus
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ConsoleRunNode
@@ -72,7 +73,7 @@ class ConsoleRunExecutor(BaseNodeExecutor):
                              
             cmd = str(resolved_command or "").strip()
             if not cmd:
-                raise ValueError("command is required")
+                raise ValueError(i18n_t("errors.command_is_required"))
 
             try:
                 proc = await asyncio.create_subprocess_shell(
@@ -106,7 +107,7 @@ class ConsoleRunExecutor(BaseNodeExecutor):
                 proc = MockProc()
                 proc.returncode = proc_result.returncode
             except Exception as e:
-                raise RuntimeError(f"Failed to execute command '{cmd}': {str(e)}") from e
+                raise RuntimeError(i18n_t("errors.failed_to_execute_command", detail=cmd, extra=str(e))) from e
 
             stdout = (stdout_b or b"").decode(errors="ignore")
             stderr = (stderr_b or b"").decode(errors="ignore")

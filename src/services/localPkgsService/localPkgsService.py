@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 from packaging.version import parse as parse_version
 from d_types import Resp
+from locales import t as i18n_t
 
 # Router
 localPkgsApp = APIRouter()
@@ -219,15 +220,15 @@ async def check_env():
             version = stdout.decode().strip() or stderr.decode().strip()
             return Resp.ok(version)
         else:
-            return Resp.fail("Python not found or error checking version")
+            return Resp.fail(i18n_t("errors.python_not_found_or_error_checking_version"))
     except FileNotFoundError:
-        return Resp.fail("Python executable not found in PATH")
+        return Resp.fail(i18n_t("errors.python_executable_not_found_in_path"))
 
 @localPkgsApp.get("/packages")
 async def get_packages():
     csv_path = get_pkgs_csv_path()
     if not os.path.exists(csv_path):
-        return Resp.fail("Configuration file not found")
+        return Resp.fail(i18n_t("errors.configuration_file_not_found"))
 
     required_pkgs = []
     try:
@@ -235,7 +236,7 @@ async def get_packages():
             reader = csv.DictReader(f)
             required_pkgs = list(reader)
     except Exception as e:
-        return Resp.fail(f"Failed to read config: {str(e)}")
+        return Resp.fail(i18n_t("errors.failed_to_read_config", detail=str(e)))
 
     # Get installed packages
     installed_pkgs = {}
@@ -251,7 +252,7 @@ async def get_packages():
             for p in pkgs:
                 installed_pkgs[p['name'].lower()] = p['version']
     except Exception as e:
-        return Resp.fail(f"Failed to list installed packages: {str(e)}")
+        return Resp.fail(i18n_t("errors.failed_to_list_installed_packages", detail=str(e)))
 
     result = []
     for req in required_pkgs:
@@ -296,10 +297,10 @@ async def install_package(req: InstallRequest):
                     install_cmd = row['install_cmd']
                     break
     except Exception as e:
-        return Resp.fail(f"Failed to read config: {str(e)}")
+        return Resp.fail(i18n_t("errors.failed_to_read_config", detail=str(e)))
 
     if not install_cmd:
-        return Resp.fail(f"Package {req.pkg_name} not found in config")
+        return Resp.fail(i18n_t("errors.package_not_found_in_config", detail=req.pkg_name))
 
     # Run install command
     # Note: This runs synchronously and waits for completion. 
@@ -316,9 +317,9 @@ async def install_package(req: InstallRequest):
         if proc.returncode == 0:
             return Resp.ok({"output": stdout.decode()})
         else:
-            return Resp.fail(f"Installation failed: {stderr.decode()}")
+            return Resp.fail(i18n_t("errors.installation_failed", detail=stderr.decode()))
     except Exception as e:
-        return Resp.fail(f"Execution failed: {str(e)}")
+        return Resp.fail(i18n_t("errors.execution_failed", detail=str(e)))
 
 @localPkgsApp.post("/run_script")
 async def run_script_endpoint(req: ScriptRequest):

@@ -11,6 +11,7 @@ from urllib.request import url2pathname
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import ImageTranscodeNode
@@ -241,11 +242,11 @@ class ImageTranscodeExecutor(BaseNodeExecutor):
             image_path = _normalize_file_path(raw_image_path)
 
             if not image_path:
-                raise ValueError("imagePath不能为空")
+                raise ValueError(i18n_t("errors.image_path_cannot_be_empty"))
             if not os.path.exists(image_path):
                 raise FileNotFoundError(f"Image file not found: {image_path}")
             if not os.path.isfile(image_path):
-                raise ValueError(f"Image path must be a file: {image_path}")
+                raise ValueError(i18n_t("errors.image_path_must_be_a_file", detail=image_path))
 
             raw_output_path = getattr(node, "outputImagePath", None)
             if isinstance(raw_output_path, str):
@@ -316,7 +317,7 @@ class ImageTranscodeExecutor(BaseNodeExecutor):
 
             ffmpeg_path = await asyncio.to_thread(_find_ffmpeg)
             if not ffmpeg_path or not os.path.exists(ffmpeg_path):
-                raise RuntimeError("ffmpeg不可用")
+                raise RuntimeError(i18n_t("errors.ffmpeg_is_not_available"))
             ffprobe_path = await asyncio.to_thread(_find_ffprobe, ffmpeg_path)
 
             src_w: Optional[int] = None
@@ -374,7 +375,7 @@ class ImageTranscodeExecutor(BaseNodeExecutor):
             os.makedirs(os.path.dirname(output_image_path), exist_ok=True)
 
             if os.path.normcase(os.path.abspath(output_image_path)) == os.path.normcase(os.path.abspath(image_path)):
-                raise ValueError("outputImagePath不能与imagePath相同")
+                raise ValueError(i18n_t("errors.output_image_path_must_differ_from_the_image_pat"))
 
             out_fmt = (output_image_format or "").strip().lower()
             supports_alpha = out_fmt in ("png", "webp", "tif", "tiff")

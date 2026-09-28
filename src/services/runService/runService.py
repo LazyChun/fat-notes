@@ -25,6 +25,7 @@ from d_types.RunInput import (
 from d_types.Resp import Resp
 from c_types import Flow
 from engine.BlockFlowEngine import BlockFlowEngine
+from locales import t as i18n_t
 
 runApp = APIRouter()
 _run_lock = threading.RLock()
@@ -446,7 +447,7 @@ def stop_run(input: RunStopInput):
             )
             row = cursor.fetchone()
             if not row:
-                return Resp.fail("Run record not found")
+                return Resp.fail(i18n_t("errors.run_record_not_found"))
             conn.execute('''
                 UPDATE run_records SET status = 'completed', finished_at = ? WHERE id = ?
             ''', (now, input.runId))
@@ -556,7 +557,7 @@ def update_schedule_rule(input: ScheduleRuleUpdateInput):
             cursor = conn.execute("SELECT * FROM schedule_rules WHERE id = ?", (input.id,))
             row = cursor.fetchone()
             if not row:
-                return Resp.fail("Schedule rule not found")
+                return Resp.fail(i18n_t("errors.schedule_rule_not_found"))
 
             now = int(time.time())
             updates = []
@@ -595,7 +596,7 @@ def delete_schedule_rule(input: ScheduleRuleDeleteInput):
             cursor = conn.execute("SELECT * FROM schedule_rules WHERE id = ?", (input.id,))
             row = cursor.fetchone()
             if not row:
-                return Resp.fail("Schedule rule not found")
+                return Resp.fail(i18n_t("errors.schedule_rule_not_found"))
             conn.execute("DELETE FROM schedule_rules WHERE id = ?", (input.id,))
             conn.commit()
             return Resp.ok()

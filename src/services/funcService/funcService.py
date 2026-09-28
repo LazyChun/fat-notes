@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from d_types import Resp
 from services import configService, fileService
 from utils import fTime, block as blockUtils
+from locales import t as i18n_t
 
 funcApp = APIRouter()
 
@@ -160,39 +161,39 @@ def _find_func_index_item(funcs_index: List[Dict[str, Any]], func_id: str) -> Op
 async def build_func(input: BuildFuncInput):
     func_id = _safe_folder_name(input.funcId)
     if not func_id:
-        return Resp.fail("funcId不合法")
+        return Resp.fail(i18n_t("errors.invalid_function_id"))
 
     func_name = (input.funcName or "").strip()
     if not func_name:
-        return Resp.fail("funcName不能为空")
+        return Resp.fail(i18n_t("errors.function_name_cannot_be_empty"))
 
     board_id = (input.boardId or "").strip()
     if not board_id:
-        return Resp.fail("boardId不能为空")
+        return Resp.fail(i18n_t("errors.board_id_cannot_be_empty"))
 
     default_book_id = os.path.basename(configService.get_current_opening_book())
     book_id = _safe_folder_name(input.bookId) if input.bookId else _safe_folder_name(default_book_id)
     if not book_id:
-        return Resp.fail("bookId不合法")
+        return Resp.fail(i18n_t("errors.invalid_book_id"))
 
     book_path = _get_book_path(book_id)
     if not os.path.isdir(book_path):
-        return Resp.fail("书籍不存在")
+        return Resp.fail(i18n_t("errors.book_not_found"))
 
     board_src_path = os.path.join(book_path, "fatFiles", f"{board_id}.json")
     if not os.path.exists(board_src_path):
-        return Resp.fail("仪表不存在")
+        return Resp.fail(i18n_t("errors.dashboard_not_found"))
 
     try:
         board_file = fileService.read_json_to_dict(board_src_path, True)
     except Exception:
-        return Resp.fail("读取仪表失败")
+        return Resp.fail(i18n_t("errors.failed_to_read_the_dashboard"))
     if not isinstance(board_file, dict):
-        return Resp.fail("仪表文件格式错误")
+        return Resp.fail(i18n_t("errors.invalid_dashboard_file_format"))
 
     func_widget = _extract_func_widget(board_file, func_id)
     if not func_widget:
-        return Resp.fail("功能组件不存在")
+        return Resp.fail(i18n_t("errors.function_component_not_found"))
 
     panel_w: Optional[int] = None
     panel_h: Optional[int] = None
@@ -265,7 +266,7 @@ async def build_func(input: BuildFuncInput):
         os.makedirs(functions_root, exist_ok=True)
         _write_json(funcs_index_path, funcs_index)
     except Exception:
-        return Resp.fail(f"写入funcs.json失败{_format_panel_size(panel_w, panel_h)}")
+        return Resp.fail(i18n_t("errors.failed_to_write_funcs_json", detail=_format_panel_size(panel_w, panel_h)))
 
     func_root = os.path.join(functions_root, func_id)
     boards_dir = os.path.join(func_root, "boards")
@@ -274,26 +275,26 @@ async def build_func(input: BuildFuncInput):
         os.makedirs(boards_dir, exist_ok=True)
         os.makedirs(icons_dir, exist_ok=True)
     except Exception:
-        return Resp.fail(f"创建功能目录失败{_format_panel_size(panel_w, panel_h)}")
+        return Resp.fail(i18n_t("errors.failed_to_create_the_function_directory", detail=_format_panel_size(panel_w, panel_h)))
 
     dest_board_path = os.path.join(boards_dir, f"{board_id}.json")
     try:
         shutil.copyfile(board_src_path, dest_board_path)
     except Exception:
-        return Resp.fail(f"复制仪表失败{_format_panel_size(panel_w, panel_h)}")
+        return Resp.fail(i18n_t("errors.failed_to_copy_the_dashboard", detail=_format_panel_size(panel_w, panel_h)))
 
     copied_logo_path = None
     if logo_ref_key:
         logo_src_path = _resolve_logo_src_path(book_path, logo_ref_key)
         if not logo_src_path:
-            return Resp.fail(f"logo不存在{_format_panel_size(panel_w, panel_h)}")
+            return Resp.fail(i18n_t("errors.logo_not_found", detail=_format_panel_size(panel_w, panel_h)))
         ext = os.path.splitext(logo_src_path)[1] or ""
         dest_logo_path = os.path.join(icons_dir, f"logo{ext}" if ext else "logo")
         try:
             shutil.copyfile(logo_src_path, dest_logo_path)
             copied_logo_path = dest_logo_path
         except Exception:
-            return Resp.fail(f"复制logo失败{_format_panel_size(panel_w, panel_h)}")
+            return Resp.fail(i18n_t("errors.failed_to_copy_logo", detail=_format_panel_size(panel_w, panel_h)))
 
     return Resp.ok(
         {
@@ -360,33 +361,33 @@ async def get_func_icon(funcId: str):
 async def get_func_render(funcId: str):
     func_id = _safe_folder_name(funcId)
     if not func_id:
-        return Resp.fail("funcId不合法")
+        return Resp.fail(i18n_t("errors.invalid_function_id"))
 
     funcs_index_path = _resolve_funcs_index_path()
     funcs_index = _read_json_list(funcs_index_path)
     func_item = _find_func_index_item(funcs_index, func_id)
     if not func_item:
-        return Resp.fail("功能不存在")
+        return Resp.fail(i18n_t("errors.function_not_found"))
 
     board_id = str(func_item.get("boardId", "") or "").strip()
     if not board_id:
-        return Resp.fail("功能boardId不存在")
+        return Resp.fail(i18n_t("errors.the_function_board_id_does_not_exist"))
 
     func_root = os.path.join(_get_functions_root_dir(), func_id)
     board_path = os.path.join(func_root, "boards", f"{board_id}.json")
     if not os.path.exists(board_path):
-        return Resp.fail("功能仪表不存在")
+        return Resp.fail(i18n_t("errors.function_dashboard_not_found"))
 
     board_file = _read_json_dict(board_path)
     if isinstance(board_file, dict):
         blockUtils.normalize_board(board_file)
     widgets = blockUtils.get_blocks(board_file)
     if not isinstance(widgets, list):
-        return Resp.fail("功能仪表格式错误")
+        return Resp.fail(i18n_t("errors.invalid_function_dashboard_format"))
 
     func_widget = _extract_func_widget(board_file, func_id)
     if not func_widget:
-        return Resp.fail("功能组件不存在")
+        return Resp.fail(i18n_t("errors.function_component_not_found"))
 
     props = blockUtils.get_options(func_widget)
     func_panel = {}
@@ -398,7 +399,7 @@ async def get_func_render(funcId: str):
         w_box = func_panel.get("box")
 
     if not isinstance(w_box, dict):
-        return Resp.fail("功能组件box不存在")
+        return Resp.fail(i18n_t("errors.function_component_container_not_found"))
 
     cols = 24
     try:
@@ -429,7 +430,7 @@ async def list_functions():
     except FileNotFoundError:
         return Resp.ok([])
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"读取funcs.json失败: {e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_funcs_json", detail=e))
     if isinstance(data, list):
         funcs_index = [x for x in data if isinstance(x, dict)]
         funcs_index.sort(

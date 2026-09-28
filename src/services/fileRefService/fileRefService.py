@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from d_types import Resp
 from services import configService, fileService
+from locales import t as i18n_t
 
 fileRefApp = APIRouter()
 
@@ -116,17 +117,17 @@ def _save_img_and_add_index(
 @fileRefApp.post("/uploadImg", response_model=Resp)
 async def upload_img(file: UploadFile = File(...)):
     if not file or not file.filename:
-        return Resp.fail("上传失败")
+        return Resp.fail(i18n_t("errors.upload_failed"))
 
     original_name = file.filename
     try:
         content = await file.read()
     except Exception:
-        return Resp.fail("上传失败")
+        return Resp.fail(i18n_t("errors.upload_failed"))
 
     result = _save_img_and_add_index(content, original_name, file.content_type)
     if not result:
-        return Resp.fail("上传失败")
+        return Resp.fail(i18n_t("errors.upload_failed"))
 
     return Resp.ok(result)
 
@@ -139,7 +140,7 @@ class RefKeyInput(BaseModel):
 async def delete_img(input: RefKeyInput):
     ref_key = (input.refKey or "").strip()
     if not ref_key:
-        return Resp.fail("删除失败")
+        return Resp.fail(i18n_t("errors.delete_failed"))
 
     items, index_path = _load_imgs_index()
     if not items:
@@ -167,7 +168,7 @@ async def delete_img(input: RefKeyInput):
     try:
         fileService.write_json(index_path, new_items)
     except Exception:
-        return Resp.fail("删除失败")
+        return Resp.fail(i18n_t("errors.delete_failed"))
 
     return Resp.ok()
 
@@ -185,7 +186,7 @@ async def screenshot_img(input: ScreenshotInput):
     try:
         import pyautogui
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     region = input.region or {}
     try:
@@ -203,7 +204,7 @@ async def screenshot_img(input: ScreenshotInput):
     try:
         img = pyautogui.screenshot(region=region_tuple)
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     try:
         import io
@@ -212,11 +213,11 @@ async def screenshot_img(input: ScreenshotInput):
         img.save(buf, format="PNG")
         content = buf.getvalue()
     except Exception:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     result = _save_img_and_add_index(content, "screenshot.png", "image/png")
     if not result:
-        return Resp.fail("截图失败")
+        return Resp.fail(i18n_t("errors.screenshot_failed"))
 
     return Resp.ok(result)
 

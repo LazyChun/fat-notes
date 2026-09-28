@@ -6,6 +6,7 @@ from ..context.execution_context import ExecutionContext
 from d_types import DbInput, FilterInput
 from services import dbService, dsService
 from utils import arr, id as id_util
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import DsUpdateNode, DsCondition, IfConditionItem
@@ -37,23 +38,23 @@ class DsUpdateExecutor(BaseNodeExecutor):
             ds_id = getattr(node, "dsId", None)
             ds_table_id = getattr(node, "dsTableId", None)
             if not ds_id or not ds_table_id:
-                raise ValueError("dsId and dsTableId are required")
+                raise ValueError(i18n_t("errors.dsid_and_dstableid_are_required"))
 
             conditions: List[Union["DsCondition", dict]] = getattr(node, "conditions", None) or []
             if not conditions:
-                raise ValueError("conditions is empty")
+                raise ValueError(i18n_t("errors.conditions_is_empty"))
 
             # Resolve DataSource
             ds_items = dsService.get_ds_items() or []
             ds_item = arr.find(ds_items, lambda item: item.get("id") == ds_id)
             if not ds_item:
-                raise ValueError(f"DataSource not found: {ds_id}")
+                raise ValueError(i18n_t("errors.datasource_not_found", detail=ds_id))
             
             db_id = ds_item.get("dbId")
             ds_tables = ds_item.get("tables") or []
             ds_table = arr.find(ds_tables, lambda t: t.get("id") == ds_table_id)
             if not ds_table:
-                raise ValueError(f"DataSource table not found: {ds_table_id}")
+                raise ValueError(i18n_t("errors.datasource_table_not_found", detail=ds_table_id))
             
             db_table_id = ds_table.get("dbTableId")
 
@@ -61,11 +62,11 @@ class DsUpdateExecutor(BaseNodeExecutor):
             items = dbService.get_database_items() or []
             db_item = arr.find(items, lambda item: item.get("id") == db_id)
             if not db_item:
-                raise ValueError(f"Database not found: {db_id}")
+                raise ValueError(i18n_t("errors.database_not_found_2", detail=db_id))
 
             db_table = arr.find(db_item.get("tables") or [], lambda t: t.get("id") == db_table_id)
             if not db_table:
-                raise ValueError(f"Database table not found: {db_table_id}")
+                raise ValueError(i18n_t("errors.database_table_not_found", detail=db_table_id))
 
             # Map DbColumns by ID
             db_col_by_id: Dict[str, Dict[str, Any]] = {}
@@ -113,7 +114,7 @@ class DsUpdateExecutor(BaseNodeExecutor):
                         continue
                     reasons.append(f"unexpected: {col_name} should have been added")
                 suffix = "; ".join(reasons) if reasons else "no colsUpdate items"
-                raise ValueError(f"colsUpdate is empty ({suffix})")
+                raise ValueError(i18n_t("errors.colsupdate_is_empty_2", detail=suffix))
 
             combine_logic = (getattr(node, "conditionsLogicOperation", None) or "and").lower()
             use_set_mode = self._needs_set_mode(combine_logic, conditions)
@@ -128,7 +129,7 @@ class DsUpdateExecutor(BaseNodeExecutor):
                         if filter_item is not None:
                             filter_items.append(filter_item)
                 if not filter_items:
-                    raise ValueError("condition items is empty")
+                    raise ValueError(i18n_t("errors.condition_items_is_empty"))
                 ids_set = self._query_ids(db_id, db_table_id, filter_items)
             else:
                 group_sets: List[Set[int]] = []
@@ -188,7 +189,7 @@ class DsUpdateExecutor(BaseNodeExecutor):
 
             col = col_map.get(str(ds_col_id))
             if not col:
-                raise ValueError(f"DataSource column not found: {ds_col_id}")
+                raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
 
             if bool(col.get("autoCreate")):
                 continue
@@ -236,7 +237,7 @@ class DsUpdateExecutor(BaseNodeExecutor):
                 filter_items.append(filter_item)
 
         if not filter_items:
-            raise ValueError("condition items is empty")
+            raise ValueError(i18n_t("errors.condition_items_is_empty"))
 
         if logic == "or":
             ids_set: Set[int] = set()
@@ -263,7 +264,7 @@ class DsUpdateExecutor(BaseNodeExecutor):
 
         col = col_map.get(str(ds_col_id))
         if not col:
-            raise ValueError(f"DataSource column not found: {ds_col_id}")
+            raise ValueError(i18n_t("errors.datasource_column_not_found", detail=ds_col_id))
 
         keyword = col.get("tableColumnName") or col.get("name")
         if not keyword:

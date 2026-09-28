@@ -2,6 +2,7 @@ import asyncio
 import os
 import time
 from typing import Any, Dict, Optional, Tuple, TYPE_CHECKING
+from locales import t as i18n_t
 
 try:
     import pyautogui
@@ -87,7 +88,7 @@ class ScFindImgExecutor(BaseNodeExecutor):
                 if not resolved_path:
                     raise FileNotFoundError(f"Image not found by refKey: {image_ref_key}")
             else:
-                raise ValueError("imagePath or imageRefKey is required")
+                raise ValueError(i18n_t("errors.imagepath_or_imagerefkey_is_required"))
 
             region_raw = inputs.get("region", getattr(node, "region", None))
             similarity_raw = inputs.get("similarity", getattr(node, "similarity", 0.6))
@@ -291,4 +292,4 @@ class ScFindImgExecutor(BaseNodeExecutor):
             pyautogui.click(x=x, y=y, button="middle", clicks=2, interval=0.1)
             return
 
-        raise ValueError(f"Unsupported mouseAction: {a}")
+        raise ValueError(i18n_t("errors.unsupported_mouseaction", detail=a))

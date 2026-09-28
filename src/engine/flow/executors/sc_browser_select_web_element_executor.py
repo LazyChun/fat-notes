@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserSelectWebElementNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -44,13 +45,13 @@ def _normalize_modifier_key(mod: str) -> str:
 
 def _to_int_required(value: Any, field_name: str) -> int:
     if value is None:
-        raise ValueError(f"{field_name} is required")
+        raise ValueError(i18n_t("errors.is_required", detail=field_name))
     if isinstance(value, bool):
-        raise ValueError(f"{field_name} must be an integer")
+        raise ValueError(i18n_t("errors.must_be_an_integer", detail=field_name))
     try:
         return int(value)
     except Exception:
-        raise ValueError(f"{field_name} must be an integer")
+        raise ValueError(i18n_t("errors.must_be_an_integer", detail=field_name))
 
 
 def _to_int(value: Any, default: int) -> int:
@@ -97,7 +98,7 @@ class ScBrowserSelectWebElementExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             selector_raw = (
@@ -107,7 +108,7 @@ class ScBrowserSelectWebElementExecutor(BaseNodeExecutor):
             )
             selector = _normalize_selector(selector_raw)
             if not selector:
-                raise ValueError("selector is required")
+                raise ValueError(i18n_t("errors.selector_is_required"))
 
             select_type_raw = (
                 inputs.get("selectType")

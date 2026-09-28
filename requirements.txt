@@ -40,3 +40,5 @@ potracer==0.0.4
 vtracer
 ripgrep-python==0.1.0
 watchdog==6.0.0
+python-i18n==0.3.9
+PyYAML==6.0.2

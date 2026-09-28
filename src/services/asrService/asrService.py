@@ -13,6 +13,7 @@ from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
 from utils import id as idUtils
+from locales import t as i18n_t
 
 asrApp = APIRouter()
 
@@ -302,12 +303,12 @@ def recognize(input: Ai.AsrRecognizeInput, base_url: str | None = None) -> Dict[
     if not item and asrs:
         item = asrs[0]
     if not item:
-        return {"isOk": False, "message": "asr不存在", "data": {}}
+        return {"isOk": False, "message": i18n_t("errors.asr_config_not_found"), "data": {}}
 
     used_asr_id = str(item.get("id") or "").strip()
     audio_input = str(input.audioFilePath or "").strip()
     if not audio_input:
-        return {"isOk": False, "message": "audioFilePath不能为空", "data": {}}
+        return {"isOk": False, "message": i18n_t("errors.audio_file_path_cannot_be_empty"), "data": {}}
     audio_file_path = ""
     audio_file_name = ""
     audio_file_ext = ""
@@ -328,7 +329,7 @@ def recognize(input: Ai.AsrRecognizeInput, base_url: str | None = None) -> Dict[
         if not os.path.isabs(audio_file_path):
             audio_file_path = os.path.abspath(audio_file_path)
         if not os.path.exists(audio_file_path) or not os.path.isfile(audio_file_path):
-            return {"isOk": False, "message": f"音频文件不存在：{audio_file_path}", "data": {}}
+            return {"isOk": False, "message": i18n_t("errors.audio_file_not_found", detail=audio_file_path), "data": {}}
 
         audio_url = _build_audio_url(audio_file_path, base_url)
         audio_file_name = os.path.basename(audio_file_path)
@@ -393,23 +394,23 @@ def recognize(input: Ai.AsrRecognizeInput, base_url: str | None = None) -> Dict[
     raw: Dict[str, Any] = {"submit": {**submit_meta, "body": body, "response": submit_payload}}
 
     if submit_err:
-        return {"isOk": False, "message": f"ASR请求失败：{submit_err} (Body: {json.dumps(body, ensure_ascii=False)[:500]})", "data": {"raw": raw}}
+        return {"isOk": False, "message": i18n_t("errors.asr_request_failed_body", detail=submit_err, extra=json.dumps(body, ensure_ascii=False)[:500]), "data": {"raw": raw}}
     if submit_status < 200 or submit_status >= 300:
         preview = submit_payload if isinstance(submit_payload, str) else json.dumps(submit_payload, ensure_ascii=False)[:2000]
-        return {"isOk": False, "message": f"ASR请求失败：HTTP {submit_status}，{preview} (Body: {json.dumps(body, ensure_ascii=False)[:500]})", "data": {"raw": raw}}
+        return {"isOk": False, "message": i18n_t("errors.asr_request_failed_http_body", detail=submit_status, extra=preview, more=json.dumps(body, ensure_ascii=False)[:500]), "data": {"raw": raw}}
 
     query_url = str(item.get("queryUrl") or "").strip()
     if not query_url:
         text = _extract_text(submit_payload)
         if not text:
             preview = submit_payload if isinstance(submit_payload, str) else json.dumps(submit_payload, ensure_ascii=False)[:2000]
-            return {"isOk": False, "message": f"ASR响应未解析出文本：{preview}", "data": {"raw": raw}}
+            return {"isOk": False, "message": i18n_t("errors.could_not_read_text_from_the_asr_response", detail=preview), "data": {"raw": raw}}
         return {"isOk": True, "data": {"asrId": used_asr_id, "text": text, "raw": raw}}
 
     task_id = _extract_task_id(submit_payload)
     if not task_id:
         preview = submit_payload if isinstance(submit_payload, str) else json.dumps(submit_payload, ensure_ascii=False)[:2000]
-        return {"isOk": False, "message": f"ASR提交响应未解析出taskId：{preview}", "data": {"raw": raw}}
+        return {"isOk": False, "message": i18n_t("errors.could_not_read_taskid_from_the_asr_submit_respon", detail=preview), "data": {"raw": raw}}
 
     query_headers: Dict[str, str] = {"Content-Type": "application/json"}
     query_headers.update(_to_str_headers(item.get("queryHeaders")))
@@ -439,20 +440,20 @@ def recognize(input: Ai.AsrRecognizeInput, base_url: str | None = None) -> Dict[
         last_payload, last_meta = payload, meta
         raw["query"] = {**meta, "body": query_body, "response": payload}
         if err:
-            return {"isOk": False, "message": f"ASR查询失败：{err}", "data": {"raw": raw, "taskId": task_id}}
+            return {"isOk": False, "message": i18n_t("errors.asr_query_failed", detail=err), "data": {"raw": raw, "taskId": task_id}}
         if status < 200 or status >= 300:
             preview = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)[:2000]
-            return {"isOk": False, "message": f"ASR查询失败：HTTP {status}，{preview}", "data": {"raw": raw, "taskId": task_id}}
+            return {"isOk": False, "message": i18n_t("errors.asr_query_failed_http", detail=status, extra=preview), "data": {"raw": raw, "taskId": task_id}}
         if _is_done(payload):
             text = _extract_text(payload)
             if not text:
                 preview = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)[:2000]
-                return {"isOk": False, "message": f"ASR查询响应未解析出文本：{preview}", "data": {"raw": raw, "taskId": task_id}}
+                return {"isOk": False, "message": i18n_t("errors.could_not_read_text_from_the_asr_query_response", detail=preview), "data": {"raw": raw, "taskId": task_id}}
             return {"isOk": True, "data": {"asrId": used_asr_id, "taskId": task_id, "text": text, "raw": raw}}
 
         if time.time() - start > 60:
             preview = last_payload if isinstance(last_payload, str) else json.dumps(last_payload, ensure_ascii=False)[:2000]
-            return {"isOk": False, "message": f"ASR查询超时：{preview}", "data": {"raw": raw, "taskId": task_id}}
+            return {"isOk": False, "message": i18n_t("errors.asr_query_timed_out", detail=preview), "data": {"raw": raw, "taskId": task_id}}
 
         time.sleep(1)
 
@@ -468,7 +469,7 @@ def set_default_asr(input: Ai.IdInput):
     asrs: List[Dict[str, Any]] = _load_asrs()
     item = next((a for a in asrs if a.get("id") == input.id), None)
     if not item:
-        return Resp.fail("asr不存在")
+        return Resp.fail(i18n_t("errors.asr_config_not_found"))
 
     for a in asrs:
         a["isDefault"] = False
@@ -482,7 +483,7 @@ def set_default_asr(input: Ai.IdInput):
 def add_asr(input: Ai.AsrItem):
     asrs: List[Dict[str, Any]] = _load_asrs()
     if not idUtils.isNew(input.id) and any(a.get("id") == input.id for a in asrs):
-        return Resp.fail("asr已存在")
+        return Resp.fail(i18n_t("errors.asr_config_already_exists"))
 
     item = input.model_dump()
     if idUtils.isNew(item.get("id", "")):
@@ -502,7 +503,7 @@ def edit_asr(input: Ai.AsrItem):
     asrs: List[Dict[str, Any]] = _load_asrs()
     item = next((a for a in asrs if a.get("id") == input.id), None)
     if not item:
-        return Resp.fail("asr不存在")
+        return Resp.fail(i18n_t("errors.asr_config_not_found"))
 
     next_item = input.model_dump()
     if next_item.get("isDefault"):
@@ -527,7 +528,7 @@ def delete_asr(input: Ai.IdInput):
     asrs: List[Dict[str, Any]] = _load_asrs()
     existed = next((a for a in asrs if a.get("id") == input.id), None)
     if not existed:
-        return Resp.fail("asr不存在")
+        return Resp.fail(i18n_t("errors.asr_config_not_found"))
 
     was_default = bool(existed.get("isDefault"))
     asrs = [a for a in asrs if a.get("id") != input.id]
@@ -562,7 +563,7 @@ def recognize_asr(input: Ai.AsrRecognizeInput):
     try:
         resp = recognize(input)
         if not isinstance(resp, dict):
-            return Resp.fail("asr失败")
+            return Resp.fail(i18n_t("errors.asr_failed"))
         if resp.get("isOk"):
             return Resp.ok(resp.get("data") or {})
         return Resp.fail(str(resp.get("message") or "asr失败"))

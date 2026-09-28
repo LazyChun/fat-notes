@@ -17,6 +17,7 @@ from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
 from utils import arr, computer, block as blockUtils
 from .selector_tool import run_selector_tool
+from locales import t as i18n_t
 
 # flow流程执行service
 flowApp = APIRouter()
@@ -129,10 +130,10 @@ def start_selector(input: StartSelectorInput):
         selector = run_selector_tool(input.url)
         if selector:
             return Resp.ok({"selector": selector})
-        return Resp.fail("No element selected")
+        return Resp.fail(i18n_t("errors.no_element_selected"))
     except Exception as e:
         print(f"Error starting selector: {e}")
-        return Resp.fail(f"Error starting selector: {str(e)}")
+        return Resp.fail(i18n_t("errors.error_starting_selector", detail=str(e)))
 
 @flowApp.post("/ececteFlow",response_model=Resp)
 async def execte_flow(exceteInput:FlowInput.Execte):
@@ -168,7 +169,7 @@ class FlowLoadInput(BaseModel):
 async def get_flow_by_id(input: FlowLoadInput):
     flowDict = _load_flow_by_id(input.flowId)
     if not flowDict:
-        return Resp.fail("flow not found")
+        return Resp.fail(i18n_t("errors.flow_not_found"))
     return Resp.ok(flowDict)
 
 class FlowTestRunInput(BaseModel):
@@ -327,7 +328,7 @@ def _build_flow_engine():
 async def execute_flow(input: FlowExecuteInput):
     flow_dict = _resolve_flow_dict(input.flowId, input.flow)
     if not flow_dict:
-        return Resp.fail("flow not found")
+        return Resp.fail(i18n_t("errors.flow_not_found"))
 
     _migrate_flow_asr_audio_oss_path(flow_dict)
 
@@ -339,7 +340,7 @@ async def execute_flow(input: FlowExecuteInput):
             "session_id": result.session_id,
             "success": result.success,
             "outputs": result.outputs,
-            "error": result.error,
+            "error": i18n_t(result.error) if isinstance(result.error, str) else result.error,
             "duration_ms": result.duration_ms,
             "execution_path": result.execution_path,
         })
@@ -350,7 +351,7 @@ async def execute_flow(input: FlowExecuteInput):
 async def runFlowTest(input: FlowTestRunInput):
     flowDict = _resolve_flow_dict(input.flowId, input.flow)
     if not flowDict:
-        raise HTTPException(status_code=404, detail="flow not found")
+        raise HTTPException(status_code=404, detail=i18n_t("errors.flow_not_found"))
 
     _migrate_flow_asr_audio_oss_path(flowDict)
     flow = Flow.Flow(**flowDict)
@@ -379,11 +380,15 @@ async def runFlowTest(input: FlowTestRunInput):
                     yield b": ping\n\n"
                     continue
                 # Format as SSE
+                event_data = event.data
+                if isinstance(event_data, dict) and isinstance(event_data.get("error"), str):
+                    event_data = dict(event_data)
+                    event_data["error"] = i18n_t(event_data["error"])
                 data = {
                     "type": event.type.value,
                     "session_id": event.session_id,
                     "timestamp": event.timestamp,
-                    "data": event.data
+                    "data": event_data
                 }
                 payload = f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
                 yield payload.encode("utf-8")

@@ -7,6 +7,7 @@ from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
 from c_types import Ai
 from services.asrService.asrService import recognize
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import Node
@@ -78,14 +79,14 @@ class ASRExecutor(TextExecutor):
 
             audio_file_path = str(audio_file_path or "").strip()
             if not audio_file_path:
-                raise ValueError("audioOSSPath不能为空")
+                raise ValueError(i18n_t("errors.audio_url_cannot_be_empty"))
 
             def _is_http_url(s: str) -> bool:
                 t = (s or "").strip().lower()
                 return t.startswith("http://") or t.startswith("https://")
 
             if not _is_http_url(audio_file_path):
-                raise ValueError("audioOSSPath必须以http开头")
+                raise ValueError(i18n_t("errors.audio_url_must_start_with_http"))
 
             if inputs_view.get("audioOSSPath") in (None, ""):
                 inputs_view["audioOSSPath"] = audio_file_path
@@ -126,7 +127,7 @@ class ASRExecutor(TextExecutor):
                     actual_asr_id = aid
 
             if not text:
-                raise ValueError("asr未返回文本")
+                raise ValueError(i18n_t("errors.asr_returned_no_text"))
 
             result = {
                 "success": True,

@@ -10,6 +10,7 @@ from services import configService, fileService
 from d_types import Resp
 
 from .dbManager import DBChatManager
+from locales import t as i18n_t
 
 fatAgentService = APIRouter()
 
@@ -609,7 +610,7 @@ async def get_chat(chat_id: str):
                     )
                 chat["content"] = chat_json
             return Resp.ok(chat)
-        return Resp.fail("Chat not found")
+        return Resp.fail(i18n_t("errors.chat_not_found"))
     except Exception as e:
         return Resp.fail(str(e))
 
@@ -631,7 +632,7 @@ async def create_chat(chat: ChatCreate):
             }
             fileService.write_file(chat_file_path, json.dumps(chat_data, ensure_ascii=False, indent=2))
             return Resp.ok({"id": chat_id, "name": chat.name, "summary": chat.summary})
-        return Resp.fail("Failed to create chat")
+        return Resp.fail(i18n_t("errors.failed_to_create_chat"))
     except Exception as e:
         return Resp.fail(str(e))
 
@@ -653,7 +654,7 @@ async def update_chat(chat_id: str, chat: ChatUpdate):
                         chat_data["summary"] = chat.summary
                     fileService.write_file(chat_file_path, json.dumps(chat_data, ensure_ascii=False, indent=2))
             return Resp.ok({"id": chat_id, "name": chat.name, "summary": chat.summary})
-        return Resp.fail("Failed to update chat")
+        return Resp.fail(i18n_t("errors.failed_to_update_chat"))
     except Exception as e:
         return Resp.fail(str(e))
 
@@ -668,7 +669,7 @@ async def delete_chat(chat_id: str):
             if os.path.exists(chat_file_path):
                 os.remove(chat_file_path)
             return Resp.ok({"id": chat_id})
-        return Resp.fail("Failed to delete chat")
+        return Resp.fail(i18n_t("errors.failed_to_delete_chat"))
     except Exception as e:
         return Resp.fail(str(e))
 
@@ -683,11 +684,11 @@ async def delete_message(chat_id: str, message_id: str):
     try:
         chat_file_path = os.path.join(chats_path, f"{chat_id}.json")
         if not os.path.exists(chat_file_path):
-            return Resp.fail("Chat not found")
+            return Resp.fail(i18n_t("errors.chat_not_found"))
         
         content = fileService.read_file(chat_file_path)
         if not content:
-            return Resp.fail("Failed to read chat content")
+            return Resp.fail(i18n_t("errors.failed_to_read_chat_content"))
         
         chat_data = json.loads(content)
         messages = chat_data.get("messages", [])
@@ -696,7 +697,7 @@ async def delete_message(chat_id: str, message_id: str):
         messages = [m for m in messages if m.get("id") != message_id]
         
         if len(messages) == original_count:
-            return Resp.fail("Message not found")
+            return Resp.fail(i18n_t("errors.message_not_found"))
         
         chat_data["messages"] = messages
         fileService.write_file(chat_file_path, json.dumps(chat_data, ensure_ascii=False, indent=2))

@@ -1,5 +1,6 @@
 import { basic } from "utils";
 import { getServerBase } from "@/utils/serverInfo";
+import { getRequestLocale } from "@/utils/requests";
 import React, {
   useEffect,
   useRef,
@@ -352,6 +353,7 @@ const FatFlowInner = <T extends LogicFlow.Node>(
         headers: {
           "Content-Type": "application/json",
           Accept: "text/event-stream",
+          "X-Locale": getRequestLocale(),
         },
         cache: "no-store",
         body: JSON.stringify({

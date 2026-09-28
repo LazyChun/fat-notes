@@ -4,6 +4,7 @@ from typing import Dict
 from dataclasses import asdict
 from services import configService,updateService,fileService,dbService
 from utils import arr,fTime,id,db
+from locales import t as i18n_t
 
 #dataSourceService 主要就是解析dataSource数据源，做数据分类整合处理使用
 
@@ -38,7 +39,7 @@ def get_ds(ds_id:str):
     dsItems = get_ds_items()
     dsItem = arr.find(dsItems,lambda d:d.get("id")==ds_id) if dsItems else None
     if dsItem is None:
-        return Resp.fail("数据源不存在")
+        return Resp.fail(i18n_t("errors.data_source_not_found"))
     return Resp.ok(dsItem)
 
 # 保存所有数据源
@@ -123,7 +124,7 @@ def create_private_fatsql_table(create:DsInput.DsFatSqlTableCreate):
     dsTables = dsItem.get("tables") if dsItem.get("tables") else []
     nameRepeated = arr.find(dsTables,lambda d:d["name"] == create.name)
     if nameRepeated:
-        return Resp.fail("数据源表名称重复")
+        return Resp.fail(i18n_t("errors.duplicate_data_source_table_name"))
     editInput = DbInput.EditDbTable(id=id.newId(),tableName=create.name,dbId=create.dbId,optionDisplayCols=None)
     resp = dbService.save_database_table(editInput)
     if not resp["isOk"]:
@@ -156,14 +157,14 @@ def create_ds_table(create:DsInput.DsTableCreate):
     dsTables =  dsItem.get("tables") if dsItem.get("tables") else []
     nameRepeated = arr.find(dsTables,lambda dsT:dsT["name"] == create.name)
     if nameRepeated:
-        return Resp.fail("数据源表名称重复")
+        return Resp.fail(i18n_t("errors.duplicate_data_source_table_name"))
     dbItems = dbService.get_database_items()
     dbItem = arr.find(dbItems,lambda dbItem:dbItem["id"] == create.dbId)
     if not dbItem:
-        return Resp.fail("数据库不存在")
+        return Resp.fail(i18n_t("errors.database_not_found"))
     dbTable = arr.find(dbItem["tables"],lambda t:t["id"] == create.dbTableId)
     if not dbTable:
-        return Resp.fail("数据表不存在")
+        return Resp.fail(i18n_t("errors.table_not_found"))
     dbTableCols = dbTable.get("columns") if dbTable.get("columns") else []
     newDsTable = {
         "id":id.new(),
@@ -191,7 +192,7 @@ def update_ds_table(update:DsInput.DsTableUpdate):
         return Resp.fail()
     nameRepeated = arr.find(dsTables,lambda dsT:dsT["name"] == update.name and dsT["id"]!=update.dsTableId)
     if nameRepeated:
-        return Resp.fail("数据源表名称重复")
+        return Resp.fail(i18n_t("errors.duplicate_data_source_table_name"))
     dsTable['name'] = update.name
     save_ds_items(dsItems)
     return Resp.ok(dsItems)
@@ -213,7 +214,7 @@ def edit_ds_table_col(updateCol:DsInput.DsTableColUpdate):
         return Resp.fail()
     nameRepeated = arr.find(dsCols,lambda dsC:dsC["name"] == updateCol.name and dsC["id"]!=updateCol.dsTableColId)
     if nameRepeated:
-        return Resp.fail("数据源数据列名称重复")
+        return Resp.fail(i18n_t("errors.duplicate_data_source_column_name"))
     dsCol['name'] = updateCol.name
     if updateCol.colType == 'metric':
         for col in dsCols:
@@ -246,10 +247,10 @@ def update_ds_table_cols(updateCols:DsInput.DsTableColsUpdate):
     dbItems = dbService.get_database_items()
     dbItem = arr.find(dbItems,lambda dbItem:dbItem["id"] == dsItem['dbId'])   
     if not dbItem:
-        return Resp.fail("数据库不存在")
+        return Resp.fail(i18n_t("errors.database_not_found"))
     dbTable = arr.find(dbItem["tables"],lambda t:t["id"] == dsTable['dbTableId'])
     if not dbTable:
-        return Resp.fail("数据表不存在")
+        return Resp.fail(i18n_t("errors.table_not_found"))
     dbCols = dbTable["columns"]
     dsCols = dsTable.get("columns") if dsTable.get("columns") else []
     existedDsCols = arr.delete(dsCols,lambda dsCol:arr.find(dsCols,lambda uCol:uCol.get('dbColumnId') == dsCol['id']))
@@ -280,10 +281,10 @@ def add_fatsql_ds_col(add:DsInput.DsTableFatSqlCol):
     dbItems = dbService.get_database_items()
     dbItem = arr.find(dbItems,lambda dbItem:dbItem["id"] == dsItem['dbId'])   
     if not dbItem:
-        return Resp.fail("数据库不存在")
+        return Resp.fail(i18n_t("errors.database_not_found"))
     dbTable = arr.find(dbItem["tables"],lambda t:t["id"] == dsTable['dbTableId'])
     if not dbTable:
-        return Resp.fail("数据表不存在")
+        return Resp.fail(i18n_t("errors.table_not_found"))
     colId = id.new()
     input = DbInput.DbCol(id=colId,dbId=dbItem["id"],dbTableId=dbTable["id"],name=add.name,autoCreate=add.autoCreate,dataType=add.dataType,required=add.required,entity=add.entity)
     resp = dbService.add_db_table_col(input)    
@@ -330,15 +331,15 @@ def edit_fatsql_ds_col(edit:DsInput.DsTableFatSqlCol):
     # 检查名称是否重复
     nameReplated = arr.find(dsCols,lambda dsCol:dsCol['name'] == edit.name and dsCol["id"] != edit.dsColId)
     if nameReplated:
-        return Resp.fail("该名称与其它列名称重复")
+        return Resp.fail(i18n_t("errors.this_name_duplicates_another_column"))
     # 数据库信息
     dbItems = dbService.get_database_items()
     dbItem = arr.find(dbItems,lambda dbItem:dbItem["id"] == dsItem['dbId'])   
     if not dbItem:
-        return Resp.fail("数据库不存在")
+        return Resp.fail(i18n_t("errors.database_not_found"))
     dbTable = arr.find(dbItem["tables"],lambda t:t["id"] == dsTable['dbTableId'])
     if not dbTable:
-        return Resp.fail("数据表不存在")
+        return Resp.fail(i18n_t("errors.table_not_found"))
     input = DbInput.DbCol(id=dsCol["dbColumnId"],dbId=dbItem["id"],dbTableId=dbTable["id"],name=edit.name,autoCreate=edit.autoCreate,dataType=edit.dataType,required=edit.required,entity=edit.entity)
     resp = dbService.edit_db_table_col(input)    
     if resp["isOk"]:

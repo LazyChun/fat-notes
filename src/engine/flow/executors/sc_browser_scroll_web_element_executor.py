@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserScrollWebElementNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -99,7 +100,7 @@ class ScBrowserScrollWebElementExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             selector_raw = (
@@ -109,7 +110,7 @@ class ScBrowserScrollWebElementExecutor(BaseNodeExecutor):
             )
             selector = _normalize_selector(selector_raw)
             if not selector:
-                raise ValueError("selector is required")
+                raise ValueError(i18n_t("errors.selector_is_required"))
 
             action_type_raw = (
                 inputs.get("actionType")
@@ -118,7 +119,7 @@ class ScBrowserScrollWebElementExecutor(BaseNodeExecutor):
             )
             action_type = _normalize_action_type(action_type_raw)
             if action_type != "mouseScroll":
-                raise ValueError(f"Unsupported actionType: {action_type}")
+                raise ValueError(i18n_t("errors.unsupported_actiontype", detail=action_type))
 
             orientation_raw = (
                 inputs.get("orientation")
@@ -189,11 +190,11 @@ class ScBrowserScrollWebElementExecutor(BaseNodeExecutor):
                 return (-tick, 0)
             if direction == "right":
                 return (tick, 0)
-            raise ValueError("direction must be left/right when orientation is horizontal")
+            raise ValueError(i18n_t("errors.direction_must_be_left_right_when_orientation_is"))
         if orientation == "vertical":
             if direction == "up":
                 return (0, -tick)
             if direction == "down":
                 return (0, tick)
-            raise ValueError("direction must be up/down when orientation is vertical")
-        raise ValueError(f"Unsupported orientation: {orientation}")
+            raise ValueError(i18n_t("errors.direction_must_be_up_down_when_orientation_is_ve"))
+        raise ValueError(i18n_t("errors.unsupported_orientation", detail=orientation))

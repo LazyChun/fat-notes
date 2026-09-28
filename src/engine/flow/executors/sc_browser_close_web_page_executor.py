@@ -5,6 +5,7 @@ from c_types.Flow import ScBrowserCloseWebPageNode
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult
 from .base import BaseNodeExecutor
+from locales import t as i18n_t
 
 
 def _norm_str(v: Any) -> str:
@@ -60,7 +61,7 @@ class ScBrowserCloseWebPageExecutor(BaseNodeExecutor):
             session_id = context.get_resource("browser_session_id")
             if not session_id:
                 raise Exception(
-                    "Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first."
+                    i18n_t("errors.browser_session_not_found_in_context_please_ensu")
                 )
 
             close_type_raw = context.resolve_value(getattr(node, "closeType", None))
@@ -98,7 +99,7 @@ class ScBrowserCloseWebPageExecutor(BaseNodeExecutor):
                          pattern = "*"
                      
                      if custom_close_type != "all" and not pattern:
-                         raise ValueError("matchValue is required")
+                         raise ValueError(i18n_t("errors.matchvalue_is_required"))
 
                      resp = await self._run_local_script(
                          "playwright_script.py",
@@ -115,7 +116,7 @@ class ScBrowserCloseWebPageExecutor(BaseNodeExecutor):
                     custom_rule_raw = custom_close_type
                     rule_type, pattern = _parse_rule(custom_rule_raw)
                     if not rule_type or not pattern:
-                        raise ValueError("customCloseType is required when closeType is custom")
+                        raise ValueError(i18n_t("errors.customclosetype_is_required_when_closetype_is_cu"))
                     resp = await self._run_local_script(
                         "playwright_script.py",
                         "close_by_rule",

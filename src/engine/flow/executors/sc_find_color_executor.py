@@ -2,6 +2,7 @@ import asyncio
 import math
 import time
 from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple, Union
+from locales import t as i18n_t
 
 try:
     import pyautogui
@@ -258,13 +259,13 @@ class ScFindColorExecutor(BaseNodeExecutor):
 
     def _parse_hex_color(self, value: object) -> Rgb:
         if value is None:
-            raise ValueError("color is required")
+            raise ValueError(i18n_t("errors.color_is_required"))
 
         s = str(value).strip()
         if s.startswith("#"):
             s = s[1:]
         if len(s) != 6:
-            raise ValueError(f"invalid color: {value}")
+            raise ValueError(i18n_t("errors.invalid_color", detail=value))
 
         r = int(s[0:2], 16)
         g = int(s[2:4], 16)

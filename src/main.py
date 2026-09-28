@@ -5,6 +5,8 @@ import asyncio
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
+from locales import bind_locale, reset_locale, t as i18n_t
+
 import uvicorn.server
 import uuid
 import os
@@ -13,8 +15,9 @@ import webview.window
 from services import configService, updateService, pluginService
 from time import sleep
 from webview import Window
-from fastapi import FastAPI,staticfiles
+from fastapi import FastAPI, HTTPException, Request, staticfiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 import uvicorn
 import webview.localization
 import multiprocessing
@@ -70,6 +73,26 @@ from services.runService.runService import runApp
 app = FastAPI()
 # 允许跨域
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+
+@app.middleware("http")
+async def locale_middleware(request: Request, call_next):
+    raw = request.headers.get("x-locale") or request.headers.get("accept-language") or ""
+    token = bind_locale(raw)
+    try:
+        return await call_next(request)
+    finally:
+        reset_locale(token)
+
+@app.exception_handler(HTTPException)
+async def localized_http_exception(request: Request, exc: HTTPException):
+    detail = exc.detail
+    if isinstance(detail, str):
+        detail = i18n_t(detail)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": detail},
+        headers=getattr(exc, "headers", None),
+    )
 
 #ui服务器
 uiServer = Bottle()
@@ -276,7 +299,7 @@ def hideWindow(windowUid:str):
       win.minimize()
       return Resp.ok()
    print(f"[ERROR] hideWindow: hwnd={hwnd}, window not found for uid={windowUid}")
-   return Resp.fail("window not found")
+   return Resp.fail(i18n_t("errors.window_not_found"))
 
 # 最大化窗口（原生最大化，自动适配工作区，不遮挡任务栏）
 @uiServer.route('/maximizeWindow/<windowUid>')
@@ -290,7 +313,7 @@ def fullWindow(windowUid:str):
       win.maximize()
       return Resp.ok()
    print(f"[ERROR] maximizeWindow: hwnd={hwnd}, window not found for uid={windowUid}")
-   return Resp.fail("window not found")
+   return Resp.fail(i18n_t("errors.window_not_found"))
 
 # 还原窗口
 @uiServer.route('/restore/<windowUid>')
@@ -304,7 +327,7 @@ def restoreWindow(windowUid:str):
       win.restore()
       return Resp.ok()
    print(f"[ERROR] restoreWindow: hwnd={hwnd}, window not found for uid={windowUid}")
-   return Resp.fail("window not found")
+   return Resp.fail(i18n_t("errors.window_not_found"))
 
 # 查询窗口状态（前端同步最大化/还原按钮图标）
 @uiServer.route('/windowState/<windowUid>')
@@ -353,7 +376,7 @@ systemService.register_ui_routes(uiServer, findWindow, Resp, bRequest)
 def selectFolder(windowUid:str):
    win = findWindow(windowUid)
    if win is None:
-      return {"code": 300, "message": "窗口不存在", "data": {}, "isOk": False}
+      return {"code": 300, "message": i18n_t("errors.window_not_found"), "data": {}, "isOk": False}
    result = win.create_file_dialog(webview.FOLDER_DIALOG)
    if result and len(result) > 0:
       return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
@@ -363,7 +386,7 @@ def selectFolder(windowUid:str):
 def selectFile(windowUid:str):
    win = findWindow(windowUid)
    if win is None:
-      return {"code": 300, "message": "窗口不存在", "data": {}, "isOk": False}
+      return {"code": 300, "message": i18n_t("errors.window_not_found"), "data": {}, "isOk": False}
    result = win.create_file_dialog(webview.OPEN_DIALOG)
    if result and len(result) > 0:
       return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
@@ -379,28 +402,28 @@ def bespokePluginDevStaticFiles(plugin_id: str, sub_path: str):
     try:
         from services.extensionService.bespokePluginService import get_dev_path
     except Exception:
-        return Resp.fail("dev service unavailable")
+        return Resp.fail(i18n_t("errors.dev_service_unavailable"))
     info = get_dev_path(plugin_id)
     if not info.get("devMode"):
-        return Resp.fail("dev mode disabled")
+        return Resp.fail(i18n_t("errors.dev_mode_disabled"))
     devRoot = info.get("devPath") or ""
     if not devRoot or not os.path.isdir(devRoot):
-        return Resp.fail("dev path not found")
+        return Resp.fail(i18n_t("errors.dev_path_not_found"))
     normalized = sub_path.replace('/', os.sep).replace('\\', os.sep)
     parts = [p for p in normalized.split(os.sep) if p and p != '.']
     # Strip virtual cache-busting path segments before resolving the real dev file - AgentCode
     if parts and parts[0].startswith("__fat_dev_"):
         parts.pop(0)
     if not parts:
-        return Resp.fail("path required")
+        return Resp.fail(i18n_t("errors.path_required"))
     fName = parts.pop()
     subRoot = os.path.normpath(os.path.join(devRoot, *parts)) if parts else devRoot
     # 安全检查：防止跳出 dev 目录
     try:
         if os.path.commonpath([os.path.abspath(devRoot), os.path.abspath(subRoot)]) != os.path.abspath(devRoot):
-            return Resp.fail("forbidden")
+            return Resp.fail(i18n_t("errors.forbidden"))
     except Exception:
-        return Resp.fail("forbidden")
+        return Resp.fail(i18n_t("errors.forbidden"))
     response = static_file(fName, root=subRoot)
     # Dev plugin assets must always be revalidated because chunk names can be stable - AgentCode
     try:
@@ -418,15 +441,15 @@ def extensionStaticFiles(ext_path: str):
     normalized = ext_path.replace('/', os.sep).replace('\\', os.sep)
     parts = [p for p in normalized.split(os.sep) if p]
     if not parts:
-        return Resp.fail("path required")
+        return Resp.fail(i18n_t("errors.path_required"))
     fName = parts.pop()
     subRoot = os.path.normpath(os.path.join(rootPath, *parts)) if parts else rootPath
     # 安全检查：防止跳出 extensions 目录
     try:
         if os.path.commonpath([os.path.abspath(rootPath), os.path.abspath(subRoot)]) != os.path.abspath(rootPath):
-            return Resp.fail("forbidden")
+            return Resp.fail(i18n_t("errors.forbidden"))
     except Exception:
-        return Resp.fail("forbidden")
+        return Resp.fail(i18n_t("errors.forbidden"))
     return static_file(fName, root=subRoot)
 
 # 静态文件路径
@@ -570,6 +593,25 @@ def start_application():
 def restart_application():
     # 重启应用：终止子进程后通过 execv 替换进程映像，避免旧FastAPI进程占用端口
     do_restart_application()
+
+class _LocalePlugin:
+    api = 2
+
+    def apply(self, callback, route):
+        def wrapper(*args, **kwargs):
+            raw = ""
+            try:
+                raw = bRequest.get_header("X-Locale") or bRequest.get_header("Accept-Language") or ""
+            except Exception:
+                raw = ""
+            token = bind_locale(raw)
+            try:
+                return callback(*args, **kwargs)
+            finally:
+                reset_locale(token)
+        return wrapper
+
+uiServer.install(_LocalePlugin())
 
 # 启动应用程序
 start_application()

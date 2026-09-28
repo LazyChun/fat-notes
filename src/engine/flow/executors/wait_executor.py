@@ -5,6 +5,7 @@ from typing import Any, Dict, TYPE_CHECKING, Union
 from .base import BaseNodeExecutor
 from ..context.execution_context import ExecutionContext
 from ..core.models import ExecutionStatus, NodeExecutionResult, ValidationResult
+from locales import t as i18n_t
 
 if TYPE_CHECKING:
     from c_types.Flow import WaitNode
@@ -91,7 +92,7 @@ class WaitExecutor(BaseNodeExecutor):
             else:
                 time_val = int(getattr(node, "time", 0) or 0)
                 if time_val < 0:
-                    raise ValueError("WaitNode.time must be >= 0")
+                    raise ValueError(i18n_t("errors.waitnode_time_must_be_0"))
                 actual_time = float(time_val)
                 seconds = self._to_seconds(time_val, unit)
 
@@ -122,4 +123,4 @@ class WaitExecutor(BaseNodeExecutor):
             return float(time_val) * 60.0 * 60.0
         if unit == "d":
             return float(time_val) * 24.0 * 60.0 * 60.0
-        raise ValueError(f"Unsupported timeUnit: {unit}")
+        raise ValueError(i18n_t("errors.unsupported_timeunit", detail=unit))
