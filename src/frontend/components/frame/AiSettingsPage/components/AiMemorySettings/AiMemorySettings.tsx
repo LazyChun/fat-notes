@@ -13,6 +13,7 @@ import {
   type MemoryItem,
 } from "reducers/settings/aiSlice";
 import { AiMemoryModal, MemoryItemComp } from "./components";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 import {
   DndContext,
   PointerSensor,
@@ -130,7 +131,11 @@ const AiMemorySettings = () => {
           {i18n.text("ai.settings.add.memory")}
         </Button>
       </div>
-      <Spin spinning={!!loading}>
+      <div className={styles.body}>
+        <Spin spinning={!!loading}>
+          {orderedItems.length === 0 ? (
+            <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+          ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -149,7 +154,9 @@ const AiMemorySettings = () => {
             </div>
           </SortableContext>
         </DndContext>
-      </Spin>
+          )}
+        </Spin>
+      </div>
       <AiMemoryModal
         open={modalOpen}
         item={editingItem}

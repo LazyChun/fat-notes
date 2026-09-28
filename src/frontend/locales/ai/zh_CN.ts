@@ -18,6 +18,7 @@ export default {
   "ai.settings.title.asr": "语音转文字",
   "ai.settings.title.mcp": "MCP配置",
   "ai.settings.title.agentStrategy": "Agent策略配置",
+  "ai.settings.empty": "还没有配置，点击右上角添加",
   "ai.settings.add.model": "添加模型",
   "ai.settings.add.ocr": "添加OCR",
   "ai.settings.add.kb": "添加知识库",

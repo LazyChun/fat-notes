@@ -1,0 +1,274 @@
+.empty {
+  flex: 1;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 16px 36px;
+}
+
+.stage {
+  position: relative;
+  width: min(340px, 70%);
+  max-width: 380px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 86%;
+    height: 86%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(45, 226, 230, 0.2) 0%,
+      rgba(255, 43, 214, 0.08) 42%,
+      transparent 72%
+    );
+    pointer-events: none;
+  }
+}
+
+.character {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-description, rgba(0, 0, 0, 0.45));
+}
+
+.shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shadow 1.5s ease-in-out infinite;
+}
+
+.halo,
+.haloInner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 10s linear infinite;
+}
+
+.haloInner {
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.bob {
+  transform-box: view-box;
+  transform-origin: 130px 300px;
+  animation: hop 1.5s ease-in-out infinite;
+}
+
+.head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: head 1.5s ease-in-out infinite;
+}
+
+.armLeft,
+.armRight,
+.legLeft,
+.legRight {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.armLeft {
+  animation: armLeft 1.5s ease-in-out infinite;
+}
+
+.armRight {
+  animation: armRight 1.5s ease-in-out infinite;
+}
+
+.legLeft {
+  animation: legLeft 1.5s ease-in-out infinite;
+}
+
+.legRight {
+  animation: legRight 1.5s ease-in-out infinite;
+}
+
+.visorShine {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scan 1.4s ease-in-out infinite;
+}
+
+.core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core 1.5s ease-in-out infinite;
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-22px);
+  }
+  40% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-16px);
+  }
+  85% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes shadow {
+  0%,
+  40%,
+  85%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  20%,
+  70% {
+    transform: scaleX(0.72);
+    opacity: 0.35;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes head {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  20% {
+    transform: rotate(5deg);
+  }
+  40% {
+    transform: rotate(-2deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes armLeft {
+  0%,
+  100% {
+    transform: rotate(14deg);
+  }
+  20% {
+    transform: rotate(74deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+  70% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes armRight {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-8deg);
+  }
+  70% {
+    transform: rotate(-74deg);
+  }
+}
+
+@keyframes legLeft {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  20% {
+    transform: rotate(24deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  70% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes legRight {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  20% {
+    transform: rotate(-22deg);
+  }
+  40% {
+    transform: rotate(12deg);
+  }
+  70% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(26px);
+    opacity: 1;
+  }
+}
+
+@keyframes core {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shadow,
+  .halo,
+  .haloInner,
+  .bob,
+  .head,
+  .armLeft,
+  .armRight,
+  .legLeft,
+  .legRight,
+  .visorShine,
+  .core {
+    animation: none;
+  }
+}

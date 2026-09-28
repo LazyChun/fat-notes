@@ -14,6 +14,7 @@ import {
 } from "reducers/settings/aiSlice";
 import AiModelModal from "./components/AiModelModal/AiModelModal";
 import AiModelItem from "./components/AiModelItem/AiModelItem";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 import {
   DndContext,
   PointerSensor,
@@ -149,7 +150,11 @@ const AiModelSettings = () => {
           {i18n.text("ai.settings.add.model")}
         </Button>
       </div>
-      <Spin spinning={!!loading}>
+      <div className={styles.body}>
+        <Spin spinning={!!loading}>
+          {orderedItems.length === 0 ? (
+            <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+          ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -170,7 +175,9 @@ const AiModelSettings = () => {
             </div>
           </SortableContext>
         </DndContext>
-      </Spin>
+          )}
+        </Spin>
+      </div>
       <AiModelModal
         open={modalOpen}
         item={editingItem}

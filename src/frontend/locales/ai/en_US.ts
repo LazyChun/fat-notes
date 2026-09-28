@@ -18,6 +18,7 @@ export default {
   "ai.settings.title.asr": "ASR Settings",
   "ai.settings.title.mcp": "MCP",
   "ai.settings.title.agentStrategy": "Agent Strategy",
+  "ai.settings.empty": "Nothing here yet. Add one with the button above.",
   "ai.settings.add.model": "Add Model",
   "ai.settings.add.ocr": "Add OCR",
   "ai.settings.add.kb": "Add Knowledge Base",

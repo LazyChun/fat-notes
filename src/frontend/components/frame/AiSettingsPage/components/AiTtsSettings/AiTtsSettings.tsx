@@ -22,6 +22,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove } from "@dnd-kit/sortable";
 import { AiTtsModal, TtsItemComp } from "./components";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 
 const AiTtsSettings = () => {
   const i18n = useI18n();
@@ -125,7 +126,11 @@ const AiTtsSettings = () => {
           {i18n.text("ai.settings.add.tts")}
         </Button>
       </div>
-      <Spin spinning={!!loading}>
+      <div className={styles.body}>
+        <Spin spinning={!!loading}>
+          {orderedItems.length === 0 ? (
+            <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+          ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -145,7 +150,9 @@ const AiTtsSettings = () => {
             </div>
           </SortableContext>
         </DndContext>
-      </Spin>
+          )}
+        </Spin>
+      </div>
       <AiTtsModal
         open={modalOpen}
         item={editingItem}

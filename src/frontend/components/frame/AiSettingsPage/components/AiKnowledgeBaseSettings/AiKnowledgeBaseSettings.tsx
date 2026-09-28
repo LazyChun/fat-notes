@@ -17,6 +17,7 @@ import {
   AiKnowledgeBaseItem,
   AiKnowledgeBaseModal,
 } from "./components";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 import {
   DndContext,
   PointerSensor,
@@ -144,7 +145,11 @@ const AiKnowledgeBaseSettings = () => {
           {i18n.text("ai.settings.add.kb")}
         </Button>
       </div>
-      <Spin spinning={!!loading}>
+      <div className={styles.body}>
+        <Spin spinning={!!loading}>
+          {orderedItems.length === 0 ? (
+            <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+          ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -165,7 +170,9 @@ const AiKnowledgeBaseSettings = () => {
             </div>
           </SortableContext>
         </DndContext>
-      </Spin>
+          )}
+        </Spin>
+      </div>
       <AiKnowledgeBaseModal
         open={modalOpen}
         item={editingItem}

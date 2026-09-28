@@ -14,6 +14,7 @@ import {
 } from "reducers/settings/aiSlice";
 import AiOcrModal from "./components/AiOcrModal/AiOcrModal";
 import OcrItemComp from "./components/OcrItem/OcrItem";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 import {
   DndContext,
   PointerSensor,
@@ -128,7 +129,11 @@ const AiOcrSettings = () => {
           {i18n.text("ai.settings.add.ocr")}
         </Button>
       </div>
-      <Spin spinning={!!loading}>
+      <div className={styles.body}>
+        <Spin spinning={!!loading}>
+          {orderedItems.length === 0 ? (
+            <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+          ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -148,7 +153,9 @@ const AiOcrSettings = () => {
             </div>
           </SortableContext>
         </DndContext>
-      </Spin>
+          )}
+        </Spin>
+      </div>
       <AiOcrModal
         open={modalOpen}
         item={editingItem}

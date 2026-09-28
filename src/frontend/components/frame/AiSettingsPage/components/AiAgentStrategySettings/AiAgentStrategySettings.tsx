@@ -14,6 +14,7 @@ import {
   type AgentStrategyItem,
 } from "reducers/settings/aiSlice";
 import { AiAgentStrategyModal, AgentStrategyItemComp } from "./components";
+import AiSettingsEmpty from "../AiSettingsEmpty/AiSettingsEmpty";
 
 const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error) return error.message;
@@ -88,6 +89,10 @@ const AiAgentStrategySettings = () => {
         </Button>
       </div>
 
+      <div className={styles.body}>
+        {orderedItems.length === 0 ? (
+          <AiSettingsEmpty description={i18n.text("ai.settings.empty")} />
+        ) : (
       <DndContext
         sensors={sensors}
         onDragEnd={async (event) => {
@@ -116,6 +121,8 @@ const AiAgentStrategySettings = () => {
           ))}
         </SortableContext>
       </DndContext>
+        )}
+      </div>
 
       <AiAgentStrategyModal
         open={modalOpen}
