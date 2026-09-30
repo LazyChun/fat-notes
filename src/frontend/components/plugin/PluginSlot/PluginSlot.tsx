@@ -33,6 +33,7 @@ import type {
   BlockTypeDef,
   WorkbenchPageDef,
 } from "@/pluginSdk/types";
+import { TimeContext } from "contexts";
 import BlockFrame from "../../blocks/BlockFrame/BlockFrame";
 
 export type PluginSlotKind =
@@ -246,6 +247,8 @@ interface BlockTypeSlotProps extends BaseProps {
 const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
   const { className, type, config, item, inConfig } = props;
   const v = useRegistryVersion();
+  // 画布级时间上下文 — 图表类插件卡片依赖它发起数据查询
+  const time = React.useContext(TimeContext);
   const def: BlockTypeDef | undefined = useMemo(
     () => getBlockType(type),
     [v, type],
@@ -257,7 +260,7 @@ const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
         key={getRegKey(def) || def.type}
         FallbackComponent={Fallback}
       >
-        {def.render({ config })}
+        {def.render({ config, item, inConfig, time })}
       </ErrorBoundary>
     </div>
   );

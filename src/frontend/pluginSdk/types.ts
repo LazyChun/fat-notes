@@ -146,13 +146,47 @@ export interface RoutePageDef {
   render: () => ReactNode;
 }
 
+/**
+ * 画布级时间上下文快照，由宿主从 TimeContext 提取后注入插件 block
+ * 的 render props。图表类卡片依赖 startTime/endTime 发起数据查询，
+ * 并通过 refreshTime 感知时间范围刷新。
+ */
+export interface BlockTimeContext {
+  /** 相对时间 token（如 "/d"），绝对时间范围为空字符串 */
+  relativeTime?: string;
+  /** 开始时间（TIME_FORMAT: "YYYY-MM-DD HH:mm:ss"） */
+  startTime?: string;
+  /** 结束时间（TIME_FORMAT: "YYYY-MM-DD HH:mm:ss"） */
+  endTime?: string;
+  /** 刷新时间戳 — 变化时卡片应重新查询数据 */
+  refreshTime?: number;
+  /** 更新时间范围（由宿主时间选择器触发） */
+  onUpdateTime: (
+    relativeTime: string,
+    startTime: string,
+    endTime: string,
+  ) => void;
+}
+
+/** Plugin block render props — 扩展字段均为可选，保持向后兼容 */
+export interface BlockRenderProps {
+  /** 卡片私有配置（Block.Item.options） */
+  config: unknown;
+  /** 宿主 Block.Item 完整数据（含 reqParams/commonOptions），供数据查询使用 */
+  item?: Block.Item;
+  /** 是否渲染在配置抽屉的预览区 */
+  inConfig?: boolean;
+  /** 画布级时间上下文（仅画布/配置抽屉内提供） */
+  time?: BlockTimeContext;
+}
+
 export interface BlockTypeDef {
   type: string;
   title: string;
   icon?: string;
   iconUrl?: string;
   category?: string;
-  render: (props: { config: unknown }) => ReactNode;
+  render: (props: BlockRenderProps) => ReactNode;
   defaultSize?: {
     w?: number;
     h?: number;
