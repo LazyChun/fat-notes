@@ -4,7 +4,7 @@ import { FatForm } from "components";
 import { useI18n } from "hooks";
 import { AddRelateBlock, RelateBlockItem, EmptyLinkLines } from "./components";
 import { useAppSelector } from "reducers/store";
-import { arr } from "utils";
+import { arr, board } from "utils";
 import { Else, If, Then, When } from "react-if";
 import { isEmpty } from "lodash";
 
@@ -42,7 +42,7 @@ const RelateBlocks = (props: RelateBlocksProps) => {
     return sOtherBlocks.map((w) => {
       const linkLine = linkLines.find((line) => line.toId === w.id);
       const normalizedName = String(w.title || "").trim();
-      const blockTypeName = i18n.text(`block.name.${w.type}`);
+      const blockTypeName = board.getBlockTypeName(w.type, i18n.text);
       return {
         linkLineId: linkLine?.id || `${currentBlock.id}_${w.id}_new`,
         blockId: w.id,

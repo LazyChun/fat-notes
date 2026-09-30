@@ -6,7 +6,7 @@ import { useDbs, useFuncs, useI18n } from "hooks";
 import { DimensionLabel } from "./components";
 import { Else, If, Then } from "react-if";
 import { isEmpty } from "lodash";
-import { block, action } from "utils";
+import { block, action, board } from "utils";
 
 interface UsableDimensionsProps {
   title: string;
@@ -26,23 +26,22 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
       <div className={styles.content}>
         <If condition={block.isTriggerBlock(currentBlock.type)}>
           <Then>
-            {action
-              .getTriggerBlockOutDimensions(currentBlock.type)
-              .map((d) => (
-                <DimensionLabel
-                  key={d}
-                  text={
-                    i18n.text("action.relate.out.dimension." + d, {
-                      blockType: i18n.text(
-                        `block.name.${currentBlock?.type}`,
-                      ),
-                    }) +
-                    "(" +
-                    d +
-                    ")"
-                  }
-                />
-              ))}
+            {action.getTriggerBlockOutDimensions(currentBlock.type).map((d) => (
+              <DimensionLabel
+                key={d}
+                text={
+                  i18n.text("action.relate.out.dimension." + d, {
+                    blockType: board.getBlockTypeName(
+                      currentBlock?.type,
+                      i18n.text,
+                    ),
+                  }) +
+                  "(" +
+                  d +
+                  ")"
+                }
+              />
+            ))}
           </Then>
           <Else>
             <If condition={!isEmpty(dimensions)}>

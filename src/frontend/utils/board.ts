@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-14 22:40:43
- * @Last Modified by: lazychun
- * @Last Modified time: 2026-09-14 22:44:13
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-09-30 15:55:40
  */
 import { chunk, pick, uniq } from "lodash";
 import { BlockType, DEFAULT_BLOCK_SIZE, IconType } from "enums";
@@ -513,6 +513,28 @@ const getBlockTypes = (options?: { includePlugin?: boolean }) => {
   return SYS_BLOCK_TYPES.concat(dynamicPluginBlocks);
 };
 
+// 获取卡片类型展示名：插件注册类型直接用已本地化的 title，内置类型按 i18n key 翻译
+const getBlockTypeName = (
+  type: string | undefined,
+  i18nText: (key: string, values?: Record<string, string | number>) => string,
+) => {
+  if (!type) {
+    return "";
+  }
+  // 插件注册的类型：title 已是本地化文本，直接使用
+  const pluginBlock = getBlockType(type);
+  if (pluginBlock) {
+    return pluginBlock.title;
+  }
+  // 内置类型：按 i18n key 翻译，翻译缺失时回退类型id
+  const key = `block.name.${type}`;
+  const translated = i18nText(key);
+  if (!translated || translated === key) {
+    return type;
+  }
+  return translated;
+};
+
 // 新增卡片id
 const newCardId = () => {
   return ADD_CARD_ID;
@@ -613,6 +635,7 @@ export default {
   chunkBoards,
   getEditParams,
   getBlockTypes,
+  getBlockTypeName,
   newCardId,
   getBlockMaxH,
   getBlockMaxW,

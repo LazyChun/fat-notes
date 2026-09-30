@@ -4,7 +4,7 @@ import { Select } from "antd";
 import { useI18n, useDbs } from "hooks";
 import { useAppSelector } from "reducers/store";
 import { Tip } from "components";
-import { block, action } from "utils";
+import { block, action, board } from "utils";
 import { BlockType } from "enums";
 import { get } from "lodash";
 
@@ -78,7 +78,7 @@ const FromAnchor = (props: FromAnchorProps) => {
   ]);
 
   const blockType = useMemo(() => {
-    return i18n.text(`block.name.${currentBlock?.type}`);
+    return board.getBlockTypeName(currentBlock?.type, i18n.text);
   }, [currentBlock?.type, i18n.locale]);
 
   const optionsChildren = useMemo(() => {

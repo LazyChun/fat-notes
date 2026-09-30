@@ -91,11 +91,17 @@ const getBlockTypeDisplayName = (
   i18nText: (key: string, values?: Record<string, string | number>) => string,
 ) => {
   const translated = i18nText(item.name);
-  // react-intl 缺失翻译时返回 id 本身，此时用类型id兜底
-  if (!translated || translated === item.name) {
+  if (translated && translated !== item.name) {
+    return translated;
+  }
+  // react-intl 缺失翻译时返回 id 本身：
+  // name 形如 i18n key（含"."）时用类型id兜底；
+  // 插件注册的 name 已是本地化展示文本（如"趋势图"），直接作为展示名，
+  // 保证 $趋势图 等快捷输入可按展示名匹配插件卡片
+  if (!item.name || item.name.includes(".")) {
     return item.type;
   }
-  return translated;
+  return item.name;
 };
 
 // 卡片类型选项(带展示名)
@@ -455,9 +461,12 @@ const parseQuickInput = (
         const gType = token.slice(10).trim();
         const options = getGraphTypeOptions(result.blockType);
         if (!options.length) {
-          result.error = ctx.i18nText("block.quickInput.error.styleNotSupport", {
-            text: "graphType",
-          });
+          result.error = ctx.i18nText(
+            "block.quickInput.error.styleNotSupport",
+            {
+              text: "graphType",
+            },
+          );
           return result;
         }
         if (!options.includes(normalize(gType))) {
