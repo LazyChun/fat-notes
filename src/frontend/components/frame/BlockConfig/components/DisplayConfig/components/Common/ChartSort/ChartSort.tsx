@@ -28,7 +28,7 @@ const ChartSort = () => {
           <DisplayHighLight>{i18n.text("common.sort.title")}</DisplayHighLight>
         }
       >
-        <Select value={chartSort} onSelect={handleChangeSort}>
+        <Select value={chartSort || "desc"} onSelect={handleChangeSort}>
           {["desc", "asc", "none"].map((sort) => {
             return (
               <Select.Option key={sort} value={sort}>

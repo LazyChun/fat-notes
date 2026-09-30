@@ -1,4 +1,5 @@
 import { BlockType, FUNC_TYPES, DEFAULT_BLOCK_SIZE } from "enums";
+import { getBlockType } from "@/pluginSdk/registry";
 import {
   cloneDeep,
   flatMap,
@@ -478,6 +479,8 @@ const PANEL_DEFAULT_CONF: Block.CommonOptions = {
   padding: { all: 8 },
   shadow: "0px 0px 4px 0px rgba(0, 0, 0, 0.2)",
   theme: "classic",
+  // 色彩，对齐 fat-notes PANEL_DEFAULT_CONF.graphTheme
+  graphTheme: "classic",
 };
 
 /**
@@ -1420,8 +1423,13 @@ const getDefaultBlockConf = (
     );
   }
 
-  // 默认返回基础配置，兼容插件等自定义组件
-  return makeDefaultBlockConf({}, undefined, true);
+  // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
+  const pluginType = getBlockType(type);
+  return makeDefaultBlockConf(
+    cloneDeep(pluginType?.defaultOptions || {}) as BlockOptions.Instance,
+    cloneDeep(pluginType?.defaultCommonOptions) as Block.CommonOptions,
+    true,
+  );
 };
 
 /**

@@ -36,7 +36,7 @@ const GraphTheme = () => {
       >
         <Select
           className={iconSelectClassName}
-          value={currentBlock.commonOptions?.graphTheme}
+          value={currentBlock?.commonOptions?.graphTheme || "classic"}
           onSelect={(v) => handleChangeTheme(v)}
         >
           <Select.Option value={"classic"}>

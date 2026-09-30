@@ -195,6 +195,15 @@ export interface BlockTypeDef {
     maxW?: number;
     maxH?: number;
   };
+  /**
+   * 新建卡片时写入 options 的默认值。
+   * 宿主 getDefaultBlockConf 在内置类型未命中时使用，调用方会深拷贝。
+   */
+  defaultOptions?: Record<string, unknown>;
+  /**
+   * 新建卡片时合并进 commonOptions 的默认值，调用方会深拷贝。
+   */
+  defaultCommonOptions?: Record<string, unknown>;
 }
 
 export interface SettingsPageDef {
