@@ -119,10 +119,14 @@ def get_files_info():
 
 # 新建文件
 @blocksApp.post("/createBoard",response_model=Resp)
-async def create_board(input:BoardInput.BoardCreateInput):
+@agentHooks.refresh_resource("refresh_catalogs")
+async def create_board(input:BoardInput.BoardCreateInput, request: Request):
     name = input.name
     parentId = input.parentId
     activeCatalog = input.activeCatalog
+    # 空字符串视为无父级（根级文件）
+    if parentId is not None and not str(parentId).strip():
+        parentId = None
     # 新建文件名 （随机uuid名称）
     id = uuid.uuid4().__str__()
     fileName = id+".json"
@@ -148,7 +152,6 @@ async def create_board(input:BoardInput.BoardCreateInput):
     else:
       filesInfo.append(newFileInfo)
     try:
-     print("filesInfo===================AGGGG",filesInfo)
      fileService.write_json(get_files_info_path(),filesInfo)
      fileService.write_json(get_files_folder_path()+"/"+fileName,newBoard)   
     except Exception as e:
@@ -159,7 +162,7 @@ async def create_board(input:BoardInput.BoardCreateInput):
 # 编辑文件
 @blocksApp.post("/editBoard",response_model=Resp)
 @agentHooks.refresh_resource("refresh_catalogs")
-async def edit_board(input:BoardInput.BoardInput):
+async def edit_board(input:BoardInput.BoardInput, request: Request):
     parsed = _parse_plugin_board_id(input.id)
     if parsed:
         plugin_id, board_name = parsed
@@ -241,7 +244,7 @@ async def edit_board(input:BoardInput.BoardInput):
 # 重命名文件
 @blocksApp.post("/renameBoard",response_model=Resp)
 @agentHooks.refresh_resource("refresh_catalogs")
-async def rename_board(input:BoardInput.Rename):
+async def rename_board(input:BoardInput.Rename, request: Request):
     filesInfo = get_files_info()
     editFileInfo = arr.find(filesInfo,lambda item:item["id"] == input.id)
     if not editFileInfo:
@@ -309,7 +312,7 @@ async def fetch_boards(input:BoardInput.BatchFetch):
 # 克隆文件
 @blocksApp.post("/cloneBoard",response_model=Resp)
 @agentHooks.refresh_resource("refresh_catalogs")
-async def clone_board(input:BoardInput.Clone):
+async def clone_board(input:BoardInput.Clone, request: Request):
     filesInfo = get_files_info()
     editFileInfo = arr.find(filesInfo,lambda item:item["id"] == input.id)
     if not editFileInfo:

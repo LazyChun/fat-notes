@@ -1,4 +1,5 @@
 import sqlite3
+import os
 import math
 from d_types import Resp,DbInput,FilterInput, QueryInput
 from c_types import Data
@@ -19,7 +20,10 @@ def get_dbs_ingore_path():
    return get_dbs_conf_path()+ "\\" +"sqlite3_dbs"
 
 def get_sqlite3_path(sqlite3Id:str):
-   return get_dbs_ingore_path() +"\\"+sqlite3Id+".db"
+   dbDir = get_dbs_ingore_path()
+   # sqlite3.connect不会自动创建目录，新工作区首次创建数据表时需确保sqlite3_dbs目录存在
+   os.makedirs(dbDir, exist_ok=True)
+   return dbDir +"\\"+sqlite3Id+".db"
 
 def get_dbs_csv_path():
    return get_dbs_conf_path()+ "\\" +"sqlite3_csv"

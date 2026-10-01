@@ -110,7 +110,7 @@ export const onCreateFile = createAsyncThunk(
     const resp = await $.post<Blocksboard.Item>(`app/board/createBoard/`, {
       name,
       type: "dashboard",
-      parentId: parentId || activeCatalogItem?.parentId || "",
+      parentId: parentId || activeCatalogItem?.parentId || null,
       activeCatalog: activeCatalog || "",
     });
 

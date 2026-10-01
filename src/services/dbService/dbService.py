@@ -8,7 +8,7 @@ from services import configService,updateService,fileService
 from utils import arr,fTime,id,db
 from dbutils.pooled_db import PooledDB
 from typing import Dict
-from .sqliteService import delete_sqlite_db,create_sqlite_db_table,update_sqlite_db_table_name,get_sqlite_db_table_cols,delete_sqlite_db_table_col,add_sqlite_db_table_col,delete_sqlite_db_table,query_sqlite_db_table_data
+from .sqliteService import delete_sqlite_db,create_sqlite_db_table,update_sqlite_db_table_name,get_sqlite_db_table_cols,delete_sqlite_db_table_col,add_sqlite_db_table_col,delete_sqlite_db_table,query_sqlite_db_table_data,get_sqlite3_path
 from . import sqliteService
 from .import mysqlService
 from .import mariaDbService
@@ -24,12 +24,6 @@ POOP_MAP:Dict[str,PooledDB] = {}
 
 def get_dbs_conf_path():
     return configService.get_dbs_conf_path()
-
-def get_dbs_ingore_path():
-   return get_dbs_conf_path()+ "\\" +"sqlite3_dbs"
-
-def get_sqlite3_path(sqlite3Id:str):
-   return get_dbs_ingore_path() +"\\"+sqlite3Id+".db"
 
 def get_database_items():
    itemsPath = get_dbs_conf_path() +"\\"+"items.json"
