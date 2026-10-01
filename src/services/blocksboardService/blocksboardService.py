@@ -109,9 +109,10 @@ def _touch_plugin_updated_time(plugin_id: str):
 def get_files_info():
     try:
      return fileService.read_json_to_dict(get_files_info_path())
-    except FileExistsError as e:
+    except FileNotFoundError as e:
      # 如果读取不到新建一个空文件信息列表
      fileService.write_json(get_files_info_path(),[])
+     return []
     except Exception as e:
      print("error",e)
      return []

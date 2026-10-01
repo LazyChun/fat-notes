@@ -17,7 +17,11 @@ def get_ds_path():
 
 def get_ds_items():
    sItemsPath = get_ds_path()
-   items = fileService.read_json_to_dict(sItemsPath)
+   # 新工作区dbs目录下没有databaseSources.json，返回空列表而不是抛FileNotFoundError
+   try:
+      items = fileService.read_json_to_dict(sItemsPath)
+   except FileNotFoundError:
+      items = []
    return items
 
 @dsApp.post("/fetchAllDbSources",response_model=Resp)

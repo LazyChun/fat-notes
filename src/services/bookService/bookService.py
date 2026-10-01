@@ -98,7 +98,7 @@ def get_catalogs_conf():
     conf = INIT_CATALOGS_CONF
     try:
      conf = fileService.read_json_to_dict(conf_path)
-    except FileExistsError as e:
+    except FileNotFoundError as e:
      # 没有就新建一个
      fileService.write_json(conf_path,INIT_CATALOGS_CONF)
      conf = fileService.read_json_to_dict(conf_path)

@@ -82,7 +82,24 @@ export const refreshBespokePlugin = createAsyncThunk(
       `[fatNotes] refreshBespokePlugin got entryUrl: ${resp.data.entryUrl}`,
     );
     if (resp.data.active) {
-      await loadPlugin(resp.data);
+      // 一次性构建（npm run build）的 emit 非原子：轮询可能在 chunk 写到一半时
+      // 触发刷新，首次加载会因文件尚未写完而失败。短暂延迟重试，避免插件
+      // 停留在已卸载状态（图表直接消失）。
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          await loadPlugin(resp.data);
+          break;
+        } catch (e) {
+          if (attempt >= maxAttempts) throw e;
+          // eslint-disable-next-line no-console
+          console.warn(
+            `[fatNotes] refreshBespokePlugin load attempt ${attempt} failed, retrying in 1s...`,
+            e,
+          );
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+      }
     }
     return resp.data;
   },
@@ -129,6 +146,11 @@ export const pollDevPluginVersions = createAsyncThunk(
           );
           if (!resp.isOk || !resp.data) return;
           const version = Number(resp.data.version || 0);
+          // version=0 意味着 dist 正被一次性构建清空（webpack output.clean）。
+          // 若把基线毒化为 0，构建完成后 prev>0 不成立、刷新永远不会触发，
+          // 这次构建的更改就不会生效。跳过记录、保持旧基线，等构建完成后
+          // 版本号恢复（必然不同于旧基线）再触发刷新。
+          if (version <= 0) return;
           const prev = Number(lastMap[p.id] || 0);
           updates[p.id] = version;
           // Only trigger refresh when a previous observation exists and it changed.

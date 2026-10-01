@@ -8,7 +8,6 @@ from services import configService,updateService,fileService
 from utils import arr,fTime,id,db
 from dbutils.pooled_db import PooledDB
 from typing import Dict
-from dataclasses import asdict
 from .sqliteService import delete_sqlite_db,create_sqlite_db_table,update_sqlite_db_table_name,get_sqlite_db_table_cols,delete_sqlite_db_table_col,add_sqlite_db_table_col,delete_sqlite_db_table,query_sqlite_db_table_data
 from . import sqliteService
 from .import mysqlService
@@ -34,7 +33,11 @@ def get_sqlite3_path(sqlite3Id:str):
 
 def get_database_items():
    itemsPath = get_dbs_conf_path() +"\\"+"items.json"
-   items = fileService.read_json_to_dict(itemsPath)
+   # 新工作区dbs目录下没有items.json，返回空列表而不是抛FileNotFoundError
+   try:
+      items = fileService.read_json_to_dict(itemsPath)
+   except FileNotFoundError:
+      items = []
    return items
 
 # 保存数据
@@ -92,7 +95,7 @@ def save_database_item(input:DbInput.DbItem):
    isNew = id.isNew(input.id)
    dbItems = get_database_items()
    if isNew:
-     newItem = asdict(input)
+     newItem = input.model_dump()
      newItem["id"] = id.new()
      # 检查名称是否重复
      sameNameItem = arr.find(dbItems,lambda item:item['name'] == input.name)
