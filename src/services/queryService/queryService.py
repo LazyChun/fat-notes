@@ -89,9 +89,9 @@ def run_query_data(input: QueryInput.FilterParams) -> List[dict]:
     for eQuery in eQueries:
         result = expressionOne(input, eQuery,results, sources, dbItems)
         results.append(result)
-    showQueryNames = arr.map(arr.filter(input.queries,lambda q:q.show),lambda q:q.name)
-    # 过滤后的展示结果     
-    showResults = arr.filter(results,lambda r:r.queryName in showQueryNames) 
+    showQueryRefIds = arr.map(arr.filter(input.queries,lambda q:q.show),lambda q:q.refId)
+    # 过滤后的展示结果
+    showResults = arr.filter(results,lambda r:r.queryRefId in showQueryRefIds)
     # 整合查询结果
     return [result.model_dump() for result in showResults]
      
@@ -153,9 +153,9 @@ def createFrames(rowCols:List[Data.RowCol],rows:List[Tuple],query:QueryInput.Que
     groupRowCols = rowCols[2:]
     groupsMap = arr.group_by(rows,lambda r:",".join(str(i) for i in r[2:]))
     groupsValues = groupsMap.items()
-    for groupKey, groupValues in groupsValues:        
-        gKey = query.name + "=>" + groupKey
-        frameData = Data.FrameData(type="normal",values=[],fields=[],groupKey=gKey)
+    for groupKey, groupValues in groupsValues:
+        gKey = query.refId + "=>" + groupKey
+        frameData: Data.FrameData = Data.FrameData(type="normal",values=[],fields=[],groupKey=gKey)
         times:List[str] = []
         metricValues:List[Union[float,None,int]] = []
         for row in groupValues:
@@ -191,7 +191,7 @@ def createTableFrames(rowCols:List[Data.RowCol],rows:List[Tuple],query:QueryInpu
     # 按分组列拼接 groupKey
     groupsMap = arr.group_by(rows,lambda r:",".join(str(i) for i in r[2:]))
     for groupKey, groupValues in groupsMap.items():
-        gKey = query.name + "=>" + groupKey
+        gKey = query.refId + "=>" + groupKey
         frameData = Data.FrameData(type="normal",values=[],fields=[],groupKey=gKey)
         names:List[Union[str,int,float,None]] = []
         metricValues:List[Union[float,None,int]] = []
@@ -221,7 +221,7 @@ def createTableFrames(rowCols:List[Data.RowCol],rows:List[Tuple],query:QueryInpu
 
 # 查询单个query
 def queryOne(input:QueryInput.FilterParams, queryItem:QueryInput.Query, source:Dict,dbItem:Dict):
-    queryData:Data.QueryData = Data.QueryData(queryId=queryItem.id,queryName=queryItem.name,status=200,frames= [])
+    queryData:Data.QueryData = Data.QueryData(queryId=queryItem.id,queryRefId=queryItem.refId,status=200,frames= [])
     try:
         # 数据表查询模式
         queryMode = queryItem.queryMode
@@ -242,11 +242,11 @@ def queryOne(input:QueryInput.FilterParams, queryItem:QueryInput.Query, source:D
 
 # 查询单个表达式
 def expressionOne(input:QueryInput.FilterParams,queryItem:QueryInput.Query,results:List[Data.QueryData],sources:List[Dict],dbItems:List[Dict]):
-    queryData:Data.QueryData = Data.QueryData(queryId=queryItem.id,queryName=queryItem.name,status=200,frames= [])
-    # 表达式query name
-    eName = queryItem.name
-    queryNames = [query.name for query in input.queries]
-    otherQueryNames = arr.delete(queryNames,lambda name:name == eName) 
+    queryData:Data.QueryData = Data.QueryData(queryId=queryItem.id,queryRefId=queryItem.refId,status=200,frames= [])
+    # 表达式query refId
+    eName = queryItem.refId
+    queryRefIds = [query.refId for query in input.queries]
+    otherQueryNames = arr.delete(queryRefIds,lambda name:name == eName)
     eConifg = queryItem.expressionConfig
     if not eConifg:
         return queryData
@@ -274,8 +274,8 @@ def createMathExpressionFrames(mathFormula:str, queryItem:QueryInput.Query, resu
     
     # 获取计算线条
     clacLines:List[List[str]] = []
-    for vIndex, var in enumerate(vars):       
-        varResult:Data.QueryData = arr.find(results, lambda r:r.queryName == var)
+    for vIndex, var in enumerate(vars):
+        varResult:Data.QueryData = arr.find(results, lambda r:r.queryRefId == var)
         vFrames:List[Data.FrameData] = arr.filter(varResult.frames, lambda frame:frame.type == "normal")
         newClacLines:List[List[str]] = []
         if vIndex == 0:
@@ -314,8 +314,8 @@ def createMathExpressionFrames(mathFormula:str, queryItem:QueryInput.Query, resu
         times:List[str] = []
         clacFrames:List[Data.FrameData] = []       
         for gIndex, gKey in enumerate(clacLine):
-            queryName = vars[gIndex]
-            varResult:Data.QueryData = arr.find(results, lambda r:r.queryName == queryName)
+            queryRefId = vars[gIndex]
+            varResult:Data.QueryData = arr.find(results, lambda r:r.queryRefId == queryRefId)
             vFrame:Data.FrameData = arr.find(varResult.frames, lambda f:f.groupKey == gKey)
             vFrameTimes = vFrame.values[0]
             times += arr.uniq(times + vFrameTimes)
@@ -339,14 +339,14 @@ def createMathExpressionFrames(mathFormula:str, queryItem:QueryInput.Query, resu
         eFrame.fields = [Data.QueryField(id=id.new(),name="time", colType="time" ,dataType="date"), Data.QueryField(id=id.new(),name="value", colType= "metric",dataType= "number")]         
         expressFields:List[Data.ExpressField] = []
         for item in clacLine:
-            # 获取queryName
-            queryName = item.split("=>")[0]  # 正确的字符串分割方式
+            # 获取queryRefId
+            queryRefId = item.split("=>")[0]  # 正确的字符串分割方式
             frame = arr.find(allFrames, lambda f:f.groupKey == item)
             if frame is not None:  # 使用Python推荐的比较方式
                 # 指标field
                 metricField = arr.find(frame.fields, lambda f:f.colType == 'metric')
                 if metricField is not None:
-                    expressField:Data.ExpressField = Data.ExpressField(queryName=queryName, fieldId=metricField.id)
+                    expressField:Data.ExpressField = Data.ExpressField(queryRefId=queryRefId, fieldId=metricField.id)
                     expressFields.append(expressField)
         eFrame.expressFields = expressFields
         frames.append(eFrame)
@@ -357,19 +357,19 @@ def createConditionExpressionFrames(input:QueryInput.FilterParams,queryItem:Quer
     frames:List[Data.FrameData] = []
     queries = input.queries
     conditions = queryItem.expressionConfig.conditionsValue
-    eFrame:Data.FrameData = Data.FrameData(fields=[],values=[],groupKey="conditionExpression"+str(queryItem.name),type="normal")
+    eFrame:Data.FrameData = Data.FrameData(fields=[],values=[],groupKey="conditionExpression"+str(queryItem.refId),type="normal")
     allUsedQueryNames:List[str] =  []
     for condition in conditions:
         conditionItems = condition.items
         for cItem in conditionItems:
             queryId = cItem.queryId
             query:QueryInput.Query = arr.find(queries, lambda q:q.id == queryId)
-            allUsedQueryNames.append(query.name)
+            allUsedQueryNames.append(query.refId)
     allUsedQueryNames = arr.uniq(allUsedQueryNames)
     times:List[str] = []
-    
+
     for queryName in allUsedQueryNames:
-        varResult:Data.QueryData = arr.find(results, lambda r:r.queryName == queryName)
+        varResult:Data.QueryData = arr.find(results, lambda r:r.queryRefId == queryName)
         vFrames = varResult.frames
         for vFrame in vFrames:
             vFrameTimes = vFrame.values[0]
@@ -459,16 +459,16 @@ def getAggValue(agg:str,result:Data.QueryData,time:str):
 # 获取条件的值
 def getConditionValue(isTrueCondition:bool,condition:QueryInput.ExpressionCondition, results:List[Data.QueryData],time:str):
     if isTrueCondition:
-        # 先判断trueValue是否是QueryName
-        result:Data.QueryData = arr.find(results, lambda r:r.queryName == condition.trueValue)
+        # 先判断trueValue是否是QueryRefId
+        result:Data.QueryData = arr.find(results, lambda r:r.queryRefId == condition.trueValue)
         if result:
             agg = condition.trueValueAggregation
             aggValue = getAggValue(agg, result, time)
             return aggValue
         return condition.trueValue
     else:
-        # 先判断trueValue是否是QueryName
-        result:Data.QueryData = arr.find(results, lambda r:r.queryName == condition.falseValue)
+        # 先判断falseValue是否是QueryRefId
+        result:Data.QueryData = arr.find(results, lambda r:r.queryRefId == condition.falseValue)
         if result:
             agg = condition.falseValueAggregation
             aggValue = getAggValue(agg, result, time)
@@ -494,12 +494,12 @@ def expressionQueries(input:QueryInput.FilterParams):
 # 表达式排序 将只使用了 query或未使用query的表达式的式子放在最前面
 def expressionsSort(eQueries:List[QueryInput.Query],queries:List[QueryInput.Query],input:QueryInput.FilterParams):
     # 排序前列的查询
-    queryNames = arr.map(queries,lambda q:q.name)
-    eQueryNames = arr.map(eQueries,lambda q:q.name)
+    queryNames = arr.map(queries,lambda q:q.refId)
+    eQueryNames = arr.map(eQueries,lambda q:q.refId)
     newEQueries:List[QueryInput.Query] = []
     unusedEQueries:List[QueryInput.Query] = []
     for eQuery in eQueries:
-        otherEQueryNames = arr.filter(eQueryNames,lambda eQueryName:eQueryName != eQuery.name)
+        otherEQueryNames = arr.filter(eQueryNames,lambda eQueryName:eQueryName != eQuery.refId)
         if isQueriesUsedInExpression(queryNames,eQuery,input) and not isQueriesUsedInExpression(otherEQueryNames,eQuery,input):
             newEQueries.append(eQuery)
         else:
@@ -517,7 +517,7 @@ def usedQueries(eQueries:List[QueryInput.Query],queries:List[QueryInput.Query],i
             used.append(query)
         else:
             for eQuery in eQueries:
-                if isQueriesUsedInExpression([query.name],eQuery,input):
+                if isQueriesUsedInExpression([query.refId],eQuery,input):
                     used.append(query)
                     break
     return used
@@ -539,7 +539,7 @@ def isQueriesUsedInExpression(queryNames:List[str],expressionQuery:QueryInput.Qu
                if queryName in condition.falseValue if condition.falseValue else "":
                    return True 
                for conditionItem in condition.items:
-                    conditionItemQueryName = arr.find(queires,lambda q:q.id == conditionItem.queryId).name
-                    if queryName == conditionItemQueryName:
+                    conditionItemQueryRefId = arr.find(queires,lambda q:q.id == conditionItem.queryId).refId
+                    if queryName == conditionItemQueryRefId:
                         return True    
     return False

@@ -62,7 +62,8 @@ class QueryField(BaseModel):
 
 # 表达式对应的Field
 class ExpressField(BaseModel):
-    queryName:str
+    # 查询引用标识 对应Query.refId
+    queryRefId:str
     fieldId:str
 
 class FrameData(BaseModel):
@@ -81,8 +82,8 @@ class FrameData(BaseModel):
 class QueryData(BaseModel):
     # 查询query id
     queryId:str
-    # A B等
-    queryName:str
+    # 查询引用标识 A B等
+    queryRefId:str
     # 数据查询状态  正常情况为200
     status:int
     # 数据集

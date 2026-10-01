@@ -68,7 +68,7 @@ class DataConfig(BaseModel):
     # 数据处理函数
     funcs:List[DataFunction] = []
     # 最小间隔
-    interval: Union[str,None] = None
+    interval: Union[int,None] = None
     # 最大数据量
     maxDataPoints:Union[int,None] = None
     # 最小间隔单位
@@ -118,8 +118,8 @@ class ExpressionConfig(BaseModel):
 class Query(BaseModel):
     # 查询id
     id:str
-    # 查询名称 如A,B,C
-    name:str
+    # 查询引用标识 如A,B,C
+    refId:str
     # 别名
     alias:Union[str,None] = None
     # 查询类型 query-查询 expression-表达式

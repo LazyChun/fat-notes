@@ -850,6 +850,10 @@ def _invoke_data_query(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             q_dict = dict(q)
             if "show" not in q_dict:
                 q_dict["show"] = True
+            # 兼容旧协议：旧数据用 name 字段作为查询引用标识（A/B/C），
+            # 新协议为 refId。缺少 refId 时用 name 补齐
+            if not q_dict.get("refId") and q_dict.get("name"):
+                q_dict["refId"] = q_dict["name"]
             try:
                 queries.append(QueryInput.Query(**q_dict))
             except Exception as e:
