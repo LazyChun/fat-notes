@@ -11,7 +11,7 @@ import {
   onUpdateConfigTime,
 } from "reducers/block/blockEditSlice";
 import { onShow, onLoadTriggers } from "reducers/block/blockActionSlice";
-import { onDeleteBlock } from "reducers/block/blockSlice";
+import { onDeleteBlock, onCloneBlock } from "reducers/block/blockSlice";
 import { TimeContext } from "contexts";
 import { block } from "utils";
 interface ActionsButtonProps {
@@ -64,6 +64,9 @@ const ActionsButton = (props: ActionsButtonProps) => {
         label: i18n.text("common.clone"),
         icon: <Icon type={IconType.DIFF_ADD} />,
         extra: "c",
+        onClick: () => {
+          dispatch(onCloneBlock(item));
+        },
       },
       {
         key: "rel",
