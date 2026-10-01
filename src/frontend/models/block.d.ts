@@ -510,6 +510,8 @@ namespace Block {
     iconUrl?: string;
     // 所属分类 modal-弹框 chart-图表 layout-布局 ai-AI data-数据 filter-过滤 form-表单 other-其他
     category: string;
+    // 同分类内排序权重，数值越小越靠前；未设置时排在已设置项之后
+    index?: number;
   }
 
   export interface FlowToolbar {

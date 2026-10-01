@@ -337,7 +337,16 @@ export function getBlockType(type: string): BlockTypeDef | undefined {
 }
 
 export function getAllBlockTypes(): BlockTypeDef[] {
-  return Array.from(blockTypes.values()).map((x) => x.def);
+  return Array.from(blockTypes.values())
+    .sort((a, b) => {
+      const ai = a.def.index ?? Number.MAX_SAFE_INTEGER;
+      const bi = b.def.index ?? Number.MAX_SAFE_INTEGER;
+      if (ai !== bi) {
+        return ai - bi;
+      }
+      return a.order - b.order;
+    })
+    .map((x) => x.def);
 }
 
 /* ------------------- Block Display Configs ------------------- */

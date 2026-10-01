@@ -186,6 +186,11 @@ export interface BlockTypeDef {
   icon?: string;
   iconUrl?: string;
   category?: string;
+  /**
+   * 添加组件菜单内的排序权重，数值越小越靠前。
+   * 未设置时排在已设置 index 的项之后，并保持原有相对顺序。
+   */
+  index?: number;
   render: (props: BlockRenderProps) => ReactNode;
   defaultSize?: {
     w?: number;

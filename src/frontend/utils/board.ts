@@ -12,6 +12,9 @@ const ADD_CARD_ID = "ADD_CARD_ID";
 
 const BOARD_EDIT_KEYS = ["id", "name", "type", "blocks"];
 
+// 图表分类排序对齐原 fat-notes：
+// 趋势(0) 数值(1) 列表(2) 分布(3) 占比(4) 排行(5) 蜂窝(6) 仪表(7) K线(8) 雷达(9) 热力图(10)
+// 其中 0/1/3-7 由 fat-charts 插件注册时传入 index
 const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
   {
     id: "table",
@@ -20,6 +23,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconUrl: "",
     iconType: IconType.BLOCK_TABLE,
     category: "chart",
+    index: 2,
   },
   {
     id: "candlestick",
@@ -28,6 +32,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconUrl: "",
     iconType: IconType.BLOCK_CANDLE,
     category: "chart",
+    index: 8,
   },
   {
     id: "radar",
@@ -36,6 +41,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconUrl: "",
     iconType: IconType.BLOCK_RADAR,
     category: "chart",
+    index: 9,
   },
   {
     id: "heat",
@@ -44,6 +50,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconUrl: "",
     iconType: IconType.BLOCK_HEAT,
     category: "chart",
+    index: 10,
   },
   {
     id: "group",
@@ -496,6 +503,21 @@ const getEditParams = (board: Blocksboard.Details) => {
   return { ...params, type: params.type || "dashboard" };
 };
 
+// 按 index 升序排列；未设置 index 的项排在后面并保持相对顺序（稳定排序）
+const sortBlockTypesByIndex = (items: Block.BlockTypeItem[]) => {
+  return items
+    .map((item, order) => ({ item, order }))
+    .sort((a, b) => {
+      const ai = a.item.index ?? Number.MAX_SAFE_INTEGER;
+      const bi = b.item.index ?? Number.MAX_SAFE_INTEGER;
+      if (ai !== bi) {
+        return ai - bi;
+      }
+      return a.order - b.order;
+    })
+    .map(({ item }) => item);
+};
+
 // 获取卡片类型数组
 const getBlockTypes = (options?: { includePlugin?: boolean }) => {
   const dynamicPluginBlocks = getAllBlockTypes().map((def) => ({
@@ -505,12 +527,13 @@ const getBlockTypes = (options?: { includePlugin?: boolean }) => {
     iconUrl: def.iconUrl,
     iconType: def.icon as any,
     category: def.category || "plugin",
+    index: def.index,
   }));
 
-  if (options?.includePlugin) {
-    return SYS_BLOCK_TYPES.concat(PLUGIN_BLOCK_TYPES, dynamicPluginBlocks);
-  }
-  return SYS_BLOCK_TYPES.concat(dynamicPluginBlocks);
+  const items = options?.includePlugin
+    ? SYS_BLOCK_TYPES.concat(PLUGIN_BLOCK_TYPES, dynamicPluginBlocks)
+    : SYS_BLOCK_TYPES.concat(dynamicPluginBlocks);
+  return sortBlockTypesByIndex(items);
 };
 
 // 获取卡片类型展示名：插件注册类型直接用已本地化的 title，内置类型按 i18n key 翻译
