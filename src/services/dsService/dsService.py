@@ -52,7 +52,7 @@ def save_ds_items(items):
     fileService.write_json(sItemsPath, items)
 
 # 从数据源组件属性同步数据源
-def sync_dbs_from_widget(dsInfo:Dict):
+def sync_dbs_from_block(dsInfo:Dict):
     isNew = id.isNew(dsInfo["id"])
     dsItems = get_ds_items()
     if isNew:
