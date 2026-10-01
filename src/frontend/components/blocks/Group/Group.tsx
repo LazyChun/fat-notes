@@ -43,11 +43,11 @@ const Group = (props: GroupProps) => {
   const expand = !!group?.expand;
   const showContent = expand || !!inConfig;
   const headerRows = block.getGroupHeaderRows();
-  const fallbackWBoxIdRef = useRef(basic.uuid());
-  const wBox = group?.box?.id
+  const fallbackBoxIdRef = useRef(basic.uuid());
+  const box = group?.box?.id
     ? group.box
     : {
-        id: fallbackWBoxIdRef.current,
+        id: fallbackBoxIdRef.current,
         blocks: group?.box?.blocks || [],
       };
   const showName = item.showTitle;
@@ -93,12 +93,12 @@ const Group = (props: GroupProps) => {
     (
       nextItem: Block.Item,
       nextExpand: boolean,
-      nextWBox?: BlockOptions.ItemsBox,
+      nextBox?: BlockOptions.ItemsBox,
     ) => {
       const nextGroup = nextItem.options?.group;
       const contentRows = block.calcGroupContentRows(
         allWidgets,
-        nextWBox || nextGroup?.box,
+        nextBox || nextGroup?.box,
       );
       const prevH = Number(item.layout?.h || headerRows);
       const nextExpandedH = nextExpand
@@ -115,7 +115,7 @@ const Group = (props: GroupProps) => {
             ...nextGroup,
             expand: nextExpand,
             expandedH: nextExpandedH,
-            box: nextWBox || nextGroup?.box,
+            box: nextBox || nextGroup?.box,
             headerStyle:
               nextGroup?.headerStyle || block.getDefaultGroupHeaderStyle(),
           },
@@ -142,7 +142,7 @@ const Group = (props: GroupProps) => {
     [allWidgets, headerRows, isBoardLevel, item],
   );
 
-  const handleUpdateWBox = (nextWBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (nextBox: BlockOptions.ItemsBox) => {
     const nextItem: Block.Item = {
       ...item,
       options: {
@@ -150,7 +150,7 @@ const Group = (props: GroupProps) => {
         group: {
           ...item?.options?.group,
           expand: !!group?.expand,
-          box: nextWBox,
+          box: nextBox,
           headerStyle:
             item.options?.group?.headerStyle ||
             block.getDefaultGroupHeaderStyle(),
@@ -161,7 +161,7 @@ const Group = (props: GroupProps) => {
       dispatch(onUpdateBlock(nextItem));
       return;
     }
-    mergeWidgetUpdates(buildGroupHeightUpdates(nextItem, true, nextWBox));
+    mergeWidgetUpdates(buildGroupHeightUpdates(nextItem, true, nextBox));
   };
 
   const handleExpand = (nextExpand: boolean) => {
@@ -175,24 +175,24 @@ const Group = (props: GroupProps) => {
         group: {
           ...item?.options?.group,
           expand: nextExpand,
-          box: wBox,
+          box,
           headerStyle:
             item.options?.group?.headerStyle ||
             block.getDefaultGroupHeaderStyle(),
         },
       },
     };
-    mergeWidgetUpdates(buildGroupHeightUpdates(nextItem, nextExpand, wBox));
+    mergeWidgetUpdates(buildGroupHeightUpdates(nextItem, nextExpand, box));
   };
 
   const childPosKey = useMemo(() => {
     return $.toKey(
-      (wBox?.blocks || []).map((rel) => {
+      (box?.blocks || []).map((rel) => {
         const child = allWidgets.find((w) => w.id === rel.id);
         return child?.layout;
       }),
     );
-  }, [allWidgets, wBox?.blocks]);
+  }, [allWidgets, box?.blocks]);
 
   useEffect(() => {
     if (group?.box?.id && group?.headerStyle) {
@@ -206,7 +206,7 @@ const Group = (props: GroupProps) => {
           group: {
             expand: group?.expand ?? false,
             expandedH: group?.expandedH,
-            wBox,
+            box,
             headerStyle:
               group?.headerStyle || block.getDefaultGroupHeaderStyle(),
           },
@@ -220,7 +220,7 @@ const Group = (props: GroupProps) => {
       return;
     }
     if (!expand) {
-      const updates = buildGroupHeightUpdates(item, false, wBox);
+      const updates = buildGroupHeightUpdates(item, false, box);
       const groupUpdate = updates.find((w) => w.id === item.id);
       const nextH = Number(groupUpdate?.layout?.h);
       const currentH = Number(item.layout?.h);
@@ -234,7 +234,7 @@ const Group = (props: GroupProps) => {
       mergeWidgetUpdates(updates);
       return;
     }
-    const contentRows = block.calcGroupContentRows(allWidgets, wBox);
+    const contentRows = block.calcGroupContentRows(allWidgets, box);
     const minRequiredH = block.resolveGroupExpandedHeight(
       contentRows,
       group?.expandedH,
@@ -243,7 +243,7 @@ const Group = (props: GroupProps) => {
     if (!Number.isFinite(minRequiredH) || currentH >= minRequiredH) {
       return;
     }
-    mergeWidgetUpdates(buildGroupHeightUpdates(item, true, wBox));
+    mergeWidgetUpdates(buildGroupHeightUpdates(item, true, box));
   }, [childPosKey, expand, isBoardLevel]);
 
   return (
@@ -286,8 +286,8 @@ const Group = (props: GroupProps) => {
             cols={item.layout?.w || 24}
             boardId={item.boardId}
             blockId={item.id}
-            wBox={wBox}
-            onUpdateWBox={handleUpdateWBox}
+            box={box}
+            onUpdateBox={handleUpdateBox}
             inConfig={inConfig}
             excludeCollapsedGroupIds={[item.id]}
           />

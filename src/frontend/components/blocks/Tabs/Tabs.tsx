@@ -31,10 +31,10 @@ const Tabs = (props: TabsProps) => {
   }, [item.options?.tabs]);
   // 激活的key
   const [activeKey, setActiveKey] = useSafeState(
-    selectedBox || head(boxs.map((b) => b.id))
+    selectedBox || head(boxs.map((b) => b.id)),
   );
   // 更新box
-  const handleUpdateWBox = (boxId: string, newBox: BlockOptions.TabBox) => {
+  const handleUpdateBox = (boxId: string, newBox: BlockOptions.TabBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
@@ -92,9 +92,9 @@ const Tabs = (props: TabsProps) => {
                   cols={item?.layout?.w}
                   blockId={item.id}
                   boardId={item.boardId}
-                  wBox={box}
+                  box={box}
                   allowDrop={activeKey === box.id}
-                  onUpdateWBox={(newBox) => handleUpdateWBox(box.id, newBox)}
+                  onUpdateBox={(newBox) => handleUpdateBox(box.id, newBox)}
                 />
               </TabPane>
             );

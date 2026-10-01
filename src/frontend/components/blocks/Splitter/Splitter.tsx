@@ -18,7 +18,7 @@ const FatSplitter = (props: SplitterProps) => {
   const { item, inConfig } = props;
   const board = useAppSelector(
     (state) => state.board?.boards?.find((b) => b.id === item.boardId),
-    isEqual
+    isEqual,
   );
   const allWidgets = useMemo(() => {
     return board?.blocks || [];
@@ -62,8 +62,8 @@ const FatSplitter = (props: SplitterProps) => {
     return [sPanels, cols, lazy, direction, hasDraggingWidget];
   }, [item.options?.splitter, item.layout?.w, draggingBlockId, allWidgets]);
 
-  // 更新wBox
-  const handleUpdateWBox = (panelId: string, newBox: BlockOptions.ItemsBox) => {
+  // 更新box
+  const handleUpdateBox = (panelId: string, newBox: BlockOptions.ItemsBox) => {
     const panel = panels.find((item) => item.id === panelId);
     if (!panel) {
       return;
@@ -79,15 +79,14 @@ const FatSplitter = (props: SplitterProps) => {
             if (p.id === panelId) {
               return { ...p, box: newBox };
             }
-            const newBoxWidgetIds =
-              newBox?.blocks?.map((item) => item.id) || [];
+            const newBoxBlockIds = newBox?.blocks?.map((item) => item.id) || [];
             return {
               ...p,
               box: {
                 ...p.box,
                 blocks:
                   p.box?.blocks?.filter(
-                    (w) => !newBoxWidgetIds.includes(w.id)
+                    (rel) => !newBoxBlockIds.includes(rel.id),
                   ) || [],
               },
             };
@@ -128,8 +127,8 @@ const FatSplitter = (props: SplitterProps) => {
                   boardId={item.boardId}
                   blockId={item.id}
                   cols={cols}
-                  wBox={panel.box}
-                  onUpdateWBox={(newBox) => handleUpdateWBox(panel.id, newBox)}
+                  box={panel.box}
+                  onUpdateBox={(newBox) => handleUpdateBox(panel.id, newBox)}
                 />
               </Splitter.Panel>
             );

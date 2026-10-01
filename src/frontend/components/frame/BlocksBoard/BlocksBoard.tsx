@@ -503,6 +503,26 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     prevBlockIdsRef.current = currentIds;
   }, [boardBlocks]);
 
+  // 切换图表类型会 remount BlockFrame/FrameTitle（拖动手柄 DOM 被替换），
+  // GridStack 仍绑在旧节点上导致无法拖动；按类型变化强制重建拖拽绑定。
+  const blocksTypeKey = useMemo(() => {
+    return boardBlocks.map((w) => `${w.id}:${w.type}`).join("|");
+  }, [boardBlocks]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    boardBlocks.forEach((w) => {
+      const el = grid
+        .getGridItems()
+        .find((item) => (item as any).gridstackNode?.id === w.id);
+      if (el) {
+        grid.prepareDragDrop(el, true);
+      }
+    });
+  }, [blocksTypeKey, boardBlocks]);
+
   const blocksGridLockKey = useMemo(() => {
     return boardBlocks
       .map((w) => {

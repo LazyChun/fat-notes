@@ -72,12 +72,12 @@ const Modal = (props: ModalProps) => {
     }
   }, [inConfig, item.boardId, item.id, modalInstId, toEItems]);
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        modal: { ...item?.options?.modal, box: wBox },
+        modal: { ...item?.options?.modal, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -90,8 +90,8 @@ const Modal = (props: ModalProps) => {
           cols={item.layout?.w || 24}
           boardId={item.boardId}
           blockId={item.id}
-          wBox={modalConf?.box}
-          onUpdateWBox={handleUpdateWBox}
+          box={modalConf?.box}
+          onUpdateBox={handleUpdateBox}
         />
       </div>
     </BlockFrame>

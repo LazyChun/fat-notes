@@ -21,14 +21,14 @@ const Form = (props: FormProps) => {
   const [form] = FatForm.useForm();
 
   const formConf = item.options?.form;
-  const wBox = formConf?.box || { id: item.id, blocks: [] };
+  const box = formConf?.box || { id: item.id, blocks: [] };
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        form: { ...item?.options?.form, box: wBox },
+        form: { ...item?.options?.form, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -54,10 +54,10 @@ const Form = (props: FormProps) => {
                   cols={item.layout?.w || 24}
                   boardId={item.boardId}
                   blockId={item.id}
-                  wBox={wBox}
-                  onUpdateWBox={handleUpdateWBox}
+                  box={box}
+                  onUpdateBox={handleUpdateBox}
                   canDropType={canAcceptType}
-                  canDropExistingWidget={(w) => canAcceptType(w.type)}
+                  canDropExistingBlock={(b) => canAcceptType(b.type)}
                 />
               </div>
             </FatForm>
@@ -68,10 +68,10 @@ const Form = (props: FormProps) => {
                   cols={item.layout?.w || 24}
                   boardId={item.boardId}
                   blockId={item.id}
-                  wBox={wBox}
-                  onUpdateWBox={handleUpdateWBox}
+                  box={box}
+                  onUpdateBox={handleUpdateBox}
                   canDropType={canAcceptType}
-                  canDropExistingWidget={(w) => canAcceptType(w.type)}
+                  canDropExistingBlock={(b) => canAcceptType(b.type)}
                 />
               </div>
             </AntdForm>

@@ -18,15 +18,15 @@ namespace AppState {
     version?: string;
     /** Whether the plugin is active */
     active: boolean;
-    /** Extracted menus from menuBar widgets */
+    /** Extracted menus from menuBar blocks */
     menus: FrameState.Menu[];
-    /** Blocks inside mainPanel wBox */
+    /** Blocks inside mainPanel box */
     mainPanelBlocks: Blocksboard.BlockItem[];
-    /** Blocks inside primarySidebar wBox */
+    /** Blocks inside primarySidebar box */
     primarySidebarBlocks: Blocksboard.BlockItem[];
-    /** Blocks inside statusBar wBox */
+    /** Blocks inside statusBar box */
     statusBarBlocks: Blocksboard.BlockItem[];
-    /** Blocks inside secondaryPanel wBox */
+    /** Blocks inside secondaryPanel box */
     secondaryPanelBlocks: Blocksboard.BlockItem[];
     /** All blocks from the dashboard */
     allBlocks: Blocksboard.BlockItem[];

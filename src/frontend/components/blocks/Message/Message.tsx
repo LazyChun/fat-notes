@@ -28,12 +28,12 @@ const MessageWidget = (props: MessageWidgetProps) => {
     blocks: [],
   };
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item.options,
-        message: { ...item.options?.message, contentItemsBox: wBox },
+        message: { ...item.options?.message, contentItemsBox: box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -100,8 +100,8 @@ const MessageWidget = (props: MessageWidgetProps) => {
               cols={item.layout?.w || 24}
               boardId={item.boardId}
               blockId={item.id}
-              wBox={contentItemsBox}
-              onUpdateWBox={handleUpdateWBox}
+              box={contentItemsBox}
+              onUpdateBox={handleUpdateBox}
             />
           ) : (
             <div className={styles.previewText}>{contentText}</div>

@@ -132,7 +132,7 @@ const BlockModal = () => {
     [dispatch],
   );
 
-  const handleUpdateBlockModalWBox = useCallback(
+  const handleUpdateBlockModalBox = useCallback(
     (item: Block.Item, box: BlockOptions.ItemsBox) => {
       const newItem: Block.Item = {
         ...item,
@@ -146,7 +146,7 @@ const BlockModal = () => {
     [dispatch],
   );
 
-  const handleUpdateBlockDrawerWBox = useCallback(
+  const handleUpdateBlockDrawerBox = useCallback(
     (item: Block.Item, box: BlockOptions.ItemsBox) => {
       const newItem: Block.Item = {
         ...item,
@@ -160,7 +160,7 @@ const BlockModal = () => {
     [dispatch],
   );
 
-  const handleUpdateBlockMessageWBox = useCallback(
+  const handleUpdateBlockMessageBox = useCallback(
     (item: Block.Item, box: BlockOptions.ItemsBox) => {
       const newItem: Block.Item = {
         ...item,
@@ -174,7 +174,7 @@ const BlockModal = () => {
     [dispatch],
   );
 
-  const handleUpdateBlockNotificationWBox = useCallback(
+  const handleUpdateBlockNotificationBox = useCallback(
     (item: Block.Item, box: BlockOptions.ItemsBox) => {
       const newItem: Block.Item = {
         ...item,
@@ -272,11 +272,11 @@ const BlockModal = () => {
                     cols={24}
                     boardId={blockItem.boardId}
                     blockId={blockItem.id}
-                    wBox={contentItemsBox}
+                    box={contentItemsBox}
                     readonly={true}
                     blocksOverride={blocksOverride}
-                    onUpdateWBox={(wBox) =>
-                      handleUpdateBlockMessageWBox(blockItem, wBox)
+                    onUpdateBox={(box) =>
+                      handleUpdateBlockMessageBox(blockItem, box)
                     }
                   />
                 </BlockContext.Provider>
@@ -308,7 +308,7 @@ const BlockModal = () => {
   }, [
     boards,
     dispatch,
-    handleUpdateBlockMessageWBox,
+    handleUpdateBlockMessageBox,
     i18n,
     icons,
     messageApi,
@@ -419,10 +419,10 @@ const BlockModal = () => {
                     boardId={blockItem.boardId}
                     blockId={blockItem.id}
                     readonly={true}
-                    wBox={descriptionItemsBox}
+                    box={descriptionItemsBox}
                     blocksOverride={blocksOverride}
-                    onUpdateWBox={(wBox) =>
-                      handleUpdateBlockNotificationWBox(blockItem, wBox)
+                    onUpdateBox={(box) =>
+                      handleUpdateBlockNotificationBox(blockItem, box)
                     }
                   />
                 </BlockContext.Provider>
@@ -468,7 +468,7 @@ const BlockModal = () => {
   }, [
     boards,
     dispatch,
-    handleUpdateBlockNotificationWBox,
+    handleUpdateBlockNotificationBox,
     i18n,
     icons,
     notificationApi,
@@ -624,10 +624,10 @@ const BlockModal = () => {
                     boardId={blockItem.boardId}
                     blockId={blockItem.id}
                     readonly={true}
-                    wBox={modalConf?.box}
+                    box={modalConf?.box}
                     blocksOverride={blocksOverride}
-                    onUpdateWBox={(wBox) =>
-                      handleUpdateBlockModalWBox(blockItem, wBox)
+                    onUpdateBox={(box) =>
+                      handleUpdateBlockModalBox(blockItem, box)
                     }
                   />
                 </BlockContext.Provider>
@@ -637,7 +637,7 @@ const BlockModal = () => {
         );
       })
       .filter((x) => x);
-  }, [modals, boards, i18n, handleCloseModal, handleUpdateBlockModalWBox]);
+  }, [modals, boards, i18n, handleCloseModal, handleUpdateBlockModalBox]);
 
   const drawerNodes = useMemo(() => {
     return Object.entries(drawers)
@@ -789,11 +789,11 @@ const BlockModal = () => {
                   cols={blockItem.layout?.w || 24}
                   boardId={blockItem.boardId}
                   blockId={blockItem.id}
-                  wBox={drawerConf?.box}
+                  box={drawerConf?.box}
                   readonly={true}
                   blocksOverride={blocksOverride}
-                  onUpdateWBox={(wBox) =>
-                    handleUpdateBlockDrawerWBox(blockItem, wBox)
+                  onUpdateBox={(box) =>
+                    handleUpdateBlockDrawerBox(blockItem, box)
                   }
                 />
               </ActionExecContext.Provider>
@@ -808,7 +808,7 @@ const BlockModal = () => {
     icons,
     i18n,
     handleCloseDrawer,
-    handleUpdateBlockDrawerWBox,
+    handleUpdateBlockDrawerBox,
   ]);
 
   return (

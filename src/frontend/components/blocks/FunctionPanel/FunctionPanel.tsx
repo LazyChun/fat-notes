@@ -16,12 +16,12 @@ const FunctionPanel = (props: FunctionPanelProps) => {
   const { item, inConfig } = props;
   const dispatch = useAppDispatch();
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        functionPanel: { ...item?.options?.functionPanel, box: wBox },
+        functionPanel: { ...item?.options?.functionPanel, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -36,8 +36,8 @@ const FunctionPanel = (props: FunctionPanelProps) => {
             cols={item.layout?.w || 24}
             boardId={item.boardId}
             blockId={item.id}
-            wBox={item.options?.functionPanel?.box}
-            onUpdateWBox={handleUpdateWBox}
+            box={item.options?.functionPanel?.box}
+            onUpdateBox={handleUpdateBox}
             canDropType={(type) => !block.isPluginBlock(type)}
           />
         </div>

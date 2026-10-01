@@ -28,15 +28,15 @@ interface BlocksBoxProps {
   cols: number;
   boardId: string;
   blockId: string;
-  onUpdateWBox: (box: BlockOptions.ItemsBox) => void;
-  wBox: BlockOptions.ItemsBox;
+  onUpdateBox: (box: BlockOptions.ItemsBox) => void;
+  box: BlockOptions.ItemsBox;
   allowDrop?: boolean;
   canDropType?: (type: Block.BlockType) => boolean;
-  canDropExistingWidget?: (widget: Block.Item) => boolean;
+  canDropExistingBlock?: (block: Block.Item) => boolean;
   readonly?: boolean;
   inConfig?: boolean;
   blocksOverride?: Block.Item[];
-  /** 折叠时不从 wBox 中隐藏这些分组自身的子组件（避免 GridStack removed 误删归属） */
+  /** 折叠时不从 box 中隐藏这些分组自身的子组件（避免 GridStack removed 误删归属） */
   excludeCollapsedGroupIds?: string[];
 }
 
@@ -45,12 +45,12 @@ const BlocksBox = (props: BlocksBoxProps) => {
   const {
     boardId,
     cols,
-    wBox,
-    onUpdateWBox,
+    box,
+    onUpdateBox,
     blockId,
     allowDrop,
     canDropType,
-    canDropExistingWidget,
+    canDropExistingBlock,
     readonly,
     inConfig,
     blocksOverride,
@@ -75,13 +75,13 @@ const BlocksBox = (props: BlocksBoxProps) => {
   const dropDisabledRef = useRef(dropDisabled);
   dropDisabledRef.current = dropDisabled;
   const dispatch = useAppDispatch();
-  const onUpdateWBoxRef = useRef(onUpdateWBox);
-  onUpdateWBoxRef.current = onUpdateWBox;
+  const onUpdateBoxRef = useRef(onUpdateBox);
+  onUpdateBoxRef.current = onUpdateBox;
   const [dragging, setDragging] = useSafeState(false);
 
   const gridRef = useRef<GridStack | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const allWidgets = useMemo(() => {
+  const allBlocks = useMemo(() => {
     if (blocksOverride) {
       return blocksOverride;
     }
@@ -90,18 +90,18 @@ const BlocksBox = (props: BlocksBoxProps) => {
     }
     return board?.blocks || [];
   }, [actionExec?.blocksOverride, board?.blocks, blocksOverride]);
-  const allWidgetsRef = useRef(allWidgets);
-  allWidgetsRef.current = allWidgets;
+  const allBlocksRef = useRef(allBlocks);
+  allBlocksRef.current = allBlocks;
   const boardsRef = useRef(boards);
   boardsRef.current = boards;
-  const wBoxRef = useRef(wBox);
-  wBoxRef.current = wBox;
+  const boxRef = useRef(box);
+  boxRef.current = box;
   const skipPositionSync = useRef(false);
-  // 标记：被 GridStack 跨网格拖走的 widget ID（React 需要跳过这些 widget 的 GridStack 移除操作）
+  // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）
   const gridRemovedIdsRef = useRef<Set<string>>(new Set());
   const draggingOutIdRef = useRef<string | null>(null);
   const pendingDragOutIdRef = useRef<string | null>(null);
-  const prevDisplayWidgetsRef = useRef<Block.Item[]>([]);
+  const prevDisplayBlocksRef = useRef<Block.Item[]>([]);
 
   const draggingBlockId = useAppSelector((state) => {
     let draggingId = state.board.draggingBlockId || "";
@@ -111,25 +111,23 @@ const BlocksBox = (props: BlocksBoxProps) => {
     return draggingId;
   }, isEqual);
 
-  // 当前box下的所有卡片（仅 wBox 直接子项；分组子卡片由 Group 内部 BlocksBox 渲染）
-  const widgets = useMemo(() => {
-    const blockIds = wBox.blocks
+  // 当前box下的所有卡片（仅 box 直接子项；分组子卡片由 Group 内部 BlocksBox 渲染）
+  const blocks = useMemo(() => {
+    const blockIds = box.blocks
       ?.filter((rel) => rel.id !== blockId)
       ?.map((rel) => rel.id);
 
-    return allWidgets.filter((item) => blockIds?.includes(item.id));
-  }, [allWidgets, wBox, blockId]);
-  const widgetsRef = useRef(widgets);
-  widgetsRef.current = widgets;
+    return allBlocks.filter((item) => blockIds?.includes(item.id));
+  }, [allBlocks, box, blockId]);
 
-  // 显示的widgets
-  const displayWidgets = useMemo(() => {
+  // 显示的 blocks
+  const displayBlocks = useMemo(() => {
     return block.filterHideGroupBlocks(
-      allWidgets,
-      widgets,
+      allBlocks,
+      blocks,
       excludeCollapsedGroupIds,
     );
-  }, [allWidgets, excludeCollapsedGroupIds, widgets]);
+  }, [allBlocks, excludeCollapsedGroupIds, blocks]);
 
   // 初始化 GridStack
   useEffect(() => {
@@ -141,7 +139,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
         cellHeight: rowHeight,
         margin: 2,
         float: false,
-        handle: ".draggableField_" + wBox?.id,
+        handle: ".draggableField_" + box?.id,
         acceptWidgets: () =>
           !readonlyModeRef.current && !dropDisabledRef.current,
         animate: false,
@@ -182,14 +180,14 @@ const BlocksBox = (props: BlocksBoxProps) => {
       skipPositionSync.current = true;
       const dragOutId = draggingOutIdRef.current || pendingDragOutIdRef.current;
       const nodes = grid.save(false) as GridStackNode[];
-      const currentAllWidgets = allWidgetsRef.current;
-      const currentWBox = wBoxRef.current;
+      const currentAllBlocks = allBlocksRef.current;
+      const currentBox = boxRef.current;
       const isDraggingOut =
         !!dragOutId &&
         !nodes.some((n) => n.id === dragOutId) &&
-        currentWBox.blocks.some((w) => w.id === dragOutId);
+        currentBox.blocks.some((rel) => rel.id === dragOutId);
 
-      // 跨网格拖出：交由目标网格统一更新归属与位置，避免用陈旧快照覆盖整份 widgets - AgentCode
+      // 跨网格拖出：交由目标网格统一更新归属与位置，避免用陈旧快照覆盖整份 blocks - AgentCode
       if (isDraggingOut) {
         draggingOutIdRef.current = null;
         pendingDragOutIdRef.current = null;
@@ -201,9 +199,9 @@ const BlocksBox = (props: BlocksBoxProps) => {
         return;
       }
 
-      let nextWidgets = currentAllWidgets;
+      let nextBlocks = currentAllBlocks;
       if (!isEmpty(nodes)) {
-        nextWidgets = currentAllWidgets.map((item) => {
+        nextBlocks = currentAllBlocks.map((item) => {
           const node = nodes.find((n) => n.id === item.id);
           if (node) {
             return {
@@ -221,17 +219,17 @@ const BlocksBox = (props: BlocksBoxProps) => {
       }
 
       const newBox = {
-        ...currentWBox,
+        ...currentBox,
         blocks: nodes
           .map((n) => ({ id: n.id! }))
-          .filter((w) => w.id !== blockId),
+          .filter((rel) => rel.id !== blockId),
       };
 
-      if ($.toKey(nextWidgets) !== $.toKey(currentAllWidgets)) {
-        dispatch(onUpdateBlocks(nextWidgets));
+      if ($.toKey(nextBlocks) !== $.toKey(currentAllBlocks)) {
+        dispatch(onUpdateBlocks(nextBlocks));
       }
-      if ($.toKey(newBox) !== $.toKey(currentWBox)) {
-        onUpdateWBoxRef.current(newBox);
+      if ($.toKey(newBox) !== $.toKey(currentBox)) {
+        onUpdateBoxRef.current(newBox);
       }
       draggingOutIdRef.current = null;
       pendingDragOutIdRef.current = null;
@@ -249,11 +247,11 @@ const BlocksBox = (props: BlocksBoxProps) => {
     grid.on("dragstart", (_event: Event, el: HTMLElement) => {
       if (readonlyMode) return;
       const node = (el as any).gridstackNode as GridStackNode | undefined;
-      const w = allWidgetsRef.current.find((item) => item.id === node?.id);
+      const b = allBlocksRef.current.find((item) => item.id === node?.id);
       setDragging(true);
       draggingOutIdRef.current = node?.id || null;
       pendingDragOutIdRef.current = node?.id || null;
-      dispatch(onHoverBlock(w));
+      dispatch(onHoverBlock(b));
     });
 
     // 拖入处理
@@ -267,21 +265,21 @@ const BlocksBox = (props: BlocksBoxProps) => {
         if (readonlyMode || !boardId) return;
 
         // 从gridstackNode的自定义属性读取组件信息
-        let widgetType = (newNode as any).widgetType;
-        const w = allWidgetsRef.current.find((w) => w.id === newNode?.id);
-        widgetType = widgetType || w?.type;
+        let blockType = (newNode as any).blockType;
+        const b = allBlocksRef.current.find((item) => item.id === newNode?.id);
+        blockType = blockType || b?.type;
 
-        if (!widgetType) return;
-        const widgetSubType = (newNode as any).widgetSubType;
-        const widgetName =
-          (newNode as any).widgetName || w?.title || w?.defaultTitle;
+        if (!blockType) return;
+        const blockSubType = (newNode as any).blockSubType;
+        const blockName =
+          (newNode as any).blockName || b?.title || b?.defaultTitle;
         const sourceType = (newNode as any).sourceType;
         const sourceBoardId = (newNode as any).sourceBoardId;
 
         // 在移除插入元素前，先采集本盒子内所有节点位置（含被挤动的同级卡片）- AgentCode
         const droppedNodes = grid.save(false) as GridStackNode[];
 
-        // 移除GridStack插入的sidebar clone元素（React会自行渲染新widget）
+        // 移除GridStack插入的sidebar clone元素（React会自行渲染新block）
         const insertedEl = (newNode as any).el;
         const droppedCloneId = newNode.id;
         if (droppedCloneId) {
@@ -294,8 +292,8 @@ const BlocksBox = (props: BlocksBoxProps) => {
         // 关闭侧边栏添加面板
         dispatch(onShowAdd(false));
 
-        const currentWBox = wBoxRef.current;
-        const currentAllWidgets = allWidgetsRef.current;
+        const currentBox = boxRef.current;
+        const currentAllBlocks = allBlocksRef.current;
         const currentBoards = boardsRef.current;
         const stopDrag = () => {
           setDragging(false);
@@ -311,33 +309,35 @@ const BlocksBox = (props: BlocksBoxProps) => {
                 id: sourceBoardId,
               })
             ).data;
-          const sourceWidgets = sourceBoard?.blocks || [];
-          const sourceBoardWidgets = block.filterBoardBlocks(sourceWidgets);
-          if (!sourceBoardWidgets.length) {
+          const sourceBlocks = sourceBoard?.blocks || [];
+          const sourceBoardBlocks = block.filterBoardBlocks(sourceBlocks);
+          if (!sourceBoardBlocks.length) {
             stopDrag();
             return;
           }
           if (
             canDropType &&
-            sourceBoardWidgets.find((item) => !canDropType(item.type as BlockType))
+            sourceBoardBlocks.find(
+              (item) => !canDropType(item.type as BlockType),
+            )
           ) {
             stopDrag();
             return;
           }
           if (
-            canDropExistingWidget &&
-            sourceBoardWidgets.find((item) => !canDropExistingWidget(item))
+            canDropExistingBlock &&
+            sourceBoardBlocks.find((item) => !canDropExistingBlock(item))
           ) {
             stopDrag();
             return;
           }
-          const cloned = block.cloneBlocksForImport(sourceWidgets, boardId);
+          const cloned = block.cloneBlocksForImport(sourceBlocks, boardId);
           const rootIds = new Set(cloned.rootBlockIds);
-          const xList = sourceBoardWidgets.map((item) => item?.layout?.x || 0);
-          const yList = sourceBoardWidgets.map((item) => item?.layout?.y || 0);
+          const xList = sourceBoardBlocks.map((item) => item?.layout?.x || 0);
+          const yList = sourceBoardBlocks.map((item) => item?.layout?.y || 0);
           const minX = Math.min(...xList);
           const minY = Math.min(...yList);
-          const droppedWidgets = cloned.blocks.map((item) => {
+          const droppedBlocks = cloned.blocks.map((item) => {
             if (!rootIds.has(item.id)) {
               return item;
             }
@@ -350,44 +350,44 @@ const BlocksBox = (props: BlocksBoxProps) => {
               },
             };
           });
-          dispatch(onUpdateBlocks(currentAllWidgets.concat(droppedWidgets)));
+          dispatch(onUpdateBlocks(currentAllBlocks.concat(droppedBlocks)));
           const newBox = {
-            ...currentWBox,
+            ...currentBox,
             blocks: uniqBy(
-              currentWBox.blocks
+              currentBox.blocks
                 .concat(cloned.rootBlockIds.map((id) => ({ id })))
-                .filter((w) => w.id !== blockId),
+                .filter((rel) => rel.id !== blockId),
               "id",
             ),
           };
-          onUpdateWBoxRef.current(newBox);
+          onUpdateBoxRef.current(newBox);
           stopDrag();
           return;
         }
 
-        if (canDropType && !canDropType(widgetType)) {
+        if (canDropType && !canDropType(blockType)) {
           stopDrag();
           return;
         }
 
-        const existingWidget = currentAllWidgets.find(
-          (w) => w.id === newNode?.id,
+        const existingBlock = currentAllBlocks.find(
+          (item) => item.id === newNode?.id,
         );
-        const isNewWidget = !!widgetSubType && !existingWidget;
-        if (isNewWidget) {
-          const nextWidgets = uniqBy(
-            currentWBox.blocks.concat({ id: "new" }),
+        const isNewBlock = !!blockSubType && !existingBlock;
+        if (isNewBlock) {
+          const nextRels = uniqBy(
+            currentBox.blocks.concat({ id: "new" }),
             "id",
           );
           const newBox = {
-            ...currentWBox,
-            blocks: nextWidgets.filter((w) => w.id !== blockId),
+            ...currentBox,
+            blocks: nextRels.filter((rel) => rel.id !== blockId),
           };
 
-          onUpdateWBoxRef.current(newBox);
+          onUpdateBoxRef.current(newBox);
         }
 
-        const newWidgetLayout = {
+        const newBlockLayout = {
           i: "new",
           x: newNode.x || 0,
           y: newNode.y || 0,
@@ -395,36 +395,36 @@ const BlocksBox = (props: BlocksBoxProps) => {
           h: newNode.h || 1,
         };
 
-        if (widgetType === BlockType.functionRender) {
+        if (blockType === BlockType.functionRender) {
           dispatch(
             onQuickAddDroppedBlock({
-              layout: newWidgetLayout,
-              type: widgetType,
+              layout: newBlockLayout,
+              type: blockType,
               boardId: boardId,
-              subType: widgetSubType,
-              name: widgetName,
+              subType: blockSubType,
+              name: blockName,
             }),
           );
-        } else if (isNewWidget) {
+        } else if (isNewBlock) {
           dispatch(
             onNewBlock({
-              layout: newWidgetLayout,
-              type: widgetType,
+              layout: newBlockLayout,
+              type: blockType,
               boardId: boardId,
-              subType: widgetSubType,
-              name: widgetName,
+              subType: blockSubType,
+              name: blockName,
             }),
           );
         } else {
           // 如果不是新组件，更新组件位置和所属关系
-          const droppedWidgetId = newNode.id;
-          const droppedWidget = currentAllWidgets.find(
-            (w) => w.id === droppedWidgetId,
+          const droppedBlockId = newNode.id;
+          const droppedBlock = currentAllBlocks.find(
+            (item) => item.id === droppedBlockId,
           );
-          if (droppedWidget?.type === BlockType.group) {
+          if (droppedBlock?.type === BlockType.group) {
             const groupChildrenIds = block.getAllChildrenBlockIds(
-              currentAllWidgets,
-              [droppedWidgetId],
+              currentAllBlocks,
+              [droppedBlockId],
             );
             if (groupChildrenIds.includes(blockId)) {
               stopDrag();
@@ -432,21 +432,23 @@ const BlocksBox = (props: BlocksBoxProps) => {
             }
           }
           // 清楚拖拽组件以前的所属关系
-          const updatedWidgets = block.transferBox(
-            currentAllWidgets,
-            droppedWidgetId,
-            (prevWBox) => {
+          const updatedBlocks = block.transferBox(
+            currentAllBlocks,
+            droppedBlockId,
+            (prevBox) => {
               return {
-                ...prevWBox,
-                blocks: prevWBox.blocks.filter((w) => w.id !== droppedWidgetId),
+                ...prevBox,
+                blocks: prevBox.blocks.filter(
+                  (rel) => rel.id !== droppedBlockId,
+                ),
               };
             },
           );
-          const finalWidgets = block
-            .transferBoxByBoxId(updatedWidgets, currentWBox.id, (preWBox) => {
+          const finalBlocks = block
+            .transferBoxByBoxId(updatedBlocks, currentBox.id, (preBox) => {
               return {
-                ...preWBox,
-                blocks: preWBox.blocks.concat({ id: droppedWidgetId }),
+                ...preBox,
+                blocks: preBox.blocks.concat({ id: droppedBlockId }),
               };
             })
             .map((item) => {
@@ -464,7 +466,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
                 },
               };
             });
-          dispatch(onUpdateBlocks(finalWidgets));
+          dispatch(onUpdateBlocks(finalBlocks));
         }
         stopDrag();
       },
@@ -493,16 +495,16 @@ const BlocksBox = (props: BlocksBoxProps) => {
         return;
       }
 
-      const currentWBox = wBoxRef.current;
-      const newBoxWidgets = currentWBox.blocks.filter(
-        (w) => !removedIds.includes(w.id),
+      const currentBox = boxRef.current;
+      const newBoxRels = currentBox.blocks.filter(
+        (rel) => !removedIds.includes(rel.id),
       );
-      if (newBoxWidgets.length !== currentWBox.blocks.length) {
+      if (newBoxRels.length !== currentBox.blocks.length) {
         const newBox = {
-          ...currentWBox,
-          blocks: newBoxWidgets.filter((w) => w.id !== blockId),
+          ...currentBox,
+          blocks: newBoxRels.filter((rel) => rel.id !== blockId),
         };
-        onUpdateWBoxRef.current(newBox);
+        onUpdateBoxRef.current(newBox);
       }
     });
 
@@ -528,17 +530,17 @@ const BlocksBox = (props: BlocksBoxProps) => {
     }
   }, [readonlyMode]);
 
-  // 当 widget 增删时：注册新元素 / 移除旧元素
-  const prevWidgetIdsRef = useRef<Set<string>>(new Set());
+  // 当 block 增删时：注册新元素 / 移除旧元素
+  const prevBlockIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
 
-    const currentIds = new Set(displayWidgets.map((w) => w.id));
-    const prevIds = prevWidgetIdsRef.current;
+    const currentIds = new Set(displayBlocks.map((b) => b.id));
+    const prevIds = prevBlockIdsRef.current;
 
-    // 移除已不存在的 widget
+    // 移除已不存在的 block
     prevIds.forEach((id) => {
       if (!currentIds.has(id)) {
         if (gridRemovedIdsRef.current.has(id)) {
@@ -554,20 +556,20 @@ const BlocksBox = (props: BlocksBoxProps) => {
       }
     });
 
-    // 注册新增的 widget（React 已渲染 DOM，让 GridStack 识别）
-    displayWidgets.forEach((w) => {
-      if (!prevIds.has(w.id)) {
+    // 注册新增的 block（React 已渲染 DOM，让 GridStack 识别）
+    displayBlocks.forEach((b) => {
+      if (!prevIds.has(b.id)) {
         const el = containerRef.current?.querySelector<HTMLElement>(
-          `[data-widget-id="${w.id}"]`,
+          `[data-block-id="${b.id}"]`,
         );
         if (el) {
           const savedTransition = el.style.transition;
           el.style.transition = "none";
           grid.makeWidget(el);
-          if (block.isGroupBlock(w)) {
+          if (block.isGroupBlock(b)) {
             grid.update(el, {
-              noResize: !boardUtils.isResizableBlock(w.type),
-              minH: boardUtils.getGroupGridMinH(w),
+              noResize: !boardUtils.isResizableBlock(b.type),
+              minH: boardUtils.getGroupGridMinH(b),
               maxH: boardUtils.getBlockMaxH(BlockType.group),
             });
           }
@@ -577,71 +579,91 @@ const BlocksBox = (props: BlocksBoxProps) => {
       }
     });
 
-    prevWidgetIdsRef.current = currentIds;
-  }, [displayWidgets]);
+    prevBlockIdsRef.current = currentIds;
+  }, [displayBlocks]);
 
-  const widgetsGridLockKey = useMemo(() => {
-    return displayWidgets
-      .map((w) => {
-        if (!block.isGroupBlock(w)) {
-          return `${w.id}:0`;
+  // 切换图表类型会 remount BlockFrame/FrameTitle（拖动手柄 DOM 被替换），
+  // GridStack 仍绑在旧节点上导致无法拖动；按类型变化强制重建拖拽绑定。
+  const blocksTypeKey = useMemo(() => {
+    return displayBlocks.map((b) => `${b.id}:${b.type}`).join("|");
+  }, [displayBlocks]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || readonlyMode) return;
+
+    displayBlocks.forEach((b) => {
+      const el = grid
+        .getGridItems()
+        .find((item) => (item as any).gridstackNode?.id === b.id);
+      if (el) {
+        grid.prepareDragDrop(el, true);
+      }
+    });
+  }, [blocksTypeKey, displayBlocks, readonlyMode]);
+
+  const blocksGridLockKey = useMemo(() => {
+    return displayBlocks
+      .map((b) => {
+        if (!block.isGroupBlock(b)) {
+          return `${b.id}:0`;
         }
-        return `${w.id}:${w.options?.group?.expand ? 1 : 0}`;
+        return `${b.id}:${b.options?.group?.expand ? 1 : 0}`;
       })
       .join("|");
-  }, [displayWidgets]);
+  }, [displayBlocks]);
 
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
 
-    displayWidgets.forEach((w) => {
+    displayBlocks.forEach((b) => {
       const el = grid
         .getGridItems()
-        .find((item) => (item as any).gridstackNode?.id === w.id);
+        .find((item) => (item as any).gridstackNode?.id === b.id);
       if (!el) return;
-      if (block.isGroupBlock(w)) {
+      if (block.isGroupBlock(b)) {
         grid.update(el, {
-          noResize: !boardUtils.isResizableBlock(w.type),
-          minH: boardUtils.getGroupGridMinH(w),
+          noResize: !boardUtils.isResizableBlock(b.type),
+          minH: boardUtils.getGroupGridMinH(b),
           maxH: boardUtils.getBlockMaxH(BlockType.group),
         });
         return;
       }
       grid.update(el, {
-        noResize: !boardUtils.isResizableBlock(w.type),
+        noResize: !boardUtils.isResizableBlock(b.type),
       });
     });
-  }, [widgetsGridLockKey, displayWidgets]);
+  }, [blocksGridLockKey, displayBlocks]);
 
   // 当位置从外部变更时（非拖拽/缩放），同步到 GridStack
-  const widgetsPosKey = useMemo(() => {
-    return displayWidgets
+  const blocksPosKey = useMemo(() => {
+    return displayBlocks
       .map(
-        (w) =>
-          `${w.id}:${w?.layout?.x},${w?.layout?.y},${w?.layout?.w},${w?.layout?.h}`,
+        (b) =>
+          `${b.id}:${b?.layout?.x},${b?.layout?.y},${b?.layout?.w},${b?.layout?.h}`,
       )
       .join("|");
-  }, [displayWidgets]);
+  }, [displayBlocks]);
 
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid || skipPositionSync.current || readonlyMode) return;
 
-    const syncWidgets = block.sortBlocksForGridSync(
-      displayWidgets,
-      prevDisplayWidgetsRef.current,
+    const syncBlocks = block.sortBlocksForGridSync(
+      displayBlocks,
+      prevDisplayBlocksRef.current,
     );
-    prevDisplayWidgetsRef.current = displayWidgets;
+    prevDisplayBlocksRef.current = displayBlocks;
 
     grid.batchUpdate(true);
-    syncWidgets.forEach((w) => {
+    syncBlocks.forEach((b) => {
       const el = grid
         .getGridItems()
-        .find((el) => (el as any).gridstackNode?.id === w.id);
+        .find((el) => (el as any).gridstackNode?.id === b.id);
       if (el) {
         const node = (el as any).gridstackNode as GridStackNode;
-        const pos = w.layout || {};
+        const pos = b.layout || {};
         if (
           node.x !== pos.x ||
           node.y !== pos.y ||
@@ -658,7 +680,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
       }
     });
     grid.batchUpdate(false);
-  }, [widgetsPosKey, displayWidgets]);
+  }, [blocksPosKey, displayBlocks]);
 
   // 滑动时更新Linklines位置
   const handleScroll = debounce(() => {
@@ -680,12 +702,12 @@ const BlocksBox = (props: BlocksBoxProps) => {
     ) {
       return;
     }
-    if (!boardId || !wBox?.id) return;
+    if (!boardId || !box?.id) return;
     e.stopPropagation();
     dispatch(
       onOpenQuickInput({
         boardId,
-        wBoxId: wBox.id,
+        boxId: box.id,
         position: { x: e.clientX, y: e.clientY },
       }),
     );
@@ -701,14 +723,14 @@ const BlocksBox = (props: BlocksBoxProps) => {
         className={classNames("grid-stack", styles.container)}
         onDoubleClick={handleGridDoubleClick}
       >
-        {displayWidgets.map((item) => {
+        {displayBlocks.map((item) => {
           const pos = item.layout || {};
           const isGroup = block.isGroupBlock(item);
           return (
             <div
               key={item.id}
               className="grid-stack-item"
-              data-widget-id={item.id}
+              data-block-id={item.id}
               gs-id={item.id}
               gs-x={pos.x ?? 0}
               gs-y={pos.y ?? 0}
@@ -729,7 +751,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
                   wrapId={wrapId}
                   rowHeight={rowHeight}
                   allLinklines={allLinklines}
-                  draggableField={"draggableField_" + wBox?.id}
+                  draggableField={"draggableField_" + box?.id}
                   inConfig={inConfig}
                   readonly={readonlyMode}
                 />

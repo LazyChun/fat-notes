@@ -15,12 +15,12 @@ const PrimarySidebar = (props: PrimarySidebarProps) => {
   const { item, inConfig } = props;
   const dispatch = useAppDispatch();
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        primarySidebar: { ...item?.options?.primarySidebar, box: wBox },
+        primarySidebar: { ...item?.options?.primarySidebar, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -33,8 +33,8 @@ const PrimarySidebar = (props: PrimarySidebarProps) => {
           cols={24}
           boardId={item.boardId}
           blockId={item.id}
-          wBox={item.options?.primarySidebar?.box}
-          onUpdateWBox={handleUpdateWBox}
+          box={item.options?.primarySidebar?.box}
+          onUpdateBox={handleUpdateBox}
           canDropType={(type) => !block.isPluginBlock(type)}
         />
       </div>

@@ -26,12 +26,12 @@ const BlockPanel: React.FC<BlockPanelProps> = (props) => {
   /**
    * 同步子组件容器布局 - AgentCode
    */
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        panel: { ...item?.options?.panel, box: wBox },
+        panel: { ...item?.options?.panel, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -44,8 +44,8 @@ const BlockPanel: React.FC<BlockPanelProps> = (props) => {
           cols={item.layout?.w || 24}
           boardId={item.boardId}
           blockId={item.id}
-          wBox={item.options?.panel?.box}
-          onUpdateWBox={handleUpdateWBox}
+          box={item.options?.panel?.box}
+          onUpdateBox={handleUpdateBox}
         />
       </div>
     </BlockFrame>

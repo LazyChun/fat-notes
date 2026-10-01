@@ -1,4 +1,4 @@
-﻿﻿import React, {
+﻿import React, {
   useCallback,
   useEffect,
   useMemo,
@@ -221,7 +221,7 @@ const PluginBlockBox: React.FC<PluginBlockBoxProps> = (props) => {
     return blockUtils.filterBoardBlocks(effectiveBoard.blocks || []);
   }, [effectiveBoard]);
 
-  const wBox = useMemo<BlockOptions.ItemsBox>(() => {
+  const box = useMemo<BlockOptions.ItemsBox>(() => {
     return {
       id: wrapId,
       blocks: boardBlocks.map((item) => ({ id: item.id })),
@@ -245,7 +245,7 @@ const PluginBlockBox: React.FC<PluginBlockBoxProps> = (props) => {
     dispatch(onShowAdd(true));
   };
 
-  const handleUpdateWBox = useCallback(
+  const handleUpdateBox = useCallback(
     (newBox: BlockOptions.ItemsBox) => {
       const currentBoard =
         board || buildVirtualBoard(boardId, initialBlocksRef.current);
@@ -365,8 +365,8 @@ const PluginBlockBox: React.FC<PluginBlockBoxProps> = (props) => {
           boardId={boardId}
           blockId={`plugin_block_box_${boardId}`}
           readonly={!isDev}
-          wBox={wBox}
-          onUpdateWBox={handleUpdateWBox}
+          box={box}
+          onUpdateBox={handleUpdateBox}
         />
       </BlockContext.Provider>
     </div>

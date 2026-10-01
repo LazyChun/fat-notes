@@ -29,14 +29,14 @@ const NotificationWidget = (props: NotificationWidgetProps) => {
     blocks: [],
   };
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item.options,
         notification: {
           ...item.options?.notification,
-          descriptionItemsBox: wBox,
+          descriptionItemsBox: box,
         },
       },
     };
@@ -111,8 +111,8 @@ const NotificationWidget = (props: NotificationWidgetProps) => {
               cols={item.layout?.w || 24}
               boardId={item.boardId}
               blockId={item.id}
-              wBox={descriptionItemsBox}
-              onUpdateWBox={handleUpdateWBox}
+              box={descriptionItemsBox}
+              onUpdateBox={handleUpdateBox}
             />
           ) : (
             <div className={styles.previewText}>{descriptionText}</div>

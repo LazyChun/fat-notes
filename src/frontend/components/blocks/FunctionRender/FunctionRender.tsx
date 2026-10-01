@@ -91,7 +91,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
     return normalizeBlocks(data.blocks, item.boardId);
   }, [data?.blocks, item.boardId]);
 
-  const wBox = useMemo(() => {
+  const box = useMemo(() => {
     return data?.wBox;
   }, [data?.wBox]);
 
@@ -99,11 +99,11 @@ const FunctionRender = (props: FunctionRenderProps) => {
     return data?.cols || 24;
   }, [data?.cols]);
 
-  const wBoxBlockIds = useMemo(() => {
-    return (wBox?.blocks || [])
-      .map((w) => String(w.id || "").trim())
+  const boxBlockIds = useMemo(() => {
+    return (box?.blocks || [])
+      .map((rel) => String(rel.id || "").trim())
       .filter((id) => id && id !== item.id);
-  }, [item.id, wBox?.blocks]);
+  }, [item.id, box?.blocks]);
 
   const modalLikeBlocks = useMemo(() => {
     return (renderBlocks || []).filter((w) => {
@@ -118,7 +118,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
 
   const renderedBlockIds = useMemo(() => {
     const ids = new Set<string>();
-    for (const id of wBoxBlockIds) {
+    for (const id of boxBlockIds) {
       ids.add(id);
     }
     for (const w of modalLikeBlocks) {
@@ -128,7 +128,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
       }
     }
     return Array.from(ids);
-  }, [item.id, modalLikeBlocks, wBoxBlockIds]);
+  }, [item.id, modalLikeBlocks, boxBlockIds]);
 
   const modalLikeBlockMap = useMemo(() => {
     const map = new Map<string, Block.Item>();
@@ -298,9 +298,9 @@ const FunctionRender = (props: FunctionRenderProps) => {
     if (loading) return false;
     if (!String(funcId || "").trim()) return true;
     if (!data) return true;
-    if (!wBox?.blocks?.length) return true;
+    if (!box?.blocks?.length) return true;
     return false;
-  }, [data, funcId, loading, wBox?.blocks]);
+  }, [data, funcId, loading, box?.blocks]);
 
   const content = useMemo(() => {
     if (loading) {
@@ -330,8 +330,8 @@ const FunctionRender = (props: FunctionRenderProps) => {
             cols={cols}
             boardId={item.boardId}
             blockId={item.id}
-            wBox={wBox}
-            onUpdateWBox={() => {}}
+            box={box}
+            onUpdateBox={() => {}}
             readonly={true}
             inConfig={inConfig}
             blocksOverride={renderBlocks}
@@ -348,7 +348,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
     renderedBlockIds,
     renderBlocks,
     showEmpty,
-    wBox,
+    box,
     inConfig,
   ]);
 

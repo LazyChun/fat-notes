@@ -82,12 +82,12 @@ const Drawer = (props: DrawerProps) => {
     toEItems,
   ]);
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        drawer: { ...item?.options?.drawer, box: wBox },
+        drawer: { ...item?.options?.drawer, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -100,8 +100,8 @@ const Drawer = (props: DrawerProps) => {
           cols={item.layout?.w || 24}
           boardId={item.boardId}
           blockId={item.id}
-          wBox={drawerConf?.box}
-          onUpdateWBox={handleUpdateWBox}
+          box={drawerConf?.box}
+          onUpdateBox={handleUpdateBox}
         />
       </div>
     </BlockFrame>

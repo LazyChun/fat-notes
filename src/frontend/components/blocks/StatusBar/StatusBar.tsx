@@ -15,12 +15,12 @@ const StatusBar = (props: StatusBarProps) => {
   const { item, inConfig } = props;
   const dispatch = useAppDispatch();
 
-  const handleUpdateWBox = (wBox: BlockOptions.ItemsBox) => {
+  const handleUpdateBox = (box: BlockOptions.ItemsBox) => {
     const newItem: Block.Item = {
       ...item,
       options: {
         ...item?.options,
-        statusBar: { ...item?.options?.statusBar, box: wBox },
+        statusBar: { ...item?.options?.statusBar, box },
       },
     };
     dispatch(onUpdateBlock(newItem));
@@ -33,8 +33,8 @@ const StatusBar = (props: StatusBarProps) => {
           cols={24}
           boardId={item.boardId}
           blockId={item.id}
-          wBox={item.options?.statusBar?.box}
-          onUpdateWBox={handleUpdateWBox}
+          box={item.options?.statusBar?.box}
+          onUpdateBox={handleUpdateBox}
           canDropType={(type) => !block.isPluginBlock(type)}
         />
       </div>
