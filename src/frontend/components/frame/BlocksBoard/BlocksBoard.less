@@ -183,14 +183,45 @@
       }
 
       .grid-stack-item {
-        .ui-resizable-handle {
+        > .ui-resizable-handle {
           background-image: none;
-          width: 16px;
-          height: 16px;
+          width: 24px;
+          height: 24px;
           padding: 0;
+          opacity: 0;
+          transition: opacity 0.15s ease;
+          transform: none;
           &::after {
-            border-right: 0;
-            border-bottom: 0;
+            border: none;
+            background: none;
+            transform: none;
+          }
+        }
+
+        > .ui-resizable-handle.ui-resizable-se {
+          transform: none;
+        }
+
+        // 可缩放时 hover 右下角显示反 ┗（即 ┛）拉升 icon
+        &:hover > .ui-resizable-handle.ui-resizable-se,
+        &.ui-resizable-resizing > .ui-resizable-handle.ui-resizable-se {
+          opacity: 1;
+          &::after {
+            content: "";
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            width: 10px;
+            height: 10px;
+            box-sizing: border-box;
+            border-style: solid;
+            border-width: 0 2.5px 2.5px 0;
+            border-color: rgba(0, 0, 0, 0.5);
+            transform: none;
+          }
+
+          &:hover::after {
+            border-color: rgba(24, 144, 255, 0.85);
           }
         }
       }

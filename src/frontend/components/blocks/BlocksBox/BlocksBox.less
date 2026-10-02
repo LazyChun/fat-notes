@@ -11,6 +11,59 @@
     overflow-y: unset;
   }
   :global {
+    .grid-stack-item {
+      > .ui-resizable-handle {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background-image: none;
+        padding: 0;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        transform: none;
+        z-index: 999;
+        &::after {
+          border: none;
+          background: none;
+          transform: none;
+        }
+      }
+
+      > .ui-resizable-handle.ui-resizable-se {
+        bottom: 0;
+        right: 0;
+        cursor: se-resize;
+        transform: none;
+      }
+
+      &:hover > .ui-resizable-handle.ui-resizable-se,
+      &.ui-resizable-resizing > .ui-resizable-handle.ui-resizable-se {
+        opacity: 1;
+
+        &::after {
+          content: "";
+          position: absolute;
+          right: 4px;
+          bottom: 4px;
+          width: 10px;
+          height: 10px;
+          box-sizing: border-box;
+          border-style: solid;
+          border-width: 0 2.5px 2.5px 0;
+          border-color: rgba(0, 0, 0, 0.5);
+          transform: none;
+        }
+
+        &:hover::after {
+          border-color: rgba(24, 144, 255, 0.85);
+        }
+      }
+    }
+
+    .ui-resizable-hide > .ui-resizable-handle {
+      display: none;
+    }
+
     .grid-stack-item.ui-draggable-dragging {
       background-color: transparent;
       box-sizing: border-box;
