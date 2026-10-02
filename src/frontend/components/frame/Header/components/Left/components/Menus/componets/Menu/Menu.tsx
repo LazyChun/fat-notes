@@ -48,11 +48,13 @@ const Menu = (props: MenuProps) => {
         }}
         menu={{
           items: menu.items?.map((menuItem, index) => {
+            // name 可能为空（如注入的 divider），`undefined + index` 会变成 NaN 导致重复 key
+            const itemKey = `${menuItem?.name || menuItem?.type || "item"}-${index}`;
             if (menuItem.type === "divider") {
-              return { key: menuItem?.name + index, type: "divider" };
+              return { key: itemKey, type: "divider" };
             }
             return {
-              key: menuItem?.name + index,
+              key: itemKey,
               type: "item",
               label: getMenuItemLabel(menuItem),
               extra: menuItem.description,

@@ -243,7 +243,7 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
           <Input
             ref={inputRef}
             value={query}
-            bordered={false}
+            variant="borderless"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             className={styles.input}

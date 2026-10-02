@@ -106,7 +106,7 @@ const SortableConditionItem = (props: SortableConditionItemProps) => {
           onChange={(e) => onUpdate(condition.id, { name: e.target.value })}
           placeholder={namePlaceholder(index + 1)}
           className={styles.conditionName}
-          bordered={false}
+          variant="borderless"
         />
         <Space size={4}>
           <span style={{ color: "#999", fontSize: 12 }}>{textLen}</span>
