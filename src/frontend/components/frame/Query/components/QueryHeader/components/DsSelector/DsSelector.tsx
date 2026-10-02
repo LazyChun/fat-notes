@@ -44,7 +44,8 @@ const DsSelector = () => {
             size={"small"}
             style={{ width: 150 }}
             onSelect={(v) => handleSelectDbSource(v)}
-            value={query.dbSource}
+            value={query.dbSource || undefined}
+            placeholder={i18n.text("block.query.ds.placeholder")}
             showSearch
             filterOption={false}
             searchValue={searchValue}

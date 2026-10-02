@@ -2398,6 +2398,7 @@ export default {
   "block.query.delete.hint": "Delete query item",
   "block.query.mode.metric": "Metric",
   "block.query.mode.table": "Table",
+  "block.query.ds.placeholder": "Select a data source",
   "block.query.table.dsTable": "Table",
   "block.query.table.dsTable.placeholder": "Select a table",
   "block.query.table.nameField": "Name",

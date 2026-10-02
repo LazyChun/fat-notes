@@ -2305,6 +2305,7 @@ export default {
   "block.query.delete.hint": "删除查询项",
   "block.query.mode.metric": "指标查询",
   "block.query.mode.table": "数据表查询",
+  "block.query.ds.placeholder": "请选择数据源",
   "block.query.table.dsTable": "数据表",
   "block.query.table.dsTable.placeholder": "请选择数据表",
   "block.query.table.nameField": "名称项",
