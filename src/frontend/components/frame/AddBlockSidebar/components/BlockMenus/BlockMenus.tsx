@@ -66,7 +66,8 @@ const BlockMenus = () => {
       .map((item) => {
         return {
           ...item,
-          name: i18n.text(item.name),
+          // 插件类型 title 已本地化；内置类型按 i18n key 翻译
+          name: board.getBlockTypeName(item.type, i18n.text),
         };
       });
     return groupBy(menuItems, (item) => item.category);

@@ -66,7 +66,7 @@ const SearchResultItem = (props: SearchResultItemProps) => {
       </div>
       <div className={styles.title}>
         <HighLightText searchText={trim(searchValue)}>
-          {i18n.text(menuItem.name)}
+          {board.getBlockTypeName(menuItem.type, i18n.text)}
         </HighLightText>
       </div>
     </div>

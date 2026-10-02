@@ -14,12 +14,12 @@ const BlockSelector = () => {
   const currentBlock = useAppSelector(
     (state) => state.blockEdit.currentBlock
   );
-  // 含插件注册的卡片类型；插件类型的 name 已是本地化文本，i18n.text 缺失翻译时返回原值
+  // 含插件注册的卡片类型；插件 title 已本地化，内置类型按 i18n key 翻译
   const blockOptions = useMemo(() => {
     return board.getBlockTypes().map((item) => {
       return (
         <Select.Option key={item.type} value={item.type}>
-          <Space>{i18n.text(item.name)}</Space>
+          <Space>{board.getBlockTypeName(item.type, i18n.text)}</Space>
         </Select.Option>
       );
     });

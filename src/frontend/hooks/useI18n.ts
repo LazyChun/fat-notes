@@ -25,6 +25,13 @@ const useI18n = (): I18nFn => {
     const translator = useMemo<I18nFn["text"]>(
       () => (id, values) => {
         const messageId = id || "common.i18n.error";
+        // 插件 title 等已是本地化明文，语言包中无对应 key：直接返回，避免 MISSING_TRANSLATION 刷屏
+        if (
+          !intl.messages ||
+          !Object.prototype.hasOwnProperty.call(intl.messages, messageId)
+        ) {
+          return messageId;
+        }
         return intl.formatMessage({ id: messageId }, values);
       },
       [intl],

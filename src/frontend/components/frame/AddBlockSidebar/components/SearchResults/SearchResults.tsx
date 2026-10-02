@@ -34,7 +34,7 @@ const SearchResults = (props: SearchResultsProps) => {
   const filterBlockTypes = useMemo(() => {
     const typeItems = board.getBlockTypes({ includePlugin: showPlugin });
     return typeItems.filter((type) => {
-      const typeName = i18n.text(type.name);
+      const typeName = board.getBlockTypeName(type.type, i18n.text);
       return (
         typeName.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0
       );
