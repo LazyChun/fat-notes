@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>TrendBar</title>
+    <g id="TrendBar" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="bar-1" fill="#006AFF" x="3.6" y="12.6" width="2.4" height="7.2"></rect>
+        <rect id="bar-2" fill="#006AFF" x="7.2" y="14.4" width="2.4" height="5.4"></rect>
+        <rect id="bar-3" fill="#006AFF" x="10.8" y="4.8" width="2.4" height="15"></rect>
+        <rect id="bar-4" fill="#006AFF" x="14.4" y="11.4" width="2.4" height="8.4"></rect>
+        <rect id="bar-5" fill="#006AFF" x="18" y="9.6" width="2.4" height="10.2"></rect>
+    </g>
+</svg>

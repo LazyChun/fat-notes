@@ -30,6 +30,7 @@ import FTable from "./Table/Table";
 import Heat from "./Heat/Heat";
 import Radar from "./Radar/Radar";
 import Candlestick from "./Candlestick/Candlestick";
+import Line from "./Line/Line";
 import Spider from "./Spider/Spider";
 import ScreenTask from "./ScreenTask/ScreenTask";
 import EtlDag from "./EtlDag/EtlDag";
@@ -85,6 +86,7 @@ export {
   Heat,
   Radar,
   Candlestick,
+  Line,
   Spider,
   ScreenTask,
   EtlDag,

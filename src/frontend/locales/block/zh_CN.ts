@@ -91,7 +91,8 @@ export default {
   "block.ratio.display.graphType.pie": "饼图",
   "block.ratio.display.graphType.ring": "环图",
   "block.ratio.display.graphType.rose": "玫瑰图",
-  "block.ratio.display.rosetType.radius.hint": "扇区圆心角展现数据的百分比，半径展现数据的大小",
+  "block.ratio.display.rosetType.radius.hint":
+    "扇区圆心角展现数据的百分比，半径展现数据的大小",
   "block.ratio.display.rosetType.radius": "默认",
   "block.ratio.display.rosetType.area": "等分",
   "block.ratio.display.showLabel.title": "标识",
@@ -104,8 +105,7 @@ export default {
   "block.funcRender.config.func.placeholder": "请选择功能",
   "block.flow.node.common.actionsAfterDone": "执行后操作",
   "block.flow.node.common.delayAfterAction": "执行后等待",
-  "block.flow.node.common.delayAfterAction.tip":
-    "节点执行完毕后等待指定毫秒数",
+  "block.flow.node.common.delayAfterAction.tip": "节点执行完毕后等待指定毫秒数",
   "block.req.io": "接口",
   "block.menu.action": "事件",
   "block.richText.placeholder": "请输入富文本内容...",
@@ -647,8 +647,7 @@ export default {
   "block.flow.node.config.scBrowserSelectWebElement.selectType.value": "按值",
   "block.flow.node.config.scBrowserSelectWebElement.selectType.visibleText":
     "按文本",
-  "block.flow.node.config.scBrowserSelectWebElement.selectType.index":
-    "按索引",
+  "block.flow.node.config.scBrowserSelectWebElement.selectType.index": "按索引",
   "block.flow.node.config.scBrowserSelectWebElement.value": "选中值",
   "block.flow.node.config.scBrowserSelectWebElement.value.placeholder":
     "请输入选中值，可使用变量",
@@ -737,8 +736,7 @@ export default {
   "block.flow.node.config.scBrowserOpenWebPage.url.placeholder": "https://...",
   "block.flow.node.config.scBrowserOpenWebPage.openType": "打开方式",
   "block.flow.node.config.scBrowserOpenWebPage.openType.default": "默认浏览器",
-  "block.flow.node.config.scBrowserOpenWebPage.openType.custom":
-    "自定义浏览器",
+  "block.flow.node.config.scBrowserOpenWebPage.openType.custom": "自定义浏览器",
   "block.flow.node.config.scBrowserOpenWebPage.customBrowser": "浏览器",
   "block.flow.node.config.scBrowserOpenWebPage.customOpenType": "模式",
   "block.flow.node.config.scBrowserOpenWebPage.customOpenType.normal": "普通",
@@ -754,8 +752,7 @@ export default {
   "block.flow.node.config.scBrowserCloseWebPage.title": "设置",
   "block.flow.node.config.scBrowserCloseWebPage.closeType": "关闭方式",
   "block.flow.node.config.scBrowserCloseWebPage.closeType.all": "关闭所有网页",
-  "block.flow.node.config.scBrowserCloseWebPage.closeType.custom":
-    "自定义关闭",
+  "block.flow.node.config.scBrowserCloseWebPage.closeType.custom": "自定义关闭",
   "block.flow.node.config.scBrowserCloseWebPage.browser": "浏览器",
   "block.flow.node.config.scBrowserCloseWebPage.browser.all": "所有浏览器",
   "block.flow.node.config.scBrowserCloseWebPage.browser.default": "默认浏览器",
@@ -869,19 +866,16 @@ export default {
   "block.flow.type.out.default.description": "支持中间过程的消息输出",
   "block.flow.type.variableGroups.default.description":
     "对多个分支的输出进行聚合处理",
-  "block.flow.type.jsonToOut.default.description":
-    "用于把变量转化为JSON字符串",
+  "block.flow.type.jsonToOut.default.description": "用于把变量转化为JSON字符串",
   "block.flow.type.inToJson.default.description": "用于把JSON字符串转化为变量",
   "block.flow.type.code.default.description":
     "编写代码，处理输入变量来生成返回值",
-  "block.flow.type.http.default.description":
-    "用于发送API请求，从接口返回数据",
+  "block.flow.type.http.default.description": "用于发送API请求，从接口返回数据",
   "block.flow.type.scBrowserCheckWebElement.default.description":
     "对指定网页元素执行勾选/取消勾选操作",
   "block.flow.type.scFindImg.default.description":
     "在屏幕区域内查找指定图片，找到后可执行点击或移动",
-  "block.flow.type.scFindColor.default.description":
-    "在屏幕区域内查找指定颜色",
+  "block.flow.type.scFindColor.default.description": "在屏幕区域内查找指定颜色",
   "block.flow.type.scFindText.default.description":
     "在屏幕区域内识别并查找指定文字",
   "block.flow.type.scMouseClick.default.description":
@@ -946,8 +940,7 @@ export default {
     "打开网页并等待加载完成",
   "block.flow.type.scBrowserCloseWebPage.default.description":
     "关闭网页或浏览器窗口",
-  "block.flow.type.scBrowserRefreshWebPage.default.description":
-    "刷新当前网页",
+  "block.flow.type.scBrowserRefreshWebPage.default.description": "刷新当前网页",
   "block.flow.type.scBrowserClickWebElement.default.description":
     "点击网页元素",
   "block.flow.type.scBrowserHoverWebElement.default.description":
@@ -1002,8 +995,7 @@ export default {
   "block.flow.node.config.error.handle.stop.hint":
     "发生异常后，中断流程执行。异常信息将会显示在节点卡片上，或者通过调用结果返回",
   "block.flow.node.config.error.handle.customReturn": "返回设定内容",
-  "block.flow.node.config.error.handle.customReturn.content":
-    "自定义返回内容 ",
+  "block.flow.node.config.error.handle.customReturn.content": "自定义返回内容 ",
   "block.flow.node.config.error.handle.customReturn.hint":
     "发生异常后，中断流程执行。异常信息将会显示在节点卡片上，或者通过调用结果返回",
   "block.flow.node.config.error.handle.excuteErrorStep": "执行异常流程",
@@ -1021,8 +1013,7 @@ export default {
   "block.flow.node.config.http.request.head.hint":
     "配置 HTTP 请求头，用于传递认证信息、内容类型等关键参数",
   "block.flow.node.config.http.request.auth": "鉴权",
-  "block.flow.node.config.http.request.auth.hint":
-    "用于验证请求者的身份和权限",
+  "block.flow.node.config.http.request.auth.hint": "用于验证请求者的身份和权限",
   "block.flow.node.config.http.request.body": "请求体",
   "block.flow.node.config.http.request.body.json.placeholder": "请输入JSON",
   "block.flow.node.config.http.request.body.rawText.placeholder":
@@ -1366,8 +1357,7 @@ export default {
   "block.flow.node.config.scFindText.mouseAction.rightClick": "点击右键",
   "block.flow.node.config.scFindText.mouseAction.rightDoubleClick": "双击右键",
   "block.flow.node.config.scFindText.mouseAction.middleClick": "点击中键",
-  "block.flow.node.config.scFindText.mouseAction.middleDoubleClick":
-    "双击中键",
+  "block.flow.node.config.scFindText.mouseAction.middleDoubleClick": "双击中键",
   "block.flow.node.config.scFindText.mousePos": "鼠标位置",
   "block.flow.node.config.scFindText.mousePos.center": "查找文字的中心",
   "block.flow.node.config.scFindText.mousePos.topLeft": "左上角",
@@ -1429,8 +1419,7 @@ export default {
     "同时保存到剪贴板",
   "block.flow.node.config.scInput.settings": "输入设置",
   "block.flow.node.config.scInput.text": "输入文本",
-  "block.flow.node.config.scInput.text.placeholder":
-    "请输入要输入的文本或变量",
+  "block.flow.node.config.scInput.text.placeholder": "请输入要输入的文本或变量",
   "block.flow.node.config.scInput.interval": "输入间隔",
   "block.flow.node.config.scInput.interval.every": "每隔",
   "block.flow.node.config.scInput.interval.ms": "毫秒输入一个字符",
@@ -1508,8 +1497,7 @@ export default {
   "block.flow.node.config.computerPerformance.metric.filterLogic": "过滤逻辑",
   "block.flow.node.config.computerPerformance.metric.filters": "过滤条件",
   "block.flow.node.config.computerPerformance.metric.cpu": "CPU 使用率（%）",
-  "block.flow.node.config.computerPerformance.metric.memory":
-    "内存使用率（%）",
+  "block.flow.node.config.computerPerformance.metric.memory": "内存使用率（%）",
   "block.flow.node.config.computerPerformance.metric.disk": "磁盘使用率（%）",
   "block.flow.node.config.computerPerformance.metric.network":
     "网络速率（B/s）",
@@ -1903,6 +1891,22 @@ export default {
   "block.name.code": "代码",
   "block.name.carousel": "走马灯",
   "block.name.radar": "雷达",
+  "block.name.line": "折线图",
+  "block.line.config.graphType": "展示模式",
+  "block.line.config.graphType.line": "折线",
+  "block.line.config.graphType.area": "面积",
+  "block.line.config.graphType.bar": "柱状",
+  "block.line.config.graphType.dash": "虚线",
+  "block.line.config.graphType.dot": "散点",
+  "block.line.config.lineType": "折线类型",
+  "block.line.config.lineType.default": "斜角",
+  "block.line.config.lineType.smooth": "圆角",
+  "block.line.config.lineType.step": "直角",
+  "block.line.config.showDataZoom": "数据缩放",
+  "block.line.config.showSymbol": "展示标记点",
+  "block.line.config.lineWidth": "线宽",
+  "block.line.config.dotWidth": "散点大小",
+  "block.line.config.queryGraphs": "序列样式",
   "block.name.candlestick": "K线",
   "block.name.tree": "树图",
   "block.name.treemap": "矩形树图",

@@ -78,6 +78,8 @@ export enum BlockType {
   heat = "heat",
   // 雷达图
   radar = "radar",
+  // 折线图
+  line = "line",
   // k线图
   candlestick = "candlestick",
   // 树图
@@ -183,6 +185,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minH: 2,
   },
   [BlockType.radar]: {
+    w: 8,
+    h: 32,
+    minW: 1,
+    minH: 2,
+  },
+  [BlockType.line]: {
     w: 8,
     h: 32,
     minW: 1,

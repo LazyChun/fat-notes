@@ -1,0 +1,50 @@
+.optionItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 22px;
+  width: 100%;
+}
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  line-height: 0;
+}
+
+.icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+:global(.ant-select-item-option-content):has(.optionItem) {
+  display: flex;
+  align-items: center;
+}
+
+:global(.ant-select-item-option-selected) {
+  .iconWrap {
+    background-color: #f0f0f0;
+  }
+}
+
+.select {
+  :global {
+    .ant-select-selector {
+      height: 32px !important;
+    }
+
+    .ant-select-selection-item {
+      display: flex !important;
+      align-items: center;
+      line-height: 30px;
+    }
+  }
+}

@@ -117,6 +117,7 @@ enum IconType {
   REPLACE = "replace",
   BLOCK_GROUP = "blockGroup",
   BLOCK_CANDLE = "blockCandle",
+  BLOCK_LINE = "blockLine",
   BLOCK_PANEL = "blockPanel",
   BLOCK_EXCEL = "blockExcel",
   BLOCK_FILTER = "blockFilter",

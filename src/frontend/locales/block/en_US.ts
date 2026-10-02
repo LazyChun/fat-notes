@@ -5,8 +5,10 @@
  * @Last Modified time: 2026-09-14 15:21:45
  */
 export default {
-  "block.flow.node.config.reqParam.value.placeholder": "\"$\" can be used to reference variables",
-  "block.flow.node.config.http.api.placeholder": "Enter the API URL; \"$\" can be used to reference variables",
+  "block.flow.node.config.reqParam.value.placeholder":
+    '"$" can be used to reference variables',
+  "block.flow.node.config.http.api.placeholder":
+    'Enter the API URL; "$" can be used to reference variables',
   "block.flow.node.config.http.api.url.emptyError": "URL cannot be empty",
   "block.name.empty.error": "Title cannot be empty",
   "block.trend.config.graphTheme.title": "Color theme",
@@ -86,9 +88,11 @@ export default {
   "block.spider.query.outParams.outType.mock": "Mock data",
   "block.spider.query.outParams.placeholder": "Select the output keys you need",
   "block.spider.query.outParams.title": "Output value conversion",
-  "block.spider.query.outParams.outType.query.hint": "Select output keys from API data",
+  "block.spider.query.outParams.outType.query.hint":
+    "Select output keys from API data",
   "block.spider.query.outParams.outType.query": "API data",
-  "block.spider.query.outParams.outType.mock.hint": "Select output keys from mock data",
+  "block.spider.query.outParams.outType.mock.hint":
+    "Select output keys from mock data",
   "block.spider.query.outParams.outType.query.button": "Request data",
   "block.spider.query.outParams.outType.mock.button": "Set data",
   "block.spider.query.inParams.title": "API input parameters",
@@ -115,7 +119,8 @@ export default {
   "block.flow.flowStyle.line.lineStyle.solid": "Solid line",
   "block.flow.flowStyle.line.lineStyle.dash": "Dashed line",
   "block.flow.flowRunningStyle.title": "Running style",
-  "block.flow.flowRunningStyle.hint": "Styles of connections and cards while flow nodes are running",
+  "block.flow.flowRunningStyle.hint":
+    "Styles of connections and cards while flow nodes are running",
   "block.flow.flowRunningStyle.lineColor": "Connection color",
   "block.flow.flowStyle.card.bgColor": "Card background",
   "block.flow.flowStyle.card.showShadow": "Card shadow",
@@ -203,7 +208,8 @@ export default {
   "block.ratio.display.graphType.pie": "Pie chart",
   "block.ratio.display.graphType.ring": "Ring chart",
   "block.ratio.display.graphType.rose": "Rose chart",
-  "block.ratio.display.rosetType.radius.hint": "Sectors use central angle to show percentage, radius to show value",
+  "block.ratio.display.rosetType.radius.hint":
+    "Sectors use central angle to show percentage, radius to show value",
   "block.ratio.display.rosetType.radius": "Default",
   "block.ratio.display.rosetType.area": "Equal division",
   "block.ratio.display.showLabel.title": "Label",
@@ -212,7 +218,8 @@ export default {
   "block.splitter.display.direction.horizontal": "Horizontal",
   "block.splitter.display.direction.vertical": "Vertical",
   "block.splitter.display.lazy": "Lazy rendering",
-  "block.splitter.display.lazy.hint": "Lazy rendering mode: size is not updated immediately while dragging, only after release",
+  "block.splitter.display.lazy.hint":
+    "Lazy rendering mode: size is not updated immediately while dragging, only after release",
   "block.splitter.display.name": "Panel {order}",
   "block.splitter.display.panel.left.short": "Left",
   "block.splitter.display.panel.right.short": "Right",
@@ -223,7 +230,8 @@ export default {
   "block.splitter.display.panel.top": "Topmost",
   "block.splitter.display.panel.bottom": "Bottommost",
   "block.splitter.display.panel.delete.title": "Delete panel",
-  "block.splitter.display.panel.delete.hint": "Deleting this panel also deletes the widgets inside it",
+  "block.splitter.display.panel.delete.hint":
+    "Deleting this panel also deletes the widgets inside it",
   "block.splitter.display.panel.size": "Panel size",
   "block.splitter.display.panel.defaultSize": "Default size",
   "block.splitter.display.panel.defaultSize.short": "Default",
@@ -267,7 +275,8 @@ export default {
   "block.table.display.table.freezeCols.item": "First {count} columns",
   "block.tabs.display.tabItems.add": "Add tab",
   "block.tabs.display.tabItem.delete.title": "Delete tab",
-  "block.tabs.display.tabItem.delete.hint": "Deleting this panel also deletes the widgets inside it",
+  "block.tabs.display.tabItem.delete.hint":
+    "Deleting this panel also deletes the widgets inside it",
   "block.tabs.display.tabItems": "Tab settings",
   "block.tabs.display.tabsCentered": "Centered tabs",
   "block.tabs.display.destroyOnHidden": "Destroy when hidden",
@@ -280,29 +289,43 @@ export default {
   "block.flow.node.search.emptyHint": "No results",
   "block.flow.node.search.placeholder": "Search nodes, categories",
   "block.flow.node.config.log.content.title": "Log content",
-  "block.flow.node.config.scBrowserClickWebElement.action.title": "Click method",
-  "block.flow.node.config.scBrowserClickWebElement.selector.title": "Element selector",
+  "block.flow.node.config.scBrowserClickWebElement.action.title":
+    "Click method",
+  "block.flow.node.config.scBrowserClickWebElement.selector.title":
+    "Element selector",
   "block.flow.node.config.scBrowserDragWebElement.action.title": "Drag method",
-  "block.flow.node.config.scBrowserDragWebElement.selector.title": "Source element selector",
-  "block.flow.node.config.scBrowserGetWebElementData.dataType.title": "Data type",
-  "block.flow.node.config.scBrowserGetWebElementData.selector.title": "Element selector",
-  "block.flow.node.config.scBrowserHoverWebElement.action.title": "Hover method",
-  "block.flow.node.config.scBrowserHoverWebElement.selector.title": "Element selector",
+  "block.flow.node.config.scBrowserDragWebElement.selector.title":
+    "Source element selector",
+  "block.flow.node.config.scBrowserGetWebElementData.dataType.title":
+    "Data type",
+  "block.flow.node.config.scBrowserGetWebElementData.selector.title":
+    "Element selector",
+  "block.flow.node.config.scBrowserHoverWebElement.action.title":
+    "Hover method",
+  "block.flow.node.config.scBrowserHoverWebElement.selector.title":
+    "Element selector",
   "block.flow.node.config.scBrowserInputText.text.title": "Text to input",
-  "block.flow.node.config.scBrowserInputText.selector.title": "Element selector",
-  "block.flow.node.config.scBrowserScrollWebElement.direction.title": "Scroll direction",
-  "block.flow.node.config.scBrowserScrollWebElement.selector.title": "Element selector",
-  "block.flow.node.config.scBrowserSelectWebElement.selectType.title": "Select method",
-  "block.flow.node.config.scBrowserSelectWebElement.value.title": "Option value",
+  "block.flow.node.config.scBrowserInputText.selector.title":
+    "Element selector",
+  "block.flow.node.config.scBrowserScrollWebElement.direction.title":
+    "Scroll direction",
+  "block.flow.node.config.scBrowserScrollWebElement.selector.title":
+    "Element selector",
+  "block.flow.node.config.scBrowserSelectWebElement.selectType.title":
+    "Select method",
+  "block.flow.node.config.scBrowserSelectWebElement.value.title":
+    "Option value",
   "block.flow.node.ds.conditions.name": "Condition {index}",
   "block.flow.node.ds.conditions.empty": "No conditions added",
   "block.flow.node.ds.conditions.logicOperator": "Condition relation",
   "block.flow.node.config.if.logicOperation.and": "And",
   "block.flow.node.config.if.logicOperation.or": "Or",
   "block.flow.node.config.if.codition.rank": "Priority {index}",
-  "block.flow.node.config.text.input.hint": "Enter string parameters, which can be used to handle specific formats",
+  "block.flow.node.config.text.input.hint":
+    "Enter string parameters, which can be used to handle specific formats",
   "block.flow.node.config.if.codition.item.add": "Add",
-  "block.flow.node.ds.dsColUpdate.placeholder": "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
+  "block.flow.node.ds.dsColUpdate.placeholder":
+    "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
   "block.flow.node.ds.selectCols": "Select and configure fields",
   "block.flow.node.config.varName": "Variable name",
   "block.flow.node.config.varValue": "Variable value",
@@ -315,26 +338,34 @@ export default {
   "block.flow.node.config.error.retry.two": "Retry twice",
   "block.flow.node.config.error.retry.three": "Retry 3 times",
   "block.flow.node.config.error.handle.stop": "Stop the flow",
-  "block.flow.node.config.error.handle.stop.hint": "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
+  "block.flow.node.config.error.handle.stop.hint":
+    "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
   "block.flow.node.config.error.handle.customReturn": "Return custom content",
-  "block.flow.node.config.error.handle.customReturn.hint": "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
+  "block.flow.node.config.error.handle.customReturn.hint":
+    "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
   "block.flow.node.config.error.handle.excuteErrorStep": "Run error branch",
-  "block.flow.node.config.error.handle.excuteErrorStep.hint": "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
+  "block.flow.node.config.error.handle.excuteErrorStep.hint":
+    "On error, the flow execution is stopped. The error is shown on the node card or returned via the call result",
   "block.flow.node.config.error.title": "Error handling",
-  "block.flow.node.config.error.hint": "Configure error handling, including timeout, retries and handling strategy",
+  "block.flow.node.config.error.hint":
+    "Configure error handling, including timeout, retries and handling strategy",
   "block.flow.node.config.error.timeout.time": "Timeout",
   "block.flow.node.config.error.retry.times": "Retry times",
   "block.flow.node.config.error.handle.title": "Handling strategy",
-  "block.flow.node.config.error.handle.customReturn.content": "Custom return content",
+  "block.flow.node.config.error.handle.customReturn.content":
+    "Custom return content",
   "block.flow.node.config.http.request.errorIgnore": "Ignore errors",
   "block.flow.node.config.http.request.errorIgnore.hint": "Error settings",
-  "block.flow.node.config.http.request.errorIgnoreEmpty": "Ignore errors and use the default output when an error occurs",
+  "block.flow.node.config.http.request.errorIgnoreEmpty":
+    "Ignore errors and use the default output when an error occurs",
   "block.flow.node.config.http.request.erorDefaultOutput": "Default output",
-  "block.flow.node.config.varName.valid.errors.empty": "Variable name cannot be empty",
+  "block.flow.node.config.varName.valid.errors.empty":
+    "Variable name cannot be empty",
   "block.flow.node.config.varDefaultValue": "Default value",
   "block.flow.node.config.varName.placeholder": "Enter a variable name",
   "block.flow.node.config.reqParam.name.placeholder": "Enter a name",
-  "block.flow.node.config.reqParam.name.valid": "Only letters, numbers, hyphens or underscores, starting with a letter or underscore",
+  "block.flow.node.config.reqParam.name.valid":
+    "Only letters, numbers, hyphens or underscores, starting with a letter or underscore",
   "block.flow.node.config.reqParam.name": "Name",
   "block.flow.node.config.reqParam.value": "Value",
   "block.flow.node.config.varRef.search.placeholder": "Search by variable name",
@@ -344,17 +375,22 @@ export default {
   "block.flow.node.vars.empty.hint": "No variables defined",
   "block.flow.node.config.param.info.title": "Variable info",
   "block.flow.node.config.param.description": "Variable description",
-  "block.flow.node.config.param.description.placeholder": "Enter a variable description (shown as a hint wherever the variable is used)",
+  "block.flow.node.config.param.description.placeholder":
+    "Enter a variable description (shown as a hint wherever the variable is used)",
   "block.flow.node.config.param.mockData": "Sample data",
-  "block.flow.node.config.param.mockData.hint": "With sample data entered, field hints appear when other variables reference this variable",
+  "block.flow.node.config.param.mockData.hint":
+    "With sample data entered, field hints appear when other variables reference this variable",
   "block.flow.node.config.output.title": "Output",
   "block.flow.node.config.varValueType": "Mapped field",
   "block.flow.node.config.varValue.mustBeArray": "Only arrays are allowed",
-  "block.flow.node.config.varValue.itemTypeMismatch": "Item {index} of the array must be of type {type}",
+  "block.flow.node.config.varValue.itemTypeMismatch":
+    "Item {index} of the array must be of type {type}",
   "block.flow.node.config.varValue.editArray": "Edit array",
   "block.flow.node.config.varValue.editObject": "Edit object",
-  "block.flow.node.config.varDefaultValue.placeholder": "Default value of the parameter; used when no parameter is passed in",
-  "block.flow.node.config.varValue.placeholder": "Enter or reference a variable value",
+  "block.flow.node.config.varDefaultValue.placeholder":
+    "Default value of the parameter; used when no parameter is passed in",
+  "block.flow.node.config.varValue.placeholder":
+    "Enter or reference a variable value",
   "block.flow.node.config.code.title": "Code",
   "block.flow.node.config.code.editCode.btn": "Edit in IDE",
   "block.flow.node.dsQuery.queryCol": "Query fields",
@@ -367,44 +403,58 @@ export default {
   "block.flow.node.dsDelete.conditions": "Delete conditions",
   "block.flow.node.dsUpdate.conditions": "Update conditions",
   "block.flow.node.ds.conditions.add": "Add condition",
-  "block.flow.node.expression.equations.placeholder": "Enter an equation like $expressionVariable+3=4, which solves to 1",
+  "block.flow.node.expression.equations.placeholder":
+    "Enter an equation like $expressionVariable+3=4, which solves to 1",
   "block.flow.node.expression.equations.title": "Equations",
   "block.flow.node.expression.name.placeholder": "Enter an expression name",
   "block.flow.node.expression.valueType.var": "Expression value",
   "block.flow.node.expression.valueType.equation": "Equation solution",
   "block.flow.node.expression.var.description": "Enter a description",
-  "block.flow.node.expression.placeholder": "Enter an expression, e.g. $variableName+2",
-  "block.flow.node.expression.equation.use": "This variable is used in the following expressions",
-  "block.flow.node.expression.equation.noUse": "This variable is not used in any expression; the default value 0 is returned",
+  "block.flow.node.expression.placeholder":
+    "Enter an expression, e.g. $variableName+2",
+  "block.flow.node.expression.equation.use":
+    "This variable is used in the following expressions",
+  "block.flow.node.expression.equation.noUse":
+    "This variable is not used in any expression; the default value 0 is returned",
   "block.flow.node.expression.title": "Expression",
   "block.flow.node.config.http.api.hint": "Address of the API",
   "block.flow.node.config.http.api.importCurl": "Import cURL",
   "block.flow.node.config.http.request.auth": "Authentication",
-  "block.flow.node.config.http.request.auth.hint": "Verify the identity and permissions of the requester",
+  "block.flow.node.config.http.request.auth.hint":
+    "Verify the identity and permissions of the requester",
   "block.flow.node.config.http.request.retryTimes": "Retry times",
   "block.flow.node.config.http.request.output": "Output",
   "block.flow.node.config.http.request.timeout": "Timeout (seconds)",
   "block.flow.node.config.http.request.body": "Request body",
-  "block.flow.node.config.http.request.body.hint": "Request body data: the actual content to send",
+  "block.flow.node.config.http.request.body.hint":
+    "Request body data: the actual content to send",
   "block.flow.node.config.http.request.body.json.placeholder": "Enter JSON",
-  "block.flow.node.config.http.request.body.rawText.placeholder": "Enter raw text",
+  "block.flow.node.config.http.request.body.rawText.placeholder":
+    "Enter raw text",
   "block.flow.node.config.http.request.head": "Request headers",
-  "block.flow.node.config.http.request.head.hint": "Configure HTTP headers for auth info, content type and other key parameters",
+  "block.flow.node.config.http.request.head.hint":
+    "Configure HTTP headers for auth info, content type and other key parameters",
   "block.flow.node.config.http.request.params": "Request parameters",
-  "block.flow.node.config.http.request.params.hint": "Parameters to pass when calling the API",
+  "block.flow.node.config.http.request.params.hint":
+    "Parameters to pass when calling the API",
   "block.flow.node.config.if.elseName": "Else",
   "block.flow.node.config.if.ifName": "If",
   "block.flow.node.config.if.elseIfName": "Else if",
   "block.flow.node.config.if.title": "Condition branch",
-  "block.flow.node.config.inToJson.input.hint": "Set the variables to serialize; references and input are supported",
+  "block.flow.node.config.inToJson.input.hint":
+    "Set the variables to serialize; references and input are supported",
   "block.flow.node.loop.loopBreak.title": "Loop break condition",
-  "block.flow.node.loop.loopBreak.hint": "Once this condition is met, the loop stops and no longer executes",
+  "block.flow.node.loop.loopBreak.hint":
+    "Once this condition is met, the loop stops and no longer executes",
   "block.flow.node.loop.loopContinue.title": "Loop skip condition",
-  "block.flow.node.loop.loopContinue.hint": "Once this condition is met, the current iteration is skipped and the loop continues with the next item",
-  "block.flow.node.config.jsonToOut.inputHint": "Enter a JSON string, by reference or input",
+  "block.flow.node.loop.loopContinue.hint":
+    "Once this condition is met, the current iteration is skipped and the loop continues with the next item",
+  "block.flow.node.config.jsonToOut.inputHint":
+    "Enter a JSON string, by reference or input",
   "block.flow.node.config.jsonToOut.outputHint": "Output variables",
   "block.flow.node.config.log.output.title": "Log output",
-  "block.flow.node.config.log.content.placeholder": "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&. Special variable $LOG_TIME can be used directly",
+  "block.flow.node.config.log.content.placeholder":
+    "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&. Special variable $LOG_TIME can be used directly",
   "block.flow.node.config.log.name.title": "Log name",
   "block.flow.node.config.log.name.title.placeholder": "Enter a log name",
   "block.flow.node.loop.loopCron.title": "Scheduled loop settings",
@@ -419,36 +469,45 @@ export default {
   "block.flow.node.loop.loopType.basic": "Basic loop",
   "block.flow.node.loop.loopTimes.custom": "Custom",
   "block.flow.node.loop.loopType.customList.add": "Add array item",
-  "block.flow.node.loop.loopType.basic.placeholder": "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
+  "block.flow.node.loop.loopType.basic.placeholder":
+    "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
   "block.flow.node.loop.loopType.customList": "Array loop",
-  "block.flow.node.loop.loopType.customList.hint": "Each item of the array is passed to the loop body in turn; one pass through the array counts as one loop;",
+  "block.flow.node.loop.loopType.customList.hint":
+    "Each item of the array is passed to the loop body in turn; one pass through the array counts as one loop;",
   "block.flow.node.loop.input.title": "Input variables",
-  "block.flow.node.loop.input.hint": "Variables are shared across loop iterations and can be used to pass values between iterations",
+  "block.flow.node.loop.input.hint":
+    "Variables are shared across loop iterations and can be used to pass values between iterations",
   "block.flow.node.config.msgReceive.code.title": "Receive channel",
-  "block.flow.node.config.msgSend.content.placeholder": "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
+  "block.flow.node.config.msgSend.content.placeholder":
+    "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
   "block.flow.node.config.msgSend.content.title": "Message content",
   "block.flow.node.config.msgSend.code.title": "Message channel",
   "block.flow.node.config.msgSend.code.placeholder": "Enter channel content",
   "block.flow.node.config.msgSend.code.create": "Auto generate",
   "block.flow.node.config.msgSend.conent": "Content",
   "block.flow.node.config.msgSend.trigger": "Message trigger",
-  "block.flow.node.config.msgSend.trigger.varsChange": "Send on variable change",
+  "block.flow.node.config.msgSend.trigger.varsChange":
+    "Send on variable change",
   "block.flow.node.config.msgSend.trigger.interval": "Send on schedule",
   "block.flow.node.config.text.output.out.title": "Output content",
   "block.flow.node.vars.empty.stratNode.hint": "No input parameters defined",
   "block.flow.node.config.text.input.textFormat": "String concatenation",
   "block.flow.node.config.text.input.textFormat.hint": "String concatenation",
-  "block.flow.node.config.text.input.textFormat.placeholder": "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
-  "block.flow.node.config.text.input.textFormat.empty": "Content cannot be empty",
+  "block.flow.node.config.text.input.textFormat.placeholder":
+    "You can reference output parameter variables via $variableName.subVariableName or $variableName[arrayIndex]&",
+  "block.flow.node.config.text.input.textFormat.empty":
+    "Content cannot be empty",
   "block.flow.node.config.text.input.textToJson": "To JSON",
   "block.flow.node.config.text.input.textSplit.option.newline": "Newline (\\n)",
   "block.flow.node.config.text.input.textSplit.option.tab": "Tab (\\t)",
   "block.flow.node.config.text.input.textSplit.option.period": "Period (.)",
   "block.flow.node.config.text.input.textSplit.option.comma": "Comma (,)",
-  "block.flow.node.config.text.input.textSplit.option.semicolon": "Semicolon (;)",
+  "block.flow.node.config.text.input.textSplit.option.semicolon":
+    "Semicolon (;)",
   "block.flow.node.config.text.input.textSplit.option.space": "Space ( )",
   "block.flow.node.config.text.input.textSplit.title": "Delimiter",
-  "block.flow.node.config.text.input.textSplit.hint": "The symbol used to split text; the result becomes an array of strings",
+  "block.flow.node.config.text.input.textSplit.hint":
+    "The symbol used to split text; the result becomes an array of strings",
   "block.flow.node.config.text.input.textSplit.placeholder": "No split",
   "block.functionPanel.build": "Build",
   "block.functionPanel.build.success": "Build succeeded",
@@ -574,7 +633,8 @@ export default {
   "block.flow.node.config.text.output.out.conent.placholder2":
     "Select a variable",
   "block.flow.node.config.varGroups.groupTitle": "Aggregation Strategy",
-  "block.flow.node.config.varGroups.groupTitle.hint": "Apply the corresponding aggregation strategy to variables in the same group",
+  "block.flow.node.config.varGroups.groupTitle.hint":
+    "Apply the corresponding aggregation strategy to variables in the same group",
   "block.flow.node.config.varGroups.groupTitle.aggType.firstNotNullValue":
     "First non-empty value",
   "block.flow.node.config.varGroups.groupTitle.aggType.max": "Maximum value",
@@ -1810,8 +1870,7 @@ export default {
   "block.name.pic": "Image",
   "block.name.markdown": "Markdown",
   "block.markdown.config.display.content": "Content",
-  "block.markdown.config.display.content.placeholder":
-    "Input Markdown content",
+  "block.markdown.config.display.content.placeholder": "Input Markdown content",
   "block.markdown.config.display.font": "Font",
   "block.markdown.config.display.font.placeholder": "Font size",
   "block.markdown.config.display.lineHeight": "Line height",
@@ -1836,8 +1895,7 @@ export default {
   "block.word.config.selectFile": "Select file",
   "block.word.config.darkMode": "Dark mode",
   "block.ppt.config.filePath": "File path",
-  "block.ppt.config.filePath.placeholder":
-    "Select a .pptx or FatPPT file path",
+  "block.ppt.config.filePath.placeholder": "Select a .pptx or FatPPT file path",
   "block.ppt.config.selectFile": "Select file",
   "block.ppt.config.darkMode": "Dark mode",
   "block.ppt.action.prev": "Prev",
@@ -1924,6 +1982,22 @@ export default {
   "block.name.code": "Code",
   "block.name.carousel": "Carousel",
   "block.name.radar": "Radar",
+  "block.name.line": "Line",
+  "block.line.config.graphType": "Display",
+  "block.line.config.graphType.line": "Line",
+  "block.line.config.graphType.area": "Area",
+  "block.line.config.graphType.bar": "Bar",
+  "block.line.config.graphType.dash": "Dash",
+  "block.line.config.graphType.dot": "Scatter",
+  "block.line.config.lineType": "Line Type",
+  "block.line.config.lineType.default": "Chamfer",
+  "block.line.config.lineType.smooth": "Fillet",
+  "block.line.config.lineType.step": "Square",
+  "block.line.config.showDataZoom": "Data Zoom",
+  "block.line.config.showSymbol": "Show Symbols",
+  "block.line.config.lineWidth": "Line Width",
+  "block.line.config.dotWidth": "Dot Size",
+  "block.line.config.queryGraphs": "Series Style",
   "block.name.candlestick": "Candlestick",
   "block.name.tree": "Tree",
   "block.name.treemap": "Treemap",
@@ -2291,9 +2365,11 @@ export default {
   "block.dbSource.editTable.delete.title": "Delete data table",
   "block.dbSource.editTable.delete.text": "Delete data table [{tableName}]?",
   "block.dbSource.editTable.more": "More actions",
-  "block.dbSource.addTable.name.error.repeat": "This name is already used by another data table; please change it",
+  "block.dbSource.addTable.name.error.repeat":
+    "This name is already used by another data table; please change it",
   "block.dbSource.button.addTable": "Add data source table",
-  "block.dbSource.button.addTable.add.valid.error": "Validation failed; cannot add the data source",
+  "block.dbSource.button.addTable.add.valid.error":
+    "Validation failed; cannot add the data source",
   "block.dbSource.table.selector": "Option data table",
   "block.dbSource.table.selector.custom": "Custom",
   "block.dbSource.tableColumn.add": "Add data column",
@@ -2301,12 +2377,15 @@ export default {
   "block.dbSource.tableColumn.name": "Name",
   "block.dbSource.tableColumn.name.placeholder": "Enter a column name",
   "block.dbSource.tableColumn.name.error.empty": "Column name cannot be empty",
-  "block.dbSource.tableColumn.name.error.repeat": "This name is already used by another column; please change it",
-  "block.dbSource.dbTableColumn.name.error.repeat": "This name is already used by another data source column; please change it",
+  "block.dbSource.tableColumn.name.error.repeat":
+    "This name is already used by another column; please change it",
+  "block.dbSource.dbTableColumn.name.error.repeat":
+    "This name is already used by another data source column; please change it",
   "block.dbSource.tableColumn.dataType": "Data type",
   "block.dbSource.tableColumn.required": "Not empty",
   "block.dbSource.editTable.column.delete.title": "Delete data column",
-  "block.dbSource.editTable.column.delete.text": "Delete data column [{dbColName}]?",
+  "block.dbSource.editTable.column.delete.text":
+    "Delete data column [{dbColName}]?",
   "block.dbSource.tableColumn.colType": "Data role",
   "block.dbSource.tableColumn.metric": "Metric",
   "block.dbSource.tableColumn.metric.placeholder": "Select a metric",
@@ -2338,7 +2417,8 @@ export default {
   "block.query.table.limit": "Limit",
   "block.query.table.limit.placeholder": "Unlimited",
 
-  "block.config.legend.value.hint": "Select the value or computed value to show in the legend",
+  "block.config.legend.value.hint":
+    "Select the value or computed value to show in the legend",
   "block.config.legend.value.placeholder": "Please select",
   "block.config.legend.position.bottom": "Bottom",
   "block.config.legend.position.right": "Right",
@@ -2362,21 +2442,24 @@ export default {
   "block.config.customPresion.placeholder": "Please enter",
   "block.config.mark.title": "Markers",
   "block.config.mark.add": "Add marker",
-  
+
   "block.config.areaFill.title": "Area fill",
   "block.config.areaFill.add": "Add area fill",
   "block.query.expression.type": "Expression type",
   "block.query.expression.type.match": "Math expression",
   "block.query.expression.type.match.expression": "Expression",
-  "block.query.expression.type.match.expression.placeholder": "Enter an expression, e.g. A1+A2",
+  "block.query.expression.type.match.expression.placeholder":
+    "Enter an expression, e.g. A1+A2",
   "block.query.expression.type.condition": "Conditional expression",
   "block.query.expression.type.conditions": "Conditions",
   "block.query.expression.type.conditions.add": "Add condition",
   "block.query.expression.type.conditions.dispalyValue": "Display value",
   "block.query.expression.type.conditions.trueValuePlaceholder": "True value",
-  "block.query.expression.type.conditions.trueValueHint": "[True value] is shown when the condition is met",
+  "block.query.expression.type.conditions.trueValueHint":
+    "[True value] is shown when the condition is met",
   "block.query.expression.type.conditions.falseValuePlaceholder": "False value",
-  "block.query.expression.type.conditions.falseValueHint": "[False value] is shown when the condition is not met",
+  "block.query.expression.type.conditions.falseValueHint":
+    "[False value] is shown when the condition is not met",
   "block.query.expression.type.condition.when": "WHEN",
   "block.query.expression.type.condition.and": "AND",
   "block.query.expression.type.condition.or": "OR",
@@ -2404,9 +2487,11 @@ export default {
   "block.trend.config.graphType.title": "Display",
   "block.query.title": "Query ({count})",
   "block.dbSource.metricExisted.hint.title": "Metric setting hint",
-  "block.dbSource.metricExisted.hint": "Column [{colName}] is already set as a metric; after setting a new column as metric, column [{colName}] will no longer be a metric",
+  "block.dbSource.metricExisted.hint":
+    "Column [{colName}] is already set as a metric; after setting a new column as metric, column [{colName}] will no longer be a metric",
   "block.dbSource.timeExisted.hint.title": "Time series setting hint",
-  "block.dbSource.timeExisted.hint": "Column [{colName}] is already set as a time series; after setting a new column as time series, column [{colName}] will no longer be a time series",
+  "block.dbSource.timeExisted.hint":
+    "Column [{colName}] is already set as a time series; after setting a new column as time series, column [{colName}] will no longer be a time series",
   "block.query.filter.dimension.placeholder": "Select a filter condition",
   "block.query.filter.value.placeholder": "Select a value",
   "block.query.func.remove.hint": "Remove function",
@@ -2430,7 +2515,8 @@ export default {
   "block.query.func.min": "Min",
   "block.query.func.value": "Value",
   "block.query.func.bool": "Bool",
-  "block.query.func.bool.hint": "When enabled, the expression is not used for filtering and returns a boolean 0 or 1",
+  "block.query.func.bool.hint":
+    "When enabled, the expression is not used for filtering and returns a boolean 0 or 1",
   "block.query.func.defaultInterval": "Interval",
   "block.func.top.aggregate": "Aggregate",
   "block.func.dimensionsType": "Dimension selection",
@@ -2439,7 +2525,8 @@ export default {
   "block.func.dimensionsType.none": "None",
   "block.query.format": "Data format",
   "block.query.format.numericalConversion": "Number conversion",
-  "block.query.format.numericalConversion.hint": "Convert values above 10000 to K/M/B",
+  "block.query.format.numericalConversion.hint":
+    "Convert values above 10000 to K/M/B",
   "block.query.format.customPrecision": "Custom decimal places",
   "block.query.formats": "Per-item settings",
   "block.query.format.unit": "Unit",

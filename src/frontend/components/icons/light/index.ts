@@ -327,6 +327,7 @@ export default {
   tools,
   tag,
   blockCandle: candle,
+  blockLine: trendNormal,
   blockTrend: trendW,
   blockValue: valueW,
   blockDistribution: distributionW,

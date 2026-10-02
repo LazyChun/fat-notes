@@ -128,44 +128,49 @@ const FatEChart = (props: FatEChartProps) => {
   }, [ready, width, height]);
 
   return (
-    <ChartEmpty loading={loading} empty={empty}>
-      <div ref={wrapRef} className={styles.container}>
-        {ready ? (
-          <ReactECharts
-            className={classNames(styles.chart, props.className)}
-            {...omit(props, [
-              "loading",
-              "option",
-              "showingActions",
-              "tooltipConf",
-              "legend",
-              "legendData",
-              "refreshDeps",
-              "style",
-              "className",
-            ])}
-            style={{ width, height }}
-            option={{}}
-            onChartReady={(instance) => {
-              chartRef.current = instance;
-              instance.setOption(newOption);
-              instance.resize();
-            }}
-            shouldSetOption={(
-              preProps: FatEChartProps,
-              nextProps: FatEChartProps,
-            ) => {
-              return (
-                JSON.stringify(preProps.option) !==
-                  JSON.stringify(nextProps.option) ||
-                preProps.loading !== nextProps.loading ||
-                preProps.empty !== nextProps.empty
-              );
-            }}
-          />
-        ) : null}
-      </div>
-    </ChartEmpty>
+    // 根包装层：优先使用调用方传入的显式尺寸（如 AutoSizer 提供的像素值），
+    // 否则回退为 100%。AutoSizer 的外层容器是 0x0(overflow visible)，
+    // 尺寸只通过 props 传递，若内部全部按 100% 布局会塌缩为 0，导致图表无法绘制
+    <div style={{ width: "100%", height: "100%", ...props.style }}>
+      <ChartEmpty loading={loading} empty={empty}>
+        <div ref={wrapRef} className={styles.container}>
+          {ready ? (
+            <ReactECharts
+              className={classNames(styles.chart, props.className)}
+              {...omit(props, [
+                "loading",
+                "option",
+                "showingActions",
+                "tooltipConf",
+                "legend",
+                "legendData",
+                "refreshDeps",
+                "style",
+                "className",
+              ])}
+              style={{ width, height }}
+              option={{}}
+              onChartReady={(instance) => {
+                chartRef.current = instance;
+                instance.setOption(newOption);
+                instance.resize();
+              }}
+              shouldSetOption={(
+                preProps: FatEChartProps,
+                nextProps: FatEChartProps,
+              ) => {
+                return (
+                  JSON.stringify(preProps.option) !==
+                    JSON.stringify(nextProps.option) ||
+                  preProps.loading !== nextProps.loading ||
+                  preProps.empty !== nextProps.empty
+                );
+              }}
+            />
+          ) : null}
+        </div>
+      </ChartEmpty>
+    </div>
   );
 };
 

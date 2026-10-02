@@ -25,10 +25,11 @@ const useLegend = (props: UseLegendProps) => {
     const markAlign = legendConf.markAlign || "left";
     const orient = legendConf.orient || "horizontal";
     // 图例位置配置
+    // 注意：ECharts 的 bottom/right 只接受数字或百分比，top 的枚举值为 top/middle/bottom
     let postionConf: { [key: string]: string | number } = {};
     switch (position) {
       case "bottom":
-        postionConf["bottom"] = "bottom";
+        postionConf["bottom"] = 0;
         postionConf["left"] = "center";
         break;
       case "top":
@@ -37,19 +38,19 @@ const useLegend = (props: UseLegendProps) => {
         break;
       case "left":
         postionConf["left"] = "left";
-        postionConf["top"] = "center";
+        postionConf["top"] = "middle";
         break;
       case "right":
-        postionConf["right"] = "right";
-        postionConf["top"] = "center";
+        postionConf["right"] = 0;
+        postionConf["top"] = "middle";
         break;
       case "bottomLeft":
-        postionConf["bottom"] = "bottom";
+        postionConf["bottom"] = 0;
         postionConf["left"] = "left";
         break;
       case "bottomRight":
-        postionConf["bottom"] = "bottom";
-        postionConf["right"] = "right";
+        postionConf["bottom"] = 0;
+        postionConf["right"] = 0;
         break;
       case "topLeft":
         postionConf["top"] = "top";
@@ -57,7 +58,7 @@ const useLegend = (props: UseLegendProps) => {
         break;
       case "topRight":
         postionConf["top"] = "top";
-        postionConf["right"] = "right";
+        postionConf["right"] = 0;
         break;
     }
     // 图例位置配置

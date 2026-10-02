@@ -468,6 +468,102 @@ const buildQueryValues = (
   return result;
 };
 
+// 折线图数据转化
+// 每个查询项对应一条折线，按时间列对齐所有查询的值
+// 无时间列时（如数据表查询），x轴退化为行序号
+const toLineData = (
+  frames: Query.FrameData[],
+  bConfig: Block.Item,
+): Draw.LineData => {
+  const empty: Draw.LineData = {
+    timeValues: [],
+    isTime: false,
+    series: [],
+  };
+  const dataFrame = frames[0];
+  const values = dataFrame?.values || [];
+  if (!dataFrame || isEmpty(values)) {
+    return empty;
+  }
+  const queries = bConfig.reqParams?.queries || [];
+  const querySeriesNames = getQuerySerieNames(queries, frames);
+  const queryFormats = bConfig.commonOptions?.queryFormats || [];
+  const fields = dataFrame.fields || [];
+  // 时间列下标，-1表示无时间列
+  const timeIndex = fields.findIndex((f) => f.id === "time");
+  const isTime = timeIndex >= 0;
+  const rowValues = timeIndex >= 0 ? values[timeIndex] || [] : values[0] || [];
+  const timeValues =
+    timeIndex >= 0
+      ? (rowValues as (string | number)[])
+      : rowValues.map((_, i) => i + 1);
+  if (isEmpty(timeValues)) {
+    return empty;
+  }
+
+  const toNum = (v: Query.Value): number | null => {
+    if (isNil(v) || v === "") {
+      return null;
+    }
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const themeColors = color.getColorsByTheme(bConfig.commonOptions?.graphTheme);
+  const series: Draw.LineSerie[] = [];
+  fields.forEach((field, fIndex) => {
+    if (fIndex === timeIndex) {
+      return;
+    }
+    const query = queries.find((q) => q.refId === field.queryRefId);
+    if (!query) {
+      return;
+    }
+    let serieName = querySeriesNames[field.id];
+    if (query.type === "expression") {
+      serieName = getExpressionSerieName(
+        query,
+        querySeriesNames,
+        fields,
+        field.expressFields || [],
+      );
+    }
+    const queryFormat = queryFormats.find((f) => f.queryId === query.id);
+    const fieldValues = values[fIndex] || [];
+    series.push({
+      id: field.id,
+      queryId: query.id,
+      queryRefId: field.queryRefId,
+      name: serieName,
+      unit: queryFormat?.customUnit || field.unit,
+      precision: isNil(queryFormat?.precision)
+        ? field.precision
+        : queryFormat?.precision,
+      valueConversion: queryFormat?.valueConversion,
+      enUnit: queryFormat?.enUnit,
+      autoCarryOverOfUnits: queryFormat?.autoCarryOverOfUnits,
+      dimensions: field.dimensions,
+      values: timeValues.map((_, i) => toNum(fieldValues[i])),
+      color: color.getColorByIndex(themeColors, series.length),
+    });
+  });
+
+  const units = uniq(
+    series.map((s) => s.unit).filter((u) => !isNil(u) && u !== ""),
+  );
+  const precisions = series
+    .map((s) => s.precision)
+    .filter((p) => !isNil(p)) as number[];
+
+  return {
+    timeValues,
+    isTime,
+    series,
+    unit: units.length === 1 ? (head(units) as string) : undefined,
+    precision: precisions.length ? (max(precisions) as number) : undefined,
+  };
+};
+
 const toCandlestickData = (
   frames: Query.FrameData[],
   bConfig: Block.Item,
@@ -561,5 +657,6 @@ export default {
   toTableRows,
   toHeatData,
   toRadarLines,
+  toLineData,
   toCandlestickData,
 };

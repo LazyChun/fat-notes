@@ -102,6 +102,28 @@ namespace Draw {
     metricNames?: string[];
   }
 
+  // 折线图单条曲线
+  export interface LineSerie extends Query.DataSerie {
+    // 曲线颜色
+    color?: string;
+    // 按时间列对齐的数值
+    values?: (number | null)[];
+  }
+
+  // 折线图数据
+  export interface LineData {
+    // x轴值 时间或行序号
+    timeValues: (string | number)[];
+    // 是否为时间轴
+    isTime: boolean;
+    // 折线集合
+    series: LineSerie[];
+    // 共用单位（所有折线单位一致时）
+    unit?: string;
+    // 共用精度
+    precision?: number;
+  }
+
   // K线图单根蜡烛数据 [open, close, low, high]
   export type CandlestickValue = (number | null)[];
 

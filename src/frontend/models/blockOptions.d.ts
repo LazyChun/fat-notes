@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 01:52:33
  * @Last Modified by: zhangchun
- * @Last Modified time: 2026-09-15 23:56:03
+ * @Last Modified time: 2026-10-02 14:20:36
  */
 
 namespace BlockOptions {
@@ -21,6 +21,8 @@ namespace BlockOptions {
     heat?: Heat;
     // 雷达图配置
     radar?: Radar;
+    // 折线图配置
+    line?: Line;
     // K线图配置
     candlestick?: Candlestick;
     // 面板组件
@@ -883,6 +885,42 @@ namespace BlockOptions {
     // 最大值 如果不设置就用默认的最大值
     maxValue?: number;
     maxValueUnit?: string;
+  }
+
+  // 折线图单查询样式配置
+  export interface LineQueryGraph {
+    // 查询id
+    queryId: string;
+    // 展示模式（为空回退全局配置）
+    graphType?: "line" | "area" | "bar" | "dash" | "dot";
+    // 折线类型（为空回退全局配置）
+    lineType?: "default" | "smooth" | "step";
+    // 线宽/散点大小
+    lineWidth?: number;
+    // 单项颜色主题（为空回退全局配置）
+    graphTheme?: string;
+    // 自定义颜色
+    customColor?: string;
+    // 面积透明度0-1
+    fillAlpha?: number;
+    // 面积填充颜色
+    fillColor?: string;
+  }
+
+  // 折线图配置
+  export interface Line {
+    // 展示模式：line 折线 area 面积 bar 柱状 dash 虚线 dot 散点
+    graphType?: "line" | "area" | "bar" | "dash" | "dot";
+    // 折线类型：default 斜角 smooth 圆角 step 直角
+    lineType?: "default" | "smooth" | "step";
+    // 是否展示数据缩放滚动条
+    showDataZoom?: boolean;
+    // 是否展示标记点
+    showSymbol?: boolean;
+    // 线宽
+    lineWidth?: number;
+    // 个性化查询样式
+    queryGraphs?: LineQueryGraph[];
   }
 
   // K线图配置

@@ -74,9 +74,7 @@ type LegacyCommonOptions = Partial<Block.CommonOptions> & {
 };
 
 const readLegacyCommonOptions = (item?: Block.Item) => {
-  return (
-    item?.options as { base?: LegacyCommonOptions } | undefined
-  )?.base;
+  return (item?.options as { base?: LegacyCommonOptions } | undefined)?.base;
 };
 
 // 旧配置把图例展示值写在 displayValues，模型字段是 displayValue
@@ -1022,6 +1020,37 @@ const getDefaultBlockConf = (
         showDataZoom: true,
       },
     });
+  }
+  if (type === BlockType.line) {
+    return makeDefaultBlockConf(
+      {
+        line: {
+          graphType: "line",
+          lineType: "default",
+          showDataZoom: false,
+          showSymbol: false,
+          lineWidth: 2,
+        },
+      },
+      {
+        tooltip: {
+          show: true,
+          bgColor: "#ffffff",
+          color: "#6f7782",
+          activeColor: "#172634",
+          type: "all",
+          showShadow: true,
+          radius: { all: 8 },
+          padding: { all: 8 },
+        },
+        // 图例默认位于下方
+        legend: {
+          position: "bottom",
+          markAlign: "left",
+          markGraphType: "dot",
+        },
+      },
+    );
   }
   if (type === BlockType.iframe) {
     return makeDefaultBlockConf({
@@ -2128,6 +2157,7 @@ const isChartBlock = (blockType: string) => {
   return [
     BlockType.heat,
     BlockType.radar,
+    BlockType.line,
     BlockType.candlestick,
     BlockType.tree,
     BlockType.treemap,

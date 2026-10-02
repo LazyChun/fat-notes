@@ -26,6 +26,15 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     index: 2,
   },
   {
+    id: "line",
+    type: BlockType.line,
+    name: "block.name.line",
+    iconUrl: "",
+    iconType: IconType.BLOCK_LINE,
+    category: "chart",
+    index: 11,
+  },
+  {
     id: "candlestick",
     type: BlockType.candlestick,
     name: "block.name.candlestick",
