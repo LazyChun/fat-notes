@@ -76,7 +76,15 @@ const FatSql = (props: FatSqlProps) => {
             size={"small"}
             hideAdd={false}
             className={styles.container}
-            tabPosition={position}
+            tabPlacement={
+              position === "left"
+                ? "start"
+                : position === "right"
+                  ? "end"
+                  : position === "bottom"
+                    ? "bottom"
+                    : "top"
+            }
             onEdit={() => {}}
             activeKey={activeTab}
             onChange={(activeKey) => setActiveTab(activeKey)}

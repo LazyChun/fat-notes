@@ -23,7 +23,7 @@ export const onRefreshQueries = createAsyncThunk(
       "app/search/refreshQueries",
     );
     if (!resp.isOk) {
-      console.error(resp.message);
+      console.warn(resp.message);
       return false;
     }
     return !!resp.data?.refreshed;

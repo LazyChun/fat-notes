@@ -3,21 +3,35 @@ import styles from "./Tabs.less";
 import classNames from "classnames";
 import { BlockFrame, BlocksBox } from "../";
 import { Tabs as FTabs } from "antd";
+import type { TabsProps as AntdTabsProps } from "antd";
 import { onUpdateBlock } from "reducers/board/boardSlice";
 import { useAppDispatch } from "reducers/store";
 import { useI18n } from "hooks";
 import { useSafeState } from "ahooks";
 import { head } from "lodash";
 
-const { TabPane } = FTabs;
-
 interface TabsProps {
   item: Block.Item;
   inConfig?: boolean;
 }
-type TabPosition = "left" | "right" | "top" | "bottom";
 type SizeType = "small" | "middle" | "large" | undefined;
 type TabsType = "line" | "card" | "editable-card";
+type TabPlacement = NonNullable<AntdTabsProps["tabPlacement"]>;
+
+const toTabPlacement = (position?: string): TabPlacement => {
+  switch (position) {
+    case "left":
+      return "start";
+    case "right":
+      return "end";
+    case "bottom":
+      return "bottom";
+    case "top":
+    default:
+      return "top";
+  }
+};
+
 // 页签卡片
 const Tabs = (props: TabsProps) => {
   const { item, inConfig } = props;
@@ -52,14 +66,14 @@ const Tabs = (props: TabsProps) => {
     };
     dispatch(onUpdateBlock(newItem));
   };
-  const [tabPosition, tabsSize, tabsType, destroyOnHidden, forceRender] =
+  const [tabPlacement, tabsSize, tabsType, destroyOnHidden, forceRender] =
     useMemo(() => {
-      const tabPosition = (tabs?.tabsPosition || "top") as TabPosition;
+      const tabPlacement = toTabPlacement(tabs?.tabsPosition);
       const size = (tabs?.tabsSize || "small") as SizeType;
       const type = tabs?.tabsType as TabsType;
       const destroyOnHidden = tabs?.destroyOnHidden;
-      const forceRender = tabs.forceRender;
-      return [tabPosition, size, type, destroyOnHidden, forceRender];
+      const forceRender = tabs?.forceRender;
+      return [tabPlacement, size, type, destroyOnHidden, forceRender] as const;
     }, [tabs]);
 
   return (
@@ -71,23 +85,20 @@ const Tabs = (props: TabsProps) => {
           onTabClick={(key) => setActiveKey(key)}
           tabBarStyle={{ marginBottom: 4 }}
           centered={tabs?.tabsCentered}
-          tabPosition={tabPosition}
+          tabPlacement={tabPlacement}
           size={tabsSize}
           type={tabsType}
-          destroyInactiveTabPane={destroyOnHidden}
-        >
-          {boxs.map((box, index) => {
+          destroyOnHidden={destroyOnHidden}
+          items={boxs.map((box, index) => {
             const tabNo = index + 1;
-            return (
-              <TabPane
-                key={box.id}
-                className={classNames(styles.tabPanel)}
-                forceRender={forceRender}
-                tab={
-                  box?.customName ||
-                  `${i18n.text("block.tabs.tabName")}${tabNo}`
-                }
-              >
+            return {
+              key: box.id,
+              className: classNames(styles.tabPanel),
+              forceRender,
+              label:
+                box?.customName ||
+                `${i18n.text("block.tabs.tabName")}${tabNo}`,
+              children: (
                 <BlocksBox
                   cols={item?.layout?.w}
                   blockId={item.id}
@@ -96,10 +107,10 @@ const Tabs = (props: TabsProps) => {
                   allowDrop={activeKey === box.id}
                   onUpdateBox={(newBox) => handleUpdateBox(box.id, newBox)}
                 />
-              </TabPane>
-            );
+              ),
+            };
           })}
-        </FTabs>
+        />
       </div>
     </BlockFrame>
   );

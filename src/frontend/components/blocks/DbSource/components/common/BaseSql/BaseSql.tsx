@@ -64,7 +64,15 @@ const BaseSql = (props: BaseSqlProps) => {
           <FatTabs
             size={"small"}
             sortable
-            tabPosition={position}
+            tabPlacement={
+              position === "left"
+                ? "start"
+                : position === "right"
+                  ? "end"
+                  : position === "bottom"
+                    ? "bottom"
+                    : "top"
+            }
             activeKey={activeTab}
             items={tables.map((tb) => {
               return {
