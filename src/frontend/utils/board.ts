@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 22:40:43
  * @Last Modified by: zhangchun
- * @Last Modified time: 2026-09-30 15:55:40
+ * @Last Modified time: 2026-10-02 18:31:24
  */
 import { chunk, pick, uniq } from "lodash";
 import { BlockType, DEFAULT_BLOCK_SIZE, IconType } from "enums";
@@ -13,8 +13,9 @@ const ADD_CARD_ID = "ADD_CARD_ID";
 const BOARD_EDIT_KEYS = ["id", "name", "type", "blocks"];
 
 // 图表分类排序对齐原 fat-notes：
-// 趋势(0) 数值(1) 列表(2) 分布(3) 占比(4) 排行(5) 蜂窝(6) 仪表(7) K线(8) 雷达(9) 热力图(10)
-// 其中 0/1/3-7 由 fat-charts 插件注册时传入 index
+// 时序(0) 数值(1) 列表(2) 分布(3) 饼图(4) 排行(5) 蜂窝(6) 仪表(7) K线(8) 雷达(9) 热力图(10)
+// 其中 0-3、5-7 由 fat-charts 插件注册时传入 index
+// 内置饼图占据占比(4)位，折线图(11)排在插件图之后
 const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
   {
     id: "table",
@@ -26,13 +27,22 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     index: 2,
   },
   {
+    id: "pie",
+    type: BlockType.pie,
+    name: "block.name.pie",
+    iconUrl: "",
+    iconType: IconType.BLOCK_PIE,
+    category: "chart",
+    index: 4,
+  },
+  {
     id: "line",
     type: BlockType.line,
     name: "block.name.line",
     iconUrl: "",
     iconType: IconType.BLOCK_LINE,
     category: "chart",
-    index: 11,
+    index: 1,
   },
   {
     id: "candlestick",

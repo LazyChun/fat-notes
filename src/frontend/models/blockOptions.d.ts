@@ -2,7 +2,7 @@
  * @Author: lazychun
  * @Date: 2026-09-14 01:52:33
  * @Last Modified by: zhangchun
- * @Last Modified time: 2026-10-02 14:20:36
+ * @Last Modified time: 2026-10-02 18:14:10
  */
 
 namespace BlockOptions {
@@ -23,6 +23,8 @@ namespace BlockOptions {
     radar?: Radar;
     // 折线图配置
     line?: Line;
+    // 饼图配置
+    pie?: Pie;
     // K线图配置
     candlestick?: Candlestick;
     // 面板组件
@@ -921,6 +923,16 @@ namespace BlockOptions {
     lineWidth?: number;
     // 个性化查询样式
     queryGraphs?: LineQueryGraph[];
+  }
+
+  // 饼图配置
+  export interface Pie {
+    // 展示模式：pie 饼图 ring 环形图 rose 玫瑰图
+    graphType?: "pie" | "ring" | "rose";
+    // 玫瑰图类型：radius 半径 area 等分
+    roseType?: "radius" | "area";
+    // 是否展示标签
+    showLabel?: boolean;
   }
 
   // K线图配置

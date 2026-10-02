@@ -17,6 +17,7 @@ import HeatDisplay from "./HeatDisplay/HeatDisplay";
 import RadarDisplay from "./RadarDisplay/RadarDisplay";
 import CandlestickDisplay from "./CandlestickDisplay/CandlestickDisplay";
 import LineDisplay from "./LineDisplay/LineDisplay";
+import PieDisplay from "./PieDisplay/PieDisplay";
 import IFrameDisplay from "./IFrameDisplay/IFrameDisplay";
 import ExcelDisplay from "./ExcelDisplay/ExcelDisplay";
 import WordDisplay from "./WordDisplay/WordDisplay";
@@ -63,6 +64,7 @@ export {
   RadarDisplay,
   CandlestickDisplay,
   LineDisplay,
+  PieDisplay,
   IFrameDisplay,
   ExcelDisplay,
   WordDisplay,

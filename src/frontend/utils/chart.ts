@@ -564,6 +564,85 @@ const toLineData = (
   };
 };
 
+// 饼图数据转化
+// 每个数值点为一个分片；单时间数据名称不带时间后缀，
+// 多时间数据名称追加时间后缀以区分分片
+const toPieData = (
+  frames: Query.FrameData[],
+  bConfig: Block.Item,
+): Draw.RatioSerie[] => {
+  const dataFrame = frames[0];
+  const values = dataFrame?.values || [];
+  if (!dataFrame || isEmpty(values)) {
+    return [];
+  }
+  const queries = bConfig.reqParams?.queries || [];
+  const querySeriesNames = getQuerySerieNames(queries, frames);
+  const queryFormats = bConfig.commonOptions?.queryFormats || [];
+  const fields = dataFrame.fields || [];
+  // 时间列下标，-1表示无时间列
+  const timeIndex = fields.findIndex((f) => f.id === "time");
+  const timeValues = timeIndex >= 0 ? values[timeIndex] || [] : [];
+  // 单时间数据 即时间间隔为当前时间范围
+  const oneTime = timeValues.length <= 1;
+
+  const series: Draw.RatioSerie[] = [];
+  fields.forEach((field, fIndex) => {
+    if (fIndex === timeIndex) {
+      return;
+    }
+    const query = queries.find((q) => q.refId === field.queryRefId);
+    if (!query) {
+      return;
+    }
+    let serieName = querySeriesNames[field.id];
+    let metricNames: string[] = [field.name];
+    if (query.type === "expression") {
+      serieName = getExpressionSerieName(
+        query,
+        querySeriesNames,
+        fields,
+        field.expressFields || [],
+      );
+      metricNames =
+        field.expressFields
+          ?.map((f) => {
+            const eField = fields.find((item) => item.id === f.fieldId);
+            return eField ? eField.name : "";
+          })
+          .filter((name) => name) || [];
+    }
+    const queryFormat = queryFormats.find((f) => f.queryId === query.id);
+    const fieldValues = values[fIndex] || [];
+    fieldValues.forEach((value, index) => {
+      if (isNil(value)) {
+        return;
+      }
+      series.push({
+        id: field.id,
+        queryId: query.id,
+        queryRefId: field.queryRefId,
+        metricNames,
+        name:
+          serieName +
+          (oneTime
+            ? ""
+            : "_" + dayjs(timeValues[index]).format(time.TIME_FORMAT)),
+        unit: queryFormat?.customUnit || field.unit,
+        precision: isNil(queryFormat?.precision)
+          ? field.precision
+          : queryFormat?.precision,
+        valueConversion: queryFormat?.valueConversion,
+        enUnit: queryFormat?.enUnit,
+        autoCarryOverOfUnits: queryFormat?.autoCarryOverOfUnits,
+        dimensions: field.dimensions,
+        value: Number(value),
+      });
+    });
+  });
+  return series;
+};
+
 const toCandlestickData = (
   frames: Query.FrameData[],
   bConfig: Block.Item,
@@ -658,5 +737,6 @@ export default {
   toHeatData,
   toRadarLines,
   toLineData,
+  toPieData,
   toCandlestickData,
 };

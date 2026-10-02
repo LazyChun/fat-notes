@@ -21,6 +21,7 @@ import {
   RadarDisplay,
   CandlestickDisplay,
   LineDisplay,
+  PieDisplay,
   IFrameDisplay,
   ExcelDisplay,
   WordDisplay,
@@ -149,6 +150,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.line}>
           <LineDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.pie}>
+          <PieDisplay />
         </Case>
         <Case condition={currentBlock?.type === BlockType.iframe}>
           <IFrameDisplay />

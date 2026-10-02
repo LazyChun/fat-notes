@@ -34,6 +34,7 @@ import {
   Radar,
   Candlestick,
   Line,
+  Pie,
   Spider,
   EtlDag,
   ScreenTask,
@@ -191,6 +192,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.line}>
           <Line item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.pie}>
+          <Pie item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.spider}>
           <Spider item={viewItem} inConfig={inConfig} />

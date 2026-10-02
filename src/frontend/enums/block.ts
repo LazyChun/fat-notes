@@ -80,6 +80,8 @@ export enum BlockType {
   radar = "radar",
   // 折线图
   line = "line",
+  // 饼图
+  pie = "pie",
   // k线图
   candlestick = "candlestick",
   // 树图
@@ -191,6 +193,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minH: 2,
   },
   [BlockType.line]: {
+    w: 8,
+    h: 32,
+    minW: 1,
+    minH: 2,
+  },
+  [BlockType.pie]: {
     w: 8,
     h: 32,
     minW: 1,

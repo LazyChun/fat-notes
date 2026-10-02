@@ -31,6 +31,7 @@ import Heat from "./Heat/Heat";
 import Radar from "./Radar/Radar";
 import Candlestick from "./Candlestick/Candlestick";
 import Line from "./Line/Line";
+import Pie from "./Pie/Pie";
 import Spider from "./Spider/Spider";
 import ScreenTask from "./ScreenTask/ScreenTask";
 import EtlDag from "./EtlDag/EtlDag";
@@ -87,6 +88,7 @@ export {
   Radar,
   Candlestick,
   Line,
+  Pie,
   Spider,
   ScreenTask,
   EtlDag,
