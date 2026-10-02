@@ -114,14 +114,19 @@ const useInit = (options?: { enabled?: boolean }) => {
     // Install the console interceptor before dispatching any work so host
     // startup logs are captured too.
     patchConsoleOnce((level, source, message) => {
-      dispatch(
-        onAppendOutputEntry({
-          channelId: HOST_OUTPUT_CHANNEL_ID,
-          channelName: "Application",
-          kind: "host",
-          entry: { level, source, message },
-        }),
-      );
+      // Defer Redux updates so console.warn/error during React render
+      // (e.g. antd deprecation warnings) do not trigger
+      // "Cannot update a component while rendering a different component".
+      queueMicrotask(() => {
+        dispatch(
+          onAppendOutputEntry({
+            channelId: HOST_OUTPUT_CHANNEL_ID,
+            channelName: "Application",
+            kind: "host",
+            entry: { level, source, message },
+          }),
+        );
+      });
     });
     dispatch(initLayout());
     dispatch(onLoadCatalogs({ noLoading: false }));

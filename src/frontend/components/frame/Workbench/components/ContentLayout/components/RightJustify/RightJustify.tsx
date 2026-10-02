@@ -46,7 +46,7 @@ const RightJustify = (props: RightJustifyProps) => {
   return (
     <Splitter
       key={refreshKey}
-      layout="vertical"
+      orientation="vertical"
       onResize={(values) => {
         if (layoutShowPanelSidebar) {
           const [_, size] = values;

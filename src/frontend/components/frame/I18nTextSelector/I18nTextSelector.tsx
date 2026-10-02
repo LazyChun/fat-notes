@@ -100,7 +100,7 @@ const I18nTextSelector: React.FC<I18nTextSelectorProps> = (props) => {
           const key = typeof next === "string" ? next : undefined;
           onChange?.(key);
         }}
-        dropdownRender={(menu) => {
+        popupRender={(menu) => {
           return (
             <div>
               {menu}

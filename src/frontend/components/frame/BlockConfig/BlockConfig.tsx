@@ -47,7 +47,7 @@ const BlockConfig = () => {
             <div className={classNames(styles.content)}>
               <Splitter style={{ height: "100%" }}>
                 <Splitter.Panel>
-                  <Splitter layout={"vertical"} style={{ height: "100%" }}>
+                  <Splitter orientation={"vertical"} style={{ height: "100%" }}>
                     <Splitter.Panel>
                       <BlockDisplay item={currentBlock} />
                     </Splitter.Panel>

@@ -109,15 +109,15 @@ const TimeSelector = (props: TimeSelectorProps) => {
         className={classNames(styles.select)}
         value={timeValue}
         open={open}
-        onDropdownVisibleChange={(v) => v && setOpen(v)}
+        onOpenChange={(v) => v && setOpen(v)}
         popupMatchSelectWidth={false}
-        popupClassName={classNames(styles.dropdownClass)}
+        classNames={{ popup: { root: classNames(styles.dropdownClass) } }}
         getPopupContainer={() => document.body}
         onClick={(e) => {
           e.stopPropagation();
           e.preventDefault();
         }}
-        dropdownRender={() => {
+        popupRender={() => {
           return (
             <Content
               className={classNames(styles.content)}

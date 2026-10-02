@@ -52,7 +52,7 @@ const SingleColSelector = (props: SingleColSelectorProps) => {
         open={open}
         value={values}
         size={size}
-        onDropdownVisibleChange={(open) => {
+        onOpenChange={(open) => {
           setOpen(open);
         }}
         mode={"multiple"}
@@ -65,13 +65,13 @@ const SingleColSelector = (props: SingleColSelectorProps) => {
         allowClear={true}
         popupMatchSelectWidth={false}
         placeholder={placeholder}
-        popupClassName={styles.popupWrap}
+        classNames={{ popup: { root: styles.popupWrap } }}
         loading={displayLoading}
         onDeselect={(value) => {
           onDeleteSelect(value);
         }}
         onClear={onClear}
-        dropdownRender={() => (
+        popupRender={() => (
           <>
             <If condition={option.pagination?.queryUrl}>
               <Then>

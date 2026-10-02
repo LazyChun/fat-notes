@@ -50,7 +50,7 @@ const MulitColsSelector = (props: MulitColsSelectorProps) => {
         open={open}
         value={values}
         size={size}
-        onDropdownVisibleChange={(open) => {
+        onOpenChange={(open) => {
           setOpen(open);
         }}
         mode={"multiple"}
@@ -63,13 +63,13 @@ const MulitColsSelector = (props: MulitColsSelectorProps) => {
         allowClear={true}
         popupMatchSelectWidth={false}
         placeholder={placeholder}
-        popupClassName={styles.popupWrap}
+        classNames={{ popup: { root: styles.popupWrap } }}
         loading={displayLoading}
         onDeselect={(value) => {
           onDeleteSelect(value);
         }}
         onClear={onClear}
-        dropdownRender={() => (
+        popupRender={() => (
           <>
             <QueryOptions
               item={item}

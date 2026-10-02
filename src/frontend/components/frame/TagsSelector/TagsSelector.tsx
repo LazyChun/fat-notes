@@ -171,7 +171,7 @@ const TagsSelector: React.FC<TagsSelectorProps> = (props) => {
       placeholder={i18n.text(placeholderTextId)}
       options={filteredOptions}
       getPopupContainer={() => document.body}
-      dropdownRender={(menu) => {
+      popupRender={(menu) => {
         return (
           <div>
             {menu}

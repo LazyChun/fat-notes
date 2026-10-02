@@ -59,7 +59,7 @@ const RightRight = (props: RightRightProps) => {
       ) : null}
       <Splitter.Panel>
         <Splitter
-          layout="vertical"
+          orientation="vertical"
           onResize={(values) => {
             if (layoutShowPanelSidebar) {
               const [_, size] = values;

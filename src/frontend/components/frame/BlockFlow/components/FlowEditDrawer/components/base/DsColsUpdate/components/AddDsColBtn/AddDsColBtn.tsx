@@ -58,7 +58,7 @@ const AddDsColBtn = (props: AddDsColBtnProps) => {
         menu={{ items: menuItems, onClick: handleMenuClick }}
         trigger={["click"]}
         placement="bottomLeft"
-        dropdownRender={(menu) => (
+        popupRender={(menu) => (
           <div
             onMouseDown={(e) => {
               e.stopPropagation();

@@ -115,7 +115,7 @@ const EntitySelector = (props: EntitySelectorProps) => {
         <Else>
           <Select
             open={open}
-            onDropdownVisibleChange={(open) => {
+            onOpenChange={(open) => {
               setOpen(open);
             }}
             showSearch={false}
@@ -133,7 +133,7 @@ const EntitySelector = (props: EntitySelectorProps) => {
             placeholder={
               placeholder || i18n.text("common.entity.selector.placeholder")
             }
-            dropdownRender={() => (
+            popupRender={() => (
               <>
                 <QueryOptions
                   rowKey={rowKey}

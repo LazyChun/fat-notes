@@ -151,7 +151,7 @@ const ValidateRulesSelector: React.FC<ValidateRulesSelectorProps> = (props) => {
                       ? i18n.text(placeholderTextId)
                       : i18n.text("components.validateRules")
                   }
-                  dropdownRender={(menu) => (
+                  popupRender={(menu) => (
                     <div>
                       {menu}
                       <div
@@ -170,7 +170,7 @@ const ValidateRulesSelector: React.FC<ValidateRulesSelectorProps> = (props) => {
                       </div>
                     </div>
                   )}
-                  onDropdownVisibleChange={(open) => {
+                  onOpenChange={(open) => {
                     setSelectOpen(open);
                     if (!open) {
                       setSelectVisible(false);

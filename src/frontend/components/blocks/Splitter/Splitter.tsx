@@ -100,7 +100,7 @@ const FatSplitter = (props: SplitterProps) => {
   return (
     <BlockFrame item={item} inConfig={inConfig}>
       <div className={classNames(styles.container)}>
-        <Splitter layout={direction} lazy={lazy}>
+        <Splitter orientation={direction} lazy={lazy}>
           {panels.map((panel) => {
             return (
               <Splitter.Panel
