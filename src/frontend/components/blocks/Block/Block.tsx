@@ -7,6 +7,7 @@ import {
   Markdown,
   DbSource,
   Group,
+  BlockPanel,
   MainPanel,
   SecondaryPanel,
   PrimarySidebar,
@@ -79,10 +80,7 @@ const BlockInstance = (props: BlockProps) => {
     draggableField,
     boardId,
   } = props;
-  const viewItem = useMemo(
-    () => block.withLegacyCommonOptions(item),
-    [item],
-  );
+  const viewItem = useMemo(() => block.withLegacyCommonOptions(item), [item]);
   const itemType = viewItem.type;
 
   return (
@@ -110,6 +108,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.group}>
           <Group item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.blockPanel}>
+          <BlockPanel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.mainPanel}>
           <MainPanel item={viewItem} inConfig={inConfig} />

@@ -7,6 +7,7 @@ import {
   MarkdownDisplay,
   GroupDisplay,
   DbSourceDisplay,
+  BlockPanelDisplay,
   FunctionPanelDisplay,
   FuncRenderDisplay,
   ModalDisplay,
@@ -85,6 +86,24 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.dbSource}>
           <DbSourceDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.blockPanel}>
+          <BlockPanelDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.mainPanel}>
+          <BlockPanelDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.secondaryPanel}>
+          <BlockPanelDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.primarySidebar}>
+          <BlockPanelDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.statusBar}>
+          <BlockPanelDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.menuBar}>
+          <BlockPanelDisplay />
         </Case>
 
         <Case condition={currentBlock?.type === BlockType.functionPanel}>

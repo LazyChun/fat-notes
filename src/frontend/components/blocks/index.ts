@@ -4,6 +4,7 @@ import Text from "./Text/Text";
 import Markdown from "./Markdown/Markdown";
 import DbSource from "./DbSource/DbSource";
 import Group from "./Group/Group";
+import BlockPanel from "./BlockPanel/BlockPanel";
 import MainPanel from "./MainPanel/MainPanel";
 import SecondaryPanel from "./SecondaryPanel/SecondaryPanel";
 import PrimarySidebar from "./PrimarySidebar/PrimarySidebar";
@@ -58,6 +59,7 @@ export {
   Markdown,
   DbSource,
   Group,
+  BlockPanel,
   MainPanel,
   SecondaryPanel,
   PrimarySidebar,

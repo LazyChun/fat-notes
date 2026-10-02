@@ -3,6 +3,7 @@ import TextDisplay from "./TextDisplay/TextDisplay";
 import MarkdownDisplay from "./MarkdownDisplay/MarkdownDisplay";
 import GroupDisplay from "./GroupDisplay/GroupDisplay";
 import DbSourceDisplay from "./DbSourceDisplay/DbSourceDisplay";
+import BlockPanelDisplay from "./BlockPanelDisplay/BlockPanelDisplay";
 import FunctionPanelDisplay from "./FunctionPanelDisplay/FunctionPanelDisplay";
 import FuncRenderDisplay from "./FuncRenderDisplay/FuncRenderDisplay";
 import ModalDisplay from "./ModalDisplay/ModalDisplay";
@@ -47,6 +48,7 @@ export {
   MarkdownDisplay,
   GroupDisplay,
   DbSourceDisplay,
+  BlockPanelDisplay,
   FunctionPanelDisplay,
   FuncRenderDisplay,
   ModalDisplay,
