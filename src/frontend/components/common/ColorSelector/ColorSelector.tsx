@@ -62,7 +62,7 @@ const ColorSelector = (props: ColorSelectorProps) => {
             </Button>
           </When>
         </Col>
-        <Divider type="vertical" style={{ height: "auto" }} />
+        <Divider orientation="vertical" style={{ height: "auto" }} />
         <Col flex="auto">
           <Picker />
         </Col>
