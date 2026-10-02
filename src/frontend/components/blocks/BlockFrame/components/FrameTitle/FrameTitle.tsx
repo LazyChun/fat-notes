@@ -9,7 +9,6 @@ import styles from "./FrameTitle.less";
 import classNames from "classnames";
 import { TitleActions } from "./components";
 import { BlockContext } from "contexts";
-import { useSafeState } from "ahooks";
 
 interface FrameTitleProps {
   // 标题位置  left center right
@@ -29,16 +28,15 @@ const FrameTitle = (props: FrameTitleProps) => {
   const { align = "center", item, inConfig, hideName, unmovable } = props;
   const titleAlign = item.commonOptions.titleAlign;
   const { draggableField, readonly } = useContext(BlockContext);
-  const [hoverActions, setHoverActions] = useSafeState(false);
+  // 拖动手柄 class 必须保持稳定：不要在 hover 操作按钮时切到 noDrag。
+  // 否则 GridStack prepareDragDrop 重建时可能绑不到手柄；操作按钮通过 mousedown
+  // stopPropagation 阻止拖拽即可。
   const dField = useMemo(() => {
     if (readonly || unmovable) {
       return "noDrag";
     }
-    if (hoverActions) {
-      return "noDrag";
-    }
     return draggableField || "draggableField";
-  }, [draggableField, hoverActions, readonly, unmovable]);
+  }, [draggableField, readonly, unmovable]);
 
   return (
     <div
@@ -57,7 +55,6 @@ const FrameTitle = (props: FrameTitleProps) => {
         inConfig={inConfig}
         item={item}
         hideName={hideName}
-        onHoverActions={setHoverActions}
       />
     </div>
   );

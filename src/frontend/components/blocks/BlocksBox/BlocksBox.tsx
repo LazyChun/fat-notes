@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef } from "react";
 import { GridStack, GridStackNode } from "gridstack";
 import "gridstack/dist/gridstack.min.css";
 import { ActionExecContext, BlockContext } from "contexts";
-import { board as boardUtils, block } from "utils";
+import { board as boardUtils, block, gridstackDrag } from "utils";
 import classNames from "classnames";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { Block as CBlock } from "components";
@@ -178,66 +178,72 @@ const BlocksBox = (props: BlocksBoxProps) => {
     const syncToRedux = () => {
       if (readonlyMode) return;
       skipPositionSync.current = true;
-      const dragOutId = draggingOutIdRef.current || pendingDragOutIdRef.current;
-      const nodes = grid.save(false) as GridStackNode[];
-      const currentAllBlocks = allBlocksRef.current;
-      const currentBox = boxRef.current;
-      const isDraggingOut =
-        !!dragOutId &&
-        !nodes.some((n) => n.id === dragOutId) &&
-        currentBox.blocks.some((rel) => rel.id === dragOutId);
+      try {
+        const dragOutId =
+          draggingOutIdRef.current || pendingDragOutIdRef.current;
+        const nodes = grid.save(false) as GridStackNode[];
+        const currentAllBlocks = allBlocksRef.current;
+        const currentBox = boxRef.current;
+        const isDraggingOut =
+          !!dragOutId &&
+          !nodes.some((n) => n.id === dragOutId) &&
+          currentBox.blocks.some((rel) => rel.id === dragOutId);
 
-      // 跨网格拖出：交由目标网格统一更新归属与位置，避免用陈旧快照覆盖整份 blocks - AgentCode
-      if (isDraggingOut) {
+        // 跨网格拖出：交由目标网格统一更新归属与位置，避免用陈旧快照覆盖整份 blocks - AgentCode
+        if (isDraggingOut) {
+          draggingOutIdRef.current = null;
+          pendingDragOutIdRef.current = null;
+          setDragging(false);
+          dispatch(onCancelHover({}));
+          return;
+        }
+
+        let nextBlocks = currentAllBlocks;
+        if (!isEmpty(nodes)) {
+          nextBlocks = currentAllBlocks.map((item) => {
+            const node = nodes.find((n) => n.id === item.id);
+            if (node) {
+              return {
+                ...item,
+                layout: {
+                  x: node.x ?? item?.layout?.x ?? 0,
+                  y: node.y ?? item?.layout?.y ?? 0,
+                  w: node.w ?? item?.layout?.w ?? 1,
+                  h: node.h ?? item?.layout?.h ?? 1,
+                },
+              };
+            }
+            return item;
+          });
+        }
+
+        const newBox = {
+          ...currentBox,
+          blocks: nodes
+            .map((n) => ({ id: n.id! }))
+            .filter((rel) => rel.id !== blockId),
+        };
+
+        if ($.toKey(nextBlocks) !== $.toKey(currentAllBlocks)) {
+          dispatch(onUpdateBlocks(nextBlocks));
+        }
+        if ($.toKey(newBox) !== $.toKey(currentBox)) {
+          onUpdateBoxRef.current(newBox);
+        }
         draggingOutIdRef.current = null;
         pendingDragOutIdRef.current = null;
         setDragging(false);
         dispatch(onCancelHover({}));
+      } catch {
+        draggingOutIdRef.current = null;
+        pendingDragOutIdRef.current = null;
+        setDragging(false);
+        dispatch(onCancelHover({}));
+      } finally {
         requestAnimationFrame(() => {
           skipPositionSync.current = false;
         });
-        return;
       }
-
-      let nextBlocks = currentAllBlocks;
-      if (!isEmpty(nodes)) {
-        nextBlocks = currentAllBlocks.map((item) => {
-          const node = nodes.find((n) => n.id === item.id);
-          if (node) {
-            return {
-              ...item,
-              layout: {
-                x: node.x ?? item?.layout?.x ?? 0,
-                y: node.y ?? item?.layout?.y ?? 0,
-                w: node.w ?? item?.layout?.w ?? 1,
-                h: node.h ?? item?.layout?.h ?? 1,
-              },
-            };
-          }
-          return item;
-        });
-      }
-
-      const newBox = {
-        ...currentBox,
-        blocks: nodes
-          .map((n) => ({ id: n.id! }))
-          .filter((rel) => rel.id !== blockId),
-      };
-
-      if ($.toKey(nextBlocks) !== $.toKey(currentAllBlocks)) {
-        dispatch(onUpdateBlocks(nextBlocks));
-      }
-      if ($.toKey(newBox) !== $.toKey(currentBox)) {
-        onUpdateBoxRef.current(newBox);
-      }
-      draggingOutIdRef.current = null;
-      pendingDragOutIdRef.current = null;
-      setDragging(false);
-      dispatch(onCancelHover({}));
-      requestAnimationFrame(() => {
-        skipPositionSync.current = false;
-      });
     };
 
     grid.on("dragstop", syncToRedux);
@@ -583,7 +589,9 @@ const BlocksBox = (props: BlocksBoxProps) => {
   }, [displayBlocks]);
 
   // 切换图表类型会 remount BlockFrame/FrameTitle（拖动手柄 DOM 被替换），
-  // GridStack 仍绑在旧节点上导致无法拖动；按类型变化强制重建拖拽绑定。
+  // GridStack 仍绑在旧节点上导致无法拖动；仅在类型变化时强制重建。
+  // 注意：不要依赖 displayBlocks——每次拖拽同步位置都会变，强制销毁 DD 易与
+  // GridStack 全局 mouseHandled 锁竞态，表现为全部卡片突然无法拖动。
   const blocksTypeKey = useMemo(() => {
     return displayBlocks.map((b) => `${b.id}:${b.type}`).join("|");
   }, [displayBlocks]);
@@ -600,7 +608,13 @@ const BlocksBox = (props: BlocksBoxProps) => {
         grid.prepareDragDrop(el, true);
       }
     });
-  }, [blocksTypeKey, displayBlocks, readonlyMode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocksTypeKey, readonlyMode]);
+
+  // 兜底清理 GridStack 全局拖拽锁（嵌套网格与主网格共用 DDManager）
+  useEffect(() => {
+    gridstackDrag.ensureGridStackDragLockGuard();
+  }, []);
 
   const blocksGridLockKey = useMemo(() => {
     return displayBlocks

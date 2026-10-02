@@ -19,14 +19,13 @@ interface TitleActionsProps {
   item: Block.Item;
   // 是否是配置状态
   inConfig?: boolean;
-  onHoverActions: (hover: boolean) => void;
   // 隐藏名称
   hideName?: boolean;
 }
 
 // 标题与操作
 const TitleActions = (props: TitleActionsProps) => {
-  const { title, align, item, inConfig, onHoverActions, hideName } = props;
+  const { title, align, item, inConfig, hideName } = props;
   const { readonly } = useContext(BlockContext);
   const base = item.commonOptions;
   const titleHightLight = base?.titleHighLight || [];
@@ -53,7 +52,7 @@ const TitleActions = (props: TitleActionsProps) => {
       <Switch>
         <Case condition={align === "right"}>
           <When condition={showActions}>
-            <ActionsButton item={item} onHoverActions={onHoverActions} />
+            <ActionsButton item={item} />
           </When>
           <When condition={showTitle}>
             <div className={classNames(styles.title)} style={titleStyle}>
@@ -78,7 +77,7 @@ const TitleActions = (props: TitleActionsProps) => {
             </div>
           </When>
           <When condition={showActions}>
-            <ActionsButton item={item} onHoverActions={onHoverActions} />
+            <ActionsButton item={item} />
           </When>
         </Default>
       </Switch>

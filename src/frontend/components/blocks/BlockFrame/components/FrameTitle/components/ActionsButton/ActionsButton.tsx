@@ -17,12 +17,11 @@ import { block } from "utils";
 interface ActionsButtonProps {
   // 组件数据
   item: Block.Item;
-  onHoverActions: (hover: boolean) => void;
 }
 
 // 操作按钮
 const ActionsButton = (props: ActionsButtonProps) => {
-  const { item, onHoverActions } = props;
+  const { item } = props;
   const i18n = useI18n();
   const { startTime, endTime, relativeTime } = useContext(TimeContext);
   const dispatch = useAppDispatch();
@@ -92,12 +91,14 @@ const ActionsButton = (props: ActionsButtonProps) => {
   }, [$.toKey(item), i18n.locale, relativeTime, startTime, endTime]);
   return (
     <div
+      onMouseDown={(e) => {
+        // 阻止冒泡到 GridStack 拖动手柄，避免点菜单时开始拖拽
+        e.stopPropagation();
+      }}
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();
       }}
-      onMouseEnter={() => onHoverActions(true)}
-      onMouseLeave={() => onHoverActions(false)}
       className={classNames(styles.container, "operations")}
     >
       <Dropdown

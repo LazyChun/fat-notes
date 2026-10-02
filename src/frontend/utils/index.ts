@@ -38,6 +38,7 @@ import menu from "./menu";
 import dom from "./dom";
 import ds from "./ds";
 import chart from "./chart";
+import gridstackDrag from "./gridstackDrag";
 
 export {
   basic,
@@ -74,4 +75,5 @@ export {
   dom,
   ds,
   chart,
+  gridstackDrag,
 };

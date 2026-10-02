@@ -19,7 +19,7 @@ import {
 } from "reducers/board/boardSlice";
 import { clearRouteParams } from "reducers/router/routerSlice";
 import { useBoardDetail } from "hooks";
-import { board as boardUtils, block } from "utils";
+import { board as boardUtils, block, gridstackDrag } from "utils";
 import classNames from "classnames";
 import { Block as FBlock } from "components";
 import { flatMap, isEqual, last } from "lodash";
@@ -100,6 +100,11 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     return panel.id + "_" + board?.id + "Wrap";
   }, [panel?.id, board?.id]);
 
+  // 兜底清理 GridStack 全局拖拽锁，避免异常后全部卡片无法拖动
+  useEffect(() => {
+    gridstackDrag.ensureGridStackDragLockGuard();
+  }, []);
+
   // 初始化 GridStack
   useEffect(() => {
     if (!containerRef.current || gridRef.current) return;
@@ -147,86 +152,89 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     // 拖拽/缩放结束时同步到 Redux & 清理 hover 状态
     const syncToRedux = () => {
       draggingOutIdRef.current = null;
-      const nodes = grid.save(false) as GridStackNode[];
       skipPositionSync.current = true;
-      const currentBlocks = blocksRef.current;
-      let newBlocks = currentBlocks.map((item) => {
-        const node = nodes.find((n) => n.id === item.id);
-        if (node) {
-          const nextH = block.isGroupBlock(item)
-            ? (node.h ??
-              item?.layout?.h ??
-              boardUtils.getBlockMinH(BlockType.group))
-            : (node.h ?? item?.layout?.h ?? 1);
-          const nextGroupH =
-            block.isGroupBlock(item) && item.options?.group?.expand
-              ? block.saveGroupExpandedHeight(
-                  nextH,
-                  item.options?.group?.expandedH,
-                )
-              : undefined;
-          return {
-            ...item,
-            layout: {
-              x: node.x ?? item?.layout?.x ?? 0,
-              y: node.y ?? item?.layout?.y ?? 0,
-              w: block.isGroupBlock(item)
-                ? boardUtils.getBlockW(BlockType.group)
-                : (node.w ?? item?.layout?.w ?? 1),
-              h: nextH,
-            },
-            ...(nextGroupH !== undefined
-              ? {
-                  options: {
-                    ...item.options,
-                    group: {
-                      ...item.options?.group,
-                      expandedH: nextGroupH,
+      try {
+        const nodes = grid.save(false) as GridStackNode[];
+        const currentBlocks = blocksRef.current;
+        let newBlocks = currentBlocks.map((item) => {
+          const node = nodes.find((n) => n.id === item.id);
+          if (node) {
+            const nextH = block.isGroupBlock(item)
+              ? (node.h ??
+                item?.layout?.h ??
+                boardUtils.getBlockMinH(BlockType.group))
+              : (node.h ?? item?.layout?.h ?? 1);
+            const nextGroupH =
+              block.isGroupBlock(item) && item.options?.group?.expand
+                ? block.saveGroupExpandedHeight(
+                    nextH,
+                    item.options?.group?.expandedH,
+                  )
+                : undefined;
+            return {
+              ...item,
+              layout: {
+                x: node.x ?? item?.layout?.x ?? 0,
+                y: node.y ?? item?.layout?.y ?? 0,
+                w: block.isGroupBlock(item)
+                  ? boardUtils.getBlockW(BlockType.group)
+                  : (node.w ?? item?.layout?.w ?? 1),
+                h: nextH,
+              },
+              ...(nextGroupH !== undefined
+                ? {
+                    options: {
+                      ...item.options,
+                      group: {
+                        ...item.options?.group,
+                        expandedH: nextGroupH,
+                      },
                     },
+                  }
+                : {}),
+            };
+          }
+          return item;
+        });
+
+        const getBoardLevelIds = (items: Block.Item[]) =>
+          new Set(block.filterBoardBlocks(items).map((w) => w.id));
+        let boardLevelIds = getBoardLevelIds(newBlocks);
+        nodes.forEach((node) => {
+          const nodeId = node.id;
+          if (!nodeId || boardLevelIds.has(nodeId)) {
+            return;
+          }
+          newBlocks = block.transferBox(newBlocks, nodeId, (prevWBox) => ({
+            ...prevWBox,
+            blocks: prevWBox.blocks.filter((w) => w.id !== nodeId),
+          }));
+          boardLevelIds = getBoardLevelIds(newBlocks);
+          newBlocks = newBlocks.map((item) =>
+            item.id === nodeId
+              ? {
+                  ...item,
+                  layout: {
+                    x: node.x ?? item?.layout?.x ?? 0,
+                    y: node.y ?? item?.layout?.y ?? 0,
+                    w: node.w ?? item?.layout?.w ?? 1,
+                    h: node.h ?? item?.layout?.h ?? 1,
                   },
                 }
-              : {}),
-          };
-        }
-        return item;
-      });
+              : item,
+          );
+        });
 
-      const getBoardLevelIds = (items: Block.Item[]) =>
-        new Set(block.filterBoardBlocks(items).map((w) => w.id));
-      let boardLevelIds = getBoardLevelIds(newBlocks);
-      nodes.forEach((node) => {
-        const nodeId = node.id;
-        if (!nodeId || boardLevelIds.has(nodeId)) {
-          return;
+        if ($.toKey(newBlocks) !== $.toKey(currentBlocks)) {
+          dispatch(onUpdateBlocks(newBlocks));
         }
-        newBlocks = block.transferBox(newBlocks, nodeId, (prevWBox) => ({
-          ...prevWBox,
-          blocks: prevWBox.blocks.filter((w) => w.id !== nodeId),
-        }));
-        boardLevelIds = getBoardLevelIds(newBlocks);
-        newBlocks = newBlocks.map((item) =>
-          item.id === nodeId
-            ? {
-                ...item,
-                layout: {
-                  x: node.x ?? item?.layout?.x ?? 0,
-                  y: node.y ?? item?.layout?.y ?? 0,
-                  w: node.w ?? item?.layout?.w ?? 1,
-                  h: node.h ?? item?.layout?.h ?? 1,
-                },
-              }
-            : item,
-        );
-      });
-
-      if ($.toKey(newBlocks) !== $.toKey(currentBlocks)) {
-        dispatch(onUpdateBlocks(newBlocks));
+      } finally {
+        dispatch(onCancelHover({}));
+        // 下一帧重置标志，允许外部位置变更同步
+        requestAnimationFrame(() => {
+          skipPositionSync.current = false;
+        });
       }
-      dispatch(onCancelHover({}));
-      // 下一帧重置标志，允许外部位置变更同步
-      requestAnimationFrame(() => {
-        skipPositionSync.current = false;
-      });
     };
 
     grid.on("dragstop", syncToRedux);
@@ -504,7 +512,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   }, [boardBlocks]);
 
   // 切换图表类型会 remount BlockFrame/FrameTitle（拖动手柄 DOM 被替换），
-  // GridStack 仍绑在旧节点上导致无法拖动；按类型变化强制重建拖拽绑定。
+  // GridStack 仍绑在旧节点上导致无法拖动；仅在类型变化时强制重建。
+  // 注意：不要依赖 boardBlocks——每次拖拽同步位置都会变，强制销毁 DD 易与
+  // GridStack 全局 mouseHandled 锁竞态，表现为全部卡片突然无法拖动。
   const blocksTypeKey = useMemo(() => {
     return boardBlocks.map((w) => `${w.id}:${w.type}`).join("|");
   }, [boardBlocks]);
@@ -521,7 +531,8 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         grid.prepareDragDrop(el, true);
       }
     });
-  }, [blocksTypeKey, boardBlocks]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocksTypeKey]);
 
   const blocksGridLockKey = useMemo(() => {
     return boardBlocks
