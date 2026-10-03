@@ -62,7 +62,7 @@ const Form = (props: FormProps) => {
               </div>
             </FatForm>
           ) : (
-            <AntdForm labelAlign={"right"}>
+            <AntdForm form={form} labelAlign={"right"}>
               <div className={styles.body}>
                 <BlocksBox
                   cols={item.layout?.w || 24}

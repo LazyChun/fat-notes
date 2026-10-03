@@ -20,8 +20,8 @@ interface TipProps extends PopoverProps {
   type?: "tooltip" | "popover" | "system";
 }
 
-// 提升
-const Tip = (props: TipProps) => {
+// 提升（需 forwardRef：作为 Popover/Dropdown 子节点时 Trigger 会挂 ref）
+const Tip = React.forwardRef<HTMLSpanElement, TipProps>((props, ref) => {
   const { text, children, hideArrow, noTipWhen, type = "system" } = props;
   return (
     <Switch>
@@ -32,7 +32,7 @@ const Tip = (props: TipProps) => {
           {...props}
           open={noTipWhen ? false : undefined}
         >
-          <span> {children}</span>
+          <span ref={ref}>{children}</span>
         </Tooltip>
       </Case>
       <Case condition={type == "popover"}>
@@ -47,7 +47,7 @@ const Tip = (props: TipProps) => {
             }),
           }}
         >
-          <span> {children}</span>
+          <span ref={ref}>{children}</span>
         </Popover>
       </Case>
       <Default>
@@ -62,11 +62,13 @@ const Tip = (props: TipProps) => {
             }),
           }}
         >
-          <span> {children}</span>
+          <span ref={ref}>{children}</span>
         </Popover>
       </Default>
     </Switch>
   );
-};
+});
+
+Tip.displayName = "Tip";
 
 export default Tip;

@@ -24,12 +24,13 @@ const DatabaseEditModal = () => {
   const { name, repeat } = useValid();
 
   useEffect(() => {
-    form.setFieldsValue({ ...editDb });
-    setType(editDb?.dbType);
     if (!editDb) {
-      form.resetFields();
+      setType(undefined);
+      return;
     }
-  }, [editDb]);
+    form.setFieldsValue({ ...editDb });
+    setType(editDb.dbType);
+  }, [editDb, form]);
 
   const nameValidationRules = useMemo(() => {
     return [

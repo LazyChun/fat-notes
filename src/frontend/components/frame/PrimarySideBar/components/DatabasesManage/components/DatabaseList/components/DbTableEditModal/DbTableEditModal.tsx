@@ -49,8 +49,9 @@ const DbTableEditModal = () => {
     form?.resetFields();
   };
   useEffect(() => {
+    if (!editTable) return;
     form.setFieldsValue({ ...editTable });
-  }, [editTable]);
+  }, [editTable, form]);
   return (
     <Modal
       title={

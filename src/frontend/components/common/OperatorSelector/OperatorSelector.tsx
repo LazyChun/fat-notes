@@ -26,7 +26,7 @@ const OperatorSelector = (props: OperatorSelectorProps) => {
   return (
     <Dropdown
       trigger={["click"]}
-      overlayClassName={classNames(styles.overlay)}
+      classNames={{ root: classNames(styles.overlay) }}
       menu={{
         items: filterOptions.map((item) => {
           return {

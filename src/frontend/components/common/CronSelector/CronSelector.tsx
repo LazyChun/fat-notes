@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Cron } from "react-js-cron";
-import "react-js-cron/dist/styles.css";
+import "react-js-cron/styles.css";
 import { useI18n } from "hooks";
 import { Input } from "antd";
 import { When } from "react-if";

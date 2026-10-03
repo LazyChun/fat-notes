@@ -55,7 +55,7 @@ const AssetCategoryModal: React.FC<AssetCategoryModalProps> = ({
       open={visible}
       onOk={onOk}
       onCancel={onCancel}
-      destroyOnHidden={true}
+      forceRender
     >
       <FatForm style={{ marginTop: 24 }} form={form}>
         <FatForm.Item

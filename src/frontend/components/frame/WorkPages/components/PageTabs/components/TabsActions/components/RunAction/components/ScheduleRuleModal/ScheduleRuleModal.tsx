@@ -8,7 +8,7 @@ import {
   ScheduleRule,
 } from "reducers/run/runSlice";
 import styles from "./ScheduleRuleModal.less";
-import { FatForm, CronSelector, CronSecondSelector } from "components";
+import { FatForm, CronSelector } from "components";
 
 interface ScheduleRuleModalProps {
   open: boolean;
@@ -23,21 +23,22 @@ const ScheduleRuleModal: React.FC<ScheduleRuleModalProps> = (props) => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const [form] = Form.useForm();
+  // forceRender 保证 Form 始终挂载，useWatch 不会因未连接而告警
+  const cronExpr = Form.useWatch("cronExpr", form);
 
   const isEdit = !!editRule;
 
   useEffect(() => {
-    if (open) {
-      if (editRule) {
-        form.setFieldsValue({
-          name: editRule.name,
-          cronExpr: editRule.cron_expr,
-          enabled: editRule.enabled,
-        });
-      } else {
-        form.resetFields();
-        form.setFieldsValue({ enabled: true });
-      }
+    if (!open) return;
+    if (editRule) {
+      form.setFieldsValue({
+        name: editRule.name,
+        cronExpr: editRule.cron_expr,
+        enabled: editRule.enabled,
+      });
+    } else {
+      form.resetFields();
+      form.setFieldsValue({ enabled: true });
     }
   }, [open, editRule, form]);
 
@@ -80,7 +81,7 @@ const ScheduleRuleModal: React.FC<ScheduleRuleModalProps> = (props) => {
       }
       onOk={handleOk}
       onCancel={onClose}
-      destroyOnHidden={true}
+      forceRender
       className={styles.scheduleRuleModal}
     >
       <FatForm
@@ -114,7 +115,7 @@ const ScheduleRuleModal: React.FC<ScheduleRuleModalProps> = (props) => {
         >
           <CronSelector
             showTextInput
-            value={form.getFieldValue("cronExpr")}
+            value={cronExpr}
             inputPostion="top"
             onChange={(v) => form.setFieldsValue({ cronExpr: v })}
             allowClear={false}
