@@ -35,8 +35,6 @@ const ResizableSidebar = (props: ResizableSidebarProps) => {
   // 是否正在resizing中
   const [resizing, setResizing] = useSafeState(false);
 
-  console.log("resizing=====>>>>AGGGG", resizing);
-
   return (
     <div className={classNames(styles.outWrapper)} ref={dragRef}>
       <ViewPort>

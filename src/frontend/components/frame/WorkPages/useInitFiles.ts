@@ -8,7 +8,6 @@ const useInitFiles = () => {
   const workFrame = useAppSelector((state) => state.workFrame);
 
   useEffect(() => {
-    console.log("workFrame========>>>AGGAd", workFrame, boards);
     dispatch(onLoadActiveBoards());
   }, []);
 };
