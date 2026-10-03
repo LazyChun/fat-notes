@@ -26,6 +26,7 @@ import {
 } from "@/pluginSdk/registry";
 import type {
   ActivityBarItemDef,
+  BlockActionShowParams,
   FooterItemDef,
   PanelTabDef,
   RoutePageDef,
@@ -35,6 +36,8 @@ import type {
 } from "@/pluginSdk/types";
 import { TimeContext } from "contexts";
 import BlockFrame from "../../blocks/BlockFrame/BlockFrame";
+import BlockActions from "../../frame/BlockActions/BlockActions";
+import useBlockAction from "../../../hooks/useBlockAction";
 
 export type PluginSlotKind =
   | "activityBar"
@@ -244,6 +247,68 @@ interface BlockTypeSlotProps extends BaseProps {
   inConfig?: boolean;
 }
 
+interface PluginBlockBodyProps {
+  def: BlockTypeDef;
+  className?: string;
+  chartId: string;
+  config: unknown;
+  item: Block.Item;
+  inConfig?: boolean;
+  time: React.ContextType<typeof TimeContext>;
+}
+
+// 必须渲染在 BlockActions 内，才能拿到事件菜单状态并回写点击
+const PluginBlockBody: React.FC<PluginBlockBodyProps> = (props) => {
+  const { def, className, chartId, config, item, inConfig, time } = props;
+  const { actionState, onShowActions } = useBlockAction({});
+  const hasActions =
+    (def.actionIds && def.actionIds.length > 0) ||
+    (def.triggers && def.triggers.length > 0);
+  const showActions = React.useCallback(
+    (params: BlockActionShowParams) => {
+      onShowActions({
+        posX: params.posX,
+        posY: params.posY,
+        serieId: params.serieId || item.id,
+        mValue: params.mValue ?? 0,
+        dValue: params.dValue,
+        mUnit: params.mUnit,
+        xValue: params.xValue,
+        dimensions: params.dimensions as Query.FieldDimension[] | undefined,
+        startTime: params.startTime,
+        endTime: params.endTime,
+        relativeTime: params.relativeTime,
+        startTimestamp: params.startTimestamp,
+        endTimestamp: params.endTimestamp,
+        width: params.width,
+        height: params.height,
+      });
+    },
+    [item.id, onShowActions],
+  );
+  return (
+    <div
+      id={chartId}
+      className={classnames(styles["plugin-slot-block-type"], className)}
+    >
+      <ErrorBoundary
+        key={getRegKey(def) || def.type}
+        FallbackComponent={Fallback}
+      >
+        {def.render({
+          config,
+          item,
+          inConfig,
+          time,
+          chartId,
+          actionsVisible: !!actionState?.visible,
+          onShowActions: !inConfig && hasActions ? showActions : undefined,
+        })}
+      </ErrorBoundary>
+    </div>
+  );
+};
+
 const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
   const { className, type, config, item, inConfig } = props;
   const v = useRegistryVersion();
@@ -253,23 +318,39 @@ const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
     () => getBlockType(type),
     [v, type],
   );
-  if (!def) return null;
-  const content = (
-    <div className={classnames(styles["plugin-slot-block-type"], className)}>
-      <ErrorBoundary
-        key={getRegKey(def) || def.type}
-        FallbackComponent={Fallback}
-      >
-        {def.render({ config, item, inConfig, time })}
-      </ErrorBoundary>
-    </div>
+  const chartId = useMemo(
+    () => `plugin-block-${item?.id || type}`,
+    [item?.id, type],
   );
+  if (!def) return null;
   if (!item) {
-    return content;
+    return (
+      <div
+        id={chartId}
+        className={classnames(styles["plugin-slot-block-type"], className)}
+      >
+        <ErrorBoundary
+          key={getRegKey(def) || def.type}
+          FallbackComponent={Fallback}
+        >
+          {def.render({ config, inConfig, time, chartId })}
+        </ErrorBoundary>
+      </div>
+    );
   }
   return (
     <BlockFrame item={item} inConfig={inConfig}>
-      {content}
+      <BlockActions bConfig={item} inConfig={inConfig} chartId={chartId}>
+        <PluginBlockBody
+          def={def}
+          className={className}
+          chartId={chartId}
+          config={config}
+          item={item}
+          inConfig={inConfig}
+          time={time}
+        />
+      </BlockActions>
     </BlockFrame>
   );
 };

@@ -35,9 +35,12 @@ TRIGGER_TYPES = [
     # （卡片类型，触发方式）
     (WidgetType.TREND,"clickTrendDot"),
     (WidgetType.TREND,"clickTrendLine"),
+    (WidgetType.LINE,"clickTrendDot"),
+    (WidgetType.LINE,"clickTrendLine"),
     (WidgetType.TABLE,"clickRow"),
     (WidgetType.RANK,"clickRow"),
     (WidgetType.RATIO,"clickRatio"),
+    (WidgetType.PIE,"clickRatio"),
     (WidgetType.NUMBER,"clickWidget"),
     (WidgetType.DIAL,"clickDial"),
     (WidgetType.HONEYCOMB,"clickHoneycomb"),
@@ -60,6 +63,8 @@ TRIGGER_TYPES = [
     (WidgetType.SLIDER,"onChangeComplete"),
     (WidgetType.SCORE,"onChange"),
     (WidgetType.SCORE,"onHoverChange"),
+    (WidgetType.RATE,"onChange"),
+    (WidgetType.RATE,"onHoverChange"),
     (WidgetType.THINK,"output")
 ]
 

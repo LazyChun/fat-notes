@@ -3,10 +3,12 @@ from enum import Enum
 
 class WidgetType(Enum):
     TREND = "trend"
+    LINE = "line"
     NUMBER = "number"
     TABLE = "table"
     DISTRIBUTION = "distribution"
     RATIO = "ratio"
+    PIE = "pie"
     RANK = "rank"
     DIAL = "dial"
     HONEYCOMB = "honeycomb"
@@ -16,6 +18,7 @@ class WidgetType(Enum):
     MARKDOWN = "markdown"
     GROUP = "group"
     SCORE = "score"
+    RATE = "rate"
     IFRAME = "iframe"
     EXCEL = "excel"
     WORD = "word"

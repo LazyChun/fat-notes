@@ -46,9 +46,10 @@ const toTreeData = (
 
 const getActionIdsByBlockType = (type: string) => {
   let ids: string[] = [];
-  // 有联动的卡片
+  // 有联动的卡片。折线图对应 fat-notes 的趋势图
   if (
     [
+      BlockType.line,
       BlockType.button,
       BlockType.input,
       BlockType.select,
@@ -64,22 +65,24 @@ const getActionIdsByBlockType = (type: string) => {
     ids.push("relate");
   }
   // 有下钻的卡片
-  if ([].find((item) => item.valueOf() === type)) {
+  if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("drill");
   }
   // 有更新的卡片
-  if ([].find((item) => item.valueOf() === type)) {
+  if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("update");
   }
   // 有过滤的卡片
-  if ([].find((item) => item.valueOf() === type)) {
+  if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("filter");
   }
   // 有删除数据的卡片
   if ([BlockType.table].find((item) => item.valueOf() === type)) {
     ids.push("delete");
   }
-  if ([BlockType.button].find((item) => item.valueOf() === type)) {
+  if (
+    [BlockType.line, BlockType.button].find((item) => item.valueOf() === type)
+  ) {
     ids.push("linkTo");
   }
   return ids;

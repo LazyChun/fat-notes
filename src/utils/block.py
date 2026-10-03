@@ -172,8 +172,19 @@ def is_block_dimension(block: dict, dsColId: str, hasValue: bool = False):
 def is_chart_block(block_type: str) -> bool:
     return block_type in [
         WidgetType.TREND.value,
+        WidgetType.LINE.value,
         WidgetType.MAP.value,
         WidgetType.HONEYCOMB.value,
+        WidgetType.HEAT.value,
+        WidgetType.RADAR.value,
+        WidgetType.CANDLESTICK.value,
+        WidgetType.TREE.value,
+        WidgetType.TREEMAP.value,
+        WidgetType.SANKEY.value,
+        WidgetType.FUNNEL.value,
+        WidgetType.PICTORIAL_BAR.value,
+        WidgetType.THEME_RIVER.value,
+        WidgetType.CALENDAR.value,
     ]
 
 

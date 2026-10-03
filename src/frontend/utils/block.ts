@@ -2152,9 +2152,9 @@ const getExpressionMetricName = (
   return "";
 };
 
-// 是否是图表类型卡片
+// 是否是图表类型卡片。插件把 category 注册为 chart 时同样按图表处理联动出参
 const isChartBlock = (blockType: string) => {
-  return [
+  const builtin = [
     BlockType.heat,
     BlockType.radar,
     BlockType.line,
@@ -2169,6 +2169,10 @@ const isChartBlock = (blockType: string) => {
   ]
     .map((bType) => bType.valueOf())
     .includes(blockType);
+  if (builtin) {
+    return true;
+  }
+  return getBlockType(blockType)?.category === "chart";
 };
 
 // 是否是flow卡片

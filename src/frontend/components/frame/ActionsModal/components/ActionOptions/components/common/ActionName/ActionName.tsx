@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./ActionName.less";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { useSafeState } from "ahooks";
@@ -9,6 +9,7 @@ import { onEditActionName } from "reducers/block/blockActionSlice";
 import { useI18n } from "hooks";
 import { action as aUtils } from "utils";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
+import { getBlockType, subscribe } from "@/pluginSdk/registry";
 
 interface ActionNameProps {
   action: Block.Action;
@@ -45,9 +46,16 @@ const ActionName = (props: ActionNameProps) => {
     setEditMode(false);
     setName(action.name);
   };
+  const [registryVersion, setRegistryVersion] = useState(0);
+  useEffect(() => {
+    const disposable = subscribe(() => setRegistryVersion((v) => v + 1));
+    return () => disposable.dispose();
+  }, []);
   const actionIds = useMemo(() => {
     const actions = currentBlock?.actions || [];
-    const ids = aUtils.getActionIdsByBlockType(currentBlock.type);
+    const builtin = aUtils.getActionIdsByBlockType(currentBlock.type);
+    const registered = getBlockType(currentBlock.type)?.actionIds || [];
+    const ids = Array.from(new Set([...builtin, ...registered]));
     return ids.filter((id) => {
       // 如果已经有下钻事件，过滤掉下钻选项
       if (
@@ -62,7 +70,7 @@ const ActionName = (props: ActionNameProps) => {
       }
       return true;
     });
-  }, [currentBlock.type, currentBlock.actions, action]);
+  }, [currentBlock.type, currentBlock.actions, action, registryVersion]);
   // 切换事件类型
   const handleSelect = (actionId: string) => {
     onUpdateActionParams({ actionId });

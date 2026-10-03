@@ -168,6 +168,37 @@ export interface BlockTimeContext {
   ) => void;
 }
 
+/** 插件卡片可注册的触发方式 */
+export interface BlockActionTriggerDef {
+  /** 触发方式 id，写入事件 action.trigger，如 clickTrendDot */
+  id: string;
+  /** 展示文案。缺省时宿主使用 action.trigger.type.{id} */
+  title?: string;
+}
+
+/** 插件卡片点击后上报给宿主事件菜单的参数。posX/posY 相对 chartId 元素左上角 */
+export interface BlockActionShowParams {
+  posX: number;
+  posY: number;
+  serieId?: string;
+  mValue?: number;
+  dValue?: string;
+  mUnit?: string;
+  xValue?: number;
+  dimensions?: Array<{
+    dsColId?: string;
+    name?: string;
+    value?: string;
+  }>;
+  startTime?: string;
+  endTime?: string;
+  relativeTime?: string;
+  startTimestamp?: string;
+  endTimestamp?: string;
+  width?: number;
+  height?: number;
+}
+
 /** Plugin block render props — 扩展字段均为可选，保持向后兼容 */
 export interface BlockRenderProps {
   /** 卡片私有配置（Block.Item.options） */
@@ -178,6 +209,14 @@ export interface BlockRenderProps {
   inConfig?: boolean;
   /** 画布级时间上下文（仅画布/配置抽屉内提供） */
   time?: BlockTimeContext;
+  /** 宿主事件浮层定位用的根节点 id，插件应以此计算点击偏移 */
+  chartId?: string;
+  /** 事件菜单是否正打开，用于隐藏图表 tooltip */
+  actionsVisible?: boolean;
+  /**
+   * 打开宿主事件菜单。仅在卡片注册了 actionIds / triggers 且不在配置预览时提供。
+   */
+  onShowActions?: (params: BlockActionShowParams) => void;
 }
 
 export interface BlockTypeDef {
@@ -209,6 +248,16 @@ export interface BlockTypeDef {
    * 新建卡片时合并进 commonOptions 的默认值，调用方会深拷贝。
    */
   defaultCommonOptions?: Record<string, unknown>;
+  /**
+   * 事件编辑器中可选的事件类型。
+   * 内置 id：relate 联动、drill 下钻、update 更新、filter 过滤、delete 删除、linkTo 跳转。
+   */
+  actionIds?: string[];
+  /**
+   * 事件编辑器中可选的触发方式。
+   * 字符串为触发 id（展示文案走 action.trigger.type.{id}），对象可自带 title。
+   */
+  triggers?: Array<string | BlockActionTriggerDef>;
 }
 
 export interface SettingsPageDef {
