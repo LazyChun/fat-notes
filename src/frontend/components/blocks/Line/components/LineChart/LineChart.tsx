@@ -6,7 +6,7 @@ import { FatEChart } from "components";
 import { EChartsOption } from "echarts-for-react";
 import { useI18n } from "hooks";
 import dayjs from "dayjs";
-import { color, time } from "utils";
+import { chart, color, time } from "utils";
 
 interface LineChartProps {
   item: Block.Item;
@@ -28,9 +28,34 @@ interface TooltipSerieParam {
   seriesId?: string;
   seriesName?: string;
   name?: string;
-  value?: number | string;
+  axisValue?: number | string;
+  value?: number | string | (number | string | null)[];
   color?: string;
 }
+
+// 时间轴数据点为 [时间戳, 数值]，类目轴为数值本身
+const pointValue = (value: TooltipSerieParam["value"]) => {
+  if (Array.isArray(value)) {
+    return value[1];
+  }
+  return value;
+};
+
+// 取时间列的最小/最大毫秒，作为刻度格式的跨度
+const timeExtent = (timeValues: (string | number)[]) => {
+  const nums = timeValues
+    .map((t) => (typeof t === "number" ? t : Number(t)))
+    .filter((n) => Number.isFinite(n));
+  if (!nums.length) {
+    return undefined;
+  }
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  return {
+    startTime: dayjs(min).format(time.TIME_FORMAT),
+    endTime: dayjs(max > min ? max : min + 1000).format(time.TIME_FORMAT),
+  };
+};
 
 const LineChart = (props: LineChartProps) => {
   const {
@@ -47,7 +72,7 @@ const LineChart = (props: LineChartProps) => {
   const toolTipConf = item.commonOptions?.tooltip;
   const legendConf = item.commonOptions?.legend;
 
-  // x轴标签：时间轴按时间格式化，否则为行序号
+  // 无时间列时 x 轴为行序号；有时间列时改走时间轴，这里的标签不再使用
   const xLabels = useMemo(() => {
     return (data.timeValues || []).map((t) => {
       if (!data.isTime) {
@@ -129,6 +154,16 @@ const LineChart = (props: LineChartProps) => {
       },
     ];
 
+    const querySpan = data.isTime ? timeExtent(data.timeValues || []) : undefined;
+    // 时间轴用 [时间戳, 数值]，按真实时间定位；否则仍按行序号类目
+    const seriePoints = (values?: (number | null)[]) => {
+      const list = values || [];
+      if (!querySpan) {
+        return list;
+      }
+      return list.map((v, i) => [Number(data.timeValues[i]), v]);
+    };
+
     const series = data.series.map((serie, index) => {
       // 个性化查询样式优先，为空回退全局配置
       const queryGraph = queryGraphs.find((g) => g.queryId === serie.queryId);
@@ -150,7 +185,7 @@ const LineChart = (props: LineChartProps) => {
           id: serie.id,
           type: "bar" as const,
           name: serie.name,
-          data: serie.values || [],
+          data: seriePoints(serie.values),
           itemStyle: { color: serieColor },
           barMaxWidth: 40,
           emphasis: { focus: "series" as const },
@@ -162,7 +197,7 @@ const LineChart = (props: LineChartProps) => {
           id: serie.id,
           type: "scatter" as const,
           name: serie.name,
-          data: serie.values || [],
+          data: seriePoints(serie.values),
           symbolSize: queryGraph?.lineWidth ?? 6,
           itemStyle: { color: serieColor },
           emphasis: { focus: "series" as const },
@@ -176,7 +211,7 @@ const LineChart = (props: LineChartProps) => {
         id: serie.id,
         type: "line" as const,
         name: serie.name,
-        data: serie.values || [],
+        data: seriePoints(serie.values),
         smooth: lineType === "smooth",
         step: lineType === "step" ? ("end" as const) : undefined,
         symbol: "circle",
@@ -214,13 +249,27 @@ const LineChart = (props: LineChartProps) => {
         left: "center",
         type: "scroll",
       },
-      xAxis: {
-        type: "category",
-        data: xLabels,
-        boundaryGap: hasEdgeSeries,
-        axisLine: { onZero: false },
-        splitLine: { show: false },
-      },
+      xAxis: querySpan
+        ? {
+            type: "time" as const,
+            boundaryGap: (hasEdgeSeries
+              ? ["4%", "4%"]
+              : ["1%", "1%"]) as [string, string],
+            axisLine: { onZero: false },
+            splitLine: { show: false },
+            axisLabel: {
+              hideOverlap: true,
+              formatter: (val: number | string) =>
+                chart.tickTimeLabel(querySpan, val),
+            },
+          }
+        : {
+            type: "category" as const,
+            data: xLabels,
+            boundaryGap: hasEdgeSeries,
+            axisLine: { onZero: false },
+            splitLine: { show: false },
+          },
       yAxis: {
         scale: true,
         splitArea: { show: false },
@@ -246,10 +295,21 @@ const LineChart = (props: LineChartProps) => {
   ]);
 
   const tooltipTitle = (params: object) => {
-    const list = (Array.isArray(params) ? params : [params]) as {
-      name?: string;
-    }[];
-    return list[0]?.name || "";
+    const list = (
+      Array.isArray(params) ? params : [params]
+    ) as TooltipSerieParam[];
+    const first = list[0];
+    if (!data.isTime) {
+      return first?.name || "";
+    }
+    const axisTime =
+      first?.axisValue ??
+      (Array.isArray(first?.value) ? first.value[0] : undefined);
+    const num = typeof axisTime === "number" ? axisTime : Number(axisTime);
+    if (Number.isFinite(num)) {
+      return dayjs(num).format(time.TIME_FORMAT);
+    }
+    return first?.name || "";
   };
 
   const tooltipForamt = (params: object) => {
@@ -262,7 +322,7 @@ const LineChart = (props: LineChartProps) => {
       );
       return {
         name: p.seriesName || "",
-        value: formatSerieValue(serie, Number(p.value)),
+        value: formatSerieValue(serie, Number(pointValue(p.value))),
         color: p.color || serie?.color,
       };
     });
@@ -286,7 +346,7 @@ const LineChart = (props: LineChartProps) => {
         click: (params: {
           seriesId?: string;
           seriesName?: string;
-          value?: number | string;
+          value?: number | string | (number | string | null)[];
           event: UI.EChartEvent;
         }) => {
           const { event } = params;
@@ -313,7 +373,7 @@ const LineChart = (props: LineChartProps) => {
           onShowEChartActions?.(
             serieData,
             event,
-            Number(params.value ?? 0) || 0,
+            Number(pointValue(params.value) ?? 0) || 0,
           );
         },
       }}

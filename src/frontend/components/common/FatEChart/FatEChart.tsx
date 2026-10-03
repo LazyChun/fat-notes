@@ -139,11 +139,15 @@ const FatEChart = (props: FatEChartProps) => {
               className={classNames(styles.chart, props.className)}
               {...omit(props, [
                 "loading",
+                "empty",
                 "option",
                 "showingActions",
                 "tooltipConf",
+                "tooltipTitle",
+                "tooltipForamt",
                 "legend",
                 "legendData",
+                "legendFormat",
                 "refreshDeps",
                 "style",
                 "className",

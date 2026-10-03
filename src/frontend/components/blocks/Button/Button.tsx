@@ -72,13 +72,9 @@ const parseIconName = (raw?: string) => {
 const ButtonWidget = (props: ButtonWidgetProps) => {
   const { item, inConfig } = props;
   const dispatch = useAppDispatch();
-  const { didLoadIcons, loadingIcons, icons } = useAppSelector((state) => {
-    return {
-      didLoadIcons: state.componentConf.didLoadIcons,
-      loadingIcons: state.componentConf.loadingIcons,
-      icons: state.componentConf.icons,
-    };
-  });
+  const didLoadIcons = useAppSelector((s) => s.componentConf.didLoadIcons);
+  const loadingIcons = useAppSelector((s) => s.componentConf.loadingIcons);
+  const icons = useAppSelector((s) => s.componentConf.icons);
 
   React.useEffect(() => {
     if (didLoadIcons) return;

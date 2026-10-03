@@ -78,7 +78,13 @@ const useTooltip = (props: UseTooltipProps) => {
     }
     let paddingStyle = "";
     if (tooltipConf.padding) {
-      const padding = fatStyle.getPaddingValues(tooltipConf.padding, 8, 2, 8, 8);
+      const padding = fatStyle.getPaddingValues(
+        tooltipConf.padding,
+        8,
+        2,
+        8,
+        8,
+      );
       paddingStyle = `padding:${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px;`;
     }
     return {
@@ -91,7 +97,6 @@ const useTooltip = (props: UseTooltipProps) => {
       enterable: true,
       extraCssText: "box-shadow: none; z-index: 10000000;",
       formatter: (params: Object, ticket: string) => {
-        console.log("params===============>dddd", params, ticket);
         const tooltipItems = tooltipForamt?.(params, ticket) || [];
         const fTitle = tooltipTitle
           ? `<div class="tooltipTitle">${tooltipTitle?.(params, ticket)}</div>`
@@ -116,8 +121,8 @@ const useTooltip = (props: UseTooltipProps) => {
                                          style="${"color: #6f7782;font-weight: 400"}"
                                          class="number">
                                          <span style="${activeStyle}">${
-              item.value
-            }</span>
+                                           item.value
+                                         }</span>
                     </div>
                   </div>`;
           })

@@ -35,7 +35,8 @@ const tickTimeLabel = (
   const span =
     new Date(queryTime.endTime).getTime() -
     new Date(queryTime.startTime).getTime();
-  const format = X_LABEL_TIERS.find(([threshold]) => span > threshold)?.[1];
+  const format =
+    X_LABEL_TIERS.find(([threshold]) => span > threshold)?.[1] || "HH:mm:ss";
   return dayjs(value).format(format);
 };
 
@@ -739,4 +740,5 @@ export default {
   toLineData,
   toPieData,
   toCandlestickData,
+  tickTimeLabel,
 };

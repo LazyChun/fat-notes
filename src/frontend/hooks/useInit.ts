@@ -46,18 +46,35 @@ type ConsolePatchSink = (
 let _consoleSink: ConsolePatchSink | null = null;
 let _consolePatched = false;
 
+const MAX_OUTPUT_ARG_LEN = 4000;
+
+const formatConsoleValue = (v: unknown): string => {
+  if (typeof v === "string") return v;
+  if (v instanceof Error) return v.stack || v.message;
+  if (v && typeof v === "object") {
+    const rec = v as Record<string, unknown>;
+    // react-redux stability/identity checks pass { state, selected, ... }.
+    // Never dump the whole store into the Output panel.
+    if ("stack" in rec && ("selected" in rec || "state" in rec)) {
+      const selected = rec.selected;
+      const kind = Array.isArray(selected) ? "array" : typeof selected;
+      const stack = typeof rec.stack === "string" ? rec.stack : "";
+      return `[selector debug] selected=${kind}${stack ? `\n${stack}` : ""}`;
+    }
+  }
+  try {
+    const json = JSON.stringify(v);
+    if (json.length > MAX_OUTPUT_ARG_LEN) {
+      return `${json.slice(0, MAX_OUTPUT_ARG_LEN)}… (${json.length} chars)`;
+    }
+    return json;
+  } catch {
+    return String(v);
+  }
+};
+
 const formatConsoleArgs = (args: unknown[]): string =>
-  args
-    .map((v) => {
-      if (typeof v === "string") return v;
-      if (v instanceof Error) return v.stack || v.message;
-      try {
-        return JSON.stringify(v);
-      } catch {
-        return String(v);
-      }
-    })
-    .join(" ");
+  args.map(formatConsoleValue).join(" ");
 
 const patchConsoleOnce = (sink: ConsolePatchSink): void => {
   _consoleSink = sink;
