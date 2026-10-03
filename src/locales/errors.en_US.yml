@@ -29,6 +29,8 @@ en_US:
   between_operator_requires_a_list_of_two_values: BETWEEN operator requires a list of two values.
   board_file_not_found: Board file not found
   board_id_cannot_be_empty: Board ID cannot be empty
+  book_already_exists: Notebook already exists
+  book_name_invalid: Invalid notebook name
   book_not_found: Book not found
   browser_driver_not_initialized: Browser driver not initialized
   browser_session_not_found_in_context_please_ensu: Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first.

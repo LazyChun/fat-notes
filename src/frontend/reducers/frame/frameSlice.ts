@@ -144,6 +144,13 @@ export const frameSlice = createSlice<
         sortingWeight: 100,
         items: [
           {
+            name: "common.header.menu.file.newBook",
+            type: "item",
+            description: "",
+            sortingWeight: 120,
+            action: "menu_const_newBook",
+          },
+          {
             name: "common.header.menu.file.openWorkspace",
             type: "item",
             description: "",

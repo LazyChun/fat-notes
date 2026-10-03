@@ -1,9 +1,16 @@
+from typing import Optional
+
 from fastapi import APIRouter,Request
+from pydantic import BaseModel
 from services import configService,updateService,fileService
 from d_types import Resp,LayoutInput,BookInput
 from utils import arr
 from pydash import collections
 from locales import t as i18n_t
+
+class BookChangeReq(BaseModel):
+    name: str = ""
+    session: Optional[dict] = None
 
 bookApp = APIRouter()
 
@@ -20,6 +27,34 @@ def get_book_infos_path():
 def get_layout_path():
     layout_path = configService.get_last_closed_folder()
     return layout_path+'/confs/layout.json'
+
+# 当前工作区的笔记本列表
+@bookApp.post("/list")
+def list_books():
+    return Resp.ok(configService.list_workspace_books())
+
+
+# 切换笔记本。离开前的打开页面会记在原来的书里，切回来时恢复。
+@bookApp.post("/switch")
+def switch_book(req: BookChangeReq):
+    result, error = configService.switch_opening_book(req.name, req.session)
+    if error == "invalid":
+        return Resp.fail("errors.book_name_invalid")
+    if error == "not_found":
+        return Resp.fail("errors.book_not_found")
+    return Resp.ok(result)
+
+
+# 新建笔记本并切换到这本新书
+@bookApp.post("/create")
+def create_opening_book(req: BookChangeReq):
+    result, error = configService.create_opening_book(req.name, req.session)
+    if error == "invalid":
+        return Resp.fail("errors.book_name_invalid")
+    if error == "exists":
+        return Resp.fail("errors.book_already_exists")
+    return Resp.ok(result)
+
 
 # 新建书籍
 @bookApp.post("/createBook")

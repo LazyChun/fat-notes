@@ -29,6 +29,8 @@ zh_CN:
   between_operator_requires_a_list_of_two_values: BETWEEN 运算符需要两个值。
   board_file_not_found: 面板文件不存在
   board_id_cannot_be_empty: boardId不能为空
+  book_already_exists: 笔记本已存在
+  book_name_invalid: 笔记本名称无效
   book_not_found: 书籍不存在
   browser_driver_not_initialized: 浏览器驱动未初始化
   browser_session_not_found_in_context_please_ensu: 上下文中没有浏览器会话，请先执行打开网页节点。

@@ -34,6 +34,7 @@ import {
   setLoading,
 } from "reducers/agent/agentSlice";
 import { onChooseWorkspace } from "reducers/frame/workspaceSlice";
+import { onCreateBook } from "reducers/book/bookSlice";
 import { ActiveMenuType } from "enums";
 
 export const onDoAction = createAsyncThunk(
@@ -88,6 +89,9 @@ export const onDoMenuConstAction = createAsyncThunk(
       }
     };
     switch (actionId) {
+      case "menu_const_newBook":
+        await thunkAPI.dispatch(onCreateBook());
+        break;
       case "menu_const_openWorkspace": {
         // 打开文件夹：弹出系统目录选择框，选择后切换工作区
         try {

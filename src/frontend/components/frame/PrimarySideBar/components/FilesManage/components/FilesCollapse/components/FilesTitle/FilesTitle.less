@@ -2,10 +2,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+  .bookTrigger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+    .bookName {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .switchIcon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      visibility: hidden;
+      font-size: 12px;
+      line-height: 1;
+      color: inherit;
+      padding: 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      &:hover {
+        background: var(--hover-bg-color, rgb(232, 232, 232));
+      }
+    }
+  }
   .buttons {
     display: flex;
     align-items: center;
     gap: 2px;
     visibility: hidden;
+    flex-shrink: 0;
   }
 }

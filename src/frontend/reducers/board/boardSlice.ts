@@ -125,6 +125,13 @@ export const boardSlice = createSlice<
     draggingBlockId: undefined,
   },
   reducers: {
+    // 切换笔记本时清掉上一本的面板缓存
+    onClearBoards: (state) => {
+      state.boards = [];
+      state.connectionsMap = {};
+      state.inEditTabs = [];
+      state.loadingId = "";
+    },
     // 更新连线信息
     onUpdateConnections: (state, action) => {
       const {
@@ -321,6 +328,7 @@ export const boardSlice = createSlice<
 });
 
 export const {
+  onClearBoards,
   onUpdateBlock,
   onUpdateBoard,
   onUpdateBlocks,

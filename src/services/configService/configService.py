@@ -365,6 +365,139 @@ def get_current_opening_book():
         book_name = normalize_book_name(get_common_config().get("currentOpeningBook"))
     return os.path.normpath(os.path.join(current_folder, "books", book_name))
 
+
+def _book_session_path(folder_path: str, book_name: str) -> str:
+    return os.path.normpath(os.path.join(folder_path, "books", book_name, "session.json"))
+
+
+def _string_list(value):
+    if not isinstance(value, list):
+        return []
+    result = []
+    for item in value:
+        if item is None:
+            continue
+        text = str(item).strip()
+        if text:
+            result.append(text)
+    return result
+
+
+def _empty_book_session():
+    return {
+        "splitPanels": [],
+        "activePanelId": "",
+        "catalogsConf": {
+            "activeCatalog": "",
+            "expandedCatalogs": [],
+            "filesDirectoryExpandedKeys": ["files"],
+        },
+    }
+
+
+def _sanitize_book_session(session, default_expanded: bool = False):
+    raw = session if isinstance(session, dict) else {}
+    panels = raw.get("splitPanels")
+    if not isinstance(panels, list):
+        panels = []
+    panels = [item for item in panels if isinstance(item, dict)]
+    active_panel_id = raw.get("activePanelId") or ""
+    if not isinstance(active_panel_id, str):
+        active_panel_id = str(active_panel_id)
+    conf = raw.get("catalogsConf")
+    if not isinstance(conf, dict):
+        conf = {}
+    expanded_keys = _string_list(conf.get("filesDirectoryExpandedKeys"))
+    if not expanded_keys and default_expanded:
+        expanded_keys = ["files"]
+    return {
+        "splitPanels": panels,
+        "activePanelId": active_panel_id,
+        "catalogsConf": {
+            "activeCatalog": str(conf.get("activeCatalog") or ""),
+            "expandedCatalogs": _string_list(conf.get("expandedCatalogs")),
+            "filesDirectoryExpandedKeys": expanded_keys,
+        },
+    }
+
+
+def _read_book_session(folder_path: str, book_name: str):
+    data = _read_json_file(_book_session_path(folder_path, book_name))
+    if not isinstance(data, dict):
+        return _empty_book_session()
+    return _sanitize_book_session(data, default_expanded=False)
+
+
+def _save_book_session(folder_path: str, book_name: str, session):
+    book_dir = os.path.normpath(os.path.join(folder_path, "books", book_name))
+    if not book_name or not os.path.isdir(book_dir):
+        return
+    _write_json_file(
+        _book_session_path(folder_path, book_name),
+        _sanitize_book_session(session, default_expanded=False),
+    )
+
+
+def _set_current_book_name(folder_path: str, book_name: str):
+    _write_workspace_book(folder_path, book_name)
+    config = get_common_config()
+    if config.get("currentOpeningBook") != book_name:
+        config["currentOpeningBook"] = book_name
+        _save_common_config(config)
+
+
+# 当前工作区里的笔记本列表，以及正在打开的那一本
+def list_workspace_books():
+    folder_path = get_last_closed_folder()
+    names = sorted(_list_book_dir_names(folder_path), key=lambda item: os.path.normcase(item))
+    current = _match_book_name(names, find_existing_book_name(folder_path))
+    if not current and names:
+        current = names[0]
+    return {"current": current or "", "books": names}
+
+
+# 切换当前笔记本，并把离开前的页面布局记在原来的书里
+def switch_opening_book(name: str, session=None):
+    folder_path = get_last_closed_folder()
+    target = clean_book_name(name)
+    if not target:
+        return None, "invalid"
+    names = _list_book_dir_names(folder_path)
+    matched = _match_book_name(names, target)
+    if not matched:
+        return None, "not_found"
+    current = _match_book_name(names, find_existing_book_name(folder_path))
+    if current and os.path.normcase(current) == os.path.normcase(matched):
+        listed = list_workspace_books()
+        listed["session"] = _read_book_session(folder_path, matched)
+        return listed, ""
+    if isinstance(session, dict) and current:
+        _save_book_session(folder_path, current, session)
+    _set_current_book_name(folder_path, matched)
+    listed = list_workspace_books()
+    listed["session"] = _read_book_session(folder_path, matched)
+    return listed, ""
+
+
+# 在当前工作区新建笔记本，并切换过去
+def create_opening_book(name: str, session=None):
+    folder_path = get_last_closed_folder()
+    target = clean_book_name(name)
+    if not target:
+        return None, "invalid"
+    names = _list_book_dir_names(folder_path)
+    if _match_book_name(names, target):
+        return None, "exists"
+    current = _match_book_name(names, find_existing_book_name(folder_path))
+    if isinstance(session, dict) and current:
+        _save_book_session(folder_path, current, session)
+    ensure_workspace_folders(folder_path)
+    _ensure_book_files(folder_path, target)
+    _set_current_book_name(folder_path, target)
+    listed = list_workspace_books()
+    listed["session"] = _empty_book_session()
+    return listed, ""
+
 # 获取书籍信息path
 def get_catalogs_conf_path():
     config = get_common_config()

@@ -4,17 +4,20 @@
  * @Last Modified by: lazychun
  * @Last Modified time: 2026-09-14 22:51:05
  */
+import React from "react";
 import {
   createSlice,
   createAsyncThunk,
   SliceCaseReducers,
   SliceSelectors,
 } from "@reduxjs/toolkit";
+import { Input, Modal } from "antd";
 import { book, basic, layout } from "utils";
 
 import { RootState } from "reducers/store";
 import { cloneDeep, get, head, isEmpty, pick } from "lodash";
-import { onInitSplitPanels } from "reducers/frame/workSlice";
+import { onInitSplitPanels, onSetActivePanelId } from "reducers/frame/workSlice";
+import { onClearBoards } from "reducers/board/boardSlice";
 
 // 加载目录和目录配置
 export const onLoadCatalogs = createAsyncThunk(
@@ -220,6 +223,222 @@ export const onDeleteFile = createAsyncThunk(
   },
 );
 
+interface BookCatalogsConf {
+  activeCatalog: string;
+  expandedCatalogs: string[];
+  filesDirectoryExpandedKeys: string[];
+}
+
+interface BookSession {
+  splitPanels: WorkFrameState.SplitPanel[];
+  activePanelId: string;
+  catalogsConf: BookCatalogsConf;
+}
+
+interface BookChangeResult {
+  current: string;
+  books: string[];
+  session: BookSession;
+}
+
+const bookText = (
+  id: string,
+  fallback: string,
+) => {
+  try {
+    const translated = window.i18n?.text(id);
+    if (translated && translated !== id && translated !== "i18n error") {
+      return translated;
+    }
+  } catch (error) {
+    console.error("book i18n failed:", error);
+  }
+  return fallback;
+};
+
+const promptBookName = (): Promise<string | null> => {
+  return new Promise((resolve) => {
+    let name = "";
+    Modal.confirm({
+      title: bookText("common.book.create.title", "新建笔记本"),
+      content: React.createElement(
+        "div",
+        null,
+        React.createElement(
+          "div",
+          { style: { marginBottom: 8 } },
+          bookText("common.book.create.hint", "请输入笔记本名称"),
+        ),
+        React.createElement(Input, {
+          autoFocus: true,
+          placeholder: bookText(
+            "common.book.create.placeholder",
+            "笔记本名称",
+          ),
+          onChange: (event) => {
+            name = event.target.value;
+          },
+        }),
+      ),
+      okText: bookText("common.ok", "确定"),
+      cancelText: bookText("common.cancel", "取消"),
+      onOk: () => resolve(name.trim()),
+      onCancel: () => resolve(null),
+    });
+  });
+};
+
+const collectBookSession = (state: RootState): BookSession => {
+  const { book: bookState, workFrame } = state;
+  return {
+    splitPanels: workFrame.splitPanels || [],
+    activePanelId: workFrame.activePanelId || "",
+    catalogsConf: {
+      activeCatalog: bookState.activeCatalog || "",
+      expandedCatalogs: (bookState.expandedCatalogs || []).map((key) =>
+        String(key),
+      ),
+      filesDirectoryExpandedKeys: (
+        bookState.filesDirectoryExpandedKeys || []
+      ).map((key) => String(key)),
+    },
+  };
+};
+
+const applyBookSession = async (
+  thunkAPI: { dispatch: (action: unknown) => unknown; getState: () => unknown },
+  session: BookSession,
+) => {
+  const catalogsConf = session?.catalogsConf || {
+    activeCatalog: "",
+    expandedCatalogs: [],
+    filesDirectoryExpandedKeys: ["files"],
+  };
+  await $.post("app/book/editCatalogsConf", catalogsConf);
+  thunkAPI.dispatch(onInitSplitPanels(session?.splitPanels || []));
+  thunkAPI.dispatch(onSetActivePanelId(session?.activePanelId || ""));
+  thunkAPI.dispatch(onClearBoards());
+  const state = thunkAPI.getState() as RootState;
+  const newFrame = {
+    ...state.frame,
+    splitPanels: state.workFrame.splitPanels,
+    activePanelId: state.workFrame.activePanelId,
+  };
+  await $.post(
+    "app/layout/saveLayout",
+    pick(newFrame, layout.getLayoutConfKeys()),
+  );
+  await thunkAPI.dispatch(onLoadCatalogs({ noLoading: true }));
+};
+
+const showBookError = (titleId: string, titleFallback: string, message?: string) => {
+  Modal.error({
+    title: bookText(titleId, titleFallback),
+    content: message || titleFallback,
+  });
+};
+
+// 避免新建/切换重叠。提前返回的请求不能把进行中的那次状态清掉。
+let bookChangeLocked = false;
+
+const finishBookSwitching = (state: BookState.Value) => {
+  if (!bookChangeLocked) {
+    state.bookSwitching = false;
+  }
+};
+
+// 读取当前工作区的笔记本
+export const onFetchBooks = createAsyncThunk("/book/list", async () => {
+  const resp = await $.post<{ current: string; books: string[] }>(
+    "app/book/list",
+    {},
+  );
+  if (resp.isOk) {
+    return resp.data;
+  }
+  return { current: "", books: [] as string[] };
+});
+
+// 切换笔记本
+export const onSwitchBook = createAsyncThunk(
+  "/book/switch",
+  async (name: string, thunkAPI) => {
+    if (bookChangeLocked) {
+      return null;
+    }
+    const state = thunkAPI.getState() as RootState;
+    if (!name || name === state.book.currentBook) {
+      return null;
+    }
+    bookChangeLocked = true;
+    try {
+      const resp = await $.post<BookChangeResult>("app/book/switch", {
+        name,
+        session: collectBookSession(state),
+      });
+      if (!resp.isOk || !resp.data) {
+        showBookError(
+          "common.book.switch.failed",
+          "切换笔记本失败",
+          resp.message,
+        );
+        return null;
+      }
+      thunkAPI.dispatch({
+        type: "book/onBookListUpdated",
+        payload: resp.data,
+      });
+      await applyBookSession(thunkAPI, resp.data.session);
+      return resp.data;
+    } finally {
+      bookChangeLocked = false;
+    }
+  },
+);
+
+// 新建笔记本并切换过去
+export const onCreateBook = createAsyncThunk("/book/create", async (_, thunkAPI) => {
+  if (bookChangeLocked) {
+    return null;
+  }
+  bookChangeLocked = true;
+  try {
+    const name = await promptBookName();
+    if (name === null) {
+      return null;
+    }
+    if (!name) {
+      showBookError(
+        "common.book.create.failed",
+        "新建笔记本失败",
+        bookText("common.book.name.invalid", "笔记本名称无效"),
+      );
+      return null;
+    }
+    const latest = thunkAPI.getState() as RootState;
+    const resp = await $.post<BookChangeResult>("app/book/create", {
+      name,
+      session: collectBookSession(latest),
+    });
+    if (!resp.isOk || !resp.data) {
+      showBookError(
+        "common.book.create.failed",
+        "新建笔记本失败",
+        resp.message,
+      );
+      return null;
+    }
+    thunkAPI.dispatch({
+      type: "book/onBookListUpdated",
+      payload: resp.data,
+    });
+    await applyBookSession(thunkAPI, resp.data.session);
+    return resp.data;
+  } finally {
+    bookChangeLocked = false;
+  }
+});
+
 // book状态
 export const bookSlice = createSlice<
   BookState.Value,
@@ -248,6 +467,9 @@ export const bookSlice = createSlice<
     catalogsLoadVersion: 0,
     skipAutoScrollVersion: 0,
     skipAutoScrollRequestId: "",
+    books: [],
+    currentBook: "",
+    bookSwitching: false,
   },
   reducers: {
     // 选择目录
@@ -317,6 +539,16 @@ export const bookSlice = createSlice<
         state.pageInfos = [{ id: "new", name: "" }, ...pageInfos];
       }
       state.catalogs = book.pageInfosToCatalogs(state.pageInfos);
+    },
+    // 切换笔记本后先换标题并清掉上一本的目录，避免旧文件闪一下
+    onBookListUpdated: (state, action) => {
+      const payload = action.payload || {};
+      state.books = payload.books || [];
+      state.currentBook = payload.current || "";
+      state.pageInfos = [];
+      state.catalogs = [];
+      state.activeCatalog = "";
+      state.expandedCatalogs = [];
     },
     // 重命名文件
     onRenamePending: (state, action) => {
@@ -388,6 +620,36 @@ export const bookSlice = createSlice<
         if (renameSuccess) {
           state.renamingCatalog = "";
         }
+      })
+      .addCase(onFetchBooks.fulfilled, (state, action) => {
+        state.books = action.payload.books || [];
+        state.currentBook = action.payload.current || "";
+      })
+      .addCase(onSwitchBook.pending, (state) => {
+        state.bookSwitching = true;
+      })
+      .addCase(onSwitchBook.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.books = action.payload.books || [];
+          state.currentBook = action.payload.current || "";
+        }
+        finishBookSwitching(state);
+      })
+      .addCase(onSwitchBook.rejected, (state) => {
+        finishBookSwitching(state);
+      })
+      .addCase(onCreateBook.pending, (state) => {
+        state.bookSwitching = true;
+      })
+      .addCase(onCreateBook.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.books = action.payload.books || [];
+          state.currentBook = action.payload.current || "";
+        }
+        finishBookSwitching(state);
+      })
+      .addCase(onCreateBook.rejected, (state) => {
+        finishBookSwitching(state);
       });
   },
 });

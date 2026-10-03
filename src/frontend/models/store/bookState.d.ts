@@ -28,5 +28,12 @@ namespace BookState {
     catalogsLoadVersion: number;
     skipAutoScrollVersion: number;
     skipAutoScrollRequestId: string;
+
+    // 当前工作区里的笔记本
+    books: string[];
+    // 正在打开的笔记本
+    currentBook: string;
+    // 正在切换或新建笔记本
+    bookSwitching: boolean;
   }
 }
