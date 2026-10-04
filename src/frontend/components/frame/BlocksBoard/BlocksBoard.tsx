@@ -744,10 +744,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
                   !boardUtils.isResizableBlock(item.type) || undefined
                 }
               >
-                <div
-                  className="grid-stack-item-content"
-                  style={{ overflowY: "hidden" }}
-                >
+                <div className="grid-stack-item-content">
                   <BlockRightMenu
                     blockId={item.id}
                     blockName={item.title}

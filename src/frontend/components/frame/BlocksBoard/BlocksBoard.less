@@ -4,6 +4,12 @@
   overflow: overlay;
   position: relative;
   cursor: text;
+  // 连接点画在卡片外侧，不能被格子内容区裁成一条边
+  .board:global(.grid-stack) {
+    > :global(.grid-stack-item) > :global(.grid-stack-item-content) {
+      overflow: visible;
+    }
+  }
   .board {
     :global {
       // 组件样式
