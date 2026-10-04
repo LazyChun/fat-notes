@@ -54,8 +54,19 @@ const TabItem = (props: TabItemProps) => {
   const inEditTabs = useAppSelector((state) => state.board.inEditTabs);
   // 是否是处于编辑状态
   const inEdit = inEditTabs.includes(page?.id);
+  // 文件内容相对上次加载或保存有未提交修改
+  const isDirty = useAppSelector((state) => {
+    const boardId = page?.boardId;
+    if (!boardId) return false;
+    return state.board.dirtyBoardIds.includes(boardId);
+  });
   // 当前tab也是否是激活的的tab
   const isActive = panel.activeTabId === page?.id;
+  const tabTip = isDirty
+    ? i18n.text("frame.tab.unsaved", { tabName: tab?.name || "" })
+    : inEdit
+      ? i18n.text("frame.tab.name", { tabName: tab?.name || "" })
+      : tab?.name;
 
   return (
     <div
@@ -82,33 +93,31 @@ const TabItem = (props: TabItemProps) => {
         [styles.activeTab]: isActive,
         [styles.dragging]: isDragging,
         [styles.dragOver]: isDragOver,
+        [styles.dirty]: isDirty,
       })}
     >
       <div className={classnames(styles.tabName, { [styles.inEdit]: inEdit })}>
-        <Tip
-          placement={"bottom"}
-          text={
-            inEdit
-              ? i18n.text("frame.tab.name", { tabName: tab?.name })
-              : tab?.name
-          }
-          hideArrow
-        >
+        <Tip placement={"bottom"} text={tabTip} hideArrow>
           {tab?.name}
         </Tip>
       </div>
 
-      <Icon
-        className="tabCloseBtn"
-        size={12}
-        onClick={(e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          handleCloseTab(panelId, page.id);
-        }}
-        button={true}
-        type={IconType.CLOSE}
-      />
+      <div className={styles.tabAction}>
+        {isDirty ? (
+          <span className={styles.dirtyDot} title={tabTip} />
+        ) : null}
+        <Icon
+          className="tabCloseBtn"
+          size={12}
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            handleCloseTab(panelId, page.id);
+          }}
+          button={true}
+          type={IconType.CLOSE}
+        />
+      </div>
     </div>
   );
 };

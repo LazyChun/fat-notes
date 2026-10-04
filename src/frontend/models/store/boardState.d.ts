@@ -16,6 +16,10 @@ namespace BoardState {
     initLoading: boolean;
     // 是否是编辑状态
     inEditTabs: string[];
+    // 最近一次从服务端加载或保存后的文件内容指纹
+    savedBoardSnapshots: { [boardId: string]: string };
+    // 有未保存修改的文件
+    dirtyBoardIds: string[];
     // 正在移动的卡片
     droppingBlock?: Blocksboard.OutDroppingBlock;
     // 刷新linkLines

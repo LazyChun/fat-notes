@@ -20,7 +20,7 @@ const ActionName = (props: ActionNameProps) => {
   const { action, onUpdateActionParams } = props;
   const i18n = useI18n();
   const currentBlock = useAppSelector(
-    (state) => state.blockAction.currentBlock
+    (state) => state.blockAction.currentBlock,
   );
   const dispatch = useAppDispatch();
   const [editMode, setEditMode] = useSafeState(false);
@@ -63,7 +63,7 @@ const ActionName = (props: ActionNameProps) => {
           (a) =>
             a.actionId !== action.actionId &&
             a.actionId === "drill" &&
-            id === "drill"
+            id === "drill",
         )
       ) {
         return false;

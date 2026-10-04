@@ -317,7 +317,7 @@ const applyBookSession = async (
   await $.post("app/book/editCatalogsConf", catalogsConf);
   thunkAPI.dispatch(onInitSplitPanels(session?.splitPanels || []));
   thunkAPI.dispatch(onSetActivePanelId(session?.activePanelId || ""));
-  thunkAPI.dispatch(onClearBoards());
+  thunkAPI.dispatch(onClearBoards({}));
   const state = thunkAPI.getState() as RootState;
   const newFrame = {
     ...state.frame,

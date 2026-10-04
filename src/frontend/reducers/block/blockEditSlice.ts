@@ -7,7 +7,12 @@ import {
 import { cloneDeep, get, isEqual, set } from "lodash";
 import { time, block } from "utils";
 import { RootState } from "reducers/store";
-import { onAddBlockToBoard, onUpdateBlock } from "reducers/board/boardSlice";
+import {
+  onAcceptBoardSnapshot,
+  onAddBlockToBoard,
+  onUpdateBlock,
+  wasBoardDirty,
+} from "reducers/board/boardSlice";
 import { BlockType } from "enums";
 import { getPluginBoardApi } from "@/pluginSdk/pluginBoardBridge";
 
@@ -53,6 +58,10 @@ export const onQuickAddDroppedBlock = createAsyncThunk(
         ? withFunctionRender(newItem, subType, name)
         : newItem;
 
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      boardId,
+    );
     const pluginBoardApi = getPluginBoardApi(boardId);
     if (pluginBoardApi?.createCard) {
       try {
@@ -60,6 +69,9 @@ export const onQuickAddDroppedBlock = createAsyncThunk(
           payloadBlock,
         )) as Block.Item;
         thunkAPI.dispatch(onAddBlockToBoard(newBlock));
+        if (!dirtyBefore) {
+          thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+        }
         return newBlock;
       } catch (error) {
         console.error(error);
@@ -72,6 +84,9 @@ export const onQuickAddDroppedBlock = createAsyncThunk(
     });
     if (resp.isOk && resp.data) {
       thunkAPI.dispatch(onAddBlockToBoard(resp.data));
+      if (!dirtyBefore) {
+        thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+      }
       return resp.data;
     }
     return null;
@@ -90,13 +105,21 @@ export const onAddBlock = createAsyncThunk(
         fromSaveButton: params?.fromSaveButton,
       };
     }
-    const pluginBoardApi = getPluginBoardApi(currentBlock.boardId);
+    const boardId = currentBlock.boardId;
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      boardId,
+    );
+    const pluginBoardApi = getPluginBoardApi(boardId);
     if (pluginBoardApi?.createCard) {
       try {
         const newBlock = (await pluginBoardApi.createCard(
           currentBlock,
         )) as Block.Item;
         thunkAPI.dispatch(onAddBlockToBoard(newBlock));
+        if (!dirtyBefore) {
+          thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+        }
         return { newBlock, fromSaveButton: params.fromSaveButton };
       } catch (error) {
         console.error(error);
@@ -112,6 +135,9 @@ export const onAddBlock = createAsyncThunk(
     if (resp.isOk) {
       const newBlock = resp.data;
       thunkAPI.dispatch(onAddBlockToBoard(newBlock));
+      if (!dirtyBefore) {
+        thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+      }
       return { newBlock, fromSaveButton: params.fromSaveButton };
     }
     console.error(resp.message);
@@ -131,13 +157,21 @@ export const onEditBlock = createAsyncThunk(
     if (!currentBlock) {
       return currentBlock;
     }
-    const pluginBoardApi = getPluginBoardApi(currentBlock.boardId);
+    const boardId = currentBlock.boardId;
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      boardId,
+    );
+    const pluginBoardApi = getPluginBoardApi(boardId);
     if (pluginBoardApi?.updateCard) {
       try {
         const newBlock = (await pluginBoardApi.updateCard(
           currentBlock,
         )) as Block.Item;
         thunkAPI.dispatch(onUpdateBlock(newBlock));
+        if (!dirtyBefore) {
+          thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+        }
         return newBlock;
       } catch (error) {
         console.error(error);
@@ -150,6 +184,9 @@ export const onEditBlock = createAsyncThunk(
     if (resp.isOk) {
       const newBlock = resp.data;
       thunkAPI.dispatch(onUpdateBlock(newBlock));
+      if (!dirtyBefore) {
+        thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+      }
       return newBlock;
     } else {
       console.error(resp.message);

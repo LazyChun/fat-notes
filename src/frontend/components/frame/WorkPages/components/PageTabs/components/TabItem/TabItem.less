@@ -26,6 +26,24 @@
       color: #005fb8;
     }
   }
+  .tabAction {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+  }
+  .dirtyDot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #616161;
+    pointer-events: none;
+  }
   &:hover {
     background: white;
     :global {
@@ -38,8 +56,22 @@
     border-top: 1px solid #005fb8;
     border-bottom: 1px solid #f8f8f8;
     background: white;
-    .tabCloseBtn {
-      visibility: visible;
+    :global {
+      .tabCloseBtn {
+        visibility: visible;
+      }
+    }
+  }
+  &.dirty:not(:hover) {
+    :global {
+      .tabCloseBtn {
+        visibility: hidden;
+      }
+    }
+  }
+  &.dirty:hover {
+    .dirtyDot {
+      visibility: hidden;
     }
   }
   &.dragging {

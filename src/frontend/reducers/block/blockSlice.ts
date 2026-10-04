@@ -10,7 +10,12 @@ import {
   SliceCaseReducers,
   SliceSelectors,
 } from "@reduxjs/toolkit";
-import { onRemoveBlock, onUpdateBlocks } from "reducers/board/boardSlice";
+import {
+  onAcceptBoardSnapshot,
+  onRemoveBlock,
+  onUpdateBlocks,
+  wasBoardDirty,
+} from "reducers/board/boardSlice";
 import { getPluginBoardApi } from "@/pluginSdk/pluginBoardBridge";
 import { RootState } from "reducers/store";
 import { block } from "utils";
@@ -30,6 +35,10 @@ export const onDeleteBlock = createAsyncThunk(
       : [];
     const allDeleteIds = [...childIds, params.id];
 
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      params.boardId,
+    );
     const pluginBoardApi = getPluginBoardApi(params.boardId);
     if (pluginBoardApi?.deleteCard) {
       for (const deleteId of allDeleteIds) {
@@ -51,6 +60,9 @@ export const onDeleteBlock = createAsyncThunk(
       if (deleteBlock) {
         thunkAPI.dispatch(onRemoveBlock(deleteBlock));
       }
+    }
+    if (!dirtyBefore) {
+      thunkAPI.dispatch(onAcceptBoardSnapshot(params.boardId));
     }
   },
 );
@@ -142,7 +154,14 @@ export const onCloneBlock = createAsyncThunk(
     }
 
     // 更新看板数据（含更新后的父容器与克隆的组件）
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      params.boardId,
+    );
     thunkAPI.dispatch(onUpdateBlocks(nextBlocks.concat(cloned.blocks)));
+    if (!dirtyBefore) {
+      thunkAPI.dispatch(onAcceptBoardSnapshot(params.boardId));
+    }
   },
 );
 

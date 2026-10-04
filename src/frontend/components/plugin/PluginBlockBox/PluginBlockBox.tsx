@@ -11,10 +11,13 @@ import { BlockContext, BlockContextType } from "contexts";
 import { useI18n } from "hooks";
 import BlocksBox from "../../blocks/BlocksBox/BlocksBox";
 import BlockConfig from "../../frame/BlockConfig/BlockConfig";
-import { block as blockUtils } from "utils";
+import { block as blockUtils, board as boardUtils } from "utils";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { onShowAdd } from "reducers/block/blockEditSlice";
-import { onUpsertBoard } from "reducers/board/boardSlice";
+import {
+  onAcceptBoardSnapshot,
+  onUpsertBoard,
+} from "reducers/board/boardSlice";
 import Draggable from "react-draggable";
 import { Button } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
@@ -304,12 +307,23 @@ const PluginBlockBox: React.FC<PluginBlockBoxProps> = (props) => {
           }
         }
         lastPersistedRef.current = persistSnapshot;
+        dispatch(
+          onAcceptBoardSnapshot({
+            boardId,
+            contentKey: boardUtils.getBoardContentKey({
+              id: boardId,
+              name: effectiveBoard.name,
+              type: effectiveBoard.type,
+              blocks: effectiveBoard.blocks || [],
+            }),
+          }),
+        );
       } catch (error) {
         console.error("[PluginBlockBox] persist board failed", error);
       }
     }, 240);
     return () => window.clearTimeout(timer);
-  }, [boardApi, boardId, effectiveBoard, hydrated, persistSnapshot]);
+  }, [boardApi, boardId, dispatch, effectiveBoard, hydrated, persistSnapshot]);
 
   const renderAddButton = () => {
     if (!isDev) return null;

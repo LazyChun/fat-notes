@@ -522,6 +522,44 @@ const getEditParams = (board: Blocksboard.Details) => {
   return { ...params, type: params.type || "dashboard" };
 };
 
+// 稳定序列化，避免键顺序不同被当成内容变化
+const normalizeJson = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeJson(item));
+  }
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const normalized: Record<string, unknown> = {};
+    Object.keys(record)
+      .sort()
+      .forEach((key) => {
+        const next = record[key];
+        if (next !== undefined) {
+          normalized[key] = normalizeJson(next);
+        }
+      });
+    return normalized;
+  }
+  return value;
+};
+
+// 文件可保存内容的指纹，用于判断页签是否有未保存修改
+const getBoardContentKey = (board: {
+  id?: string;
+  name?: string;
+  type?: string;
+  blocks?: Block.Item[];
+}) => {
+  return JSON.stringify(
+    normalizeJson({
+      id: board.id || "",
+      name: board.name || "",
+      type: board.type || "dashboard",
+      blocks: board.blocks || [],
+    }),
+  );
+};
+
 // 按 index 升序排列；未设置 index 的项排在后面并保持相对顺序（稳定排序）
 const sortBlockTypesByIndex = (items: Block.BlockTypeItem[]) => {
   return items
@@ -676,6 +714,7 @@ export default {
   getUsedBoardIds,
   chunkBoards,
   getEditParams,
+  getBoardContentKey,
   getBlockTypes,
   getBlockTypeName,
   newCardId,

@@ -10,7 +10,12 @@ import {
   SliceSelectors,
 } from "@reduxjs/toolkit";
 import { RootState } from "reducers/store";
-import { onAddBlockToBoard, onUpdateBlocks } from "reducers/board/boardSlice";
+import {
+  onAcceptBoardSnapshot,
+  onAddBlockToBoard,
+  onUpdateBlocks,
+  wasBoardDirty,
+} from "reducers/board/boardSlice";
 import { quickInput, block, board as boardUtils } from "utils";
 import { BlockType, DEFAULT_BLOCK_SIZE } from "enums";
 import { getPluginBoardApi } from "@/pluginSdk/pluginBoardBridge";
@@ -122,6 +127,10 @@ export const onQuickCreateBlock = createAsyncThunk(
       return { error: i18nText("block.quickInput.error.createFailed") };
     }
 
+    const dirtyBefore = wasBoardDirty(
+      thunkAPI.getState() as RootState,
+      boardId,
+    );
     // 容器场景：先在目标 box 中占位，创建成功后由 onAddBlockToBoard 绑定真实id - AgentCode
     if (boxId && targetBox) {
       const nextBlocks = block.transferBoxByBoxId(allBlocks, boxId, (box) => ({
@@ -155,6 +164,9 @@ export const onQuickCreateBlock = createAsyncThunk(
           newBlock,
         )) as Block.Item;
         thunkAPI.dispatch(onAddBlockToBoard(created));
+        if (!dirtyBefore && !boxId) {
+          thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+        }
         return { block: created };
       } catch (error) {
         console.error(error);
@@ -168,6 +180,9 @@ export const onQuickCreateBlock = createAsyncThunk(
     });
     if (resp.isOk && resp.data) {
       thunkAPI.dispatch(onAddBlockToBoard(resp.data));
+      if (!dirtyBefore && !boxId) {
+        thunkAPI.dispatch(onAcceptBoardSnapshot(boardId));
+      }
       return { block: resp.data };
     }
     clearPlaceholder();

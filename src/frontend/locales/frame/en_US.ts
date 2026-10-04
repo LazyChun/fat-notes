@@ -3,4 +3,5 @@
  */
 export default {
   "frame.tab.name": "{tabName} (editing)",
+  "frame.tab.unsaved": "{tabName} (unsaved)",
 };

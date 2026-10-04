@@ -3,4 +3,5 @@
  */
 export default {
   "frame.tab.name": "{tabName}(编辑中)",
+  "frame.tab.unsaved": "{tabName}(未保存)",
 };

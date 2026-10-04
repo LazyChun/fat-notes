@@ -44,7 +44,7 @@ export const onFetchBoard = createAsyncThunk(
 export const onSaveBoard = createAsyncThunk(
   "board/saveLoard",
   async (params: { id: string }, thunkAPI) => {
-    const { board, workFrame } = thunkAPI.getState() as RootState;
+    const { board } = thunkAPI.getState() as RootState;
     const boards = board.boards;
     const saveBoard = boards.find((b) => b.id === params.id);
     if (saveBoard) {
@@ -55,10 +55,73 @@ export const onSaveBoard = createAsyncThunk(
       if (resp.isOk) {
         return resp.data;
       }
+      return thunkAPI.rejectWithValue(resp.message || "save board failed");
     }
-    return saveBoard;
+    return thunkAPI.rejectWithValue("board not found");
   },
 );
+
+const boardContentKey = (board?: {
+  id?: string;
+  name?: string;
+  type?: string;
+  blocks?: Block.Item[];
+}) => {
+  if (!board) return "";
+  return boardUtils.getBoardContentKey(board);
+};
+
+const removeDirtyBoard = (state: BoardState.Value, boardId: string) => {
+  state.dirtyBoardIds = state.dirtyBoardIds.filter((id) => id !== boardId);
+};
+
+const addDirtyBoard = (state: BoardState.Value, boardId: string) => {
+  if (!state.dirtyBoardIds.includes(boardId)) {
+    state.dirtyBoardIds.push(boardId);
+  }
+};
+
+// 把当前内存中的文件内容记为已保存
+const captureBoardSnapshot = (state: BoardState.Value, boardId?: string) => {
+  if (!boardId) return;
+  const board = state.boards.find((item) => item.id === boardId);
+  if (!board) return;
+  state.savedBoardSnapshots[boardId] = boardContentKey(board);
+  removeDirtyBoard(state, boardId);
+};
+
+// 对比当前内容与已保存指纹，更新未保存标记
+const refreshBoardDirty = (state: BoardState.Value, boardId?: string) => {
+  if (!boardId) return;
+  const board = state.boards.find((item) => item.id === boardId);
+  if (!board) return;
+  const saved = state.savedBoardSnapshots[boardId];
+  const current = boardContentKey(board);
+  if (saved === undefined) {
+    addDirtyBoard(state, boardId);
+    return;
+  }
+  if (current === saved) {
+    removeDirtyBoard(state, boardId);
+    return;
+  }
+  addDirtyBoard(state, boardId);
+};
+
+export const wasBoardDirty = (state: RootState, boardId?: string) => {
+  if (!boardId) return false;
+  return state.board.dirtyBoardIds.includes(boardId);
+};
+
+const pruneBoardSnapshots = (state: BoardState.Value) => {
+  const ids = new Set(state.boards.map((item) => item.id));
+  Object.keys(state.savedBoardSnapshots).forEach((id) => {
+    if (!ids.has(id)) {
+      delete state.savedBoardSnapshots[id];
+    }
+  });
+  state.dirtyBoardIds = state.dirtyBoardIds.filter((id) => ids.has(id));
+};
 
 // 加载所有显示的board的数据 进入文件时加载
 export const onLoadActiveBoards = createAsyncThunk(
@@ -119,6 +182,8 @@ export const boardSlice = createSlice<
     boards: [],
     connectionsMap: {},
     inEditTabs: [],
+    savedBoardSnapshots: {},
+    dirtyBoardIds: [],
     initLoading: false,
     droppingBlock: undefined,
     refreshLinkLines: undefined,
@@ -130,6 +195,8 @@ export const boardSlice = createSlice<
       state.boards = [];
       state.connectionsMap = {};
       state.inEditTabs = [];
+      state.savedBoardSnapshots = {};
+      state.dirtyBoardIds = [];
       state.loadingId = "";
     },
     // 更新连线信息
@@ -167,6 +234,7 @@ export const boardSlice = createSlice<
           return item;
         });
         state.boards = boards;
+        refreshBoardDirty(state, boardId);
       }
     },
 
@@ -179,6 +247,7 @@ export const boardSlice = createSlice<
       if (uBoard) {
         uBoard.blocks = uBoard.blocks.filter((item) => item.id !== block.id);
         state.boards = boards;
+        refreshBoardDirty(state, boardId);
       }
     },
 
@@ -219,6 +288,7 @@ export const boardSlice = createSlice<
       if (uBoard) {
         uBoard.blocks = newBlocks;
         state.boards = boards;
+        refreshBoardDirty(state, boardId);
       }
     },
     // 新增组件
@@ -233,6 +303,7 @@ export const boardSlice = createSlice<
           newBlock,
         ];
         state.boards = boards;
+        refreshBoardDirty(state, boardId);
       }
     },
     // 新增或覆盖board
@@ -240,15 +311,21 @@ export const boardSlice = createSlice<
       const newBoard: Blocksboard.Details = action.payload;
       const boards = state.boards;
       const index = boards.findIndex((b) => b.id === newBoard.id);
+      const hadSnapshot = state.savedBoardSnapshots[newBoard.id] !== undefined;
       if (index === -1) {
         state.boards = [newBoard, ...boards];
+      } else {
+        boards[index] = {
+          ...boards[index],
+          ...newBoard,
+        };
+        state.boards = boards;
+      }
+      if (!hadSnapshot) {
+        captureBoardSnapshot(state, newBoard.id);
         return;
       }
-      boards[index] = {
-        ...boards[index],
-        ...newBoard,
-      };
-      state.boards = boards;
+      refreshBoardDirty(state, newBoard.id);
     },
     // 更新board 完全更新
     onUpdateBoard: (state, action) => {
@@ -260,6 +337,25 @@ export const boardSlice = createSlice<
         }
         return b;
       });
+      refreshBoardDirty(state, newBoard.id);
+    },
+    // 将当前文件内容视为已保存。传入 contentKey 时，仅在内存内容仍与该指纹一致时清除标记
+    onAcceptBoardSnapshot: (state, action) => {
+      const payload = action.payload as
+        | string
+        | { boardId?: string; contentKey?: string };
+      const boardId = typeof payload === "string" ? payload : payload?.boardId;
+      const contentKey =
+        typeof payload === "string" ? undefined : payload?.contentKey;
+      if (!boardId) return;
+      const board = state.boards.find((item) => item.id === boardId);
+      if (!board) return;
+      const current = boardContentKey(board);
+      if (contentKey && contentKey !== current) {
+        refreshBoardDirty(state, boardId);
+        return;
+      }
+      captureBoardSnapshot(state, boardId);
     },
   },
   extraReducers: (buider) => {
@@ -286,6 +382,10 @@ export const boardSlice = createSlice<
         } else {
           state.boards = boards;
         }
+        if (board?.id) {
+          captureBoardSnapshot(state, board.id);
+        }
+        pruneBoardSnapshots(state);
         state.loadingId = "";
       })
       .addCase(onLoadActiveBoards.pending, (state) => {
@@ -312,6 +412,12 @@ export const boardSlice = createSlice<
         } else {
           state.boards = boards;
         }
+        newBoards.forEach((item) => {
+          if (item?.id) {
+            captureBoardSnapshot(state, item.id);
+          }
+        });
+        pruneBoardSnapshots(state);
         state.initLoading = false;
       })
       .addCase(onSaveBoard.fulfilled, (state, action) => {
@@ -323,6 +429,7 @@ export const boardSlice = createSlice<
         const saveBoard = boards.find((b) => b.id === newBoard.id);
         assign(saveBoard, newBoard);
         state.boards = boards;
+        captureBoardSnapshot(state, newBoard.id);
       });
   },
 });
@@ -337,6 +444,7 @@ export const {
   onUpsertBoard,
   onRemoveBlock,
   onEditBoard,
+  onAcceptBoardSnapshot,
   onRefreshLinkLines,
   onHoverBlock,
   onCancelHover,
