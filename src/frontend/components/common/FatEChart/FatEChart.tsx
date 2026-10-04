@@ -116,7 +116,8 @@ const FatEChart = (props: FatEChartProps) => {
     if (!ready || !eChartInstance) {
       return;
     }
-    eChartInstance.setOption(newOption);
+    // 过滤后序列会变少。默认 merge 会把上一次的折线留在图上，所以整表替换。
+    eChartInstance.setOption(newOption, { notMerge: true });
   }, [ready, JSON.stringify(newOption), ...refreshDeps]);
 
   // 容器尺寸变化时强制 resize，绕过 echarts-for-react 首次 resize 被跳过的问题 - AgentCode
@@ -156,7 +157,7 @@ const FatEChart = (props: FatEChartProps) => {
               option={{}}
               onChartReady={(instance) => {
                 chartRef.current = instance;
-                instance.setOption(newOption);
+                instance.setOption(newOption, { notMerge: true });
                 instance.resize();
               }}
               shouldSetOption={(

@@ -207,11 +207,38 @@ def query_params(input:QueryInput.FilterParams, queryItem:QueryInput.Query, sour
     if not arr.find(funcs, lambda f:f.type == "range"):
         avgRange = QueryInput.DataFunction(id=id.new(),funcId="avg_over_time",type="range",value=str(interval)+intervalUnit)
         funcs.insert(0, avgRange)
-    # 过滤条件
+    # 过滤条件。事件联动写入的 keyword 是数据源列 id，SQL 需要数据库列名
     filters:List[QueryInput.Filter] = queryItem.dataConfig.filters
     if not filters:
       filters = []
+    filters = resolve_query_filters(filters, dsTable, dbTable)
     return dsTable,dbTable, metricDsCol,timeDsCol, tableName,timeColName, metricColName,interval, intervalUnit,maxDataPoints,funcs,filters
+
+# 把过滤字段解析成数据库列名。keyword 已是列名时保持不变
+def resolve_filter_keyword(keyword:Union[str,None], dsTable:Dict, dbTable:Dict) -> Union[str,None]:
+    if not keyword or not dsTable or not dbTable:
+        return keyword
+    dsCols = dsTable.get("columns") or []
+    dbCols = dbTable.get("columns") or []
+    dsCol = arr.find(dsCols, lambda c: c.get("id") == keyword)
+    if not dsCol:
+        return keyword
+    dbCol = arr.find(dbCols, lambda c: c.get("id") == dsCol.get("dbColumnId"))
+    if dbCol and dbCol.get("name"):
+        return dbCol.get("name")
+    return keyword
+
+def resolve_query_filters(filters:List[QueryInput.Filter], dsTable:Dict, dbTable:Dict) -> List[QueryInput.Filter]:
+    if not filters:
+        return []
+    resolved:List[QueryInput.Filter] = []
+    for item in filters:
+        keyword = resolve_filter_keyword(item.keyword, dsTable, dbTable)
+        if keyword != item.keyword:
+            resolved.append(item.model_copy(update={"keyword": keyword}))
+        else:
+            resolved.append(item)
+    return resolved
 
 # 获取filters 拼接参数
 def get_filters_where_clause(filters:List[QueryInput.Filter],params):

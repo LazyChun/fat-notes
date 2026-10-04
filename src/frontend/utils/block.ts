@@ -233,10 +233,28 @@ const getQueryFuncNameByFunc = (func: Block.DataFunction) => {
   return name;
 };
 
+// 事件过滤的维度是数据源列 id，查询 keyword 需要数据库列名
+type ResolveFilterKeyword = (
+  query: Block.Query,
+  dsColId?: string,
+) => string | undefined;
+
+const toFilterKeyword = (
+  query: Block.Query,
+  dsColId: string | undefined,
+  resolveFilterKeyword?: ResolveFilterKeyword,
+) => {
+  if (!dsColId) {
+    return dsColId;
+  }
+  return resolveFilterKeyword?.(query, dsColId) || dsColId;
+};
+
 // 过滤掉reqParams中不符合规范的参数
 const makeQueryRepParams = (
   repParams: Block.ReqParams,
   eventItems: EventAction.EventItem[],
+  resolveFilterKeyword?: ResolveFilterKeyword,
 ) => {
   const cloneOne = cloneDeep(repParams);
 
@@ -253,7 +271,13 @@ const makeQueryRepParams = (
           q.dataConfig?.filters.filter(
             (item) => item.id && item.keyword && item.operator && item.value,
           ) || [];
-        const filters = makeEventFilters(rItems, dItems, cFilters, q.id);
+        const filters = makeEventFilters(
+          rItems,
+          dItems,
+          cFilters,
+          q,
+          resolveFilterKeyword,
+        );
         const cFuncs = q.dataConfig?.funcs || [];
         const funcs = makeEventFuncs(rItems, dItems, cFuncs, q.id);
         return {
@@ -276,8 +300,10 @@ const makeEventFilters = (
   rItems: EventAction.EventItem[],
   dItems: EventAction.EventItem[],
   filters: Block.Filter[],
-  queryId: string,
+  query: Block.Query,
+  resolveFilterKeyword?: ResolveFilterKeyword,
 ) => {
+  const queryId = query.id;
   let newFilters = filters;
   // 关联过滤
   const rFilters: Block.Filter[] = [];
@@ -301,7 +327,11 @@ const makeEventFilters = (
         if (lineIn?.dimension !== "[value]") {
           const newFilter: Block.Filter = {
             id: line?.actionId + "relate_" + basic.uuid(),
-            keyword: lineIn?.dimension,
+            keyword: toFilterKeyword(
+              query,
+              lineIn?.dimension,
+              resolveFilterKeyword,
+            ),
             operator: lineIn?.operator,
             value,
           };
@@ -317,7 +347,7 @@ const makeEventFilters = (
     dimensions.forEach((dimension) => {
       const newFilter: Block.Filter = {
         id: item.actionId + "drill_" + basic.uuid(),
-        keyword: dimension.dsColId,
+        keyword: toFilterKeyword(query, dimension.dsColId, resolveFilterKeyword),
         operator: "equal",
         value: dimension?.value,
       };

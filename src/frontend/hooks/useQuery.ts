@@ -5,9 +5,10 @@
  * @Last Modified time: 2026-09-15 03:00:23
  */
 import { useSafeState } from "ahooks";
-import { useContext } from "react";
+import { useContext, useRef } from "react";
 import { TimeContext, BlockFrameContext } from "contexts";
 import { useExecute } from "hooks";
+import useDbs from "./useDbs";
 import { block } from "utils";
 import { isEmpty, isEqual } from "lodash";
 import { useAppSelector } from "reducers/store";
@@ -38,6 +39,8 @@ const useQuery = (props: UseQueryProps) => {
   const [queryResult, setQueryResult] = useSafeState<Query.BlockDataResp>();
   const [mergeFrames, setMergeFrames] = useSafeState<Query.FrameData[]>([]);
   const reqParams = bConfig.reqParams;
+  const { getDbColByDsColIdAndQuery } = useDbs();
+  const reqSeq = useRef(0);
   const eItems = useAppSelector(
     (state) =>
       state.eventAction.actionsStorage?.[bConfig.boardId]?.filter((item) => {
@@ -67,13 +70,19 @@ const useQuery = (props: UseQueryProps) => {
       }),
     }).catch(() => {});
     // #endregion
+    const seq = ++reqSeq.current;
     setLoading(true);
     setFLoading?.(true);
     const resp = await $.post<Query.BlockDataResp>("app/query/getData", {
-      ...block.makeQueryRepParams(reqParams, eItems),
+      ...block.makeQueryRepParams(reqParams, eItems, (query, dsColId) =>
+        dsColId ? getDbColByDsColIdAndQuery(dsColId, query)?.name : undefined,
+      ),
       startTime,
       endTime,
     });
+    if (seq !== reqSeq.current) {
+      return;
+    }
     if (resp.isOk) {
       const results = resp.data;
       setQueryResult(results);
