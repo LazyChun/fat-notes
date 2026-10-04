@@ -215,7 +215,6 @@ const useInit = (options?: { enabled?: boolean }) => {
 
     ws.onmessage = (event) => {
       const fontMessage: EventAction.FrontMessage = JSON.parse(event.data);
-      console.log("toEItems=====================>>>>2222", fontMessage);
       if (fontMessage.type === "blockEvent") {
         dispatch(onAddToEventItems(fontMessage.items));
       } else if (fontMessage.type === "routeEvent") {
