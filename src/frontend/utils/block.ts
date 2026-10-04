@@ -1351,7 +1351,6 @@ const getDefaultBlockConf = (
           arrow: true,
           disabledAlpha: false,
           disabledFormat: false,
-          destroyTooltipOnHide: false,
           destroyOnHidden: false,
           defaultValue: "#1677ff",
           disabled: false,

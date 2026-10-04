@@ -61,7 +61,7 @@ const AnchorPositionModal = (props: AnchorPositionModalProps) => {
     <Popconfirm
       title={title}
       icon={null}
-      destroyTooltipOnHide={true}
+      destroyOnHidden={true}
       onCancel={() => setRefresh(Math.random())}
       rootClassName={styles.container}
       description={

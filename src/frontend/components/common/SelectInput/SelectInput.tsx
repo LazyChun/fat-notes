@@ -104,7 +104,7 @@ const SelectInput = (props: SelectInputProps) => {
       placement={placement || "bottom"}
       rootClassName={classNames(styles.searchInputOverlay, overlayClass)}
       getPopupContainer={getPopupContainer}
-      destroyTooltipOnHide
+      destroyOnHidden
     >
       <div ref={wrapRef} className={classNames(className)}>
         <Input

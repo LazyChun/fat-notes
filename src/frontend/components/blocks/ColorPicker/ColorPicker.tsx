@@ -148,7 +148,12 @@ const ColorPicker = (props: ColorPickerProps) => {
               }
               disabledAlpha={!!colorPickerProperty?.disabledAlpha}
               disabledFormat={!!colorPickerProperty?.disabledFormat}
-              destroyTooltipOnHide={!!colorPickerProperty?.destroyTooltipOnHide}
+              destroyOnHidden={
+                !!(
+                  colorPickerProperty?.destroyOnHidden ??
+                  colorPickerProperty?.destroyTooltipOnHide
+                )
+              }
             />
           </FatForm.Item>
         </BlockForm>
