@@ -1,9 +1,9 @@
 /*
  * LineChart - ECharts 折线图绘制
  */
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { FatEChart } from "components";
-import { EChartsOption } from "echarts-for-react";
+import { EChartsInstance, EChartsOption } from "echarts-for-react";
 import { useI18n } from "hooks";
 import dayjs from "dayjs";
 import { chart, color, time } from "utils";
@@ -39,6 +39,189 @@ const pointValue = (value: TooltipSerieParam["value"]) => {
     return value[1];
   }
   return value;
+};
+
+// 折线默认只有约 2px 宽，点不中线条时 ECharts 不会抛出系列点击
+const LINE_HIT_PX = 24;
+
+interface LineClickParams {
+  seriesIndex?: number;
+  seriesId?: string;
+  seriesName?: string;
+  dataIndex?: number;
+  event?: UI.EChartEvent;
+}
+
+interface LineHit {
+  seriesIndex: number;
+  dataIndex: number;
+}
+
+const axisNumber = (value: string | number | undefined) => {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (value == null || value === "") {
+    return undefined;
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? num : undefined;
+};
+
+// 把鼠标所在的 x 轴坐标对齐到最近的数据点
+const nearestDataIndex = (
+  timeValues: (string | number)[],
+  xValue: string | number,
+  isTime: boolean,
+) => {
+  if (!timeValues.length) {
+    return -1;
+  }
+  if (!isTime) {
+    if (typeof xValue === "number" && Number.isFinite(xValue)) {
+      return Math.min(timeValues.length - 1, Math.max(0, Math.round(xValue)));
+    }
+    return timeValues.findIndex((item) => String(item) === String(xValue));
+  }
+  const x = axisNumber(xValue);
+  if (x == null) {
+    return -1;
+  }
+  let best = 0;
+  let bestDist = Infinity;
+  timeValues.forEach((item, index) => {
+    const num = axisNumber(item);
+    if (num == null) {
+      return;
+    }
+    const dist = Math.abs(num - x);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = index;
+    }
+  });
+  return best;
+};
+
+const distToSegment = (
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  px: number,
+  py: number,
+) => {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) {
+    return Math.hypot(px - x1, py - y1);
+  }
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+};
+
+const serieGraphType = (item: Block.Item, serie: Draw.LineSerie) => {
+  const lineConf = item.options?.line;
+  const queryGraph = (lineConf?.queryGraphs || []).find(
+    (graph) => graph.queryId === serie.queryId,
+  );
+  return queryGraph?.graphType || lineConf?.graphType || "line";
+};
+
+const toPixel = (
+  chart: EChartsInstance,
+  seriesIndex: number,
+  value: number[],
+): [number, number] | undefined => {
+  try {
+    const pixel = chart.convertToPixel({ seriesIndex }, value);
+    if (!Array.isArray(pixel) || pixel.length < 2) {
+      return undefined;
+    }
+    const x = Number(pixel[0]);
+    const y = Number(pixel[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      return undefined;
+    }
+    return [x, y];
+  } catch {
+    return undefined;
+  }
+};
+
+// 在绘图区内找离鼠标最近的折线/散点。柱状由图形自身的点击处理
+const hitLinePoint = (
+  chart: EChartsInstance,
+  item: Block.Item,
+  data: Draw.LineData,
+  offsetX: number,
+  offsetY: number,
+): LineHit | undefined => {
+  try {
+    if (!chart.containPixel({ gridIndex: 0 }, [offsetX, offsetY])) {
+      return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  const xs = (data.timeValues || []).map((itemValue) => axisNumber(itemValue));
+  let best: LineHit | undefined;
+  let bestDist = Infinity;
+  data.series.forEach((serie, seriesIndex) => {
+    const graphType = serieGraphType(item, serie);
+    if (graphType === "bar") {
+      return;
+    }
+    const values = serie.values || [];
+    let prev: { index: number; x: number; y: number } | undefined;
+    values.forEach((value, dataIndex) => {
+      if (value == null || !Number.isFinite(value)) {
+        prev = undefined;
+        return;
+      }
+      const xData = data.isTime ? xs[dataIndex] : dataIndex;
+      if (xData == null || !Number.isFinite(xData)) {
+        prev = undefined;
+        return;
+      }
+      const pixel = toPixel(chart, seriesIndex, [xData, value]);
+      if (!pixel) {
+        prev = undefined;
+        return;
+      }
+      const pointDist = Math.hypot(pixel[0] - offsetX, pixel[1] - offsetY);
+      let dist = pointDist;
+      let index = dataIndex;
+      if (prev && graphType !== "dot") {
+        const segDist = distToSegment(
+          prev.x,
+          prev.y,
+          pixel[0],
+          pixel[1],
+          offsetX,
+          offsetY,
+        );
+        if (segDist < dist) {
+          dist = segDist;
+          const prevDist = Math.hypot(prev.x - offsetX, prev.y - offsetY);
+          index = prevDist <= pointDist ? prev.index : dataIndex;
+        }
+      }
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { seriesIndex, dataIndex: index };
+      }
+      prev =
+        graphType === "dot"
+          ? undefined
+          : { index: dataIndex, x: pixel[0], y: pixel[1] };
+    });
+  });
+  if (!best || bestDist > LINE_HIT_PX) {
+    return undefined;
+  }
+  return best;
 };
 
 // 取时间列的最小/最大毫秒，作为刻度格式的跨度
@@ -217,6 +400,8 @@ const LineChart = (props: LineChartProps) => {
         symbol: "circle",
         symbolSize: 4,
         showSymbol,
+        // 默认不打点时，只有打开 triggerEvent 点击折线才会抛出系列事件
+        triggerEvent: true,
         lineStyle: {
           color: serieColor,
           width: lineWidth,
@@ -328,6 +513,140 @@ const LineChart = (props: LineChartProps) => {
     });
   };
 
+  // 图表实例创建时绑定的是当时的回调。查询返回后若不再重绑，点击会读到空数据
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const itemRef = useRef(item);
+  itemRef.current = item;
+  const showRef = useRef(onShowEChartActions);
+  showRef.current = onShowEChartActions;
+
+  const openActions = (
+    event: UI.EChartEvent | undefined,
+    seriesIndex: number,
+    dataIndex: number,
+  ) => {
+    const current = dataRef.current;
+    const serie = current.series[seriesIndex];
+    if (!serie || dataIndex < 0 || !event) {
+      return;
+    }
+    event.event?.stopPropagation?.();
+    event.event?.preventDefault?.();
+    const raw = serie.values?.[dataIndex];
+    const metric = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
+    const blockItem = itemRef.current;
+    const serieData: Query.DataSerie = {
+      id: blockItem.id,
+      queryId: serie.queryId,
+      queryRefId: serie.queryRefId,
+      name: serie.name,
+      unit: serie.unit,
+      precision: serie.precision,
+      valueConversion: serie.valueConversion,
+      enUnit: serie.enUnit,
+      autoCarryOverOfUnits: serie.autoCarryOverOfUnits,
+      dimensions: serie.dimensions,
+    };
+    showRef.current?.(serieData, event, metric);
+  };
+  const openActionsRef = useRef(openActions);
+  openActionsRef.current = openActions;
+
+  const handleClickRef = useRef<
+    (params: LineClickParams, chart?: EChartsInstance) => void
+  >(() => undefined);
+  handleClickRef.current = (params, chart) => {
+    const current = dataRef.current;
+    let seriesIndex = params.seriesIndex;
+    if (seriesIndex == null) {
+      seriesIndex = current.series.findIndex(
+        (serie) =>
+          serie.id === params.seriesId || serie.name === params.seriesName,
+      );
+    }
+    if (seriesIndex == null || seriesIndex < 0) {
+      return;
+    }
+    let dataIndex = params.dataIndex;
+    if (dataIndex == null && chart && params.event) {
+      try {
+        const coord = chart.convertFromPixel({ gridIndex: 0 }, [
+          params.event.offsetX,
+          params.event.offsetY,
+        ]);
+        const xValue = Array.isArray(coord) ? coord[0] : coord;
+        if (typeof xValue === "number" || typeof xValue === "string") {
+          dataIndex = nearestDataIndex(
+            current.timeValues,
+            xValue,
+            current.isTime,
+          );
+        }
+      } catch {
+        dataIndex = undefined;
+      }
+    }
+    if (dataIndex == null || dataIndex < 0) {
+      return;
+    }
+    openActionsRef.current(params.event, seriesIndex, dataIndex);
+  };
+
+  const onEvents = useMemo(
+    () => ({
+      click: (params: LineClickParams, chart?: EChartsInstance) => {
+        handleClickRef.current(params, chart);
+      },
+    }),
+    [],
+  );
+
+  const chartClickRef = useRef<{
+    chart: EChartsInstance;
+    handler: (event: UI.EChartEvent) => void;
+  } | null>(null);
+  const readyRef = useRef<(chart: EChartsInstance) => void>(() => undefined);
+  readyRef.current = (chart) => {
+    const prev = chartClickRef.current;
+    if (prev) {
+      try {
+        prev.chart.getZr().off("click", prev.handler);
+      } catch {
+        // 旧图表实例已经销毁
+      }
+    }
+    const handler = (event: UI.EChartEvent) => {
+      const hit = hitLinePoint(
+        chart,
+        itemRef.current,
+        dataRef.current,
+        event.offsetX,
+        event.offsetY,
+      );
+      if (!hit) {
+        return;
+      }
+      openActionsRef.current(event, hit.seriesIndex, hit.dataIndex);
+    };
+    chart.getZr().on("click", handler);
+    chartClickRef.current = { chart, handler };
+  };
+
+  useEffect(() => {
+    return () => {
+      const prev = chartClickRef.current;
+      if (!prev) {
+        return;
+      }
+      try {
+        prev.chart.getZr().off("click", prev.handler);
+      } catch {
+        // 图表实例已经销毁
+      }
+    };
+  }, []);
+
   return (
     <FatEChart
       option={option}
@@ -342,41 +661,10 @@ const LineChart = (props: LineChartProps) => {
           : { position: "none", markAlign: "left", markGraphType: "dot" }
       }
       showingActions={showingActions}
-      onEvents={{
-        click: (params: {
-          seriesId?: string;
-          seriesName?: string;
-          value?: number | string | (number | string | null)[];
-          event: UI.EChartEvent;
-        }) => {
-          const { event } = params;
-          event?.event?.stopPropagation?.();
-          event?.event?.preventDefault?.();
-          const serie = data.series.find(
-            (s) => s.id === params.seriesId || s.name === params.seriesName,
-          );
-          if (!serie) {
-            return;
-          }
-          const serieData: Query.DataSerie = {
-            id: item.id,
-            queryId: serie.queryId,
-            queryRefId: serie.queryRefId,
-            name: serie.name,
-            unit: serie.unit,
-            precision: serie.precision,
-            valueConversion: serie.valueConversion,
-            enUnit: serie.enUnit,
-            autoCarryOverOfUnits: serie.autoCarryOverOfUnits,
-            dimensions: serie.dimensions,
-          };
-          onShowEChartActions?.(
-            serieData,
-            event,
-            Number(pointValue(params.value) ?? 0) || 0,
-          );
-        },
+      onChartReady={(chart) => {
+        readyRef.current(chart);
       }}
+      onEvents={onEvents}
     />
   );
 };

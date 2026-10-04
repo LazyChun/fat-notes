@@ -159,6 +159,7 @@ const FatEChart = (props: FatEChartProps) => {
                 chartRef.current = instance;
                 instance.setOption(newOption, { notMerge: true });
                 instance.resize();
+                props.onChartReady?.(instance);
               }}
               shouldSetOption={(
                 preProps: FatEChartProps,
