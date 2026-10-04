@@ -11,11 +11,14 @@ interface ArrowLineProps {
   pipeline: Block.Pipeline;
   onUpdateLine: (line: Block.Pipeline) => void;
   dimensions: Block.FuncLabelPlus[];
+  fallbackBlockId?: string;
+  fallbackBlockType?: string;
 }
 
 // 箭头连接线
 const ArrowLine = (props: ArrowLineProps) => {
-  const { onUpdateLine, pipeline, dimensions } = props;
+  const { onUpdateLine, pipeline, dimensions, fallbackBlockId, fallbackBlockType } =
+    props;
   const i18n = useI18n();
   const currentBlock = useAppSelector(
     (state) => state.blockAction.currentBlock,
@@ -27,8 +30,12 @@ const ArrowLine = (props: ArrowLineProps) => {
   }, [boards, currentBlock]);
   // 目标组件
   const toBlock = useMemo(() => {
-    return currentBoard?.blocks?.find((w) => w.id === pipeline?.in?.blockId);
-  }, [currentBoard, pipeline]);
+    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    return currentBoard?.blocks?.find((w) => w.id === targetId);
+  }, [currentBoard, pipeline, fallbackBlockId]);
+  const isChartTarget = useMemo(() => {
+    return block.isChartRelateTarget(toBlock, fallbackBlockType || toBlock?.type);
+  }, [toBlock, fallbackBlockType]);
   const { getDbColByDsColIdAndQuery } = useDbs();
 
   // 输出源数据类型
@@ -94,7 +101,7 @@ const ArrowLine = (props: ArrowLineProps) => {
   return (
     <div className={styles.container}>
       <div className={styles.line}></div>
-      <When condition={block.isChartBlock(toBlock.type)}>
+      <When condition={isChartTarget}>
         <Select
           size={"small"}
           onSelect={(v) => handleSelect(v)}

@@ -10,10 +10,11 @@ interface RelatePipelineProps {
   isLastOne: boolean;
   dimensions: Block.FuncLabelPlus[];
   isSingle: boolean;
+  lineOption?: Action.LinkLineOption;
 }
 
 const RelatePipeline = (props: RelatePipelineProps) => {
-  const { pipeline, isLastOne, dimensions, isSingle } = props;
+  const { pipeline, isLastOne, dimensions, isSingle, lineOption } = props;
   const currentBlock = useAppSelector(
     (state) => state.blockAction.currentBlock
   );
@@ -44,12 +45,21 @@ const RelatePipeline = (props: RelatePipelineProps) => {
         pipeline={line}
         dimensions={dimensions}
         onUpdateLine={setLine}
+        fallbackBlockId={lineOption?.blockId}
+        fallbackBlockType={lineOption?.blockType}
       />
-      <ToAnchor pipeline={line} onUpdateLine={setLine} />
+      <ToAnchor
+        pipeline={line}
+        onUpdateLine={setLine}
+        fallbackBlockId={lineOption?.blockId}
+        fallbackBlockType={lineOption?.blockType}
+      />
       <LineOperations
         pipeline={line}
         isSingle={isSingle}
         isLastOne={isLastOne}
+        fallbackBlockId={lineOption?.blockId}
+        fallbackBlockType={lineOption?.blockType}
       />
     </div>
   );

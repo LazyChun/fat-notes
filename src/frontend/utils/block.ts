@@ -2218,12 +2218,12 @@ const getExpressionMetricName = (
   return "";
 };
 
-// 是否是图表类型卡片。插件把 category 注册为 chart 时同样按图表处理联动出参
-const isChartBlock = (blockType: string) => {
-  const builtin = [
+const BUILTIN_CHART_TYPES = new Set(
+  [
     BlockType.heat,
     BlockType.radar,
     BlockType.line,
+    BlockType.pie,
     BlockType.candlestick,
     BlockType.tree,
     BlockType.treemap,
@@ -2232,13 +2232,69 @@ const isChartBlock = (blockType: string) => {
     BlockType.pictorialBar,
     BlockType.themeRiver,
     BlockType.calendar,
-  ]
-    .map((bType) => bType.valueOf())
-    .includes(blockType);
-  if (builtin) {
+    BlockType.table,
+  ].map((bType) => String(bType)),
+);
+
+const NON_CHART_RELATE_TYPES = new Set(
+  [
+    BlockType.form,
+    BlockType.filter,
+    BlockType.timeFilter,
+    BlockType.input,
+    BlockType.select,
+    BlockType.mulitSelect,
+    BlockType.button,
+    BlockType.switch,
+    BlockType.checkbox,
+    BlockType.radio,
+    BlockType.slider,
+    BlockType.rate,
+    BlockType.datePicker,
+    BlockType.autoComplete,
+    BlockType.cascader,
+    BlockType.colorPicker,
+    BlockType.variable,
+    BlockType.text,
+    BlockType.markdown,
+    BlockType.pic,
+    BlockType.group,
+    BlockType.tabs,
+    BlockType.modal,
+    BlockType.drawer,
+    BlockType.think,
+    BlockType.etlDag,
+    BlockType.screenTask,
+  ].map((bType) => String(bType)),
+);
+
+// 是否是图表类型卡片。插件把 category 注册为 chart 时同样按图表处理联动出参
+const isChartBlock = (blockType: string) => {
+  if (!blockType) {
+    return false;
+  }
+  if (BUILTIN_CHART_TYPES.has(blockType)) {
     return true;
   }
   return getBlockType(blockType)?.category === "chart";
+};
+
+// 联动入参是否按图表（维度/指标）处理。除类型白名单外，有指标查询的可视化卡片也走同一套
+const isChartRelateTarget = (
+  item?: Pick<Block.Item, "type" | "reqParams"> | null,
+  fallbackType?: string,
+) => {
+  const type = item?.type || fallbackType || "";
+  if (isChartBlock(type)) {
+    return true;
+  }
+  const hasMetricQuery = (item?.reqParams?.queries || []).some(
+    (q) => q.type === "query" && q.queryMode !== "table",
+  );
+  if (!hasMetricQuery || !type) {
+    return false;
+  }
+  return !NON_CHART_RELATE_TYPES.has(type);
 };
 
 // 是否是flow卡片
@@ -2591,6 +2647,7 @@ export default {
   getChildFixLayout,
   getExpressionMetricName,
   isChartBlock,
+  isChartRelateTarget,
   isTriggerBlock,
   isFlowBlock,
   isModalBlock,

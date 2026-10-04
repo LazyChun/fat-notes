@@ -14,10 +14,13 @@ interface LineOperationsProps {
   pipeline: Block.Pipeline;
   isLastOne: boolean;
   isSingle: boolean;
+  fallbackBlockId?: string;
+  fallbackBlockType?: string;
 }
 
 const LineOperations = (props: LineOperationsProps) => {
-  const { pipeline, isLastOne, isSingle } = props;
+  const { pipeline, isLastOne, isSingle, fallbackBlockId, fallbackBlockType } =
+    props;
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const currentBlock = useAppSelector(
@@ -31,8 +34,9 @@ const LineOperations = (props: LineOperationsProps) => {
   }, [boards, currentBlock]);
 
   const toBlock = useMemo(() => {
-    return currentBoard?.blocks?.find((w) => w.id === pipeline?.in?.blockId);
-  }, [currentBoard, pipeline]);
+    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    return currentBoard?.blocks?.find((w) => w.id === targetId);
+  }, [currentBoard, pipeline, fallbackBlockId]);
 
   const defaultOutDimension = useMemo(() => {
     if (!currentBlock?.type) return "[value]";
@@ -78,7 +82,10 @@ const LineOperations = (props: LineOperationsProps) => {
         id: basic.uuid(),
         blockId: pipeline.in.blockId,
         queryId: pipeline.in.queryId,
-        dimension: block.isChartBlock(toBlock?.type || "")
+        dimension: block.isChartRelateTarget(
+          toBlock,
+          fallbackBlockType || toBlock?.type,
+        )
           ? "[value]"
           : defaultOutDimension,
         operator: "equal",

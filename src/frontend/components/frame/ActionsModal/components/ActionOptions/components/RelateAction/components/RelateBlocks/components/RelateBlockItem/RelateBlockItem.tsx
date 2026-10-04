@@ -48,6 +48,7 @@ const RelateBlockItem = (props: RelateBlockItemProps) => {
                 isSingle={lines?.length === 1}
                 dimensions={dimensions}
                 isLastOne={index === lines.length - 1}
+                lineOption={lineOption}
               />
             );
           })}

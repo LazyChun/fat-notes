@@ -11,10 +11,12 @@ import { EllipsisText } from "components";
 interface ToAnchorProps {
   pipeline: Block.Pipeline;
   onUpdateLine: (line: Block.Pipeline) => void;
+  fallbackBlockId?: string;
+  fallbackBlockType?: string;
 }
 
 const ToAnchor = (props: ToAnchorProps) => {
-  const { pipeline, onUpdateLine } = props;
+  const { pipeline, onUpdateLine, fallbackBlockId, fallbackBlockType } = props;
   const i18n = useI18n();
   const currentBlock = useAppSelector(
     (state) => state.blockAction.currentBlock,
@@ -26,8 +28,12 @@ const ToAnchor = (props: ToAnchorProps) => {
   }, [boards, currentBlock]);
   // 目标组件
   const toBlock = useMemo(() => {
-    return currentBoard?.blocks?.find((w) => w.id === pipeline?.in?.blockId);
-  }, [currentBoard, pipeline]);
+    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    return currentBoard?.blocks?.find((w) => w.id === targetId);
+  }, [currentBoard, pipeline, fallbackBlockId]);
+  const isChartTarget = useMemo(() => {
+    return block.isChartRelateTarget(toBlock, fallbackBlockType || toBlock?.type);
+  }, [toBlock, fallbackBlockType]);
   // 数据源
   const queries = toBlock?.reqParams?.queries?.filter(
     (q) => q.type === "query",
@@ -36,13 +42,13 @@ const ToAnchor = (props: ToAnchorProps) => {
   const { dimensions } = useFuncs({ queries });
   // 拼接下拉选项
   const options = useMemo(() => {
-    if (!block.isChartBlock(toBlock.type)) {
+    if (!isChartTarget) {
       return [];
     }
     const queries = toBlock?.reqParams?.queries?.filter(
       (q) => q.type === "query",
     );
-    return queries.map((q) => {
+    return (queries || []).map((q) => {
       const dsItem = dsItems?.find((dsItem) => dsItem.id === q?.dbSource);
       const dsTable = dsItem?.tables?.find(
         (t) => t.id === q?.dataConfig?.dsTableId,
@@ -68,7 +74,7 @@ const ToAnchor = (props: ToAnchorProps) => {
         ].concat(childOptions),
       };
     });
-  }, [toBlock]);
+  }, [toBlock, isChartTarget]);
   const value = useMemo(() => {
     const pIn = pipeline.in;
     if (pIn?.queryId && pIn?.dimension) {
@@ -78,9 +84,9 @@ const ToAnchor = (props: ToAnchorProps) => {
   }, [pipeline]);
 
   const canCustomInDimension = useMemo(() => {
-    if (block.isChartBlock(toBlock?.type || "")) return false;
+    if (isChartTarget) return false;
     return pipeline?.out?.dimension === "value";
-  }, [pipeline?.out?.dimension, toBlock?.type]);
+  }, [pipeline?.out?.dimension, isChartTarget]);
 
   useEffect(() => {
     if (!canCustomInDimension) return;
@@ -126,7 +132,7 @@ const ToAnchor = (props: ToAnchorProps) => {
   return (
     <div className={styles.container}>
       <div className={styles.text}>{i18n.text("action.relate.line.in")}</div>
-      <When condition={block.isChartBlock(toBlock.type)}>
+      <When condition={isChartTarget}>
         <Cascader
           placeholder={i18n.text("action.relate.line.in.placeholder")}
           size="small"
@@ -146,7 +152,7 @@ const ToAnchor = (props: ToAnchorProps) => {
           expandTrigger={"hover"}
         ></Cascader>
       </When>
-      <When condition={!block.isChartBlock(toBlock.type)}>
+      <When condition={!isChartTarget}>
         <div className={canCustomInDimension ? undefined : styles.textSelector}>
           <When condition={canCustomInDimension}>
             <Input
