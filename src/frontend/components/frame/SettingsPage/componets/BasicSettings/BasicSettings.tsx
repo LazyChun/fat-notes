@@ -129,7 +129,7 @@ const BasicSettings: React.FC = () => {
             className={styles.hint}
             type="warning"
             showIcon
-            message={i18n.text(
+            title={i18n.text(
               kind === "server"
                 ? "settings.basic.serverPort.switchedHint"
                 : "settings.basic.uiPort.switchedHint",
@@ -145,7 +145,7 @@ const BasicSettings: React.FC = () => {
             className={styles.hint}
             type="info"
             showIcon
-            message={i18n.text(
+            title={i18n.text(
               kind === "server"
                 ? "settings.basic.serverPort.restartHint"
                 : "settings.basic.uiPort.restartHint",

@@ -170,7 +170,7 @@ const McpToolFileEditor: React.FC<McpToolFileEditorProps> = (props) => {
           <Alert
             type="info"
             showIcon
-            message={i18n.text("ai.mcpTool.editor.python.hint")}
+            title={i18n.text("ai.mcpTool.editor.python.hint")}
             action={
               <Button
                 size="small"

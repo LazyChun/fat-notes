@@ -67,7 +67,11 @@ const QueryGraph = (props: QueryGraphProps) => {
             size="small"
             allowClear
             style={{ minWidth: 84 }}
-            value={queryGraph.lineWidth}
+            value={
+              isNil(queryGraph.lineWidth)
+                ? undefined
+                : String(queryGraph.lineWidth)
+            }
             onClear={() => onUpdate("lineWidth", undefined)}
             placeholder={i18n.text(
               gType === "dot"
@@ -84,7 +88,7 @@ const QueryGraph = (props: QueryGraphProps) => {
                 onUpdate("lineWidth", value);
               }
             }}
-            options={[1, 2, 4, 6, 8, 10].map((v) => ({ value: v }))}
+            options={[1, 2, 4, 6, 8, 10].map((v) => ({ value: String(v) }))}
           />
         )}
         <Select

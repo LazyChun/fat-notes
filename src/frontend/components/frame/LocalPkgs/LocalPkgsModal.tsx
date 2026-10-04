@@ -51,7 +51,7 @@ const LocalPkgsModal = () => {
       return (
         <div>
           <Alert
-            message="Python Environment Missing"
+            title="Python Environment Missing"
             description="The application requires Python to run local scripts. Please install Python 3.8+ and ensure it is added to your system PATH."
             type="error"
             showIcon
@@ -118,7 +118,7 @@ const LocalPkgsModal = () => {
       return (
         <div>
           <Alert
-            message="Local Packages Management"
+            title="Local Packages Management"
             description="Manage python dependencies required for local scripts."
             type="info"
             showIcon

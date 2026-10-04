@@ -106,11 +106,7 @@ const _App = (props: { ready: boolean }) => {
     return localeMessages;
   }, [i18nTexts, locale]);
 
-  return (
-    <ConfigProvider
-      locale={antLocale}
-      wave={{ disabled: true }}
-      theme={{
+  const antTheme = {
         components: {
           Dropdown: {
             motion: false,
@@ -229,7 +225,27 @@ const _App = (props: { ready: boolean }) => {
             borderRadiusSM: 0,
           },
         },
-      }}
+  };
+
+  // 静态 message / modal / notification 渲染在独立节点上，
+  // 通过 holderRender 套上同一套主题和语言，避免 antd 静态方法警告。
+  ConfigProvider.config({
+    holderRender: (children) => (
+      <ConfigProvider
+        locale={antLocale}
+        theme={antTheme}
+        wave={{ disabled: true }}
+      >
+        {children}
+      </ConfigProvider>
+    ),
+  });
+
+  return (
+    <ConfigProvider
+      locale={antLocale}
+      wave={{ disabled: true }}
+      theme={antTheme}
     >
       <IntlProvider locale={locale.replace("_", "-")} messages={messages}>
         <MsgContext.Provider value={{ onSendMsg: sendMsg, clientId }}>
