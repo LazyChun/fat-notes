@@ -48,11 +48,39 @@ export const saveRecommendColors = createAsyncThunk<
   return resp.data?.colors || {};
 });
 
+export const fetchShowEventLinkLines = createAsyncThunk<boolean, void>(
+  "settings/fetchShowEventLinkLines",
+  async () => {
+    const resp = await requests.get<{ show: boolean }>(
+      "app/system/eventLinkLines",
+    );
+    if (!resp.isOk) {
+      throw new Error(resp.message || "Request failed");
+    }
+    return resp.data?.show !== false;
+  },
+);
+
+export const saveShowEventLinkLines = createAsyncThunk<boolean, boolean>(
+  "settings/saveShowEventLinkLines",
+  async (show) => {
+    const resp = await requests.post<{ show: boolean }>(
+      "app/system/setEventLinkLines",
+      { show },
+    );
+    if (!resp.isOk) {
+      throw new Error(resp.message || "Request failed");
+    }
+    return resp.data?.show !== false;
+  },
+);
+
 export const settingsSlice = createSlice({
   name: "settings",
   initialState: {
     locale: getInitialLocale(),
     recommendColors: {} as Record<string, string[]>,
+    showEventLinkLines: true,
   },
   reducers: {
     // 设置语言
@@ -71,6 +99,18 @@ export const settingsSlice = createSlice({
     });
     builder.addCase(saveRecommendColors.fulfilled, (state, action) => {
       state.recommendColors = action.payload;
+    });
+    builder.addCase(fetchShowEventLinkLines.fulfilled, (state, action) => {
+      state.showEventLinkLines = action.payload;
+    });
+    builder.addCase(saveShowEventLinkLines.pending, (state, action) => {
+      state.showEventLinkLines = action.meta.arg;
+    });
+    builder.addCase(saveShowEventLinkLines.fulfilled, (state, action) => {
+      state.showEventLinkLines = action.payload;
+    });
+    builder.addCase(saveShowEventLinkLines.rejected, (state, action) => {
+      state.showEventLinkLines = !action.meta.arg;
     });
   },
 });

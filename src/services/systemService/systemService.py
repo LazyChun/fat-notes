@@ -42,6 +42,10 @@ class SetRecommendColorsReq(BaseModel):
     colors: dict[str, list[str]] = {}
 
 
+class SetShowEventLinkLinesReq(BaseModel):
+    show: bool = True
+
+
 def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
     """构造单个端口的信息段。
 
@@ -170,6 +174,19 @@ def set_recommend_colors(req: SetRecommendColorsReq):
     """保存外框与浮层的默认推荐色，最多 64 个"""
     colors = configService.set_recommend_colors(req.colors or [])
     return Resp.ok({"colors": colors})
+
+
+@systemApp.get("/eventLinkLines")
+def get_event_link_lines():
+    """看板事件连线是否显示"""
+    return Resp.ok({"show": configService.get_show_event_link_lines()})
+
+
+@systemApp.post("/setEventLinkLines")
+def set_event_link_lines(req: SetShowEventLinkLinesReq):
+    """保存看板事件连线的显示状态"""
+    show = configService.set_show_event_link_lines(req.show)
+    return Resp.ok({"show": show})
 
 def _get_cursor_pos_win() -> tuple[int, int]:
     pt = wintypes.POINT()

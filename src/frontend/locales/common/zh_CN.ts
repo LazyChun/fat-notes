@@ -241,6 +241,8 @@ export default {
   "common.header.layout.primarySidebar.position": "主侧边栏位置",
   "common.header.layout.panel.alignment": "面板布局",
   "common.header.layout.customize": "自定义布局",
+  "common.header.eventLinkLines.show": "显示事件连线",
+  "common.header.eventLinkLines.hide": "隐藏事件连线",
   "common.newFile": "新建文件",
   "common.newFolder": "新建文件夹",
   "common.explorer": "刷新文件管理器",

@@ -228,6 +228,8 @@ import flowEtl from "../flow/images/flow-etl.svg";
 import flowScreen from "../flow/images/flow-screen.svg";
 import flowThink from "../flow/images/flow-think.svg";
 import flowRichText from "../flow/images/flow-rich-text.svg";
+import eventLinkLines from "./images/event-link-lines.svg";
+import eventLinkLinesOff from "./images/event-link-lines-off.svg";
 
 export default {
   trash,
@@ -441,4 +443,6 @@ export default {
   flowScreen,
   flowThink,
   flowRichText,
+  eventLinkLines,
+  eventLinkLinesOff,
 };

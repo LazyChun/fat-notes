@@ -312,7 +312,10 @@ interface LinklinesMaskProps extends _LinklinesMaskProps {
 // 链接线渲染
 const LinklinesMask = (props: LinklinesMaskProps) => {
   const { inEdit, containerWidth, dragging } = props;
-  return inEdit && containerWidth && !dragging ? (
+  const showEventLinkLines = useAppSelector(
+    (state) => state.settings.showEventLinkLines !== false,
+  );
+  return inEdit && containerWidth && !dragging && showEventLinkLines ? (
     <_LinklinesMask {...props} />
   ) : null;
 };

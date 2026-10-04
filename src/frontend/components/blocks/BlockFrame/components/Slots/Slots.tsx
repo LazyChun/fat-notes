@@ -22,6 +22,9 @@ const _Slots = (props: SlotsProps) => {
   const connections = useAppSelector((state) => {
     return state.board.connectionsMap?.[boardId] || [];
   }, isEqual);
+  const showEventLinkLines = useAppSelector(
+    (state) => state.settings.showEventLinkLines !== false,
+  );
   const [left, right, top, bottom] = useMemo(() => {
     const linklines = connections?.filter(
       (item) => item.fromId === bConfig.id || item.toId === bConfig.id
@@ -106,7 +109,7 @@ const _Slots = (props: SlotsProps) => {
       <div
         id={"dot_" + bConfig.id + "_slot_left"}
         className={classNames(styles.dot, styles.left, {
-          [styles.show]: !!left,
+          [styles.show]: showEventLinkLines && !!left,
         })}
         style={
           {
@@ -118,7 +121,7 @@ const _Slots = (props: SlotsProps) => {
       <div
         id={"dot_" + bConfig.id + "_slot_top"}
         className={classNames(styles.dot, styles.top, {
-          [styles.show]: !!top,
+          [styles.show]: showEventLinkLines && !!top,
         })}
         style={
           {
@@ -130,7 +133,7 @@ const _Slots = (props: SlotsProps) => {
       <div
         id={"dot_" + bConfig.id + "_slot_right"}
         className={classNames(styles.dot, styles.right, {
-          [styles.show]: !!right,
+          [styles.show]: showEventLinkLines && !!right,
         })}
         style={
           {
@@ -142,7 +145,7 @@ const _Slots = (props: SlotsProps) => {
       <div
         id={"dot_" + bConfig.id + "_slot_bottom"}
         className={classNames(styles.dot, styles.bottom, {
-          [styles.show]: !!bottom,
+          [styles.show]: showEventLinkLines && !!bottom,
         })}
         style={
           {

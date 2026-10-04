@@ -76,7 +76,9 @@ default_config = {
     # ActivityBar菜单项排序
     "activityBarMenuOrder": [],
     # 外框与浮层各项颜色的推荐色。key 为颜色项，value 最多 64 个；缺省项使用内置色板
-    "recommendColors": {}
+    "recommendColors": {},
+    # 是否显示看板事件连线
+    "showEventLinkLines": True
 }
 
 # 推荐颜色数量上限
@@ -219,6 +221,19 @@ def set_recommend_colors(colors) -> dict:
     config["recommendColors"] = normalized
     _save_common_config(config)
     return normalized
+
+# 是否显示看板事件连线。未配置时默认显示
+def get_show_event_link_lines() -> bool:
+    config = get_common_config()
+    return config.get("showEventLinkLines", True) is not False
+
+# 保存看板事件连线的显示状态
+def set_show_event_link_lines(show: bool) -> bool:
+    value = bool(show)
+    config = get_common_config()
+    config["showEventLinkLines"] = value
+    _save_common_config(config)
+    return value
 
 # 获取运行时实际的UI服务器端口（由主进程启动时通过环境变量 FAT_UI_PORT 注入，
 # 端口被占用时主进程会自动切换为可用端口）

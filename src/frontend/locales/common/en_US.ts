@@ -173,6 +173,8 @@ export default {
   "common.header.layout.primarySidebar.position": "Primary Side Bar Position",
   "common.header.layout.panel.alignment": "Panel Alignment",
   "common.header.layout.customize": "Customize Layout",
+  "common.header.eventLinkLines.show": "Show event links",
+  "common.header.eventLinkLines.hide": "Hide event links",
   "common.newFile": "New File",
   "common.newFolder": "New Folder",
   "common.explorer": "Refresh Explorer",

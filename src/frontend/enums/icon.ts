@@ -39,6 +39,9 @@ enum IconType {
   LAYOUT_SIDEBAR_LEFT_OFF = "layoutSidebarLeftOff",
   LAYOUT_SIDEBAR_RIGHT = "layoutSidebarRight",
   LAYOUT_SIDEBAR_RIGHT_OFF = "layoutSidebarRightOff",
+  // 事件连线
+  EVENT_LINK_LINES = "eventLinkLines",
+  EVENT_LINK_LINES_OFF = "eventLinkLinesOff",
   LAYOUT_PANEL_RIGHT = "layoutPanelRight",
   LAYOUT_PANEL_LEFT = "layoutPanelLeft",
   LAYOUT_PANEL_JUSTIFY = "layoutPanelJustify",
