@@ -287,11 +287,44 @@ const makeQueryRepParams = (
             filters,
             funcs,
           },
+          tableConfig: applyTableEventQuery(q, filters, dItems),
         };
       } else {
         return q;
       }
     }),
+  };
+};
+
+// 数据表查询不走 funcs，下钻/联动要写进 tableConfig 的过滤和分组
+const applyTableEventQuery = (
+  query: Block.Query,
+  eventFilters: Block.Filter[],
+  dItems: EventAction.EventItem[],
+) => {
+  if ((query.queryMode || "metric") !== "table") {
+    return query.tableConfig;
+  }
+  const tableConfig = query.tableConfig || {};
+  const baseFilters =
+    tableConfig.filters?.filter(
+      (item) => item.id && item.keyword && item.operator && item.value,
+    ) || [];
+  const addedFilters = eventFilters.filter(
+    (item) => item.id.includes("drill_") || item.id.includes("relate_"),
+  );
+  const drillGroupIds = dItems.flatMap((item) =>
+    (item.params?.drillDimensions || [])
+      .map((dim) => dim.dsColId)
+      .filter((id): id is string => !!id),
+  );
+  return {
+    ...tableConfig,
+    filters: unionBy(
+      baseFilters.concat(addedFilters),
+      (f) => `${f.keyword ?? ""}${f.operator ?? ""}${f.value ?? ""}`,
+    ),
+    groups: uniq([...(tableConfig.groups || []), ...drillGroupIds]),
   };
 };
 
@@ -411,8 +444,11 @@ const makeEventFuncs = (
   // 下钻函数
   dItems.forEach((dItem) => {
     const drillDims = dItem.params?.drillDimensions || [];
-    // 找到查询中最后的聚合函数
-    const rangeFunc = reverse(newFuncs).find((item) => item.type === "range");
+    // 找到查询中最后的聚合函数。不能用 lodash reverse，它会把函数顺序原地倒掉
+    const rangeFunc = newFuncs
+      .slice()
+      .reverse()
+      .find((item) => item.type === "range");
     const newDimensions = drillDims.map((drillDim) => {
       return {
         id: basic.uuid(),
@@ -422,6 +458,7 @@ const makeEventFuncs = (
     if (rangeFunc) {
       const rDimensions = rangeFunc.dimensions || [];
 
+      rangeFunc.dimensionsType = "custom";
       rangeFunc.dimensions = uniqBy(
         [...rDimensions, ...newDimensions],
         "dsColumnId",

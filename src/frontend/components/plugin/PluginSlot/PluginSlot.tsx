@@ -34,7 +34,11 @@ import type {
   BlockTypeDef,
   WorkbenchPageDef,
 } from "@/pluginSdk/types";
+import { isEqual } from "lodash";
 import { TimeContext } from "contexts";
+import { useDbs } from "hooks";
+import { useAppSelector } from "reducers/store";
+import { block } from "utils";
 import BlockFrame from "../../blocks/BlockFrame/BlockFrame";
 import BlockActions from "../../frame/BlockActions/BlockActions";
 import useBlockAction from "../../../hooks/useBlockAction";
@@ -261,6 +265,31 @@ interface PluginBlockBodyProps {
 const PluginBlockBody: React.FC<PluginBlockBodyProps> = (props) => {
   const { def, className, chartId, config, item, inConfig, time } = props;
   const { actionState, onShowActions } = useBlockAction({});
+  const { dsItems, dbItems, getDbColByDsColIdAndQuery } = useDbs();
+  // 插件卡片自己发查询，看不到宿主事件。把下钻/联动写进 reqParams 再交给插件
+  const eventItems = useAppSelector(
+    (state) =>
+      state.eventAction.actionsStorage?.[item.boardId]?.filter(
+        (eventItem) =>
+          eventItem.boardId === item.boardId &&
+          eventItem.toBlockId === item.id,
+      ) || [],
+    isEqual,
+  );
+  const queryItem = useMemo(() => {
+    if (!item.reqParams || eventItems.length === 0) {
+      return item;
+    }
+    return {
+      ...item,
+      reqParams: block.makeQueryRepParams(
+        item.reqParams,
+        eventItems,
+        (query, dsColId) =>
+          dsColId ? getDbColByDsColIdAndQuery(dsColId, query)?.name : undefined,
+      ),
+    };
+  }, [item, eventItems, dsItems, dbItems]);
   const hasActions =
     (def.actionIds && def.actionIds.length > 0) ||
     (def.triggers && def.triggers.length > 0);
@@ -297,7 +326,7 @@ const PluginBlockBody: React.FC<PluginBlockBodyProps> = (props) => {
       >
         {def.render({
           config,
-          item,
+          item: queryItem,
           inConfig,
           time,
           chartId,
