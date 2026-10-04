@@ -35,6 +35,7 @@ const BgColor = () => {
             value={bgColor}
             onSelect={handleChangeBgColor}
             type={"textBg"}
+            recommend="panel.bg"
           />
         </Space>
       </FatForm.Item>

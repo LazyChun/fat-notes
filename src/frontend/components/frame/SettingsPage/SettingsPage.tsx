@@ -11,6 +11,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { getSettingsPage, subscribe } from "@/pluginSdk/registry";
 import {
   BasicSettings,
+  ColorSettings,
   IconsSettings,
   LanguageSettings,
   SystemI18nTextsSettings,
@@ -121,6 +122,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "basic.language"}>
           <LanguageSettings />
+        </Case>
+        <Case condition={kind === "basic.colors"}>
+          <ColorSettings />
         </Case>
         <Case condition={isPluginPage}>
           {pluginPage ? (

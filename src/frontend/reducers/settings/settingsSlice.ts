@@ -4,7 +4,8 @@
  * @Last Modified by:   lazychun
  * @Last Modified time: 2026-09-17 10:00:00
  */
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { requests } from "utils";
 
 // 语言持久化 key
 const LOCALE_STORAGE_KEY = "locale";
@@ -20,10 +21,38 @@ const getInitialLocale = (): AppLocale => {
     : "zh_CN";
 };
 
+export const fetchRecommendColors = createAsyncThunk<
+  Record<string, string[]>,
+  void
+>("settings/fetchRecommendColors", async () => {
+  const resp = await requests.get<{ colors: Record<string, string[]> }>(
+    "app/system/recommendColors",
+  );
+  if (!resp.isOk) {
+    throw new Error(resp.message || "Request failed");
+  }
+  return resp.data?.colors || {};
+});
+
+export const saveRecommendColors = createAsyncThunk<
+  Record<string, string[]>,
+  Record<string, string[]>
+>("settings/saveRecommendColors", async (colors) => {
+  const resp = await requests.post<{ colors: Record<string, string[]> }>(
+    "app/system/setRecommendColors",
+    { colors },
+  );
+  if (!resp.isOk) {
+    throw new Error(resp.message || "Request failed");
+  }
+  return resp.data?.colors || {};
+});
+
 export const settingsSlice = createSlice({
   name: "settings",
   initialState: {
     locale: getInitialLocale(),
+    recommendColors: {} as Record<string, string[]>,
   },
   reducers: {
     // 设置语言
@@ -35,6 +64,14 @@ export const settingsSlice = createSlice({
       state.locale = locale;
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(fetchRecommendColors.fulfilled, (state, action) => {
+      state.recommendColors = action.payload;
+    });
+    builder.addCase(saveRecommendColors.fulfilled, (state, action) => {
+      state.recommendColors = action.payload;
+    });
   },
 });
 

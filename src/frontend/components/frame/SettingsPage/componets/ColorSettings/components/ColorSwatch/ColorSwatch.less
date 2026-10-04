@@ -1,0 +1,56 @@
+.item {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.transparent {
+  background-image: linear-gradient(
+      135deg,
+      #d3d8df 25%,
+      transparent 0,
+      transparent 75%,
+      #d3d8df 0
+    ),
+    linear-gradient(
+      135deg,
+      #d3d8df 25%,
+      transparent 0,
+      transparent 75%,
+      #d3d8df 0
+    );
+  background-position:
+    0 0,
+    8px 8px;
+  background-size: 16px 16px;
+}
+
+.remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 8px;
+  line-height: 14px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.item:hover .remove {
+  opacity: 1;
+}

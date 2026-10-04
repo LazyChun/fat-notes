@@ -12,6 +12,7 @@ import { onLoadUnits } from "reducers/frame/unitSlice";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { onAddToEventItems } from "reducers/frame/eventSlice";
 import { fetchAiConf } from "reducers/settings/aiSlice";
+import { fetchRecommendColors } from "reducers/settings/settingsSlice";
 import { loadActiveApps } from "reducers/app/appSlice";
 import {
   loadActiveBespokePlugins,
@@ -151,6 +152,7 @@ const useInit = (options?: { enabled?: boolean }) => {
     dispatch(onLoadDataSources());
     dispatch(onLoadUnits());
     dispatch(fetchAiConf());
+    dispatch(fetchRecommendColors());
     dispatch(loadActiveApps());
     dispatch(loadActiveBespokePlugins());
     dispatch(onRefreshQueries());

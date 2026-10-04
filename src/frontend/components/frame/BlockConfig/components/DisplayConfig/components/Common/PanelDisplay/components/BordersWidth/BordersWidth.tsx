@@ -4,7 +4,11 @@ import { BoxBordersWidth } from "../../../../Common";
 // 边宽
 const BordersWidth = () => {
   return (
-    <BoxBordersWidth borderPath="border" configRoot="commonOptions" />
+    <BoxBordersWidth
+      borderPath="border"
+      configRoot="commonOptions"
+      recommend="panel.border"
+    />
   );
 };
 

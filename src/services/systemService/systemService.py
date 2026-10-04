@@ -38,6 +38,10 @@ class RemoveRecentWorkspaceReq(BaseModel):
     path: str
 
 
+class SetRecommendColorsReq(BaseModel):
+    colors: dict[str, list[str]] = {}
+
+
 def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
     """构造单个端口的信息段。
 
@@ -153,6 +157,19 @@ def remove_recent_workspace(req: RemoveRecentWorkspaceReq):
     """从最近打开列表中移除指定工作区"""
     configService.remove_recent_opened_folder(req.path or "")
     return Resp.ok(True)
+
+
+@systemApp.get("/recommendColors")
+def get_recommend_colors():
+    """外框与浮层颜色选择器的默认推荐色"""
+    return Resp.ok({"colors": configService.get_recommend_colors()})
+
+
+@systemApp.post("/setRecommendColors")
+def set_recommend_colors(req: SetRecommendColorsReq):
+    """保存外框与浮层的默认推荐色，最多 64 个"""
+    colors = configService.set_recommend_colors(req.colors or [])
+    return Resp.ok({"colors": colors})
 
 def _get_cursor_pos_win() -> tuple[int, int]:
     pt = wintypes.POINT()

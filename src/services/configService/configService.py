@@ -74,8 +74,13 @@ default_config = {
     # 隐藏的ActivityBar菜单项
     "hiddenActivityBarMenus": [],
     # ActivityBar菜单项排序
-    "activityBarMenuOrder": []
+    "activityBarMenuOrder": [],
+    # 外框与浮层各项颜色的推荐色。key 为颜色项，value 最多 64 个；缺省项使用内置色板
+    "recommendColors": {}
 }
+
+# 推荐颜色数量上限
+MAX_RECOMMEND_COLORS = 64
 
 # 程序配置管理
 common_config = dict()
@@ -150,6 +155,70 @@ def set_ui_port(port):
     config = get_common_config()
     config["uiPort"] = int(port)
     _save_common_config(config)
+
+def _expand_short_hex(value: str) -> str:
+    if len(value) == 4:
+        return "#" + "".join(ch * 2 for ch in value[1:])
+    return value
+
+def normalize_recommend_colors(colors) -> list:
+    """校验并去重推荐色，只保留 #RGB / #RRGGBB / #RRGGBBAA，最多 64 个。"""
+    if not isinstance(colors, list):
+        return []
+    result = []
+    seen = set()
+    for item in colors:
+        if not isinstance(item, str):
+            continue
+        value = item.strip()
+        if len(value) not in (4, 7, 9) or not value.startswith("#"):
+            continue
+        hex_body = value[1:]
+        if any(ch not in "0123456789abcdefABCDEF" for ch in hex_body):
+            continue
+        value = _expand_short_hex(value).upper()
+        if value in seen:
+            continue
+        seen.add(value)
+        result.append(value)
+        if len(result) >= MAX_RECOMMEND_COLORS:
+            break
+    return result
+
+# 可单独配置的颜色项：外框与浮层
+RECOMMEND_COLOR_SLOTS = (
+    "panel.bg",
+    "panel.title",
+    "panel.border",
+    "tooltip.bg",
+    "tooltip.activeFont",
+    "tooltip.font",
+    "tooltip.border",
+)
+
+def normalize_recommend_color_map(raw) -> dict:
+    """按颜色项整理推荐色。旧的数组配置忽略，缺省项不写入。"""
+    if not isinstance(raw, dict):
+        return {}
+    result = {}
+    for key in RECOMMEND_COLOR_SLOTS:
+        if key not in raw:
+            continue
+        result[key] = normalize_recommend_colors(raw.get(key))
+    return result
+
+# 获取外框与浮层各项的推荐颜色
+def get_recommend_colors() -> dict:
+    config = get_common_config()
+    return normalize_recommend_color_map(config.get("recommendColors") or {})
+
+# 保存外框与浮层各项的推荐颜色
+def set_recommend_colors(colors) -> dict:
+    normalized = normalize_recommend_color_map(colors)
+    config = get_common_config()
+    config["recommendColors"] = normalized
+    _save_common_config(config)
+    return normalized
 
 # 获取运行时实际的UI服务器端口（由主进程启动时通过环境变量 FAT_UI_PORT 注入，
 # 端口被占用时主进程会自动切换为可用端口）

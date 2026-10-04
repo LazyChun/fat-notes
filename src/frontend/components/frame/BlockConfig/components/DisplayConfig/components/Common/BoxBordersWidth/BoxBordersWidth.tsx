@@ -25,10 +25,11 @@ interface BoxBordersWidthProps {
   title?: string;
   // 卡片外框挂在 commonOptions，其余样式仍在 options
   configRoot?: "options" | "commonOptions";
+  recommend?: string;
 }
 
 const BoxBordersWidth = (props: BoxBordersWidthProps) => {
-  const { borderPath, title, configRoot = "options" } = props;
+  const { borderPath, title, configRoot = "options", recommend } = props;
   const i18n = useI18n();
   const rootValue = useAppSelector((state) =>
     configRoot === "commonOptions"
@@ -106,6 +107,7 @@ const BoxBordersWidth = (props: BoxBordersWidthProps) => {
                 onAdd={handleAdd}
                 border={border}
                 onRemove={handleRemove}
+                recommend={recommend}
               />
             );
           })}

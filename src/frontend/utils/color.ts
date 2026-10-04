@@ -170,6 +170,32 @@ const GRADIENT_RAMPS: Record<string, readonly string[]> = {
 
 type ColorType = "text" | "textBg" | "chart" | string;
 
+// 外框与浮层推荐色上限，与设置存储保持一致
+const MAX_RECOMMEND_COLORS = 64;
+
+const HEX_COLOR = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+
+// 规范为 #RRGGBB 或 #RRGGBBAA；非法颜色返回空
+const normalizeRecommendColor = (value?: string): string | null => {
+  if (!value) {
+    return null;
+  }
+  const raw = value.trim();
+  if (!HEX_COLOR.test(raw)) {
+    return null;
+  }
+  const hex =
+    raw.length === 4
+      ? "#" +
+        raw
+          .slice(1)
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : raw;
+  return hex.toUpperCase();
+};
+
 // 获取颜色列表
 const getColors = (type?: ColorType): string[] => {
   switch (type) {
@@ -182,6 +208,61 @@ const getColors = (type?: ColorType): string[] => {
     default:
       return NORMAL_COLORS;
   }
+};
+
+const RECOMMEND_COLOR_SLOTS = [
+  "panel.bg",
+  "panel.title",
+  "panel.border",
+  "tooltip.bg",
+  "tooltip.activeFont",
+  "tooltip.font",
+  "tooltip.border",
+] as const;
+
+type RecommendColorSlot = (typeof RECOMMEND_COLOR_SLOTS)[number];
+
+const RECOMMEND_COLOR_SLOT_TYPES: Record<
+  RecommendColorSlot,
+  "text" | "textBg" | "chart"
+> = {
+  "panel.bg": "textBg",
+  "panel.title": "text",
+  "panel.border": "textBg",
+  "tooltip.bg": "chart",
+  "tooltip.activeFont": "chart",
+  "tooltip.font": "chart",
+  "tooltip.border": "textBg",
+};
+
+// 某一颜色项的内置默认色
+const getSlotDefaultColors = (slot: string): string[] => {
+  const type = RECOMMEND_COLOR_SLOT_TYPES[slot as RecommendColorSlot];
+  if (!type) {
+    return [];
+  }
+  const result: string[] = [];
+  getColors(type).forEach((item) => {
+    const normalized = normalizeRecommendColor(item);
+    if (!normalized || result.includes(normalized)) {
+      return;
+    }
+    result.push(normalized);
+  });
+  return result;
+};
+
+// 缺省项用内置默认色补齐，已保存的项（含空列表）保持原样
+const mergeRecommendColors = (
+  saved?: Record<string, string[]>,
+): Record<string, string[]> => {
+  const source = saved || {};
+  const draft: Record<string, string[]> = {};
+  RECOMMEND_COLOR_SLOTS.forEach((slot) => {
+    const stored = source[slot];
+    draft[slot] = Array.isArray(stored) ? [...stored] : getSlotDefaultColors(slot);
+  });
+  return draft;
 };
 
 // js 判断颜色是否为深色 true为深色 设置字体颜色为白色
@@ -653,6 +734,11 @@ const withAlpha = (color: string | undefined, alpha = 100): string => {
 };
 
 export default {
+  MAX_RECOMMEND_COLORS,
+  RECOMMEND_COLOR_SLOTS,
+  normalizeRecommendColor,
+  getSlotDefaultColors,
+  mergeRecommendColors,
   getColors,
   isDarkColor,
   isTransparent,

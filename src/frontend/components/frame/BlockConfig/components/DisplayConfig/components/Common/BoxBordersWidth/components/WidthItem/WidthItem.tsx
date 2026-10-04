@@ -16,6 +16,7 @@ interface WidthItemProps {
   // 更新配置
   onUpdate: (item: Block.FrameBorder) => void;
   border: Block.FrameBorder[];
+  recommend?: string;
 }
 
 const ALL_OPTIONS = [
@@ -43,7 +44,7 @@ const ALL_OPTIONS = [
 
 // 边框宽度单项
 const WidthItem = (props: WidthItemProps) => {
-  const { borderItem, onUpdate, onAdd, onRemove, border } = props;
+  const { borderItem, onUpdate, onAdd, onRemove, border, recommend } = props;
   const itemsLength = border.length;
   const isLastOne = last(border).id === borderItem.id;
   const i18n = useI18n();
@@ -70,6 +71,7 @@ const WidthItem = (props: WidthItemProps) => {
         value={borderItem.color}
         onSelect={(color) => onUpdate({ ...borderItem, color })}
         type={"textBg"}
+        recommend={recommend}
       />
       <Select
         style={{ width: 80 }}

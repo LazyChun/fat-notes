@@ -68,7 +68,11 @@ const TooltipTypeSelector = () => {
               </Select.Option>
             </Select>
           </DisplayHighLight>
-          <ColorSelector value={bgColor} onSelect={handleChangeBgColor} />
+          <ColorSelector
+            value={bgColor}
+            onSelect={handleChangeBgColor}
+            recommend="tooltip.bg"
+          />
         </Space>
       </FatForm.Item>
     </DisplayBox>

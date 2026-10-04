@@ -3,7 +3,11 @@ import { BoxBordersWidth } from "../../../../Common";
 
 const TooltipBordersWidth = () => {
   return (
-    <BoxBordersWidth borderPath="tooltip.border" configRoot="commonOptions" />
+    <BoxBordersWidth
+      borderPath="tooltip.border"
+      configRoot="commonOptions"
+      recommend="tooltip.border"
+    />
   );
 };
 

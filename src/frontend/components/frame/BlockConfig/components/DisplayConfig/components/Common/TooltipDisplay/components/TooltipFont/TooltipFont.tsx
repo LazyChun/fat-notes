@@ -71,6 +71,7 @@ const TooltipFont = () => {
           <ColorSelector
             value={tooltip?.activeColor}
             onSelect={(v) => hanldeUpdate("activeColor", v)}
+            recommend="tooltip.activeFont"
           />
         </Space>
       </FatForm.Item>
@@ -112,6 +113,7 @@ const TooltipFont = () => {
             <ColorSelector
               value={tooltip?.color}
               onSelect={(v) => hanldeUpdate("color", v)}
+              recommend="tooltip.font"
             />
           </Space>
         </FatForm.Item>

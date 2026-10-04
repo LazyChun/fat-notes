@@ -97,6 +97,7 @@ const TitleAlign = (props: TitleAlignProps) => {
             onSelect={(color) => handleChangeColor(color)}
             type="text"
             value={base.titleColor}
+            recommend="panel.title"
           />
         </Space>
       </FatForm.Item>

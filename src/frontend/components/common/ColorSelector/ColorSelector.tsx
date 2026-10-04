@@ -15,11 +15,14 @@ import { color } from "utils";
 import { useI18n } from "hooks";
 import { Case, Default, Switch, When } from "react-if";
 import { FontColorsOutlined } from "@ant-design/icons";
+import { useAppSelector } from "reducers/store";
 
 interface ColorSelectorProps {
   value?: string;
   type?: "text" | "textBg";
   colors?: string[];
+  /** 颜色项 id，使用该项在基础设置中保存的推荐色；未配置时仍按 type 使用内置色板 */
+  recommend?: string;
   onSelect?: (color?: string) => void;
   allowClear?: boolean;
   hintText?: string;
@@ -33,6 +36,7 @@ const ColorSelector = (props: ColorSelectorProps) => {
     value,
     type,
     colors,
+    recommend,
     onSelect,
     allowClear,
     hintText: hText,
@@ -40,6 +44,9 @@ const ColorSelector = (props: ColorSelectorProps) => {
     size,
   } = props;
   const i18n = useI18n();
+  const recommendColors = useAppSelector(
+    (state) => state.settings.recommendColors,
+  );
   const customPanelRender: ColorPickerProps["panelRender"] = (
     _,
     { components: { Presets, Picker } },
@@ -75,6 +82,12 @@ const ColorSelector = (props: ColorSelectorProps) => {
     if (!isEmpty(colors) && colors) {
       return [{ label: label, colors }];
     }
+    if (
+      recommend &&
+      Object.prototype.hasOwnProperty.call(recommendColors, recommend)
+    ) {
+      return [{ label: label, colors: recommendColors[recommend] || [] }];
+    }
     if (type === "text") {
       return [{ label: label, colors: color.getColors("text") }];
     }
@@ -82,7 +95,7 @@ const ColorSelector = (props: ColorSelectorProps) => {
       return [{ label: label, colors: color.getColors("textBg") }];
     }
     return [{ label: label, colors: color.getColors("chart") }];
-  }, [type, $.toKey(colors), i18n.locale]);
+  }, [type, recommend, $.toKey(colors), $.toKey(recommendColors), i18n.locale]);
   // 提示文字
   const hintText = useMemo(() => {
     if (hText) {
