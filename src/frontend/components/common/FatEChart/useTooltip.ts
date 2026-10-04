@@ -2,6 +2,21 @@ import { EChartsOption } from "echarts-for-react";
 import { useMemo } from "react";
 import { fatStyle } from "utils";
 
+const TOOLTIP_HTML_ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+// 转义写入 Tooltip HTML 的动态文本，避免系列名里的特殊字符打乱结构
+const escapeTooltipHtml = (value: unknown): string =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (character) => TOOLTIP_HTML_ENTITIES[character],
+  );
+
 interface UseTooltipProps {
   tooltipConf?: Block.ChartTooltip;
   option: EChartsOption;
@@ -99,34 +114,31 @@ const useTooltip = (props: UseTooltipProps) => {
       formatter: (params: Object, ticket: string) => {
         const tooltipItems = tooltipForamt?.(params, ticket) || [];
         const fTitle = tooltipTitle
-          ? `<div class="tooltipTitle">${tooltipTitle?.(params, ticket)}</div>`
+          ? `<div class="tooltipTitle">${escapeTooltipHtml(
+              tooltipTitle(params, ticket),
+            )}</div>`
           : "";
+        // join 必须传空串。默认分隔符是逗号，会作为文本节点插在每行之间
         const items = tooltipItems
           .map((item) => {
-            const isActive = true;
             return `<div class="tooltipItem">
-                     <div
-                          style="${isActive ? activeStyle : ""}"
-                          class="itemDiv"
-                          >
-                          <span class="dot" style='background-color:${
-                            item.color
-                          };'></span>
-                          <span class="seriesName " style="seriesName">${
-                            item.name
-                          }</span>
+                     <div class="itemDiv" style="${activeStyle}">
+                          <span class="dot" style="background-color:${escapeTooltipHtml(
+                            item.color,
+                          )};"></span>
+                          <span class="seriesName">${escapeTooltipHtml(
+                            item.name,
+                          )}</span>
                         </div>
                      <div class="line"></div>
-                              <div
-                                         style="${"color: #6f7782;font-weight: 400"}"
-                                         class="number">
-                                         <span style="${activeStyle}">${
-                                           item.value
-                                         }</span>
-                    </div>
+                     <div class="number">
+                       <span style="${activeStyle}">${escapeTooltipHtml(
+                         item.value,
+                       )}</span>
+                     </div>
                   </div>`;
           })
-          .join();
+          .join("");
         return `<div class="chartTooltip" style="width:100%; height:100%; ${background} ${bShadow} ${borderColorWidth} ${boarderRadius} ${paddingStyle}"  >
                ${fTitle}
               ${items}
