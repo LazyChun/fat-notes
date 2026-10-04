@@ -18,7 +18,7 @@ import { useAppDispatch } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { onUpdateBlock, onSaveBoard } from "reducers/board/boardSlice";
 import { BlockContext } from "contexts";
-import { useBlockInputBindings } from "hooks";
+import { useBlockInputBindings, useI18n } from "hooks";
 import * as AntIcons from "@ant-design/icons";
 
 interface MarkdownProps {
@@ -310,6 +310,7 @@ const getCaretCoordinates = (
 const Markdown = (props: MarkdownProps) => {
   const { item, inConfig } = props;
   const dispatch = useAppDispatch();
+  const i18n = useI18n();
   const { readonly } = useContext(BlockContext);
   const markdownProperty = item.options?.markdown;
   const content = markdownProperty?.content || "";
@@ -319,8 +320,12 @@ const Markdown = (props: MarkdownProps) => {
   const canInlineEdit = !inConfig && !readonly;
   const [isEditing, setIsEditing] = useState(false);
   const [draftContent, setDraftContent] = useState(content);
+  const draftRef = useRef(content);
+  const editingRef = useRef(false);
+  const blurTimerRef = useRef<number | null>(null);
   useEffect(() => {
     if (!isEditing && content !== draftContent) {
+      draftRef.current = content;
       setDraftContent(content);
     }
   }, [content]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -388,7 +393,9 @@ const Markdown = (props: MarkdownProps) => {
         return;
       }
       if (isEditing) {
-        setDraftContent(value || "");
+        const next = value || "";
+        draftRef.current = next;
+        setDraftContent(next);
       }
     },
     [dispatch, inConfig, isEditing],
@@ -396,30 +403,80 @@ const Markdown = (props: MarkdownProps) => {
 
   // 进入仪表盘直接编辑
   const handleEnterEdit = useCallback(() => {
+    if (blurTimerRef.current != null) {
+      window.clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+    draftRef.current = content;
     setDraftContent(content);
     setShowPopup(false);
+    editingRef.current = true;
     setIsEditing(true);
   }, [content]);
 
   // 退出仪表盘直接编辑并保存
   const handleExitEdit = useCallback(() => {
+    if (!editingRef.current) {
+      return;
+    }
+    editingRef.current = false;
     setIsEditing(false);
     setShowPopup(false);
-    if (draftContent !== content) {
+    const nextContent = draftRef.current;
+    if (nextContent !== content) {
       const updatedItem: Block.Item = {
         ...item,
         options: {
           ...item.options,
           markdown: {
             ...markdownProperty,
-            content: draftContent,
+            content: nextContent,
           },
         },
       };
       dispatch(onUpdateBlock(updatedItem));
       dispatch(onSaveBoard({ id: item.boardId }));
     }
-  }, [draftContent, content, item, markdownProperty, dispatch]);
+  }, [content, item, markdownProperty, dispatch]);
+
+  // 焦点离开编辑区后回到预览（已完成）
+  const handleEditorBlur = useCallback(
+    (e: React.FocusEvent<HTMLDivElement>) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && e.currentTarget.contains(next)) {
+        return;
+      }
+      if (blurTimerRef.current != null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+      blurTimerRef.current = window.setTimeout(() => {
+        blurTimerRef.current = null;
+        const root = editorRef.current;
+        const active = document.activeElement;
+        if (root && active && root.contains(active)) {
+          return;
+        }
+        handleExitEdit();
+      }, 120);
+    },
+    [handleExitEdit],
+  );
+
+  const handlePreviewDoubleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!canInlineEdit) {
+        return;
+      }
+      const target = e.target as HTMLElement;
+      if (target.closest("a, button")) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      handleEnterEdit();
+    },
+    [canInlineEdit, handleEnterEdit],
+  );
 
   const filteredVars = useMemo(() => {
     if (!filterText) return inputVars;
@@ -569,6 +626,27 @@ const Markdown = (props: MarkdownProps) => {
     return () => document.removeEventListener("click", onClick);
   }, [showPopup]);
 
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current != null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isEditing) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const textarea = editorRef.current?.querySelector("textarea");
+      if (textarea instanceof HTMLTextAreaElement) {
+        textarea.focus();
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isEditing]);
+
   const editorTextareaProps = {
     onSelect: handleSelect,
     onKeyUp: handleKeyUp,
@@ -647,21 +725,30 @@ const Markdown = (props: MarkdownProps) => {
         ) : isEditing ? (
           <div
             className={styles.inlineEditLayout}
-            onMouseDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              const target = e.target as HTMLElement;
+              // 点工具栏或完成按钮时保持文本框焦点，避免误判为失焦
+              if (target.closest("button, .w-md-editor-toolbar")) {
+                e.preventDefault();
+              }
+            }}
+            onBlur={handleEditorBlur}
             ref={editorRef}
           >
-            <div className={styles.inlineToolbar}>
-              <button
-                type="button"
-                className={styles.toolBtn}
-                title="完成编辑"
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={handleExitEdit}
-              >
-                <AntIcons.CheckOutlined />
-                <span>完成</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className={classNames(styles.editToggle, styles.doneToggle)}
+              title={i18n.text("block.markdown.inline.doneTitle")}
+              onMouseDown={(e) => {
+                // 避免抢焦点触发失焦退出，也避免事件落到标题拖拽层
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={handleExitEdit}
+            >
+              <AntIcons.CheckOutlined />
+            </button>
             <div className={styles.inlineEditorPane}>
               <MDEditor
                 value={draftContent}
@@ -674,12 +761,22 @@ const Markdown = (props: MarkdownProps) => {
             </div>
           </div>
         ) : (
-          <>
+          <div
+            className={classNames(styles.previewHit, {
+              [styles.editable]: canInlineEdit,
+            })}
+            title={
+              canInlineEdit
+                ? i18n.text("block.markdown.inline.editHint")
+                : undefined
+            }
+            onDoubleClick={handlePreviewDoubleClick}
+          >
             {canInlineEdit && (
               <button
                 type="button"
                 className={styles.editToggle}
-                title="编辑"
+                title={i18n.text("block.markdown.inline.edit")}
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={handleEnterEdit}
               >
@@ -687,7 +784,7 @@ const Markdown = (props: MarkdownProps) => {
               </button>
             )}
             {previewContent}
-          </>
+          </div>
         )}
       </div>
     </BlockFrame>
