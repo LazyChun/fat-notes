@@ -29,9 +29,10 @@ const BlockDelete = (props: BlockDeleteProps) => {
     const lines = currentBlock.lines || [];
     const actions = currentBlock.actions || [];
     const otherActions = actions.filter((item) => item.id !== action.id);
-    const deletedLines = lines.filter((item) => {
-      item.actionId === action.id && item.linkLineId === lineOption.linkLineId;
-    });
+    const deletedLines = lines.filter(
+      (item) =>
+        item.actionId === action.id && item.linkLineId === lineOption.linkLineId,
+    );
     const newLines = lines.filter(
       (item) => !deletedLines.map((i) => i.id).includes(item.id)
     );
@@ -40,7 +41,7 @@ const BlockDelete = (props: BlockDeleteProps) => {
     if (
       !otherActions.find(
         (item) =>
-          item.type === "relate" &&
+          item.actionId === "relate" &&
           item.relate?.linkLineIds?.includes(lineOption.linkLineId)
       )
     ) {

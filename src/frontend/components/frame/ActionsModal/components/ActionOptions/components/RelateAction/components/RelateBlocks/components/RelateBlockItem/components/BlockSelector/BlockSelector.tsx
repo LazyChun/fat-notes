@@ -86,7 +86,7 @@ const BlockSelector = (props: BlockSelectorProps) => {
       );
       const usedByOtherAction = otherActions.some(
         (item) =>
-          item.type === "relate" &&
+          item.actionId === "relate" &&
           item.relate?.linkLineIds?.includes(prevLinkLineId),
       );
       const usedByOtherPipeline = currentLines.some(
@@ -177,7 +177,7 @@ const BlockSelector = (props: BlockSelectorProps) => {
     if (prevLinkLineId !== nextLinkLineId) {
       const usedByOtherAction = otherActions.some(
         (item) =>
-          item.type === "relate" &&
+          item.actionId === "relate" &&
           item.relate?.linkLineIds?.includes(prevLinkLineId),
       );
       const usedByAnyPipeline = nextLines.some(

@@ -118,6 +118,16 @@ def _is_widget_rendered(widget_id: str, rendered_ids: Optional[List[str]]) -> bo
         return False
     return widget_id in rendered_ids
 
+def _relate_link_line_ids(action: Action.Item) -> set:
+    relate = getattr(action, "relate", None)
+    if relate is None:
+        return set()
+    ids = getattr(relate, "linkLineIds", None)
+    if ids is None and isinstance(relate, dict):
+        ids = relate.get("linkLineIds")
+    return {str(item) for item in (ids or []) if item}
+
+
 def _all_targets_rendered(action_lines: List[Dict[str, Any]], rendered_ids: Optional[List[str]]) -> bool:
     if rendered_ids is None:
         return True
@@ -299,6 +309,12 @@ async def run_task(taskId:str,jobId:str):
         return
     lines = widget.get("lines") or []
     actionLines = arr.filter(lines,lambda l:l.get("actionId") == task.action.id)
+    # 只保留当前事件仍关联的连接。取消关联后管道可能还留在卡片上，不能继续生效
+    if task.action.actionId == "relate":
+        allowed_link_line_ids = _relate_link_line_ids(task.action)
+        actionLines = arr.filter(
+            actionLines, lambda l: l.get("linkLineId") in allowed_link_line_ids
+        )
     # 过滤掉已删除维度的连接
     actionLines = filter_lines(actionLines,widget,board)
     
