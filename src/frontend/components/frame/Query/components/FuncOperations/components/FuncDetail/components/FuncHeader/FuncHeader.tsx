@@ -68,7 +68,12 @@ const FuncHeader = (props: FuncHeaderProps) => {
           }}
         >
           <span>
-            <Icon type={IconType.CHEVRON_DOWN} button size={16} />
+            <Icon
+              type={IconType.CHEVRON_DOWN}
+              button
+              noStopPropagation
+              size={16}
+            />
           </span>
         </Dropdown>
         <Tip text={i18n.text("block.query.func.remove.hint")}>

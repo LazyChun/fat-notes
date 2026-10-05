@@ -87,7 +87,12 @@ const ConditionItem = (props: ConditionItemProps) => {
                   }}
                 >
                   <span>
-                    <Icon button size={16} type={IconType.CHEVRON_DOWN} />
+                    <Icon
+                      button
+                      noStopPropagation
+                      size={16}
+                      type={IconType.CHEVRON_DOWN}
+                    />
                   </span>
                 </Dropdown>
               </Space>
