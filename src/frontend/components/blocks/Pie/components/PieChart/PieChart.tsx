@@ -102,6 +102,7 @@ const PieChart = (props: PieChartProps) => {
           data,
           label: {
             show: showLabel,
+            color: "inherit",
             formatter: (params: { data: Draw.RatioSerie; percent: number }) => {
               const serieData = params.data;
               let name = serieData.name;

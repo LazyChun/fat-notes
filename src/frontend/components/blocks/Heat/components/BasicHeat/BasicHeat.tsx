@@ -67,6 +67,7 @@ const BasicHeat = (props: BasicHeatProps) => {
           data: data.heatData,
           label: {
             show: heat?.showLabel,
+            color: "inherit",
           },
         },
       ],

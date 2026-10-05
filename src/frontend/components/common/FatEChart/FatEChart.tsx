@@ -3,6 +3,7 @@ import styles from "./FatEChart.less";
 import ReactECharts, {
   EChartsReactProps,
   EChartsInstance,
+  EChartsOption,
 } from "echarts-for-react";
 import classNames from "classnames";
 import { omit } from "lodash";
@@ -28,6 +29,38 @@ interface ChartBox {
   width: number;
   height: number;
 }
+
+const ECHART_AUTO_COLOR_KEYS = new Set([
+  "color",
+  "textBorderColor",
+  "backgroundColor",
+  "borderColor",
+]);
+
+// ECharts 6：文本色 auto 已弃用。itemStyle/lineStyle 上的 auto 仍表示跟随轴线色，不能改。
+const replaceDeprecatedAutoColor = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(replaceDeprecatedAutoColor);
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  const source = value as Record<string, unknown>;
+  const next: Record<string, unknown> = {};
+  Object.keys(source).forEach((key) => {
+    const child = source[key];
+    if (key === "itemStyle" || key === "lineStyle" || key === "areaStyle") {
+      next[key] = child;
+      return;
+    }
+    if (ECHART_AUTO_COLOR_KEYS.has(key) && child === "auto") {
+      next[key] = "inherit";
+      return;
+    }
+    next[key] = replaceDeprecatedAutoColor(child);
+  });
+  return next;
+};
 
 // 从 props.style 读取明确的像素尺寸，否则用容器测量值 - AgentCode
 const getChartSize = (
@@ -75,7 +108,7 @@ const FatEChart = (props: FatEChartProps) => {
     legendData,
     refreshDeps,
   });
-  const newOption = lOption;
+  const newOption = replaceDeprecatedAutoColor(lOption) as EChartsOption;
   const { width, height } = getChartSize(props.style, box);
   const ready = width > 0 && height > 0;
 
