@@ -332,6 +332,15 @@ en_US:
   python_executable_not_found_in_path: Python executable not found in PATH
   python_execution_error: 'Python execution error: %{detail}'
   python_not_found_or_error_checking_version: Python not found or error checking version
+  query_ai_empty_value: 'Ignored a filter with no value: %{detail}'
+  query_ai_invalid_result: The generated query config cannot be used. Try describing it differently.
+  query_ai_prompt_required: Enter a query description
+  query_ai_schema_required: Select a data source first
+  query_ai_unknown_column: 'Ignored a field that could not be matched: %{detail}'
+  query_ai_unknown_func: 'Ignored an unrecognized function: %{detail}'
+  query_ai_unknown_operator: 'Operator is not valid for this field, switched to an allowed one: %{detail}'
+  query_ai_unknown_query_ref: 'Ignored a query reference that could not be matched: %{detail}'
+  query_ai_unknown_table: 'Data table not found: %{detail}'
   read_failed: Read failed
   remoteentry_js_was_not_found_in_the_development: 'remoteEntry.js was not found in the development directory: %{detail}. Run `fat-notes-plugin build` in the plugin project to generate dist.'
   rename_failed: Rename failed

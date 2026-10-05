@@ -51,10 +51,7 @@ const AiModelItem = (props: AiModelItemProps) => {
     transition,
   };
 
-  const meta = (() => {
-    const modelText = item.model || "-";
-    return `${modelText}}`;
-  })();
+  const meta = item.model || "-";
 
   const header = (
     <div className={styles.panelHeader}>

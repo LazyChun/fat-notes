@@ -6,6 +6,16 @@ from locales import t as i18n_t
 
 FILTER_VALUES_SPLIT = "$[^_^]$_FatLC"
 
+
+def _between_parts(value) -> List[str]:
+    """区间过滤的值可以是二元列表，或用过滤分隔符拼成的字符串。"""
+    if isinstance(value, list):
+        parts = value
+    else:
+        parts = str(value or "").split(FILTER_VALUES_SPLIT)
+    return [str(part).strip() for part in parts if str(part).strip()]
+
+
 # 将查询转化为sql语句
 def filter_to_sql(tableName: str, pagination: FilterInput.Pagination, items: List[FilterInput.FilterItem],sortByPIndex = False) -> Tuple[str, str, List[Union[str, int, float]]]:
     # 基础查询
@@ -59,11 +69,11 @@ def filter_to_sql(tableName: str, pagination: FilterInput.Pagination, items: Lis
                 conditions.append(f"{field} NOT LIKE ?")
                 params.append(f"%{value}%")
             elif operator == "between":
-                if isinstance(value, list) and len(value) == 2:
-                    conditions.append(f"{field} BETWEEN ? AND ?")
-                    params.extend(value)
-                else:
+                between_parts = _between_parts(value)
+                if len(between_parts) != 2:
                     raise ValueError(i18n_t("errors.between_operator_requires_a_list_of_two_values"))
+                conditions.append(f"{field} BETWEEN ? AND ?")
+                params.extend(between_parts)
         
         where_clause = " AND ".join(conditions)
         if where_clause:
@@ -286,12 +296,12 @@ def get_filters_where_clause(filters:List[QueryInput.Filter],params):
           elif operator == "notContain":
                 conditions.append(f"{field} NOT LIKE ?")
                 params.append(f"%{value}%")
-          elif operator == "between":  
-                if isinstance(value, list) and len(value) == 2:
-                    conditions.append(f"{field} BETWEEN ? AND ?")
-                    params.extend(value)
-                else:
+          elif operator == "between":
+                between_parts = _between_parts(value)
+                if len(between_parts) != 2:
                     raise ValueError(i18n_t("errors.between_operator_requires_a_list_of_two_values"))
+                conditions.append(f"{field} BETWEEN ? AND ?")
+                params.extend(between_parts)
       return conditions
   return []
 

@@ -65,9 +65,11 @@ def _get_filters_where_clause_with_placeholder(filters: List[QueryInput.Filter],
             conditions.append(f"{field} NOT LIKE {placeholder}")
             params.append(f"%{value}%")
         elif operator == "between":
-            if isinstance(value, list) and len(value) == 2:
+            between_parts = value if isinstance(value, list) else str(value).split(FILTER_VALUES_SPLIT)
+            between_parts = [str(part).strip() for part in between_parts if str(part).strip()]
+            if len(between_parts) == 2:
                 conditions.append(f"{field} BETWEEN {placeholder} AND {placeholder}")
-                params.extend(value)
+                params.extend(between_parts)
     return conditions
 
 

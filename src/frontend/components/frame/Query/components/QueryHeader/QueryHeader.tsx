@@ -10,6 +10,7 @@ import {
   DragSort,
   HiddenText,
   QueryModeSwitch,
+  QueryAiGenerate,
 } from "./components";
 import classNames from "classnames";
 
@@ -25,6 +26,7 @@ const QueryHeader = () => {
         <HiddenText />
       </div>
       <div className={classNames(styles.end)}>
+        <QueryAiGenerate />
         <QueryCopy />
         <Show />
         <QueryDelete />

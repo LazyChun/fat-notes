@@ -6,6 +6,7 @@ from typing import Dict,List,Tuple,Union
 from dataclasses import asdict
 from pydantic import BaseModel
 from utils import arr,fTime,id,db,expression
+from services.queryService.queryAi import GenerateQueryInput, generate_query_by_ai
 from services import configService,updateService,fileService,dbService,dsService
 import logging
 from locales import t as i18n_t
@@ -57,6 +58,12 @@ async def run_raw(input: RunRawInput):
         logging.error(f"runRaw error: {e}")
         return Resp.fail(str(e))
     return Resp.ok(rows)
+
+
+@queryApp.post("/generateByAi", response_model=Resp)
+async def generate_by_ai(input: GenerateQueryInput):
+    """用自然语言生成当前查询项的配置。"""
+    return await generate_query_by_ai(input)
 
 
 def run_query_data(input: QueryInput.FilterParams) -> List[dict]:

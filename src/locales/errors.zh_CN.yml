@@ -332,6 +332,15 @@ zh_CN:
   python_executable_not_found_in_path: 在 PATH 中找不到 Python
   python_execution_error: Python 执行错误：%{detail}
   python_not_found_or_error_checking_version: 找不到 Python，或读取版本失败
+  query_ai_empty_value: 已忽略缺少取值的过滤：%{detail}
+  query_ai_invalid_result: AI 返回的查询配置无法使用，请换一种说法再试
+  query_ai_prompt_required: 请输入查询描述
+  query_ai_schema_required: 请先选择数据源
+  query_ai_unknown_column: 已忽略无法匹配的字段：%{detail}
+  query_ai_unknown_func: 已忽略无法识别的函数：%{detail}
+  query_ai_unknown_operator: 操作符无法用于该字段，已改用可用操作符：%{detail}
+  query_ai_unknown_query_ref: 已忽略无法匹配的查询引用：%{detail}
+  query_ai_unknown_table: 未找到数据表：%{detail}
   read_failed: 读取失败
   remoteentry_js_was_not_found_in_the_development: '开发目录中未找到 remoteEntry.js: %{detail}。请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。'
   rename_failed: 重命名失败

@@ -39,6 +39,7 @@ import dom from "./dom";
 import ds from "./ds";
 import chart from "./chart";
 import gridstackDrag from "./gridstackDrag";
+import queryAi from "./queryAi";
 
 export {
   basic,
@@ -76,4 +77,5 @@ export {
   ds,
   chart,
   gridstackDrag,
+  queryAi,
 };

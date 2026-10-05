@@ -30,6 +30,11 @@ def _read_ai_conf() -> Dict[str, Any]:
     return conf if isinstance(conf, dict) else {}
 
 
+def _model_name(model_conf: Dict[str, Any]) -> str:
+    """接口要的模型名。设置里该字段是可选的，空着时用配置名称。"""
+    return str(model_conf.get("model") or model_conf.get("name") or "").strip()
+
+
 def _find_model_conf(model_id: str) -> Optional[Dict[str, Any]]:
     conf = _read_ai_conf()
     models = conf.get("models") or []
@@ -216,7 +221,7 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
     if (use_ark_responses or is_ark_base_url(base_url)) and not api_key:
         api_key = str(os.getenv("ARK_API_KEY") or "").strip()
 
-    model_name = str(model_conf.get("model") or "").strip()
+    model_name = _model_name(model_conf)
     if not model_name:
         raise RuntimeError(i18n_t("errors.model_field_is_not_set", detail=model_conf.get('name') or model_conf.get('id')))
 
@@ -361,7 +366,7 @@ async def llm_provider_stream(payload: Dict[str, Any]):
     if (use_ark_responses or is_ark_base_url(base_url)) and not api_key:
         api_key = str(os.getenv("ARK_API_KEY") or "").strip()
 
-    model_name = str(model_conf.get("model") or "").strip()
+    model_name = _model_name(model_conf)
     if not model_name:
         raise RuntimeError(i18n_t("errors.model_field_is_not_set", detail=model_conf.get('name') or model_conf.get('id')))
 
