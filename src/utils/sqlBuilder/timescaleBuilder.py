@@ -166,12 +166,12 @@ class TimescaleDBQueryBuilder(QueryBuilder):
        isLastStructFunc = self.isLastStructFunc(funcIndex)
        isRankAgg = aggName == "TOPK" or aggName == "BOTTOMK"
        kValue = 10
-       kAgg = "SUM"
-       dimensions = func.dimensions
+       kAgg = "VALUE"
+       dimensions = func.dimensions or []
        # topk与bottomk 单独处理
        if isRankAgg:
-          kValue = func.value
-          kAgg = "SUM"
+          kValue = func.value or 10
+          kAgg = "VALUE"
           if func.otherValues and func.otherValues.get("kAggregate"):
              kAgg = func.otherValues.get("kAggregate")
        # 维度列
@@ -183,7 +183,7 @@ class TimescaleDBQueryBuilder(QueryBuilder):
           if len(dimensions) == 0:
              leftStructFunc = arr.find_in_left(structFuncs, funcIndex,lambda f:f.dimensions and len(f.dimensions)>0)
              if leftStructFunc:
-                 dimensions = leftStructFunc.dimensions
+                 dimensions = leftStructFunc.dimensions or []
           for dimension in dimensions:
              dbColName = self.getColNameByDimension(dimension)
              dimensionsDbCols.append(dbColName)
@@ -192,16 +192,23 @@ class TimescaleDBQueryBuilder(QueryBuilder):
        self.tempValue = f"{aggName}(t.value)"
        # 内连接
        inner_join_sql = ""
+       rank_table_ready = False
        if isRankAgg:
           self.tempValue = "t.value"
           sortOrder = "DESC"
           if aggName == "BOTTOMK":
              sortOrder = "ASC"
-          # 如果左侧最近StuctFunc也没有维度，则用间隔时间未维度
-          if len(dimensionsDbCols) == 0:
-             dimensionsDbCols = ['interval_time']
-          groupValue = ",".join([f"t.{col}" for col in dimensionsDbCols])
-          self.select_sqls.append(f"rank_groups_{funcIndex+1} AS (\n\
+          kAggName = str(kAgg or "VALUE").upper()
+          if kAggName in ("VALUE", "METRIC"):
+             self.tempGroupByValue = ""
+             self.append_value_rank_tables(funcIndex, kValue, sortOrder)
+             rank_table_ready = True
+          else:
+             # 如果左侧最近StuctFunc也没有维度，则用间隔时间未维度
+             if len(dimensionsDbCols) == 0:
+                dimensionsDbCols = ['interval_time']
+             groupValue = ",".join([f"t.{col}" for col in dimensionsDbCols])
+             self.select_sqls.append(f"rank_groups_{funcIndex+1} AS (\n\
                                   SELECT \n\
                                      {kAgg}(value) AS gValue \n\
                                      {self.dimensionsSql}\n\
@@ -209,9 +216,10 @@ class TimescaleDBQueryBuilder(QueryBuilder):
                                   GROUP BY  {groupValue} \n\
                                   ORDER BY gValue {sortOrder}  LIMIT {kValue} \n\
                                  )")
-          inner_join_sql = f"\n INNER JOIN rank_groups_{funcIndex+1}  g ON {db.match_group_equal("g","t",dimensionsDbCols)}\n "
+             inner_join_sql = f"\n INNER JOIN rank_groups_{funcIndex+1}  g ON {db.match_group_equal("g","t",dimensionsDbCols)}\n "
 
-       self.select_sqls.append(f"table_{funcIndex+1} AS (\n\
+       if not rank_table_ready:
+          self.select_sqls.append(f"table_{funcIndex+1} AS (\n\
                                      SELECT\n\
                                        t.interval_time AS interval_time,\n\
                                        c_time,\n\
@@ -435,6 +443,7 @@ class TimescaleDBQueryBuilder(QueryBuilder):
        if group_by_clause:
          sql += f" GROUP BY {', '.join(group_by_clause)}"
     
+       order_by_clause = self.rank_order_clause(order_by_clause)
        if order_by_clause:
          sql += f" ORDER BY {', '.join(order_by_clause)}"
     
@@ -444,7 +453,7 @@ class TimescaleDBQueryBuilder(QueryBuilder):
           {sql}\n\
           )")
           points_sql = ',\n'.join(select_sqls) +"\n" +f"SELECT {', '.join(['time','value'] + group_by_clause[1:])} FROM rank_points WHERE point_rank <= {maxDataPoints}"
-          return points_sql, params
+          return self.with_value_rank_order(points_sql), params
        else:
           return sql, params
 

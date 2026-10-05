@@ -2531,7 +2531,8 @@ export default {
   "block.query.func.bool.hint":
     "When enabled, the expression is not used for filtering and returns a boolean 0 or 1",
   "block.query.func.defaultInterval": "Interval",
-  "block.func.top.aggregate": "Aggregate",
+  "block.func.top.aggregate": "Rank by",
+  "block.func.top.aggregate.value": "Metric value",
   "block.func.dimensionsType": "Dimension selection",
   "block.func.dimensionsType.all": "All",
   "block.func.dimensionsType.custom": "Custom",

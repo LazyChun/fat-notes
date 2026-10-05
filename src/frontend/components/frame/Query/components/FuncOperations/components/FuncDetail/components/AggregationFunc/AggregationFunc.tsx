@@ -54,8 +54,12 @@ const AggregationFunc = (props: AggregationFuncProps) => {
             inputType={"select"}
             funcItem={func}
             valueKey={"kAggregate"}
-            defaultValue={"SUM"}
+            defaultValue={"VALUE"}
             options={[
+              {
+                label: i18n.text("block.func.top.aggregate.value"),
+                value: "VALUE",
+              },
               { label: "Sum", value: "SUM" },
               { label: "Avg", value: "AVG" },
               { label: "Min", value: "MIN" },

@@ -113,6 +113,7 @@ class QueryBuilder:
         self.tempWhereValue = ""
         self.final_inner_join_sql = ""
         self.params = []
+        self.value_rank_order = ""
 
     # 批量获取维度的数据库列表名称
     def getColNamesByDimensions(self,dimensions:Union[List[QueryInput.FuncLabel],None] = None):
@@ -169,6 +170,54 @@ class QueryBuilder:
     # 获取dimensionsSql
     def getDimensionsSql(self,dimensionsCols:List[str]):
         return ("," + ",".join([f"t.{col} AS {col}"for col in dimensionsCols] ) + "\n") if len(dimensionsCols)>0 else ""
+
+    # TopK/BottomK 在全部结果里按指标值取前 K
+    def append_value_rank_tables(self, funcIndex: int, kValue, sortOrder: str) -> None:
+        try:
+            k_limit = int(float(kValue))
+        except (TypeError, ValueError):
+            k_limit = 10
+        if k_limit < 1:
+            k_limit = 1
+        sort_order = "ASC" if str(sortOrder).upper() == "ASC" else "DESC"
+        self.value_rank_order = f"value {sort_order}"
+        dim_sql = self.dimensionsSql or ""
+        self.select_sqls.append(
+            f"rank_groups_{funcIndex+1} AS (\n"
+            f"SELECT\n"
+            f"  t.interval_time AS interval_time,\n"
+            f"  t.c_time AS c_time,\n"
+            f"  t.value AS value\n"
+            f"  {dim_sql},\n"
+            f"  ROW_NUMBER() OVER (\n"
+            f"    ORDER BY t.value {sort_order}\n"
+            f"  ) AS k_rank\n"
+            f"FROM table_{funcIndex} t\n"
+            f")"
+        )
+        self.select_sqls.append(
+            f"table_{funcIndex+1} AS (\n"
+            f"SELECT\n"
+            f"  t.interval_time AS interval_time,\n"
+            f"  t.c_time AS c_time,\n"
+            f"  t.value AS value\n"
+            f"  {dim_sql}\n"
+            f"FROM rank_groups_{funcIndex+1} t\n"
+            f"WHERE t.k_rank <= {k_limit}\n"
+            f"ORDER BY t.value {sort_order}\n"
+            f")"
+        )
+
+    # 指标值 TopK/BottomK 用最终结果的排序覆盖时间排序
+    def rank_order_clause(self, order_by_clause):
+        if self.value_rank_order:
+            return [self.value_rank_order]
+        return order_by_clause
+
+    def with_value_rank_order(self, sql: str) -> str:
+        if not self.value_rank_order:
+            return sql
+        return f"{sql}\n ORDER BY {self.value_rank_order}"
    # 拼接数据列
     def makeRowCols(self):
     

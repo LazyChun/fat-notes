@@ -110,7 +110,7 @@ CONDITION_OPERATORS = {
     "lessThanEqual",
     "empty",
 }
-K_AGGREGATES = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+K_AGGREGATES = {"VALUE", "SUM", "AVG", "MIN", "MAX", "COUNT"}
 
 OPERATORS_BY_TYPE: Dict[str, List[str]] = {
     "number": [
@@ -368,8 +368,8 @@ def _sanitize_other_values(func_id: str, raw: Any) -> Dict[str, Any]:
         raw = {}
     other: Dict[str, Any] = {}
     if func_id in ("topk", "bottomk"):
-        agg = str(raw.get("kAggregate") or "SUM").strip().upper()
-        other["kAggregate"] = agg if agg in K_AGGREGATES else "SUM"
+        agg = str(raw.get("kAggregate") or "VALUE").strip().upper()
+        other["kAggregate"] = agg if agg in K_AGGREGATES else "VALUE"
     if func_id == "clamp":
         if raw.get("min") is not None:
             other["min"] = str(raw.get("min"))
@@ -716,7 +716,7 @@ def _build_messages(body: GenerateQueryInput) -> Tuple[str, str]:
 }"""
         rules = """
 - 分组（按某字段统计）写在聚合函数的 dimensionIds，只能使用 colType 为 dimension 的列，dimensionsType 用 custom。
-- topk/bottomk 的 value 是 K，otherValues.kAggregate 取 SUM、AVG、MIN、MAX、COUNT。
+- topk/bottomk 的 value 是 K，otherValues.kAggregate 取 VALUE、SUM、AVG、MIN、MAX、COUNT。VALUE 表示每个时间点按当前指标值取前 K；SUM/AVG 等表示先按时间范围汇总再选 TopK 序列。
 - range 函数的 value 只能是 interval、1m、5m、10m、1h、24h。
 - binary 函数的 value 是参与运算的标量。
 - clamp 用 otherValues.min 和 otherValues.max。
