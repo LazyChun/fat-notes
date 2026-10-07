@@ -325,6 +325,8 @@ en_US:
   plugin_id_cannot_be_empty: Plugin ID cannot be empty
   plugin_installed_but_saving_the_install_record_f: Plugin installed, but saving the install record failed
   plugin_manifest_not_found: Plugin manifest not found
+  plugin_code_cannot_be_empty: Build code cannot be empty
+  plugin_code_invalid: Build code can only contain English letters and hyphens
   plugin_name_cannot_be_empty: Plugin name cannot be empty
   plugin_not_found: Plugin not found
   plugin_not_found_or_not_installed: Plugin not found or not installed

@@ -7,8 +7,11 @@ import { IconSelector } from "components";
 import { useI18n } from "hooks";
 import requests from "@/utils/requests";
 
+const BUILD_CODE_PATTERN = /^[A-Za-z]+(?:-[A-Za-z]+)*$/;
+
 export interface CreatePluginFormValues {
   name: string;
+  code: string;
   description?: string;
   icon?: string;
   devPath?: string;
@@ -46,6 +49,7 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
     const devMode = !!values.devMode && !!devPath;
     const payload = {
       ...values,
+      code: String(values.code || "").trim(),
       icon: String(values.icon || "").trim(),
       devPath: devPath || undefined,
       devMode,
@@ -86,6 +90,23 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
           rules={[{ required: true }]}
         >
           <Input />
+        </Form.Item>
+        <Form.Item
+          name="code"
+          label={i18n.text("bespokePlugin.field.code")}
+          extra={i18n.text("bespokePlugin.field.code.hint")}
+          rules={[
+            {
+              required: true,
+              message: i18n.text("bespokePlugin.field.code.required"),
+            },
+            {
+              pattern: BUILD_CODE_PATTERN,
+              message: i18n.text("bespokePlugin.field.code.invalid"),
+            },
+          ]}
+        >
+          <Input placeholder="fat-charts" maxLength={80} />
         </Form.Item>
         <Form.Item
           name="description"

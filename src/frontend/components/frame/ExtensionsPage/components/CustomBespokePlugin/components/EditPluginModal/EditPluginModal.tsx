@@ -6,8 +6,11 @@ import { IconSelector } from "components";
 import { useI18n } from "hooks";
 import requests from "@/utils/requests";
 
+const BUILD_CODE_PATTERN = /^[A-Za-z]+(?:-[A-Za-z]+)*$/;
+
 export interface EditPluginFormValues {
   name: string;
+  code: string;
   description?: string;
   icon?: string;
 }
@@ -15,6 +18,7 @@ export interface EditPluginFormValues {
 export interface EditPluginTarget {
   id: string;
   name?: string;
+  code?: string | null;
   description?: string | null;
   icon?: string | null;
 }
@@ -37,6 +41,7 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
     if (open && item) {
       form.setFieldsValue({
         name: item.name || "",
+        code: item.code || "",
         description: item.description || "",
         icon: item.icon || "",
       });
@@ -49,6 +54,7 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
     const payload = {
       id: item.id,
       name: String(values.name || "").trim(),
+      code: String(values.code || "").trim(),
       description: String(values.description || "").trim(),
       icon: String(values.icon || "").trim(),
     };
@@ -91,6 +97,23 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
           rules={[{ required: true }]}
         >
           <Input />
+        </Form.Item>
+        <Form.Item
+          name="code"
+          label={i18n.text("bespokePlugin.field.code")}
+          extra={i18n.text("bespokePlugin.field.code.hint")}
+          rules={[
+            {
+              required: true,
+              message: i18n.text("bespokePlugin.field.code.required"),
+            },
+            {
+              pattern: BUILD_CODE_PATTERN,
+              message: i18n.text("bespokePlugin.field.code.invalid"),
+            },
+          ]}
+        >
+          <Input placeholder="fat-charts" maxLength={80} />
         </Form.Item>
         <Form.Item
           name="description"

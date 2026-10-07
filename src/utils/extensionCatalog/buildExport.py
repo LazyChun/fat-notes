@@ -3,7 +3,7 @@
 目录结构：
 
     <exportDir>/funcs.json
-    <exportDir>/release/<name>_v<version>.zip
+    <exportDir>/release/<code>_v<version>.zip
 
 release 目录只放安装包，不进入仓库。写入时会在导出目录的 .gitignore 里补上 release/。
 """
@@ -15,6 +15,8 @@ import shutil
 import tempfile
 import zipfile
 from typing import Any, Dict, List, Optional
+
+from utils.extensionCatalog.releaseUrl import is_build_code
 
 _INVALID_FILENAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _SKIP_DIRS = {"release", "__pycache__", ".git", "node_modules", ".venv"}
@@ -36,7 +38,17 @@ def normalize_version(version: str) -> str:
     return "0.0.1"
 
 
-def package_filename(name: str, version: str, fallback_id: str = "") -> str:
+def package_filename(
+    name: str,
+    version: str,
+    fallback_id: str = "",
+    code: str = "",
+) -> str:
+    build_code = (code or "").strip()
+    if build_code:
+        if not is_build_code(build_code):
+            raise BuildExportError("build code must contain only English letters and hyphens")
+        return f"{build_code}_v{normalize_version(version)}.zip"
     raw = (name or "").strip() or (fallback_id or "").strip() or "extension"
     raw = _INVALID_FILENAME.sub("_", raw)
     raw = re.sub(r"\s+", "_", raw).strip("._ ")
@@ -115,12 +127,20 @@ def _read_funcs_text(path: str) -> Optional[str]:
     return text + "\n"
 
 
-def _stamp_package(funcs_text: str, version: str, package_file: str) -> str:
+def _stamp_package(
+    funcs_text: str,
+    version: str,
+    package_file: str,
+    code: str = "",
+) -> str:
     data = json.loads(funcs_text)
     if not isinstance(data, dict):
         raise BuildExportError("funcs.json 必须是 JSON 对象")
     data["version"] = version
     data["packageFile"] = package_file
+    build_code = (code or "").strip()
+    if build_code:
+        data["code"] = build_code
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -190,6 +210,7 @@ def export_build_package(
     description: str = "",
     package_dir: str,
     funcs_candidates: Optional[List[str]] = None,
+    code: str = "",
 ) -> Dict[str, Any]:
     target = os.path.abspath(os.path.expanduser((export_dir or "").strip()))
     if not target:
@@ -212,7 +233,7 @@ def export_build_package(
         raise BuildExportError(str(exc)) from exc
 
     version_text = normalize_version(version)
-    zip_name = package_filename(name, version_text, extension_id)
+    zip_name = package_filename(name, version_text, extension_id, code)
     funcs_path = os.path.join(target, "funcs.json")
     funcs_text = _stamp_package(
         _resolve_funcs_text(
@@ -222,6 +243,7 @@ def export_build_package(
         ),
         version_text,
         zip_name,
+        code,
     )
     try:
         with open(funcs_path, "w", encoding="utf-8", newline="\n") as handle:

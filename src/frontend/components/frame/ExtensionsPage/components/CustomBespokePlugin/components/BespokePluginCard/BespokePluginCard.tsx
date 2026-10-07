@@ -25,6 +25,7 @@ import ExportDirField from "../../../ExportDirField/ExportDirField";
 export interface BespokePluginItem {
   id: string;
   name: string;
+  code?: string | null;
   description?: string | null;
   icon?: string | null;
   version?: string;
@@ -370,6 +371,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
         item={{
           id: item.id,
           name: item.name,
+          code: item.code,
           description: item.description,
           icon: item.icon,
         }}

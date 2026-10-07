@@ -30,6 +30,7 @@ from services import configService, fileService
 from utils import fTime
 from utils.extensionCatalog.buildExport import BuildExportError
 from utils.extensionCatalog.exportDirStore import export_if_configured
+from utils.extensionCatalog.releaseUrl import is_build_code
 
 bespokePluginApp = APIRouter()
 
@@ -265,6 +266,15 @@ def _safe(v: Optional[str]) -> str:
     return str(v or "").strip()
 
 
+def _require_build_code(raw: Optional[str]) -> str:
+    code = _safe(raw)
+    if not code:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_code_cannot_be_empty"))
+    if not is_build_code(code):
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_code_invalid"))
+    return code
+
+
 def _read_json_list(path: str) -> List[Dict[str, Any]]:
     try:
         data = fileService.read_json_to_dict(path, True)
@@ -397,6 +407,7 @@ def _scaffold_project(
     dev_path: Optional[str] = None,
     dev_mode: bool = False,
     mf_name: Optional[str] = None,
+    code: str = "",
 ) -> Dict[str, Any]:
     now = fTime.now()
     src_dir = _src_dir(plugin_id)
@@ -405,6 +416,7 @@ def _scaffold_project(
     manifest: Dict[str, Any] = {
         "id": plugin_id,
         "name": name,
+        "code": code,
         "displayName": name,
         "description": description or "",
         "icon": icon or "",
@@ -490,6 +502,7 @@ def _scaffold_project(
 
 class CreateBespokePluginInput(BaseModel):
     name: str
+    code: str
     description: Optional[str] = None
     icon: Optional[str] = None
     devPath: Optional[str] = None
@@ -499,6 +512,7 @@ class CreateBespokePluginInput(BaseModel):
 class UpdateBespokePluginInput(BaseModel):
     id: str
     name: str
+    code: str
     description: Optional[str] = None
     icon: Optional[str] = None
 
@@ -877,11 +891,14 @@ async def list_bespoke_plugins():
         pid = _safe(str(it.get("id") or ""))
         if not pid:
             continue
-        if "devMode" not in it or "devPath" not in it:
+        if "devMode" not in it or "devPath" not in it or not _safe(it.get("code")):
             m = _read_manifest(pid)
             if isinstance(m, dict):
                 it.setdefault("devMode", bool(m.get("devMode")))
                 it.setdefault("devPath", _safe(m.get("devPath")))
+                if not _safe(it.get("code")):
+                    it["code"] = _safe(m.get("code"))
+        it["code"] = _safe(it.get("code"))
         # Surface build/active info from the built index so the UI can show
         # the switch state, version, and last build time. A source entry with
         # no version used to keep the card on "not built" after a successful build.
@@ -922,6 +939,7 @@ async def get_bespoke_plugin(plugin_id: str):
 @bespokePluginApp.post("/createBespokePlugin")
 async def create_bespoke_plugin(input: CreateBespokePluginInput):
     name = _safe(input.name)
+    code = _require_build_code(input.code)
     description = _safe(input.description)
     icon = _safe(input.icon) or None
     dev_path = _normalize_dev_path(input.devPath)
@@ -957,7 +975,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
     try:
         os.makedirs(src_dir, exist_ok=True)
         manifest = _scaffold_project(
-            plugin_id, name, description, icon, dev_path, dev_mode, mf_name=mf_name
+            plugin_id, name, description, icon, dev_path, dev_mode, mf_name=mf_name, code=code
         )
 
         index_path = _src_index_path()
@@ -965,6 +983,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
         new_item = {
             "id": plugin_id,
             "name": name,
+            "code": code,
             "description": description or None,
             "icon": icon,
             "version": manifest.get("version") or "0.0.1",
@@ -990,6 +1009,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
 async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     pid = _safe(input.id)
     name = _safe(input.name)
+    code = _require_build_code(input.code)
     description = _safe(input.description)
     icon = _safe(input.icon) or None
     if not pid:
@@ -1004,6 +1024,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     now = fTime.now()
     manifest["id"] = pid
     manifest["name"] = name
+    manifest["code"] = code
     manifest["displayName"] = name
     manifest["description"] = description or ""
     manifest["icon"] = icon or ""
@@ -1016,6 +1037,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     for it in items:
         if _safe(str(it.get("id") or "")) == pid:
             it["name"] = name
+            it["code"] = code
             it["description"] = description or None
             it["icon"] = icon
             it["lastUpdatedTime"] = now
@@ -1026,6 +1048,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
             {
                 "id": pid,
                 "name": name,
+                "code": code,
                 "description": description or None,
                 "icon": icon,
                 "version": manifest.get("version") or "0.0.1",
@@ -1094,6 +1117,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
     manifest = _read_manifest(pid)
     if not manifest:
         raise HTTPException(status_code=404, detail=i18n_t("errors.plugin_manifest_not_found"))
+    build_code = _require_build_code(manifest.get("code"))
 
     # Stop any running plugin backend subprocess before rebuilding.
     # On Windows the subprocess's cwd (= <target_dist>/backend) locks the directory,
@@ -1245,6 +1269,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
             version=version,
             description=str(manifest.get("description") or ""),
             package_dir=target_local_dir,
+            code=build_code,
             funcs_candidates=[
                 os.path.join(project_root, "funcs.json") if project_root else "",
                 os.path.join(dev_path, "funcs.json") if dev_path else "",

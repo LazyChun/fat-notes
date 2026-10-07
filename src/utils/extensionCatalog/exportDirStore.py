@@ -106,6 +106,7 @@ def export_if_configured(
     description: str,
     package_dir: str,
     funcs_candidates: Optional[List[str]] = None,
+    code: str = "",
 ) -> Dict[str, Any]:
     export_dir = get_export_dir(extension_type, extension_id)
     if not export_dir:
@@ -120,6 +121,7 @@ def export_if_configured(
             description=description or "",
             package_dir=package_dir,
             funcs_candidates=funcs_candidates,
+            code=code,
         )
     except BuildExportError:
         raise

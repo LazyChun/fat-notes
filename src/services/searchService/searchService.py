@@ -13,6 +13,7 @@ from services.searchService.globalSearchService import globalSearchApp
 from services.searchService.contentSearchService import contentSearchApp
 from services.searchService.catalogClient import refresh_extension_catalog
 from services.searchService.extensionFeatureMatch import match_extension_features
+from utils.extensionCatalog.releaseUrl import urls_for_build_code
 from utils.extensionCatalog.semver import satisfies
 from locales import t as i18n_t
 
@@ -243,6 +244,14 @@ def _query_extensions_by_type(
             optional_select += ", engines"
         if "package_file" in column_names:
             optional_select += ", package_file"
+        if "code" in column_names:
+            optional_select += ", code"
+        if "release_tag" in column_names:
+            optional_select += ", release_tag"
+        if "github_repo" in column_names:
+            optional_select += ", github_repo"
+        if "gitee_repo" in column_names:
+            optional_select += ", gitee_repo"
         query_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
@@ -264,6 +273,21 @@ def _query_extensions_by_type(
         for row in rows:
             item = dict(row)
             engines = str(item.get("engines") or "").strip()
+            version_text = str(item.get("version") or "").strip()
+            download_url = str(item.get("download_url") or "").strip()
+            fallback_url = str(item.get("fallback_download_url") or "").strip()
+            package_file = str(item.get("package_file") or "").strip()
+            composed_url, composed_fallback, composed_package = urls_for_build_code(
+                str(item.get("code") or ""),
+                version_text,
+                str(item.get("release_tag") or ""),
+                str(item.get("github_repo") or ""),
+                str(item.get("gitee_repo") or ""),
+            )
+            if composed_url:
+                download_url = composed_url
+                fallback_url = composed_fallback
+                package_file = composed_package
             items.append(
                 {
                     id_key: str(item.get("extension_id") or "").strip(),
@@ -273,14 +297,15 @@ def _query_extensions_by_type(
                     icon_key: str(item.get("extension_icon_url") or "").strip(),
                     category_key: str(item.get("extension_category_id") or "").strip(),
                     status_key: str(item.get("extension_status") or "").strip(),
-                    version_key: str(item.get("version") or "").strip(),
+                    version_key: version_text,
                     "versionId": str(item.get("version_id") or "").strip(),
-                    "version": str(item.get("version") or "").strip(),
+                    "version": version_text,
                     "versionStatus": str(item.get("version_status") or "").strip(),
                     "releaseNotes": str(item.get("release_notes") or "").strip(),
-                    "downloadUrl": str(item.get("download_url") or "").strip(),
-                    "packageFile": str(item.get("package_file") or "").strip(),
-                    "fallbackDownloadUrl": str(item.get("fallback_download_url") or "").strip(),
+                    "code": str(item.get("code") or "").strip(),
+                    "downloadUrl": download_url,
+                    "packageFile": package_file,
+                    "fallbackDownloadUrl": fallback_url,
                     "installable": satisfies(app_version, engines) if engines else True,
                     created_at_key: _safe_int(item.get("extension_created_at"), 0),
                     updated_at_key: _safe_int(item.get("extension_updated_at"), 0),

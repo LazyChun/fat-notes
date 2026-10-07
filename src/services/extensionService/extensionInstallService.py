@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from d_types import Resp
 from services import configService, fileService
 from locales import t as i18n_t
-from utils.extensionCatalog.releaseUrl import is_allowed_plugin_download_url
+from utils.extensionCatalog.releaseUrl import is_allowed_plugin_download_url, urls_for_build_code
 from utils.extensionCatalog.semver import satisfies
 
 # 获取插件安装路径
@@ -136,6 +136,43 @@ def _lookup_engines(extension_id: str) -> str:
             conn.close()
 
 
+def _lookup_catalog_release(extension_id: str) -> Dict[str, str]:
+    empty = {
+        "code": "",
+        "version": "",
+        "release_tag": "",
+        "github_repo": "",
+        "gitee_repo": "",
+    }
+    sqlite_path = os.path.normpath(os.path.join(configService.get_queries_path(), "extension.sqlite"))
+    if not extension_id or not os.path.exists(sqlite_path):
+        return empty
+    conn = None
+    try:
+        conn = sqlite3.connect(sqlite_path)
+        columns = {str(row[1] or "") for row in conn.execute("pragma table_info(extension_search_exports)")}
+        wanted = ("code", "version", "release_tag", "github_repo", "gitee_repo")
+        selected = [name for name in wanted if name in columns]
+        if "code" not in selected:
+            return empty
+        row = conn.execute(
+            f"select {', '.join(selected)} from extension_search_exports where extension_id = ?",
+            (extension_id,),
+        ).fetchone()
+        if not row:
+            return empty
+        found = dict(empty)
+        for index, name in enumerate(selected):
+            found[name] = str(row[index] or "").strip()
+        return found
+    except Exception as exc:
+        print(f"[install_extension] 读取构建码失败: {exc}")
+        return empty
+    finally:
+        if conn:
+            conn.close()
+
+
 def _assert_engine_compatible(extension_id: str) -> None:
     engines = _lookup_engines(extension_id)
     if engines and not satisfies(configService.get_app_version(), engines):
@@ -180,6 +217,17 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
 
     if not extension_id:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
+    catalog = _lookup_catalog_release(extension_id)
+    composed_url, composed_fallback, _package = urls_for_build_code(
+        catalog["code"],
+        catalog["version"],
+        catalog["release_tag"],
+        catalog["github_repo"],
+        catalog["gitee_repo"],
+    )
+    if composed_url:
+        download_url = composed_url
+        fallback_url = composed_fallback
     if not download_url:
         raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_cannot_be_empty"))
     if not extension_type:

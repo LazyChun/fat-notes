@@ -30,6 +30,12 @@ export default {
   "bespokePlugin.field.id.invalid":
     "Only lowercase letters, digits and hyphens are allowed",
   "bespokePlugin.field.name": "Plugin Name",
+  "bespokePlugin.field.code": "Build code",
+  "bespokePlugin.field.code.required": "Build code is required",
+  "bespokePlugin.field.code.invalid":
+    "Use only English letters and hyphens",
+  "bespokePlugin.field.code.hint":
+    "The package is named from this code, for example fat-charts_v0.1.0.zip",
   "bespokePlugin.field.description": "Description",
   "bespokePlugin.field.icon": "Icon",
   "bespokePlugin.field.icon.placeholder": "Select icon",

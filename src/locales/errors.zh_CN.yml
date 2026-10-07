@@ -325,6 +325,8 @@ zh_CN:
   plugin_id_cannot_be_empty: 插件ID不能为空
   plugin_installed_but_saving_the_install_record_f: 插件安装成功，但保存安装信息失败
   plugin_manifest_not_found: 插件清单不存在
+  plugin_code_cannot_be_empty: 构建码不能为空
+  plugin_code_invalid: 构建码只能包含英文字母和连字符
   plugin_name_cannot_be_empty: 插件名称不能为空
   plugin_not_found: 插件不存在
   plugin_not_found_or_not_installed: 插件不存在或未安装
