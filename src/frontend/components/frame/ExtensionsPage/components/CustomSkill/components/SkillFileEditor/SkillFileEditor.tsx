@@ -14,6 +14,7 @@ import MDEditor from "@uiw/react-md-editor";
 import * as monaco from "monaco-editor";
 import "@uiw/react-markdown-preview/markdown.css";
 import SkillActiveSwitch from "../SkillActiveSwitch/SkillActiveSwitch";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 import { If, Else, Then } from "react-if";
 
 loader.config({ monaco });
@@ -164,6 +165,7 @@ const SkillFileEditor: React.FC<SkillFileEditorProps> = (props) => {
           </Button>
         </Space>
       </div>
+      <ExportDirField variant="bar" extensionType="skill" extensionId={skillId} />
       <div className={styles.body}>
         <If condition={!selectedRelPath || selectedIsDir}>
           <Then>

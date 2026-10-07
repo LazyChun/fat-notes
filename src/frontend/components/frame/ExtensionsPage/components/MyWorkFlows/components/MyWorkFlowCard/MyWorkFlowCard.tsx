@@ -1,11 +1,13 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./MyWorkFlowCard.less";
-import { Tag } from "antd";
+import { Button, Tag, Tooltip, message } from "antd";
+import { ThunderboltOutlined } from "@ant-design/icons";
 import { Icon } from "components";
 import { IconType } from "enums";
 import { useI18n } from "hooks";
 import { useAppSelector } from "reducers/store";
 import { color } from "utils";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 
 interface MyWorkFlowCardProps {
   item: ExtensionState.MyWorkFlowItem;
@@ -33,6 +35,33 @@ const MyWorkFlowCard: React.FC<MyWorkFlowCardProps> = ({
 }) => {
   const i18n = useI18n();
   const systemTags = useAppSelector((state) => state.systemData.tags);
+  const [building, setBuilding] = useState(false);
+
+  const handleBuild = async (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    if (building || !item.id) return;
+    setBuilding(true);
+    try {
+      const resp = await $.post<{ success?: boolean }>("app/flow/buildFlow", {
+        flowId: item.id,
+      });
+      if (!resp.isOk) {
+        message.error(
+          resp.message || i18n.text("extensions.myWorkFlows.build.failed"),
+        );
+        return;
+      }
+      message.success(i18n.text("extensions.myWorkFlows.build.success"));
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : i18n.text("extensions.myWorkFlows.build.failed");
+      message.error(errorMessage);
+    } finally {
+      setBuilding(false);
+    }
+  };
 
   const flowTypeLabel = useMemo(() => {
     const type = String(item.flowType || "").trim();
@@ -92,11 +121,22 @@ const MyWorkFlowCard: React.FC<MyWorkFlowCardProps> = ({
           );
         })}
       </div>
+      <ExportDirField extensionType="workFlow" extensionId={item.id} />
       <div className={styles.cardFooter}>
         <span title={flowTypeLabel}>{flowTypeLabel}</span>
         <span title={item.version || ""}>
           {item.version ? `v${item.version}` : "-"}
         </span>
+        <Tooltip title={i18n.text("extensions.myWorkFlows.build")}>
+          <Button
+            size="small"
+            icon={<ThunderboltOutlined />}
+            loading={building}
+            onClick={(event) => void handleBuild(event)}
+          >
+            {i18n.text("extensions.myWorkFlows.build")}
+          </Button>
+        </Tooltip>
       </div>
     </div>
   );

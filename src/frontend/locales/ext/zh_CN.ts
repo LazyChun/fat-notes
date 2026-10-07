@@ -290,4 +290,14 @@ export default {
   "extensions.fatHub.skills.active.enable.success": "启用成功",
   "extensions.fatHub.skills.active.disable.success": "禁用成功",
   "extensions.fatHub.skills.active.update.failed": "启用状态更新失败",
+  "extensions.exportDir.label": "导出目录",
+  "extensions.exportDir.placeholder": "未设置，构建后不会导出",
+  "extensions.exportDir.select": "选择目录",
+  "extensions.exportDir.saved": "导出目录已保存",
+  "extensions.exportDir.saveFailed": "保存导出目录失败",
+  "extensions.exportDir.hint":
+    "构建后写入 funcs.json，安装包放到 release 目录。上传 GitHub 时不用提交 release 文件夹",
+  "extensions.myWorkFlows.build": "构建",
+  "extensions.myWorkFlows.build.success": "构建成功",
+  "extensions.myWorkFlows.build.failed": "构建失败",
 };

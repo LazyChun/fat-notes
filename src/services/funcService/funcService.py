@@ -11,6 +11,8 @@ from pydantic import BaseModel
 from d_types import Resp
 from services import configService, fileService
 from utils import fTime, block as blockUtils
+from utils.extensionCatalog.buildExport import BuildExportError
+from utils.extensionCatalog.exportDirStore import export_if_configured
 from locales import t as i18n_t
 
 funcApp = APIRouter()
@@ -296,6 +298,19 @@ async def build_func(input: BuildFuncInput):
         except Exception:
             return Resp.fail(i18n_t("errors.failed_to_copy_logo", detail=_format_panel_size(panel_w, panel_h)))
 
+    try:
+        export_info = export_if_configured(
+            extension_type="func",
+            extension_id=func_id,
+            name=func_name,
+            version="0.0.1",
+            description=func_desc,
+            package_dir=func_root,
+            funcs_candidates=[os.path.join(func_root, "funcs.json")],
+        )
+    except BuildExportError as exc:
+        return Resp.fail(i18n_t("errors.failed_to_export_build_result", detail=str(exc)))
+
     return Resp.ok(
         {
             "funcId": func_id,
@@ -306,6 +321,7 @@ async def build_func(input: BuildFuncInput):
             "funcFolder": func_root,
             "boardPath": dest_board_path,
             "logoPath": copied_logo_path,
+            "export": export_info,
         }
     )
 

@@ -15,6 +15,7 @@ import MDEditor from "@uiw/react-md-editor";
 import * as monaco from "monaco-editor";
 import "@uiw/react-markdown-preview/markdown.css";
 import McpToolActiveSwitch from "../McpToolActiveSwitch/McpToolActiveSwitch";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 import { If, Then, Else } from "react-if";
 
 loader.config({ monaco });
@@ -165,6 +166,11 @@ const McpToolFileEditor: React.FC<McpToolFileEditorProps> = (props) => {
           </Button>
         </Space>
       </div>
+      <ExportDirField
+        variant="bar"
+        extensionType="mcpTool"
+        extensionId={toolId}
+      />
       {isPythonFile ? (
         <div className={styles.hintWrap}>
           <Alert

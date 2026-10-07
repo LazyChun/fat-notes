@@ -6,6 +6,7 @@ import { onUpdateBlock } from "reducers/board/boardSlice";
 import { useAppDispatch } from "reducers/store";
 import { BuildBtn } from "./components";
 import { block } from "utils";
+import ExportDirField from "../../frame/ExtensionsPage/components/ExportDirField/ExportDirField";
 
 interface FunctionPanelProps {
   item: Block.Item;
@@ -30,7 +31,15 @@ const FunctionPanel = (props: FunctionPanelProps) => {
   return (
     <BlockFrame item={item} inConfig={inConfig}>
       <div className={classNames(styles.container)}>
-        {!inConfig && <BuildBtn item={item} />}
+        {!inConfig && (
+          <div className={styles.toolbar}>
+            <ExportDirField
+              extensionType="func"
+              extensionId={item.id}
+            />
+            <BuildBtn item={item} />
+          </div>
+        )}
         <div className={classNames(styles.widgetsWrap)}>
           <BlocksBox
             cols={item.layout?.w || 24}

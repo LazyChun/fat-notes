@@ -13,6 +13,13 @@ from . import extensionInstallService
 from d_types import ExtensionInput, Resp
 from services import configService, fileService
 from utils import fTime
+from utils.extensionCatalog.buildExport import BuildExportError, export_build_package
+from utils.extensionCatalog.exportDirStore import (
+    EXTENSION_TYPES,
+    export_if_configured,
+    get_export_dir,
+    set_export_dir,
+)
 from locales import t as i18n_t
 
 extensionApp = APIRouter()
@@ -289,6 +296,22 @@ class ToggleMcpToolActiveInput(BaseModel):
 class BuildMcpServerInput(BaseModel):
     serverId: str
 
+
+class UpdateExportDirInput(BaseModel):
+    extensionType: str
+    extensionId: str
+    exportDir: Optional[str] = ""
+
+
+def _export_built_package(**kwargs: Any) -> Dict[str, Any]:
+    try:
+        return export_if_configured(**kwargs)
+    except BuildExportError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=i18n_t("errors.failed_to_export_build_result", detail=str(exc)),
+        )
+
 class ToggleMcpServerActiveInput(BaseModel):
     serverId: str
     active: bool
@@ -561,7 +584,19 @@ async def build_plugin(input: BuildPluginInput):
     except Exception:
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_app_settings"))
 
-    return Resp.ok({"success": True, "active": True})
+    export_info = _export_built_package(
+        extension_type="app",
+        extension_id=pid,
+        name=str(app_name or ""),
+        version=str(plugin_detail.get("version") or "0.0.1"),
+        description=str(description or ""),
+        package_dir=target_dir,
+        funcs_candidates=[
+            os.path.join(source_dir, "funcs.json"),
+            os.path.join(target_dir, "funcs.json"),
+        ],
+    )
+    return Resp.ok({"success": True, "active": True, "export": export_info})
 
 @extensionApp.get("/getPluginBuildStatus/{plugin_id}")
 async def get_plugin_build_status(plugin_id: str):
@@ -716,7 +751,22 @@ async def build_skill(input: BuildSkillInput):
     except Exception:
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_skill_settings"))
 
-    return Resp.ok({"success": True, "active": True})
+    skill_version = "0.0.1"
+    if isinstance(skill_item, dict):
+        skill_version = _safe_text(str(skill_item.get("version") or "")) or "0.0.1"
+    export_info = _export_built_package(
+        extension_type="skill",
+        extension_id=sid,
+        name=str(skill_name or ""),
+        version=skill_version,
+        description=str(description or ""),
+        package_dir=target_dir,
+        funcs_candidates=[
+            os.path.join(source_dir, "funcs.json"),
+            os.path.join(target_dir, "funcs.json"),
+        ],
+    )
+    return Resp.ok({"success": True, "active": True, "export": export_info})
 
 
 @extensionApp.get("/getSkillBuildStatus/{skill_id}")
@@ -850,7 +900,22 @@ async def build_mcp_tool(input: BuildMcpToolInput):
     except Exception:
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_mcp_tool_settings"))
 
-    return Resp.ok({"success": True, "active": True})
+    tool_version = "0.0.1"
+    if isinstance(tool_item, dict):
+        tool_version = _safe_text(str(tool_item.get("version") or "")) or "0.0.1"
+    export_info = _export_built_package(
+        extension_type="mcpTool",
+        extension_id=tid,
+        name=str(tool_name or ""),
+        version=tool_version,
+        description=str(description or ""),
+        package_dir=target_dir,
+        funcs_candidates=[
+            os.path.join(source_dir, "funcs.json"),
+            os.path.join(target_dir, "funcs.json"),
+        ],
+    )
+    return Resp.ok({"success": True, "active": True, "export": export_info})
 
 
 @extensionApp.get("/getMcpToolBuildStatus/{tool_id}")
@@ -1058,7 +1123,40 @@ async def build_mcp_server(input: BuildMcpServerInput):
     except Exception:
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_mcp_server_settings"))
 
-    return Resp.ok({"success": True, "active": True})
+    export_info: Dict[str, Any] = {"exported": False}
+    export_dir = get_export_dir("mcpServer", sid)
+    if export_dir:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fileService.write_json(
+                os.path.join(tmp_dir, "server.json"),
+                {
+                    "id": sid,
+                    "name": server_name,
+                    "description": description,
+                    "command": command,
+                    "transportType": transport_type,
+                    "args": args if isinstance(args, list) else [],
+                    "githubUrl": github_url,
+                },
+            )
+            try:
+                export_info = export_build_package(
+                    export_dir,
+                    extension_type="mcpServer",
+                    extension_id=sid,
+                    name=server_name,
+                    version=_safe_text(str(server_item.get("version") or "")) or "0.0.1",
+                    description=description,
+                    package_dir=tmp_dir,
+                    funcs_candidates=[],
+                )
+            except BuildExportError as exc:
+                raise HTTPException(
+                    status_code=500,
+                    detail=i18n_t("errors.failed_to_export_build_result", detail=str(exc)),
+                )
+
+    return Resp.ok({"success": True, "active": True, "export": export_info})
 
 
 @extensionApp.get("/getMcpServerBuildStatus/{server_id}")
@@ -1139,7 +1237,51 @@ async def get_plugin(plugin_id: str):
     if not isinstance(detail, dict):
         detail = {}
     detail["id"] = pid
+    detail["exportDir"] = get_export_dir("app", pid)
     return Resp.ok(detail)
+
+
+@extensionApp.get("/getExportDir")
+async def get_extension_export_dir(extensionType: str, extensionId: str):
+    ext_type = _safe_text(extensionType)
+    ext_id = _safe_text(extensionId)
+    if ext_type not in EXTENSION_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=i18n_t("errors.unknown_extension_type", detail=ext_type),
+        )
+    if not ext_id:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.extension_id_cannot_be_empty"))
+    return Resp.ok({"exportDir": get_export_dir(ext_type, ext_id)})
+
+
+@extensionApp.post("/updateExportDir")
+async def update_extension_export_dir(input: UpdateExportDirInput):
+    ext_type = _safe_text(input.extensionType)
+    ext_id = _safe_text(input.extensionId)
+    if ext_type not in EXTENSION_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=i18n_t("errors.unknown_extension_type", detail=ext_type),
+        )
+    if not ext_id:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.extension_id_cannot_be_empty"))
+    try:
+        saved = set_export_dir(ext_type, ext_id, input.exportDir)
+    except ValueError as exc:
+        detail = str(exc)
+        if detail == "empty-id":
+            raise HTTPException(status_code=400, detail=i18n_t("errors.extension_id_cannot_be_empty"))
+        if detail in EXTENSION_TYPES or not detail:
+            raise HTTPException(
+                status_code=400,
+                detail=i18n_t("errors.unknown_extension_type", detail=ext_type),
+            )
+        raise HTTPException(
+            status_code=400,
+            detail=i18n_t("errors.export_directory_is_not_a_folder", detail=detail),
+        )
+    return Resp.ok({"exportDir": saved})
 
 
 @extensionApp.post("/createPlugin")

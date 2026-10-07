@@ -20,6 +20,7 @@ import { useI18n } from "hooks";
 import { basic, time } from "utils";
 import { McpServerArgsList, type McpServerArgItem } from "./components";
 import McpServerActiveSwitch from "./components/McpServerActiveSwitch/McpServerActiveSwitch";
+import ExportDirField from "../ExportDirField/ExportDirField";
 
 interface McpServerDetail {
   id?: string;
@@ -438,6 +439,11 @@ const CustomMcpServer: React.FC = () => {
           <Typography.Paragraph className={styles.description}>
             {description || "-"}
           </Typography.Paragraph>
+          <ExportDirField
+            variant="bar"
+            extensionType="mcpServer"
+            extensionId={serverId}
+          />
         </div>
         <div className={styles.formRow}>
           <div className={styles.label}>

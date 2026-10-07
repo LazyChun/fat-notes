@@ -8,7 +8,7 @@ import { FixedSizeList as List } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { MyFuncCard, MyFuncsHeader } from "./components";
 
-const CARD_HEIGHT = 180;
+const CARD_HEIGHT = 272;
 const MIN_CARD_WIDTH = 300;
 const GAP = 16;
 

@@ -28,6 +28,8 @@ from pydantic import BaseModel
 from d_types import Resp
 from services import configService, fileService
 from utils import fTime
+from utils.extensionCatalog.buildExport import BuildExportError
+from utils.extensionCatalog.exportDirStore import export_if_configured
 
 bespokePluginApp = APIRouter()
 
@@ -1232,12 +1234,37 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
     if src_found:
         _write_json_list(src_index_path, src_items)
 
+    project_root = ""
+    if dev_path:
+        project_root = os.path.dirname(dev_path.rstrip("\\/"))
+    try:
+        export_info = export_if_configured(
+            extension_type="bespokePlugin",
+            extension_id=pid,
+            name=str(manifest.get("name") or ""),
+            version=version,
+            description=str(manifest.get("description") or ""),
+            package_dir=target_local_dir,
+            funcs_candidates=[
+                os.path.join(project_root, "funcs.json") if project_root else "",
+                os.path.join(dev_path, "funcs.json") if dev_path else "",
+                os.path.join(src_dir, "funcs.json"),
+                os.path.join(target_local_dir, "funcs.json"),
+            ],
+        )
+    except BuildExportError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=i18n_t("errors.failed_to_export_build_result", detail=str(exc)),
+        )
+
     return Resp.ok({
         "success": True,
         "active": True,
         "version": version,
         "buildTime": now,
         "logs": "\n".join(build_logs)[-4000:],
+        "export": export_info,
     })
 
 

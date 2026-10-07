@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onLoadMyWorkFlows } from "reducers/extension/extensionSlice";
 import { MyWorkFlowCard, MyWorkFlowsHeader } from "./components";
 
-const CARD_HEIGHT = 180;
+const CARD_HEIGHT = 272;
 const MIN_CARD_WIDTH = 300;
 const GAP = 16;
 

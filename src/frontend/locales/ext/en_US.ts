@@ -325,4 +325,14 @@ export default {
   "extensions.fatHub.skills.active.disable.success": "Disabled successfully",
   "extensions.fatHub.skills.active.update.failed":
     "Failed to update active status",
+  "extensions.exportDir.label": "Export directory",
+  "extensions.exportDir.placeholder": "Not set. Build will not export",
+  "extensions.exportDir.select": "Choose folder",
+  "extensions.exportDir.saved": "Export directory saved",
+  "extensions.exportDir.saveFailed": "Failed to save export directory",
+  "extensions.exportDir.hint":
+    "Build writes funcs.json here and puts the package under release. Do not commit the release folder when uploading to GitHub",
+  "extensions.myWorkFlows.build": "Build",
+  "extensions.myWorkFlows.build.success": "Build succeeded",
+  "extensions.myWorkFlows.build.failed": "Build failed",
 };

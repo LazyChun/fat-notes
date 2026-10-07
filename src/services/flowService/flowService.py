@@ -16,6 +16,8 @@ from services import fileService, configService,blocksboardService
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
 from utils import arr, computer, block as blockUtils
+from utils.extensionCatalog.buildExport import BuildExportError
+from utils.extensionCatalog.exportDirStore import export_if_configured
 from .selector_tool import run_selector_tool
 from locales import t as i18n_t
 
@@ -501,3 +503,47 @@ def delete_board_flows(boardId:str):
     newFlows = arr.filter(flows,lambda f:f.get("boardId") is not boardId)
     if(len(newFlows) != len(flows)):
       save_flows(newFlows)
+
+
+class BuildFlowInput(BaseModel):
+    flowId: str
+
+
+@flowApp.post("/buildFlow", response_model=Resp)
+async def build_flow(input: BuildFlowInput):
+    flow_id = str(input.flowId or "").strip()
+    if not flow_id:
+        return Resp.fail(i18n_t("errors.flow_not_found"))
+
+    flows = get_flows() or []
+    meta = next((item for item in flows if isinstance(item, dict) and item.get("id") == flow_id), None)
+    if not isinstance(meta, dict):
+        return Resp.fail(i18n_t("errors.flow_not_found"))
+
+    flow = _load_flow_by_id(flow_id)
+    if not isinstance(flow, dict):
+        return Resp.fail(i18n_t("errors.flow_not_found"))
+
+    target_dir = os.path.normpath(
+        os.path.join(configService.get_extension_workflows_path(), "local", flow_id)
+    )
+    os.makedirs(target_dir, exist_ok=True)
+    fileService.write_json(os.path.join(target_dir, "flow.json"), flow)
+
+    name = str(meta.get("name") or flow.get("name") or flow_id)
+    version = str(meta.get("version") or flow.get("version") or "0.0.1")
+    description = str(meta.get("description") or flow.get("description") or "")
+    try:
+        export_info = export_if_configured(
+            extension_type="workFlow",
+            extension_id=flow_id,
+            name=name,
+            version=version,
+            description=description,
+            package_dir=target_dir,
+            funcs_candidates=[os.path.join(target_dir, "funcs.json")],
+        )
+    except BuildExportError as exc:
+        return Resp.fail(i18n_t("errors.failed_to_export_build_result", detail=str(exc)))
+
+    return Resp.ok({"success": True, "export": export_info})

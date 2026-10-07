@@ -241,6 +241,8 @@ def _query_extensions_by_type(
             optional_select += ", fallback_download_url"
         if "engines" in column_names:
             optional_select += ", engines"
+        if "package_file" in column_names:
+            optional_select += ", package_file"
         query_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
@@ -277,6 +279,7 @@ def _query_extensions_by_type(
                     "versionStatus": str(item.get("version_status") or "").strip(),
                     "releaseNotes": str(item.get("release_notes") or "").strip(),
                     "downloadUrl": str(item.get("download_url") or "").strip(),
+                    "packageFile": str(item.get("package_file") or "").strip(),
                     "fallbackDownloadUrl": str(item.get("fallback_download_url") or "").strip(),
                     "installable": satisfies(app_version, engines) if engines else True,
                     created_at_key: _safe_int(item.get("extension_created_at"), 0),

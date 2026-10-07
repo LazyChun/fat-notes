@@ -16,7 +16,7 @@ import {
 } from "./components";
 import type { BespokePluginItem } from "./components/BespokePluginCard/BespokePluginCard";
 
-const CARD_HEIGHT = 260;
+const CARD_HEIGHT = 320;
 const MIN_CARD_WIDTH = 340;
 const GAP = 16;
 

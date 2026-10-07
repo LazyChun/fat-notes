@@ -6,6 +6,7 @@ import {
   MyFuncCardTags,
 } from "./components";
 import { Space } from "antd";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 
 interface MyFuncCardProps {
   item: ExtensionState.MyFuncItem;
@@ -35,6 +36,7 @@ const MyFuncCard: React.FC<MyFuncCardProps> = ({ item, style, className }) => {
         {item.description || "--"}
       </div>
       <MyFuncCardTags tagIds={item.tags} />
+      <ExportDirField extensionType="func" extensionId={item.funcId} />
       <MyFuncCardFooter
         funcId={item.funcId}
         lastUpdatedTime={item.lastUpdatedTime}

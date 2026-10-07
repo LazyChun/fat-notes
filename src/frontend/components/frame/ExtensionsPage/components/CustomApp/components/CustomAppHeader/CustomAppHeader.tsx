@@ -19,6 +19,7 @@ import {
 } from "reducers/settings/componentConfSlice";
 import { loadSinglePlugin } from "reducers/app/appSlice";
 import * as AntIcons from "@ant-design/icons";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 
 const ICON_PREFIX = "[icon]";
 const iconTypeValues = Object.values(IconType) as string[];
@@ -206,6 +207,11 @@ const CustomAppHeader: React.FC<CustomAppHeaderProps> = (props) => {
           </Tip>
         </div>
       </div>
+      <ExportDirField
+        variant="bar"
+        extensionType="app"
+        extensionId={pluginId}
+      />
       <EditPluginModal
         open={editOpen}
         onClose={() => setEditOpen(false)}

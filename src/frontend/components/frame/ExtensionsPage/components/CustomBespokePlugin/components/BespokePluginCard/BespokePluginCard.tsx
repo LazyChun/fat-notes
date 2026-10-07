@@ -20,6 +20,7 @@ import {
 import requests from "@/utils/requests";
 import EditPluginModal from "../EditPluginModal/EditPluginModal";
 import { PluginIcon } from "./components";
+import ExportDirField from "../../../ExportDirField/ExportDirField";
 
 export interface BespokePluginItem {
   id: string;
@@ -293,6 +294,8 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
           </div>
         </div>
       ) : null}
+
+      <ExportDirField extensionType="bespokePlugin" extensionId={item.id} />
 
       <div className={styles.cardMeta}>
         <Tag color={source === "local" ? "blue" : "green"}>
