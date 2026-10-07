@@ -752,6 +752,32 @@ def get_server_url():
     else:
         return pro_url or "https://api.fat-notes.com"
 
+
+def get_app_version() -> str:
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    package_path = os.path.abspath(os.path.join(current_dir, "../../../package.json"))
+    try:
+        if os.path.exists(package_path):
+            with open(package_path, "r", encoding="utf-8") as handle:
+                package_info = json.load(handle)
+            version = str(package_info.get("appVersion") or "").strip()
+            if version:
+                return version
+    except Exception as exc:
+        print(f"读取应用版本失败: {exc}")
+    return "1.0.0"
+
+
+def get_extension_catalog_config():
+    prefer = str(get_env("EXTENSION_CATALOG_PREFER") or "gitee").strip().lower()
+    if prefer not in ("gitee", "github"):
+        prefer = "gitee"
+    return {
+        "prefer": prefer,
+        "github_repo": str(get_env("EXTENSION_CATALOG_GITHUB_REPO") or "fat-notes/fat-notes-extensions").strip(),
+        "gitee_repo": str(get_env("EXTENSION_CATALOG_GITEE_REPO") or "fat-notes/fat-notes-extensions").strip(),
+    }
+
 # 获取默认音频输出路径
 def get_default_audios_path():
     return os.path.normpath(os.path.join(get_last_closed_folder(), "audios"))

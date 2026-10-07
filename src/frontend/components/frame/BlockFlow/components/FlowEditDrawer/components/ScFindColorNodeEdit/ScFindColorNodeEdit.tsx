@@ -149,28 +149,32 @@ const ScFindColorNodeEdit = () => {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <Row gutter={[8, 8]} align="middle">
                 <Col span={9}>
-                  <InputNumber
-                    addonBefore="X1"
-                    value={x1}
-                    onChange={(v) =>
-                      v !== null &&
-                      updateRegion({ x: Number(v), w: x2 - Number(v) })
-                    }
-                    size="small"
-                    style={{ width: "100%" }}
-                  />
+                  <Space.Compact size="small" block>
+                    <Space.Addon>X1</Space.Addon>
+                    <InputNumber
+                      value={x1}
+                      onChange={(v) =>
+                        v !== null &&
+                        updateRegion({ x: Number(v), w: x2 - Number(v) })
+                      }
+                      size="small"
+                      style={{ width: "100%" }}
+                    />
+                  </Space.Compact>
                 </Col>
                 <Col span={9}>
-                  <InputNumber
-                    addonBefore="Y1"
-                    value={y1}
-                    onChange={(v) =>
-                      v !== null &&
-                      updateRegion({ y: Number(v), h: y2 - Number(v) })
-                    }
-                    size="small"
-                    style={{ width: "100%" }}
-                  />
+                  <Space.Compact size="small" block>
+                    <Space.Addon>Y1</Space.Addon>
+                    <InputNumber
+                      value={y1}
+                      onChange={(v) =>
+                        v !== null &&
+                        updateRegion({ y: Number(v), h: y2 - Number(v) })
+                      }
+                      size="small"
+                      style={{ width: "100%" }}
+                    />
+                  </Space.Compact>
                 </Col>
                 <Col span={6} style={{ textAlign: "right" }}>
                   <MouseRegionPicker
@@ -186,26 +190,30 @@ const ScFindColorNodeEdit = () => {
                   />
                 </Col>
                 <Col span={9}>
-                  <InputNumber
-                    addonBefore="X2"
-                    value={x2}
-                    onChange={(v) =>
-                      v !== null && updateRegion({ w: Number(v) - x1 })
-                    }
-                    size="small"
-                    style={{ width: "100%" }}
-                  />
+                  <Space.Compact size="small" block>
+                    <Space.Addon>X2</Space.Addon>
+                    <InputNumber
+                      value={x2}
+                      onChange={(v) =>
+                        v !== null && updateRegion({ w: Number(v) - x1 })
+                      }
+                      size="small"
+                      style={{ width: "100%" }}
+                    />
+                  </Space.Compact>
                 </Col>
                 <Col span={9}>
-                  <InputNumber
-                    addonBefore="Y2"
-                    value={y2}
-                    onChange={(v) =>
-                      v !== null && updateRegion({ h: Number(v) - y1 })
-                    }
-                    size="small"
-                    style={{ width: "100%" }}
-                  />
+                  <Space.Compact size="small" block>
+                    <Space.Addon>Y2</Space.Addon>
+                    <InputNumber
+                      value={y2}
+                      onChange={(v) =>
+                        v !== null && updateRegion({ h: Number(v) - y1 })
+                      }
+                      size="small"
+                      style={{ width: "100%" }}
+                    />
+                  </Space.Compact>
                 </Col>
                 <Col span={6} />
               </Row>
@@ -325,17 +333,21 @@ const ScFindColorNodeEdit = () => {
             <FatForm.Item
               label={i18n.text("block.flow.node.config.scFindColor.timeout")}
             >
-              <InputNumber
-                value={timeout}
-                min={1}
-                onChange={(v) =>
-                  onUpdateNode({ id: node.id, timeout: v || 60 })
-                }
-                addonAfter={i18n.text(
-                  "block.flow.node.config.scFindColor.timeout.unit",
-                )}
-                style={{ width: "100%" }}
-              />
+              <Space.Compact block>
+                <InputNumber
+                  value={timeout}
+                  min={1}
+                  onChange={(v) =>
+                    onUpdateNode({ id: node.id, timeout: v || 60 })
+                  }
+                  style={{ width: "100%" }}
+                />
+                <Space.Addon>
+                  {i18n.text(
+                    "block.flow.node.config.scFindColor.timeout.unit",
+                  )}
+                </Space.Addon>
+              </Space.Compact>
             </FatForm.Item>
           )}
         </FatForm>

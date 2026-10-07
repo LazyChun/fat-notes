@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { AutoComplete, Input, Row, Col, Space } from "antd";
+import { AutoComplete, Row, Col, Space } from "antd";
 import { useI18n, useFlowNode } from "hooks";
 import { FlowNodeContext } from "contexts";
 import { Tip } from "components";
@@ -49,15 +49,16 @@ const DelayAfterAction = () => {
         </Space>
       </Col>
       <Col>
-        <AutoComplete
-          options={options}
-          size="small"
-          value={String(node.delayAfterAction || 0)}
-          onChange={handleChange}
-          style={{ width: 130 }}
-        >
-          <Input addonAfter="ms" size="small" />
-        </AutoComplete>
+        <Space.Compact size="small">
+          <AutoComplete
+            options={options}
+            size="small"
+            value={String(node.delayAfterAction || 0)}
+            onChange={handleChange}
+            style={{ width: 100 }}
+          />
+          <Space.Addon>ms</Space.Addon>
+        </Space.Compact>
       </Col>
     </Row>
   );

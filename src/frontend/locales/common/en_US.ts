@@ -208,6 +208,7 @@ export default {
   "common.globalSearch.type.skill": "Skill",
   "common.globalSearch.type.mcp_tool": "MCP Tool",
   "common.globalSearch.type.mcp_server": "MCP Server",
+  "common.globalSearch.type.bespoke_plugin": "Plugin",
   "common.colorSelector.title": "Select color",
   "common.position.all": "All",
   "common.position.top": "Top",

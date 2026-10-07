@@ -881,17 +881,23 @@ async def list_bespoke_plugins():
                 it.setdefault("devMode", bool(m.get("devMode")))
                 it.setdefault("devPath", _safe(m.get("devPath")))
         # Surface build/active info from the built index so the UI can show
-        # the correct switch state and last build time without an extra round
-        # trip per card.
+        # the switch state, version, and last build time. A source entry with
+        # no version used to keep the card on "not built" after a successful build.
         built = built_by_id.get(pid)
         if built is not None:
             it["active"] = bool(built.get("active"))
             it["isBuilt"] = True
             if built.get("buildTime"):
                 it["lastBuildTime"] = built.get("buildTime")
+            built_ver = _safe(built.get("version"))
+            manifest_obj = built.get("manifest")
+            if not built_ver and isinstance(manifest_obj, dict):
+                built_ver = _safe(manifest_obj.get("version"))
+            if built_ver:
+                it["version"] = built_ver
         else:
             it.setdefault("active", False)
-            it.setdefault("isBuilt", False)
+            it["isBuilt"] = False
     items.sort(
         key=lambda x: str(x.get("lastUpdatedTime") or x.get("createTime") or ""),
         reverse=True,
@@ -1171,6 +1177,13 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
         build_logs.append(f"[backend] pack failed: {e}")
 
     now = fTime.now()
+    # Prefer the plugin project's own version (plugin.json next to the source)
+    # over the FatNotes-stored manifest, which can lag behind the project.
+    version = (
+        _safe(pack_manifest.get("version"))
+        or _safe(manifest.get("version"))
+        or "0.0.1"
+    )
     built_index_path = _built_index_path()
     built_items = _read_json_list(built_index_path)
     found = False
@@ -1179,7 +1192,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
             it["name"] = manifest.get("name") or it.get("name") or ""
             it["description"] = manifest.get("description") or it.get("description") or ""
             it["icon"] = manifest.get("icon") or it.get("icon") or ""
-            it["version"] = manifest.get("version") or it.get("version") or "0.0.1"
+            it["version"] = version
             it["localPath"] = f"bespokePlugins/local/{pid}"
             it["buildTime"] = now
             it["manifest"] = manifest
@@ -1194,7 +1207,7 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
                 "name": manifest.get("name") or "",
                 "description": manifest.get("description") or "",
                 "icon": manifest.get("icon") or "",
-                "version": manifest.get("version") or "0.0.1",
+                "version": version,
                 "localPath": f"bespokePlugins/local/{pid}",
                 "createTime": manifest.get("createTime") or now,
                 "buildTime": now,
@@ -1204,7 +1217,28 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
         )
     _write_json_list(built_index_path, built_items)
 
-    return Resp.ok({"success": True, "active": True, "logs": "\n".join(build_logs)[-4000:]})
+    # Keep the source index in sync so the customization page, which lists
+    # from this file, can show version / build time without waiting for a
+    # later edit. Missing version is what made the card stay on "未构建".
+    src_index_path = _src_index_path()
+    src_items = _read_json_list(src_index_path)
+    src_found = False
+    for it in src_items:
+        if _safe(str(it.get("id") or "")) == pid:
+            it["version"] = version
+            it["lastBuildTime"] = now
+            src_found = True
+            break
+    if src_found:
+        _write_json_list(src_index_path, src_items)
+
+    return Resp.ok({
+        "success": True,
+        "active": True,
+        "version": version,
+        "buildTime": now,
+        "logs": "\n".join(build_logs)[-4000:],
+    })
 
 
 @bespokePluginApp.get("/getBespokePluginBuildStatus/{plugin_id}")

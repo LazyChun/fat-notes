@@ -10,7 +10,7 @@ import {
 } from "../base";
 import { useFlowNode, useI18n } from "hooks";
 import { FatForm, Tip } from "components";
-import { AutoComplete, Col, Input, Row, Space } from "antd";
+import { AutoComplete, Col, Row, Space } from "antd";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import AudioPathInput from "./components/AudioPathInput/AudioPathInput";
 import OutputAudioPathInput from "./components/OutputAudioPathInput/OutputAudioPathInput";
@@ -72,15 +72,16 @@ const AudioTranscodeNodeEdit = () => {
               </Space>
             </Col>
             <Col>
-              <AutoComplete
-                options={volumeOptions}
-                size="small"
-                value={node.volume === undefined ? "" : String(node.volume)}
-                onChange={handleVolumeChange}
-                style={{ width: 130 }}
-              >
-                <Input addonAfter="%" size="small" />
-              </AutoComplete>
+              <Space.Compact size="small">
+                <AutoComplete
+                  options={volumeOptions}
+                  size="small"
+                  value={node.volume === undefined ? "" : String(node.volume)}
+                  onChange={handleVolumeChange}
+                  style={{ width: 100 }}
+                />
+                <Space.Addon>%</Space.Addon>
+              </Space.Compact>
             </Col>
           </Row>
         </FatForm>

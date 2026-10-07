@@ -11,8 +11,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from d_types import Resp
-from services import configService
 from locales import t as i18n_t
+from services import configService
+from services.searchService.extensionFeatureMatch import keyword_hit, safe_regex_match
 
 try:
     from pyripgrep import Grep as RipGrepEngine
@@ -31,6 +32,7 @@ ALLOWED_TYPES = (
     "skill",
     "mcp_tool",
     "mcp_server",
+    "bespoke_plugin",
 )
 
 EXTENSION_TYPE_MAP: Dict[str, str] = {
@@ -40,10 +42,12 @@ EXTENSION_TYPE_MAP: Dict[str, str] = {
     "skill": "skill",
     "mcp_tool": "mcpTool",
     "mcp_server": "mcpServer",
+    "bespoke_plugin": "bespokePlugin",
 }
 
 TYPE_WEIGHT_MAP: Dict[str, float] = {
     "extension": 0.90,
+    "bespoke_plugin": 0.89,
     "feature": 0.88,
     "workflow": 0.86,
     "skill": 0.84,
@@ -204,19 +208,7 @@ def _match_text(name: str, desc: str, query: str) -> Optional[Dict[str, Any]]:
 
 
 def _safe_regex_match(pattern: str, query: str) -> bool:
-    if not pattern or not query:
-        return False
-    try:
-        # Python 3.11+ 支持 timeout，防止灾难回溯
-        return re.search(pattern, query, re.IGNORECASE, timeout=0.02) is not None
-    except TypeError:
-        # 兼容不支持 timeout 参数的运行时
-        try:
-            return re.search(pattern, query, re.IGNORECASE) is not None
-        except Exception:
-            return False
-    except Exception:
-        return False
+    return safe_regex_match(pattern, query)
 
 
 def _build_action(search_type: str, item_id: str, ext_type: str = "") -> Dict[str, Any]:
@@ -397,33 +389,55 @@ def _search_extensions(query: str, search_types: List[str], limit: int) -> List[
         ).fetchall()
         columns = {str(r["name"] or "").strip() for r in table_info_rows}
         has_feature_match = "feature_match" in columns
+        has_keywords = "extension_keywords" in columns
+        has_status = "extension_status" in columns
+        has_json = False
+        if has_keywords:
+            try:
+                cursor.execute("SELECT json_valid('[]')").fetchone()
+                has_json = True
+            except Exception:
+                has_json = False
         for ext_type in ext_types:
             where_sql = (
                 "extension_type = ? AND ("
                 "extension_name LIKE ? OR extension_description LIKE ? OR "
                 "extension_short_desc LIKE ? OR extension_id LIKE ?"
             )
+            like_text = f"%{query}%"
+            query_params: List[Any] = [ext_type, like_text, like_text, like_text, like_text]
             if has_feature_match:
                 where_sql += " OR trim(coalesce(feature_match, '')) != ''"
+            if has_keywords and has_json:
+                where_sql += (
+                    " OR (json_valid(extension_keywords) AND EXISTS ("
+                    "SELECT 1 FROM json_each(extension_keywords) je "
+                    "WHERE CAST(je.value AS TEXT) LIKE ?))"
+                )
+                query_params.append(like_text)
             where_sql += ")"
-            like_text = f"%{query}%"
+            if has_status:
+                where_sql += " AND coalesce(extension_status, 'published') != 'yanked'"
+            select_cols = [
+                "extension_id",
+                "extension_name",
+                "extension_description",
+                "extension_short_desc",
+                "extension_icon_url",
+                "extension_type",
+            ]
+            if has_feature_match:
+                select_cols.append("feature_match")
+            if has_keywords:
+                select_cols.append("extension_keywords")
             sql = (
-                "SELECT "
-                "extension_id, extension_name, extension_description, extension_short_desc, "
-                "extension_icon_url, extension_type, feature_match "
+                f"SELECT {', '.join(select_cols)} "
                 "FROM extension_search_exports "
                 f"WHERE {where_sql} "
                 "ORDER BY extension_updated_at DESC, extension_created_at DESC "
                 "LIMIT ?"
             )
-            query_params: List[Any] = [
-                ext_type,
-                like_text,
-                like_text,
-                like_text,
-                like_text,
-                min(max(limit * 2, 40), 300),
-            ]
+            query_params.append(min(max(limit * 2, 40), 300))
             rows = cursor.execute(sql, query_params).fetchall()
             for row in rows:
                 extension_id = _normalize_text(row["extension_id"])
@@ -443,12 +457,16 @@ def _search_extensions(query: str, search_types: List[str], limit: int) -> List[
                     feature_pattern = _normalize_text(row["feature_match"])
                     if feature_pattern and _safe_regex_match(feature_pattern, query):
                         feature_match_info = {"field": "feature_match", "ranges": [], "score": 0.78}
+                keyword_match_info: Optional[Dict[str, Any]] = None
+                if has_keywords and keyword_hit(row["extension_keywords"], query):
+                    keyword_match_info = {"field": "keyword", "ranges": [], "score": 0.72}
                 best_match = text_match
-                if feature_match_info and (
-                    best_match is None
-                    or float(feature_match_info["score"]) > float(best_match.get("score") or 0)
-                ):
-                    best_match = feature_match_info
+                for candidate in (feature_match_info, keyword_match_info):
+                    if candidate and (
+                        best_match is None
+                        or float(candidate["score"]) > float(best_match.get("score") or 0)
+                    ):
+                        best_match = candidate
                 if best_match is None:
                     continue
                 action = _build_action(search_type, extension_id, ext_type=_normalize_text(row["extension_type"]))

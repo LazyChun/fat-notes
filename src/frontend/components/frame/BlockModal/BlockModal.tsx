@@ -711,18 +711,7 @@ const BlockModal = () => {
         const maskClosable =
           drawerConf?.mask === false ? false : drawerConf?.maskClosable;
 
-        const placement = drawerConf?.placement;
         const confSize = drawerConf?.size;
-        const sizeProp =
-          confSize === "default" || confSize === "large" ? confSize : undefined;
-        const customSize =
-          typeof confSize === "number" || typeof confSize === "string"
-            ? confSize
-            : undefined;
-        const isVertical =
-          placement === "top" || placement === "bottom" ? true : false;
-        const width = !isVertical ? customSize : undefined;
-        const height = isVertical ? customSize : undefined;
 
         const footer = (() => {
           if (!footerConf) {
@@ -766,9 +755,7 @@ const BlockModal = () => {
             mask={drawerConf?.mask}
             maskClosable={maskClosable}
             placement={drawerConf?.placement}
-            size={sizeProp}
-            width={width}
-            height={height}
+            size={confSize}
             resizable={drawerConf?.resizable}
             maxSize={drawerConf?.maxSize}
             push={

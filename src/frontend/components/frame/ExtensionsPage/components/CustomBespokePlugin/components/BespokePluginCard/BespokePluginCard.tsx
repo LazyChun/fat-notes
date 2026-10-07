@@ -33,13 +33,15 @@ export interface BespokePluginItem {
   lastUpdatedTime?: string | null;
   devMode?: boolean;
   devPath?: string | null;
+  /** True when a built artifact exists in the built-plugin index. */
+  isBuilt?: boolean;
 }
 
 interface BespokePluginCardProps {
   item: BespokePluginItem;
   style?: React.CSSProperties;
   className?: string;
-  onChanged: () => void;
+  onChanged: () => void | Promise<void>;
 }
 
 const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
@@ -63,6 +65,14 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
   const description = item.description || "--";
   const version = String(item.version || "").trim();
   const source = item.source || "local";
+  const built = item.isBuilt === true;
+  const updatedAt = String(item.lastUpdatedTime || "").trim();
+  const builtAt = String(item.lastBuildTime || "").trim();
+  const showBuildTime = built && !!builtAt && (!updatedAt || builtAt >= updatedAt);
+  const displayTime = showBuildTime ? builtAt : updatedAt || "-";
+  const timeLabel = showBuildTime
+    ? i18n.text("bespokePlugin.lastBuildTime")
+    : i18n.text("bespokePlugin.lastUpdatedTime");
 
   const handleBuild = async (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
@@ -83,7 +93,9 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
       );
       // Re-sync the active plugin list so the loader picks up the new bundle.
       await dispatch(loadActiveBespokePlugins());
-      onChanged();
+      // Reload the card list before clearing the button spinner, so the
+      // built version replaces "未构建" in the same turn as the success toast.
+      await onChanged();
     } finally {
       setBuilding(false);
     }
@@ -293,10 +305,14 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
         {devMode ? (
           <Tag color="orange">{i18n.text("bespokePlugin.tag.dev")}</Tag>
         ) : null}
-        {version ? (
-          <Tag>
-            {i18n.text("bespokePlugin.version")}: {version}
-          </Tag>
+        {built ? (
+          version ? (
+            <Tag>
+              {i18n.text("bespokePlugin.version")}: {version}
+            </Tag>
+          ) : (
+            <Tag color="success">{i18n.text("bespokePlugin.built")}</Tag>
+          )
         ) : (
           <Tag color="default">{i18n.text("bespokePlugin.notBuilt")}</Tag>
         )}
@@ -304,8 +320,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
 
       <div className={styles.cardFooter}>
         <span className={styles.time}>
-          {i18n.text("bespokePlugin.lastUpdatedTime")}:{" "}
-          {item.lastUpdatedTime || item.lastBuildTime || "-"}
+          {timeLabel}: {displayTime}
         </span>
         <Space size={8} onClick={(e) => e.stopPropagation()}>
           <Tooltip title={i18n.text("bespokePlugin.column.active")}>

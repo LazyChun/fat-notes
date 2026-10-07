@@ -87,6 +87,8 @@ en_US:
   document_not_found: Document not found
   documentpath_is_required: documentPath is required
   download_url_cannot_be_empty: Download URL cannot be empty
+  download_url_host_not_allowed: Plugin downloads are limited to GitHub or Gitee Release assets
+  extension_engine_not_compatible: This app version does not satisfy the plugin requirement
   downloadpath_is_required: downloadPath is required
   dsid_and_dstableid_are_required: dsId and dsTableId are required
   duplicate_data_source_column_name: Duplicate data source column name

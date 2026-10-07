@@ -12,6 +12,7 @@ interface InstallExtensionPayload {
   extensionType: string;
   extensionId: string;
   downloadUrl: string;
+  fallbackDownloadUrl?: string;
   versionId: string;
   version: string;
 }

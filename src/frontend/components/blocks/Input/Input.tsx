@@ -3,7 +3,7 @@ import classNames from "classnames";
 import styles from "./Input.less";
 import { BlockFrame } from "../";
 import { Icon, FatForm, BlockForm } from "components";
-import { Input as AntInput, InputNumber } from "antd";
+import { Input as AntInput, InputNumber, Space } from "antd";
 import { IconType } from "enums";
 import { fatStyle, time } from "utils";
 import { isEmpty } from "lodash";
@@ -177,7 +177,7 @@ const InputRender = (props: InputRenderProps) => {
           : Number.isFinite(Number(rawValue))
             ? Number(rawValue)
             : null;
-    return (
+    const numberInput = (
       <InputNumber
         size={size}
         style={uiStyle}
@@ -187,8 +187,6 @@ const InputRender = (props: InputRenderProps) => {
         placeholder={commonProps.placeholder}
         disabled={commonProps.disabled}
         readOnly={commonProps.readOnly}
-        addonBefore={prefix}
-        addonAfter={suffix}
         status={hasError ? "error" : undefined}
         value={value}
         onChange={(val) => {
@@ -207,6 +205,16 @@ const InputRender = (props: InputRenderProps) => {
         }}
       />
     );
+    if (prefix || suffix) {
+      return (
+        <Space.Compact size={size} block>
+          {prefix ? <Space.Addon>{prefix}</Space.Addon> : null}
+          {numberInput}
+          {suffix ? <Space.Addon>{suffix}</Space.Addon> : null}
+        </Space.Compact>
+      );
+    }
+    return numberInput;
   }
 
   if (inputType === "textarea") {

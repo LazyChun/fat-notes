@@ -5,7 +5,8 @@ export type GlobalSearchItemType =
   | "workflow"
   | "skill"
   | "mcp_tool"
-  | "mcp_server";
+  | "mcp_server"
+  | "bespoke_plugin";
 
 export type GlobalSearchActionKind =
   | "open_file"
@@ -21,7 +22,7 @@ export interface GlobalSearchAction {
 }
 
 export interface GlobalSearchMatch {
-  field: "name" | "desc" | "feature_match";
+  field: "name" | "desc" | "feature_match" | "keyword";
   ranges: Array<[number, number]>;
   score: number;
 }

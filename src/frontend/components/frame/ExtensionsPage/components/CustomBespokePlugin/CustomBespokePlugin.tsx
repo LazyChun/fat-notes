@@ -23,7 +23,7 @@ const GAP = 16;
 interface RowData {
   items: BespokePluginItem[];
   columns: number;
-  onChanged: () => void;
+  onChanged: () => void | Promise<void>;
 }
 
 const CustomBespokePlugin: React.FC = () => {
@@ -91,7 +91,7 @@ const CustomBespokePlugin: React.FC = () => {
       >
         {rowItems.map((item) => (
           <BespokePluginCard
-            key={item.id}
+            key={`${item.id}:${item.isBuilt ? 1 : 0}:${item.version || ""}:${item.lastBuildTime || ""}`}
             item={item}
             onChanged={onChanged}
             style={{

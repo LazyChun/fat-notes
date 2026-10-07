@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./CreatePluginModal.less";
 import classnames from "classnames";
-import { Button, Form, Input, Modal, Switch, message } from "antd";
+import { Button, Form, Input, Modal, Space, Switch, message } from "antd";
 import { FolderOpenOutlined } from "@ant-design/icons";
 import { IconSelector } from "components";
 import { useI18n } from "hooks";
@@ -103,23 +103,23 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
             onChange={(v) => form.setFieldValue("icon", v ? v : "")}
           />
         </Form.Item>
-        <Form.Item
-          name="devPath"
-          label={i18n.text("bespokePlugin.field.devPath")}
-        >
-          <Input
-            placeholder={i18n.text("bespokePlugin.field.devPath.placeholder")}
-            addonAfter={
-              <Button
-                type="link"
-                size="small"
-                icon={<FolderOpenOutlined />}
-                onClick={handleSelectFolder}
-              >
-                {i18n.text("bespokePlugin.action.selectFolder")}
-              </Button>
-            }
-          />
+        <Form.Item label={i18n.text("bespokePlugin.field.devPath")}>
+          <Space.Compact block>
+            <Form.Item name="devPath" noStyle>
+              <Input
+                placeholder={i18n.text(
+                  "bespokePlugin.field.devPath.placeholder",
+                )}
+              />
+            </Form.Item>
+            <Button
+              size="small"
+              icon={<FolderOpenOutlined />}
+              onClick={handleSelectFolder}
+            >
+              {i18n.text("bespokePlugin.action.selectFolder")}
+            </Button>
+          </Space.Compact>
         </Form.Item>
         <Form.Item
           shouldUpdate={(prev, curr) => prev.devPath !== curr.devPath}

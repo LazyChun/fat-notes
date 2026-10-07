@@ -16,6 +16,8 @@ interface FatHubBespokePluginItem {
   bespokePluginName: string;
   bespokePluginDescription: string;
   downloadUrl?: string;
+  fallbackDownloadUrl?: string;
+  installable?: boolean;
   versionDownloadUrl?: string;
   versionId?: string;
   bespokePluginVersion: string;
@@ -48,6 +50,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
     !!latestVersion &&
     !!installedVersion &&
     installedVersion !== latestVersion;
+  const installable = item.installable !== false;
 
   const getDownloadUrl = React.useCallback(() => {
     return String(item.downloadUrl || item.versionDownloadUrl || "").trim();
@@ -82,6 +85,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
           extensionType: "bespokePlugin",
           extensionId,
           downloadUrl,
+          fallbackDownloadUrl: String(item.fallbackDownloadUrl || "").trim(),
           versionId: String(item.versionId || "").trim(),
           version: latestVersion,
         }),
@@ -150,6 +154,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
           extensionType: "bespokePlugin",
           extensionId,
           downloadUrl,
+          fallbackDownloadUrl: String(item.fallbackDownloadUrl || "").trim(),
           versionId: String(item.versionId || "").trim(),
           version: latestVersion,
         }),
@@ -208,7 +213,12 @@ const Install: React.FC<InstallProps> = ({ item }) => {
   return (
     <div className={styles.actions}>
       <Space size={6} wrap>
-        {!isInstalled ? (
+        {!installable ? (
+          <Button size="small" disabled>
+            {i18n.text("extensions.fatHub.install.notCompatible")}
+          </Button>
+        ) : null}
+        {!isInstalled && installable ? (
           <Button
             type="primary"
             size="small"
@@ -217,9 +227,9 @@ const Install: React.FC<InstallProps> = ({ item }) => {
           >
             {i18n.text("extensions.fatHub.bespokePlugins.install.button")}
           </Button>
-        ) : (
+        ) : isInstalled ? (
           <>
-            {canUpdate ? (
+            {canUpdate && installable ? (
               <Button
                 type="primary"
                 size="small"
@@ -251,7 +261,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
               {i18n.text("extensions.fatHub.bespokePlugins.uninstall.button")}
             </Button>
           </>
-        )}
+        ) : null}
       </Space>
     </div>
   );

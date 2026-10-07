@@ -38,6 +38,7 @@ export default {
   "bespokePlugin.lastUpdatedTime": "更新时间",
   "bespokePlugin.lastBuildTime": "构建时间",
   "bespokePlugin.version": "版本",
+  "bespokePlugin.built": "已构建",
   "bespokePlugin.notBuilt": "未构建",
   "bespokePlugin.empty": "暂无插件，点击右上角新建",
   "bespokePlugin.field.devMode": "开发模式",

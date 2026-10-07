@@ -36,6 +36,7 @@ const SEARCH_TYPES: GlobalSearchItem["type"][] = [
   "skill",
   "mcp_tool",
   "mcp_server",
+  "bespoke_plugin",
 ];
 
 const SearchPanel: React.FC<SearchPanelProps> = (props) => {

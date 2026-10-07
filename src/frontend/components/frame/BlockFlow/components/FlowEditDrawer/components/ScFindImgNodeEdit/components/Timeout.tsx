@@ -1,7 +1,7 @@
 import React from "react";
 import { FatForm } from "components";
 import { useFlowNode, useI18n } from "hooks";
-import { InputNumber } from "antd";
+import { InputNumber, Space } from "antd";
 
 const Timeout = () => {
   const i18n = useI18n();
@@ -16,13 +16,17 @@ const Timeout = () => {
     <FatForm.Item
       label={i18n.text("block.flow.node.config.scFindImg.timeout")}
     >
-      <InputNumber
-        value={timeout}
-        min={1}
-        onChange={(v) => onUpdateNode({ id: node.id, timeout: v || 60 })}
-        addonAfter={i18n.text("block.flow.node.config.scFindImg.timeout.unit")}
-        style={{ width: "100%" }}
-      />
+      <Space.Compact block>
+        <InputNumber
+          value={timeout}
+          min={1}
+          onChange={(v) => onUpdateNode({ id: node.id, timeout: v || 60 })}
+          style={{ width: "100%" }}
+        />
+        <Space.Addon>
+          {i18n.text("block.flow.node.config.scFindImg.timeout.unit")}
+        </Space.Addon>
+      </Space.Compact>
     </FatForm.Item>
   );
 };

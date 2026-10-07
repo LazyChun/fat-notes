@@ -39,6 +39,7 @@ export default {
   "bespokePlugin.lastUpdatedTime": "Updated",
   "bespokePlugin.lastBuildTime": "Built",
   "bespokePlugin.version": "Version",
+  "bespokePlugin.built": "Built",
   "bespokePlugin.notBuilt": "Not Built",
   "bespokePlugin.empty": 'No plugins yet, click "New" in the top right',
   "bespokePlugin.field.devMode": "Dev Mode",

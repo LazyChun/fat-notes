@@ -8,6 +8,7 @@ class IntallExtensionInput(BaseModel):
     extensionType: str
     extensionId: str    
     downloadUrl: str
+    fallbackDownloadUrl: Optional[str] = None
     versionId:str
     version:str
 
@@ -29,6 +30,7 @@ class UpdateExtensionInput(BaseModel):
     extensionType: str
     extensionId: str
     downloadUrl: str
+    fallbackDownloadUrl: Optional[str] = None
     versionId: str
     version: str
 

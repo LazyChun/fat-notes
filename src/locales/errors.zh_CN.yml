@@ -87,6 +87,8 @@ zh_CN:
   document_not_found: 文档不存在
   documentpath_is_required: 必须提供文档路径
   download_url_cannot_be_empty: 下载地址不能为空
+  download_url_host_not_allowed: 只允许从 GitHub 或 Gitee 的 Release 下载插件
+  extension_engine_not_compatible: 当前应用版本不满足该插件要求
   downloadpath_is_required: 必须提供下载路径
   dsid_and_dstableid_are_required: 必须提供 dsId 和 dsTableId
   duplicate_data_source_column_name: 数据源数据列名称重复
