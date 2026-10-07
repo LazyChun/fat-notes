@@ -2,12 +2,24 @@
  * Bespoke plugin management page — displays the user's bespoke plugins in a
  * card grid (search + new button header), supports build / toggle / delete.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./CustomBespokePlugin.less";
 import classnames from "classnames";
-import { Empty, Spin } from "antd";
-import { FixedSizeList as List } from "react-window";
-import AutoSizer from "react-virtualized-auto-sizer";
+import { Empty, Spin, message } from "antd";
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+} from "@dnd-kit/sortable";
+import { useI18n } from "hooks";
 import requests from "@/utils/requests";
 import {
   BespokePluginCard,
@@ -16,21 +28,22 @@ import {
 } from "./components";
 import type { BespokePluginItem } from "./components/BespokePluginCard/BespokePluginCard";
 
-const CARD_HEIGHT = 320;
-const MIN_CARD_WIDTH = 340;
-const GAP = 16;
-
-interface RowData {
-  items: BespokePluginItem[];
-  columns: number;
-  onChanged: () => void | Promise<void>;
-}
+const applyVisibleOrder = (
+  all: BespokePluginItem[],
+  nextVisible: BespokePluginItem[],
+) => {
+  const visibleIds = new Set(nextVisible.map((it) => it.id));
+  const queue = [...nextVisible];
+  return all.map((it) => (visibleIds.has(it.id) ? queue.shift() || it : it));
+};
 
 const CustomBespokePlugin: React.FC = () => {
+  const i18n = useI18n();
   const [items, setItems] = useState<BespokePluginItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const orderSeq = useRef(0);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -66,44 +79,36 @@ const CustomBespokePlugin: React.FC = () => {
     void reload();
   }, [reload]);
 
-  const renderRow = ({
-    index,
-    style,
-    data,
-  }: {
-    index: number;
-    style: React.CSSProperties;
-    data: RowData;
-  }) => {
-    const { items: rowSource, columns, onChanged } = data;
-    const startIndex = index * columns;
-    const rowItems = rowSource.slice(startIndex, startIndex + columns);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
 
-    return (
-      <div
-        style={{
-          ...style,
-          display: "flex",
-          gap: GAP,
-          padding: `0 ${GAP}px ${GAP}px ${GAP}px`,
-          boxSizing: "border-box",
-        }}
-      >
-        {rowItems.map((item) => (
-          <BespokePluginCard
-            key={`${item.id}:${item.isBuilt ? 1 : 0}:${item.version || ""}:${item.lastBuildTime || ""}`}
-            item={item}
-            onChanged={onChanged}
-            style={{
-              width: `calc(${100 / columns}% - ${
-                ((columns - 1) * GAP) / columns
-              }px)`,
-              height: CARD_HEIGHT,
-            }}
-          />
-        ))}
-      </div>
-    );
+  const persistOrder = useCallback(
+    async (ids: string[]) => {
+      const seq = ++orderSeq.current;
+      const resp = await requests.post<{ ids?: string[] }>(
+        "app/bespokePlugin/reorderBespokePlugins",
+        { ids },
+      );
+      if (seq !== orderSeq.current) return;
+      if (!resp.isOk) {
+        message.error(resp.message || i18n.text("bespokePlugin.reorder.failed"));
+        await reload();
+      }
+    },
+    [i18n, reload],
+  );
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = filteredList.findIndex((it) => it.id === String(active.id));
+    const newIndex = filteredList.findIndex((it) => it.id === String(over.id));
+    if (oldIndex < 0 || newIndex < 0) return;
+    const nextVisible = arrayMove(filteredList, oldIndex, newIndex);
+    const nextItems = applyVisibleOrder(items, nextVisible);
+    setItems(nextItems);
+    void persistOrder(nextItems.map((it) => it.id));
   };
 
   return (
@@ -119,31 +124,26 @@ const CustomBespokePlugin: React.FC = () => {
           {filteredList.length === 0 && !loading ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
           ) : (
-            <AutoSizer disableHeight={false} disableWidth={false}>
-              {({ height, width }) => {
-                const columns = Math.max(
-                  1,
-                  Math.floor((width - GAP) / (MIN_CARD_WIDTH + GAP)),
-                );
-                const rowCount = Math.ceil(filteredList.length / columns);
-                return (
-                  <List
-                    height={height}
-                    width={width}
-                    itemCount={rowCount}
-                    itemSize={CARD_HEIGHT + GAP}
-                    itemData={{
-                      items: filteredList,
-                      columns,
-                      onChanged: reload,
-                    }}
-                    overscanCount={2}
-                  >
-                    {renderRow}
-                  </List>
-                );
-              }}
-            </AutoSizer>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={onDragEnd}
+            >
+              <SortableContext
+                items={filteredList.map((it) => it.id)}
+                strategy={rectSortingStrategy}
+              >
+                <div className={styles.grid}>
+                  {filteredList.map((item) => (
+                    <BespokePluginCard
+                      key={item.id}
+                      item={item}
+                      onChanged={reload}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
           )}
         </Spin>
       </div>

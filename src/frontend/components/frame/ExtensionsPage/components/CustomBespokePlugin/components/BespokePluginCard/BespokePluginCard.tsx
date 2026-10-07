@@ -7,9 +7,12 @@ import {
   DeleteOutlined,
   EditOutlined,
   FolderOpenOutlined,
+  HolderOutlined,
   ReloadOutlined,
   ThunderboltOutlined,
 } from "@ant-design/icons";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { useI18n } from "hooks";
 import { useAppDispatch } from "reducers/store";
 import {
@@ -230,10 +233,29 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
     onChanged();
   };
 
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  const sortableStyle: React.CSSProperties = {
+    ...style,
+    transform: CSS.Translate.toString(transform),
+    transition,
+  };
+
   return (
     <div
-      className={classnames(styles.card, className)}
-      style={style}
+      ref={setNodeRef}
+      className={classnames(styles.card, className, {
+        [styles.dragging]: isDragging,
+      })}
+      style={sortableStyle}
       title={title}
     >
       <div className={styles.cardHeader}>
@@ -256,6 +278,25 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
             </div>
           </div>
         </Space>
+        <Tooltip title={i18n.text("bespokePlugin.action.drag")}>
+          <span
+            ref={setActivatorNodeRef}
+            className={styles.dragHandle}
+            {...attributes}
+            {...listeners}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              listeners?.onPointerDown?.(e);
+            }}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              listeners?.onKeyDown?.(e);
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <HolderOutlined />
+          </span>
+        </Tooltip>
       </div>
 
       <div className={styles.cardDesc} title={item.description || ""}>

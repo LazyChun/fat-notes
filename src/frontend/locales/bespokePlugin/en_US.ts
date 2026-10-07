@@ -56,6 +56,8 @@ export default {
     "Select the plugin's dist directory",
   "bespokePlugin.action.selectFolder": "Select Folder",
   "bespokePlugin.action.reload": "Reload",
+  "bespokePlugin.action.drag": "Drag to reorder",
+  "bespokePlugin.reorder.failed": "Failed to save order",
   "bespokePlugin.tag.dev": "DEV",
   "bespokePlugin.devPath.invalid":
     "Invalid dev directory. Please select an existing dist folder.",

@@ -52,6 +52,8 @@ export default {
   "bespokePlugin.field.devPath.placeholder": "请选择插件的 dist 目录",
   "bespokePlugin.action.selectFolder": "选择目录",
   "bespokePlugin.action.reload": "重新加载",
+  "bespokePlugin.action.drag": "拖拽排序",
+  "bespokePlugin.reorder.failed": "排序保存失败",
   "bespokePlugin.tag.dev": "开发中",
   "bespokePlugin.devPath.invalid": "开发目录无效，请选择存在的 dist 目录",
   "bespokePlugin.reload.success": "已重新加载插件",

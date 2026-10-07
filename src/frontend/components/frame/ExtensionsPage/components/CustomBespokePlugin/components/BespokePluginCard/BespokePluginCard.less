@@ -1,13 +1,17 @@
 .card {
   min-height: 260px;
-  min-width: 260px;
+  min-width: 0;
+  height: 100%;
+  position: relative;
   background-color: var(--fat-panel-bg, #ffffff);
   border-radius: 8px;
   border: 1px solid var(--fat-border-color, #f0f0f0);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s ease;
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -16,6 +20,35 @@
     .copyIcon {
       opacity: 1;
     }
+  }
+}
+
+.dragging {
+  z-index: 2;
+  opacity: 0.92;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-color: var(--fat-primary-color, #1677ff);
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: grab;
+  color: var(--fat-text-tertiary-color, #999999);
+  border-radius: 4px;
+  touch-action: none;
+
+  &:hover {
+    color: var(--fat-primary-color, #1677ff);
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  &:active {
+    cursor: grabbing;
   }
 }
 

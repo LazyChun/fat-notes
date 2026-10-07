@@ -292,6 +292,58 @@ def _write_json_list(path: str, items: List[Dict[str, Any]]) -> None:
     fileService.write_json(path, items)
 
 
+def _as_sort_order(value: Any) -> Optional[int]:
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _legacy_time_key(item: Dict[str, Any]) -> str:
+    return str(item.get("lastUpdatedTime") or item.get("createTime") or "")
+
+
+def _next_sort_order(items: List[Dict[str, Any]]) -> int:
+    orders = [order for order in (_as_sort_order(it.get("sortOrder")) for it in items) if order is not None]
+    if not orders:
+        return 0
+    return max(orders) + 1
+
+
+def _ensure_sort_order(items: List[Dict[str, Any]]) -> bool:
+    """Freeze a manual order onto the source index.
+
+    Legacy lists have no sortOrder and were displayed by update time. The first
+    read assigns that order once so the page does not jump, then later reads
+    follow sortOrder only.
+    """
+    missing = [it for it in items if _as_sort_order(it.get("sortOrder")) is None]
+    if not missing:
+        items.sort(
+            key=lambda it: (
+                _as_sort_order(it.get("sortOrder")) or 0,
+                _safe(str(it.get("id") or "")),
+            )
+        )
+        return False
+    if len(missing) == len(items):
+        items.sort(key=_legacy_time_key, reverse=True)
+        for index, it in enumerate(items):
+            it["sortOrder"] = index
+        return True
+    owned = [it for it in items if _as_sort_order(it.get("sortOrder")) is not None]
+    missing.sort(key=_legacy_time_key, reverse=True)
+    start = _next_sort_order(owned)
+    for offset, it in enumerate(missing):
+        it["sortOrder"] = start + offset
+    items.sort(
+        key=lambda it: (
+            _as_sort_order(it.get("sortOrder")) or 0,
+            _safe(str(it.get("id") or "")),
+        )
+    )
+    return True
+
+
 def _read_json_dict(path: str) -> Dict[str, Any]:
     try:
         data = fileService.read_json_to_dict(path, True)
@@ -519,6 +571,10 @@ class UpdateBespokePluginInput(BaseModel):
 
 class DeleteBespokePluginInput(BaseModel):
     id: str
+
+
+class ReorderBespokePluginsInput(BaseModel):
+    ids: List[str] = []
 
 
 class BuildBespokePluginInput(BaseModel):
@@ -878,6 +934,8 @@ async def list_bespoke_plugins():
     """列出源码工程中的所有高级插件（开发视角）"""
     index_path = _src_index_path()
     items = _read_json_list(index_path)
+    if _ensure_sort_order(items):
+        _write_json_list(index_path, items)
     # Build a quick lookup of built items so we can surface active/buildTime
     # alongside the source-list view used by the customization page.
     built_items = _read_json_list(_built_index_path())
@@ -917,11 +975,36 @@ async def list_bespoke_plugins():
         else:
             it.setdefault("active", False)
             it["isBuilt"] = False
-    items.sort(
-        key=lambda x: str(x.get("lastUpdatedTime") or x.get("createTime") or ""),
-        reverse=True,
-    )
     return Resp.ok(items)
+
+
+@bespokePluginApp.post("/reorderBespokePlugins")
+async def reorder_bespoke_plugins(input: ReorderBespokePluginsInput):
+    """按传入的 id 顺序重写源码索引，未出现的插件保持原相对顺序并排在后面。"""
+    index_path = _src_index_path()
+    items = _read_json_list(index_path)
+    by_id: Dict[str, Dict[str, Any]] = {}
+    for it in items:
+        pid = _safe(str(it.get("id") or ""))
+        if pid and pid not in by_id:
+            by_id[pid] = it
+    ordered: List[Dict[str, Any]] = []
+    seen = set()
+    for raw_id in input.ids or []:
+        pid = _safe(str(raw_id))
+        if pid in by_id and pid not in seen:
+            ordered.append(by_id[pid])
+            seen.add(pid)
+    for it in items:
+        pid = _safe(str(it.get("id") or ""))
+        if pid not in seen:
+            ordered.append(it)
+            if pid:
+                seen.add(pid)
+    for index, it in enumerate(ordered):
+        it["sortOrder"] = index
+    _write_json_list(index_path, ordered)
+    return Resp.ok({"ids": [_safe(str(it.get("id") or "")) for it in ordered]})
 
 
 @bespokePluginApp.get("/getBespokePlugin/{plugin_id}")
@@ -980,6 +1063,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
 
         index_path = _src_index_path()
         items = _read_json_list(index_path)
+        _ensure_sort_order(items)
         new_item = {
             "id": plugin_id,
             "name": name,
@@ -991,6 +1075,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             "devPath": dev_path,
             "createTime": manifest.get("createTime"),
             "lastUpdatedTime": manifest.get("lastUpdatedTime"),
+            "sortOrder": _next_sort_order(items),
         }
         items.append(new_item)
         _write_json_list(index_path, items)
@@ -1044,6 +1129,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
             updated = True
             break
     if not updated:
+        _ensure_sort_order(items)
         items.append(
             {
                 "id": pid,
@@ -1054,6 +1140,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
                 "version": manifest.get("version") or "0.0.1",
                 "createTime": manifest.get("createTime") or now,
                 "lastUpdatedTime": now,
+                "sortOrder": _next_sort_order(items),
             }
         )
     _write_json_list(index_path, items)
