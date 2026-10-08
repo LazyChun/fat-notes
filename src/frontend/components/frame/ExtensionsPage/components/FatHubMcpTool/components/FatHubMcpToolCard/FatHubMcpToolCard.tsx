@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubMcpToolItem {
   mcpToolId: string;
+  catalogSource?: string;
   mcpToolName: string;
   mcpToolSlug: string;
   mcpToolDescription: string;
@@ -68,6 +70,10 @@ const FatHubMcpToolCard: React.FC<FatHubMcpToolCardProps> = ({ item }) => {
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.mcpToolId}
+            />
           </div>
         </div>
         <div className={styles.tags}>

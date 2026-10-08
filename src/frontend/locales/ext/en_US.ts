@@ -3,6 +3,12 @@
  */
 export default {
   "extensions.catalog.fatHub": "FatHub",
+  "extensions.fatHub.localSource": "Local",
+  "extensions.fatHub.localSource.remove": "Remove",
+  "extensions.fatHub.localSource.remove.confirm":
+    "Remove this local plugin from the catalog? Installed files stay in place.",
+  "extensions.fatHub.localSource.remove.success": "Local plugin removed",
+  "extensions.fatHub.localSource.remove.failed": "Failed to remove",
   "extensions.catalog.fatHub.plugins": "Plugins",
   "extensions.catalog.fatHub.funcs": "Functions",
   "extensions.catalog.fatHub.workflows": "Workflows",

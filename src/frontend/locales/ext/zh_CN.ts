@@ -3,6 +3,12 @@
  */
 export default {
   "extensions.catalog.fatHub": "FatHub",
+  "extensions.fatHub.localSource": "本地",
+  "extensions.fatHub.localSource.remove": "移除",
+  "extensions.fatHub.localSource.remove.confirm":
+    "从目录中移除此本地插件？已经安装的文件会保留。",
+  "extensions.fatHub.localSource.remove.success": "已移除本地插件",
+  "extensions.fatHub.localSource.remove.failed": "移除失败",
   "extensions.catalog.fatHub.plugins": "插件",
   "extensions.catalog.fatHub.funcs": "功能",
   "extensions.catalog.fatHub.workflows": "工作流",

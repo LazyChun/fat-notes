@@ -264,6 +264,14 @@ en_US:
   llm_provider_must_be_callable_or_implement_call: LLM provider must be callable or implement call/invoke/chat/complete/run(payload).
   llm_request_failed_http: 'LLM request failed: HTTP %{detail}, %{extra}'
   llm_streaming_request_failed_http: 'LLM streaming request failed: HTTP %{detail}, %{extra}'
+  local_plugin_id_invalid: Invalid plugin id
+  local_plugin_import_failed: 'Failed to import local plugin: %{detail}'
+  local_plugin_manifest_invalid: 'Invalid plugin manifest: %{detail}'
+  local_plugin_manifest_missing: The package has neither funcs.json nor plugin.json
+  local_plugin_not_found: Locally imported plugin was not found
+  local_plugin_package_missing: Local package is missing. Import it again
+  local_plugin_type_invalid: 'Unsupported plugin type: %{detail}'
+  local_plugin_zip_invalid: Choose a valid plugin zip file
   local_script_execution_failed: local script execution failed
   logo_not_found: Logo not found%{detail}
   matchvalue_is_required: matchValue is required

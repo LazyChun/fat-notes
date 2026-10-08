@@ -44,6 +44,7 @@ export const extensionSlice = createSlice<
   name: "extension",
   initialState: {
     activeCatalogKey: "fathub.plugins",
+    catalogRevision: 0,
     myFuncsLoading: false,
     myFuncsList: [],
     myFuncsFilterValue: {
@@ -60,6 +61,9 @@ export const extensionSlice = createSlice<
   reducers: {
     setActiveCatalogKey: (state, action) => {
       state.activeCatalogKey = action.payload;
+    },
+    bumpCatalogRevision: (state) => {
+      state.catalogRevision += 1;
     },
     setMyFuncsFilterValue: (state, action) => {
       state.myFuncsFilterValue = action.payload;
@@ -95,6 +99,7 @@ export const extensionSlice = createSlice<
 
 export const {
   setActiveCatalogKey,
+  bumpCatalogRevision,
   setMyFuncsFilterValue,
   setMyWorkFlowsFilterValue,
 } = extensionSlice.actions;

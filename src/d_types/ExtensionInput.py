@@ -39,3 +39,11 @@ class ToggleExtensionActiveInput(BaseModel):
     extensionType: str
     extensionId: str
     active: bool
+
+
+class ImportLocalPluginInput(BaseModel):
+    zipPath: str
+
+
+class RemoveLocalPluginInput(BaseModel):
+    extensionId: str

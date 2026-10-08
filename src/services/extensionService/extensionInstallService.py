@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from d_types import Resp
 from services import configService, fileService
 from locales import t as i18n_t
+from utils.extensionCatalog.localImport import is_local_import, local_package_path
 from utils.extensionCatalog.releaseUrl import is_allowed_plugin_download_url, urls_for_build_code
 from utils.extensionCatalog.semver import satisfies
 
@@ -248,6 +249,64 @@ def _download_with_fallback(urls: List[str], dest: str) -> None:
     raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
 
 
+def _install_zip_file(
+    extension_id: str,
+    extension_type: str,
+    version_id: str,
+    version: str,
+    zip_path: str,
+) -> str:
+    try:
+        install_path = get_install_path(extension_type)
+        install_info_path = get_install_info_path(extension_type)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    target_dir = os.path.normpath(os.path.join(install_path, "remote", extension_id))
+    if not _is_path_inside(install_path, target_dir):
+        raise HTTPException(status_code=400, detail=i18n_t("errors.illegal_plugin_install_path"))
+
+    if os.path.exists(target_dir):
+        fileService.remove(target_dir, True)
+    os.makedirs(target_dir, exist_ok=True)
+    _extract_zip_to_dir(zip_path, target_dir)
+
+    try:
+        _upsert_install_info(
+            install_info_path=install_info_path,
+            extension_id=extension_id,
+            extension_type=extension_type,
+            version_id=version_id,
+            version=version,
+            install_path=target_dir,
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail=i18n_t("errors.plugin_installed_but_saving_the_install_record_f"),
+        )
+    return target_dir
+
+
+def _install_response(
+    extension_id: str,
+    extension_type: str,
+    version_id: str,
+    version: str,
+    target_dir: str,
+):
+    return Resp.ok(
+        {
+            "success": True,
+            "extensionId": extension_id,
+            "extensionType": extension_type,
+            "versionId": version_id,
+            "version": version,
+            "installPath": target_dir,
+        }
+    )
+
+
 # 安装插件
 def install_extension(input: ExtensionInput.IntallExtensionInput):
     extension_id = _safe_text(input.extensionId)
@@ -259,6 +318,18 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
 
     if not extension_id:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
+    if not extension_type:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
+
+    queries_dir = configService.get_queries_path()
+    if is_local_import(queries_dir, extension_id):
+        _assert_engine_compatible(extension_id)
+        package = local_package_path(queries_dir, extension_id)
+        if not package:
+            raise HTTPException(status_code=400, detail=i18n_t("errors.local_plugin_package_missing"))
+        target_dir = _install_zip_file(extension_id, extension_type, version_id, version, package)
+        return _install_response(extension_id, extension_type, version_id, version, target_dir)
+
     catalog = _lookup_catalog_release(extension_id)
     composed_url, composed_fallback, _package = urls_for_build_code(
         catalog["code"],
@@ -281,53 +352,16 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
         if not download_url and not composed_url:
             raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_cannot_be_empty"))
         raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_host_not_allowed"))
-    if not extension_type:
-        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
     _assert_engine_compatible(extension_id)
-
-    try:
-        install_path = get_install_path(extension_type)
-        install_info_path = get_install_info_path(extension_type)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    target_dir = os.path.normpath(os.path.join(install_path, "remote", extension_id))
-    if not _is_path_inside(install_path, target_dir):
-        raise HTTPException(status_code=400, detail=i18n_t("errors.illegal_plugin_install_path"))
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_zip_path = os.path.normpath(os.path.join(tmp_dir, f"{extension_id}.zip"))
         _download_with_fallback(download_urls, tmp_zip_path)
         if not os.path.exists(tmp_zip_path):
             raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
+        target_dir = _install_zip_file(extension_id, extension_type, version_id, version, tmp_zip_path)
 
-        if os.path.exists(target_dir):
-            fileService.remove(target_dir, True)
-        os.makedirs(target_dir, exist_ok=True)
-        _extract_zip_to_dir(tmp_zip_path, target_dir)
-
-    try:
-        _upsert_install_info(
-            install_info_path=install_info_path,
-            extension_id=extension_id,
-            extension_type=extension_type,
-            version_id=version_id,
-            version=version,
-            install_path=target_dir,
-        )
-    except Exception:
-        raise HTTPException(status_code=500, detail=i18n_t("errors.plugin_installed_but_saving_the_install_record_f"))
-
-    return Resp.ok(
-        {
-            "success": True,
-            "extensionId": extension_id,
-            "extensionType": extension_type,
-            "versionId": version_id,
-            "version": version,
-            "installPath": target_dir,
-        }
-    )
+    return _install_response(extension_id, extension_type, version_id, version, target_dir)
 
 # 卸载插件
 def uninstall_extension(input: ExtensionInput.UninstallExtensionInput):

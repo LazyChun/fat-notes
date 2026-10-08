@@ -25,6 +25,9 @@ const ExtensionsPage: React.FC = () => {
   const activeCatalogKey = useAppSelector(
     (state) => state.extension.activeCatalogKey,
   );
+  const catalogRevision = useAppSelector(
+    (state) => state.extension.catalogRevision,
+  );
   const didLoad = useAppSelector((state) => state.systemData.didLoad);
 
   useEffect(() => {
@@ -34,7 +37,7 @@ const ExtensionsPage: React.FC = () => {
   }, [didLoad, dispatch]);
 
   return (
-    <div className={classnames(styles.container)}>
+    <div key={catalogRevision} className={classnames(styles.container)}>
       {activeCatalogKey === "myFuncs" && <MyFuncs />}
       {activeCatalogKey === "myWorkflows" && <MyWorkFlows />}
       {String(activeCatalogKey || "").startsWith("customPlugins.") && (

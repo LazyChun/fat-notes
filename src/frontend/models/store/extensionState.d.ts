@@ -88,6 +88,7 @@ namespace ExtensionState {
 
   export interface Value {
     activeCatalogKey: string;
+    catalogRevision: number;
     myFuncsLoading: boolean;
     myFuncsList: MyFuncItem[];
     myFuncsFilterValue: FilterValue;

@@ -252,6 +252,8 @@ def _query_extensions_by_type(
             optional_select += ", github_repo"
         if "gitee_repo" in column_names:
             optional_select += ", gitee_repo"
+        if "catalog_source" in column_names:
+            optional_select += ", catalog_source"
         query_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
@@ -307,6 +309,7 @@ def _query_extensions_by_type(
                     "packageFile": package_file,
                     "fallbackDownloadUrl": fallback_url,
                     "installable": satisfies(app_version, engines) if engines else True,
+                    "catalogSource": str(item.get("catalog_source") or "").strip(),
                     created_at_key: _safe_int(item.get("extension_created_at"), 0),
                     updated_at_key: _safe_int(item.get("extension_updated_at"), 0),
                     "versionPublishedAt": _safe_int(item.get("version_published_at"), 0),

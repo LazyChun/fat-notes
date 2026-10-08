@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubWorkFlowItem {
   workFlowId: string;
+  catalogSource?: string;
   workFlowName: string;
   workFlowSlug: string;
   workFlowDescription: string;
@@ -68,6 +70,10 @@ const FatHubWorkFlowCard: React.FC<FatHubWorkFlowCardProps> = ({ item }) => {
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.workFlowId}
+            />
           </div>
         </div>
         <div className={styles.tags}>

@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubBespokePluginItem {
   bespokePluginId: string;
+  catalogSource?: string;
   bespokePluginName: string;
   bespokePluginSlug: string;
   bespokePluginDescription: string;
@@ -70,6 +72,10 @@ const FatHubBespokePluginCard: React.FC<FatHubBespokePluginCardProps> = ({
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.bespokePluginId}
+            />
           </div>
         </div>
         <div className={styles.tags}>

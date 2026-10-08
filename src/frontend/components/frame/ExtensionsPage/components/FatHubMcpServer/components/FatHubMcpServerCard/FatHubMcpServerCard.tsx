@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubMcpServerItem {
   mcpServerId: string;
+  catalogSource?: string;
   mcpServerName: string;
   mcpServerSlug: string;
   mcpServerDescription: string;
@@ -68,6 +70,10 @@ const FatHubMcpServerCard: React.FC<FatHubMcpServerCardProps> = ({ item }) => {
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.mcpServerId}
+            />
           </div>
         </div>
         <div className={styles.tags}>

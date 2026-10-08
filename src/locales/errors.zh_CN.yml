@@ -264,6 +264,14 @@ zh_CN:
   llm_provider_must_be_callable_or_implement_call: LLM 提供者必须可调用，或实现 call/invoke/chat/complete/run(payload)。
   llm_request_failed_http: LLM 请求失败：HTTP %{detail}，%{extra}
   llm_streaming_request_failed_http: LLM 流式请求失败：HTTP %{detail}，%{extra}
+  local_plugin_id_invalid: 插件 id 无效
+  local_plugin_import_failed: '导入本地插件失败: %{detail}'
+  local_plugin_manifest_invalid: '插件清单无效: %{detail}'
+  local_plugin_manifest_missing: 安装包中没有 funcs.json 或 plugin.json
+  local_plugin_not_found: 未找到本地导入的插件
+  local_plugin_package_missing: 本地安装包不存在，请重新导入
+  local_plugin_type_invalid: '不支持的插件类型: %{detail}'
+  local_plugin_zip_invalid: 请选择有效的插件 zip 文件
   local_script_execution_failed: 本地脚本执行失败
   logo_not_found: logo不存在%{detail}
   matchvalue_is_required: 必须提供匹配值

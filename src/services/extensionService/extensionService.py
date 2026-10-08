@@ -14,6 +14,11 @@ from d_types import ExtensionInput, Resp
 from services import configService, fileService
 from utils import fTime
 from utils.extensionCatalog.buildExport import BuildExportError, export_build_package
+from utils.extensionCatalog.localImport import (
+    LocalImportError,
+    import_local_zip,
+    remove_local_import,
+)
 from utils.extensionCatalog.exportDirStore import (
     EXTENSION_TYPES,
     export_if_configured,
@@ -654,6 +659,59 @@ async def toggle_plugin_active(input: TogglePluginActiveInput):
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_update_app_status"))
 
     return Resp.ok({"success": True})
+
+
+def _raise_local_import(exc: LocalImportError) -> None:
+    status = 404 if exc.code == "not_found" else 400
+    key_by_code = {
+        "zip_invalid": "errors.local_plugin_zip_invalid",
+        "manifest_missing": "errors.local_plugin_manifest_missing",
+        "manifest_invalid": "errors.local_plugin_manifest_invalid",
+        "type_invalid": "errors.local_plugin_type_invalid",
+        "id_invalid": "errors.local_plugin_id_invalid",
+        "not_found": "errors.local_plugin_not_found",
+        "package_missing": "errors.local_plugin_package_missing",
+        "store_unreadable": "errors.local_plugin_import_failed",
+    }
+    key = key_by_code.get(exc.code, "errors.local_plugin_import_failed")
+    if exc.detail and exc.code in ("manifest_invalid", "type_invalid", "store_unreadable"):
+        raise HTTPException(status_code=status, detail=i18n_t(key, detail=exc.detail or exc.code))
+    raise HTTPException(status_code=status, detail=i18n_t(key))
+
+
+@extensionApp.post("/importLocalPlugin")
+def import_local_plugin(body: ExtensionInput.ImportLocalPluginInput):
+    zip_path = _safe_text(body.zipPath)
+    if not zip_path:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.local_plugin_zip_invalid"))
+    try:
+        return Resp.ok(import_local_zip(configService.get_queries_path(), zip_path))
+    except LocalImportError as exc:
+        _raise_local_import(exc)
+    except Exception as exc:
+        print(f"[import_local_plugin] 导入失败: {exc}")
+        raise HTTPException(
+            status_code=500,
+            detail=i18n_t("errors.local_plugin_import_failed", detail=str(exc)),
+        )
+
+
+@extensionApp.post("/removeLocalPlugin")
+def remove_local_plugin(body: ExtensionInput.RemoveLocalPluginInput):
+    extension_id = _safe_text(body.extensionId)
+    if not extension_id:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.local_plugin_not_found"))
+    try:
+        remove_local_import(configService.get_queries_path(), extension_id)
+    except LocalImportError as exc:
+        _raise_local_import(exc)
+    except Exception as exc:
+        print(f"[remove_local_plugin] 移除失败: {exc}")
+        raise HTTPException(
+            status_code=500,
+            detail=i18n_t("errors.local_plugin_import_failed", detail=str(exc)),
+        )
+    return Resp.ok({"success": True, "extensionId": extension_id})
 
 
 @extensionApp.post("/installExtension")

@@ -391,6 +391,20 @@ def selectFile(windowUid:str):
    if result and len(result) > 0:
       return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
    return {"code": 200, "message": "success", "data": {}, "isOk": True}
+
+
+@uiServer.route('/selectZipFile/<windowUid>')
+def selectZipFile(windowUid:str):
+   win = findWindow(windowUid)
+   if win is None:
+      return {"code": 300, "message": i18n_t("errors.window_not_found"), "data": {}, "isOk": False}
+   try:
+      result = win.create_file_dialog(webview.OPEN_DIALOG, file_types=('Zip (*.zip)',))
+   except TypeError:
+      result = win.create_file_dialog(webview.OPEN_DIALOG)
+   if result and len(result) > 0:
+      return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
+   return {"code": 200, "message": "success", "data": {}, "isOk": True}
   
      
       

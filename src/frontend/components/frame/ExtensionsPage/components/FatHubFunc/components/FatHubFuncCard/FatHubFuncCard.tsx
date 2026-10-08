@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubFuncItem {
   funcId: string;
+  catalogSource?: string;
   funcName: string;
   funcSlug: string;
   funcDescription: string;
@@ -68,6 +70,10 @@ const FatHubFuncCard: React.FC<FatHubFuncCardProps> = ({ item }) => {
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.funcId}
+            />
           </div>
         </div>
         <div className={styles.tags}>

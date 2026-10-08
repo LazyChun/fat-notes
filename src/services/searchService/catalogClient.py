@@ -34,15 +34,26 @@ def refresh_extension_catalog(
         if not tag:
             continue
         if local_tag and tag == local_tag and os.path.exists(sqlite_path):
-            return True
+            return _keep_local_imports(sqlite_path)
         download_url = _catalog_asset_url(platform, repo, tag)
         if _download_sqlite(download_url, sqlite_path, getter):
             _write_index(index_path, tag, download_url)
-            return True
+            return _keep_local_imports(sqlite_path)
     if _sqlite_ok(sqlite_path):
         print("[extension_catalog] 远程目录不可用，继续使用本地 extension.sqlite")
-        return True
+        return _keep_local_imports(sqlite_path)
     return False
+
+
+def _keep_local_imports(sqlite_path: str) -> bool:
+    """远程目录整库覆盖后，把 catalog_source=local 的导入写回。"""
+    try:
+        from utils.extensionCatalog.localImport import restore_local_extensions
+
+        restore_local_extensions(os.path.dirname(os.path.abspath(sqlite_path)), sqlite_path)
+    except Exception as exc:
+        print(f"[extension_catalog] 回写本地导入插件失败: {exc}")
+    return True
 
 
 def _default_get(url: str, timeout: int) -> Tuple[int, bytes]:

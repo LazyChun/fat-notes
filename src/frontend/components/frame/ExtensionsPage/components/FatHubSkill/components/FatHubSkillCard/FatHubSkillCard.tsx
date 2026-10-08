@@ -4,9 +4,11 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 
 interface FatHubSkillItem {
   skillId: string;
+  catalogSource?: string;
   skillName: string;
   skillSlug: string;
   skillDescription: string;
@@ -68,6 +70,10 @@ const FatHubSkillCard: React.FC<FatHubSkillCardProps> = ({ item }) => {
           </div>
           <div className={styles.titleWrap}>
             <div className={styles.title}>{title}</div>
+            <LocalSourceTag
+              catalogSource={item.catalogSource}
+              extensionId={item.skillId}
+            />
           </div>
         </div>
         <div className={styles.tags}>
