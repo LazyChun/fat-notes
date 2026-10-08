@@ -11,23 +11,15 @@ import {
   setFilesExclude,
   setFilesInclude,
   setKeyword,
-  setReplaceText,
-  setShowReplaceInput,
+  setShowFileFilters,
 } from "reducers/search/contentSearchSlice";
 import { Space } from "antd";
 
 const TopActions = () => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
-  const {
-    results,
-    expandedKeys,
-    keyword,
-    replaceText,
-    showReplaceInput,
-    filesInclude,
-    filesExclude,
-  } = useAppSelector((state) => state.contentSearch);
+  const { results, expandedKeys, keyword, filesInclude, filesExclude } =
+    useAppSelector((state) => state.contentSearch);
 
   const handleRefresh = () => {
     dispatch(fetchContentSearch());
@@ -36,8 +28,7 @@ const TopActions = () => {
   const handleClear = () => {
     dispatch(clearResults());
     dispatch(setKeyword(""));
-    dispatch(setReplaceText(""));
-    dispatch(setShowReplaceInput(false));
+    dispatch(setShowFileFilters(false));
     dispatch(setFilesInclude(""));
     dispatch(setFilesExclude(""));
   };
@@ -49,14 +40,11 @@ const TopActions = () => {
   const isAllCollapsed = expandedKeys.length === 0;
   const hasResults = results.length > 0;
   const hasKeyword = !!keyword;
-  const hasReplaceText = !!replaceText;
   const hasFileFilter = !!filesInclude || !!filesExclude;
-  const isClearDisabled =
-    !hasKeyword && !hasReplaceText && !hasFileFilter && !hasResults;
+  const isClearDisabled = !hasKeyword && !hasFileFilter && !hasResults;
   const isRefreshDisabled = !hasKeyword;
   const isToggleDisabled = !hasResults;
   const disabledIconColor = "#bfbfbf";
-  const activeIconColor = "var(--fat-primary-color, #1677ff)";
 
   const handleToggleExpand = () => {
     if (isAllCollapsed) {
@@ -64,10 +52,6 @@ const TopActions = () => {
     } else {
       dispatch(setExpandedKeys([]));
     }
-  };
-
-  const handleToggleReplaceInput = () => {
-    dispatch(setShowReplaceInput(!showReplaceInput));
   };
 
   return (
@@ -92,22 +76,6 @@ const TopActions = () => {
             disabled={isClearDisabled}
             color={isClearDisabled ? disabledIconColor : undefined}
             onClick={handleClear}
-          />
-        </Tip>
-        <Tip
-          title={
-            showReplaceInput
-              ? i18n.text("search.action.hideReplace")
-              : i18n.text("search.action.showReplace")
-          }
-          type="tooltip"
-        >
-          <Icon
-            type={IconType.REPLACE}
-            size={14}
-            button
-            color={showReplaceInput ? activeIconColor : undefined}
-            onClick={handleToggleReplaceInput}
           />
         </Tip>
         <Tip

@@ -1,4 +1,4 @@
-﻿﻿import React, { useMemo } from "react";
+﻿import React, { useMemo } from "react";
 import { LayoutTemplate } from "lucide-react";
 import { ContentSearchResult } from "reducers/search/contentSearchSlice";
 import styles from "./BlockResultItem.less";
@@ -35,13 +35,18 @@ const BlockResultItem: React.FC<BlockResultItemProps> = ({ result }) => {
     [result.widgetType],
   );
 
-  // 区分匹配类型
-  const nameMatch = result.matchedFields?.find(
-    (mf) => mf.field === "name" || mf.field === "defaultName",
+  const nameFields = [
+    "name",
+    "defaultName",
+    "title",
+    "defaultTitle",
+    "boardName",
+  ];
+  const nameMatch = result.matchedFields?.find((mf) =>
+    nameFields.includes(mf.field),
   );
-
   const contentMatch = result.matchedFields?.find(
-    (mf) => mf.field !== "name" && mf.field !== "defaultName",
+    (mf) => !nameFields.includes(mf.field),
   );
 
   const handleClick = () => {

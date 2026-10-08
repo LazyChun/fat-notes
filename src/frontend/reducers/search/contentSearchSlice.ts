@@ -30,8 +30,7 @@ export interface ContentSearchResult {
 
 export interface ContentSearchState {
   keyword: string;
-  replaceText: string;
-  showReplaceInput: boolean;
+  showFileFilters: boolean;
   filesInclude: string;
   filesExclude: string;
   matchCase: boolean;
@@ -45,8 +44,7 @@ export interface ContentSearchState {
 
 const initialState: ContentSearchState = {
   keyword: "",
-  replaceText: "",
-  showReplaceInput: false,
+  showFileFilters: false,
   filesInclude: "",
   filesExclude: "",
   matchCase: false,
@@ -98,11 +96,8 @@ const contentSearchSlice = createSlice({
     setKeyword(state, action: PayloadAction<string>) {
       state.keyword = action.payload;
     },
-    setReplaceText(state, action: PayloadAction<string>) {
-      state.replaceText = action.payload;
-    },
-    setShowReplaceInput(state, action: PayloadAction<boolean>) {
-      state.showReplaceInput = action.payload;
+    setShowFileFilters(state, action: PayloadAction<boolean>) {
+      state.showFileFilters = action.payload;
     },
     setFilesInclude(state, action: PayloadAction<string>) {
       state.filesInclude = action.payload;
@@ -145,8 +140,7 @@ const contentSearchSlice = createSlice({
 
 export const {
   setKeyword,
-  setReplaceText,
-  setShowReplaceInput,
+  setShowFileFilters,
   setFilesInclude,
   setFilesExclude,
   setMatchCase,

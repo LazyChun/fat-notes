@@ -6,12 +6,11 @@ import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
   fetchContentSearch,
-  setShowReplaceInput,
+  setShowFileFilters,
 } from "reducers/search/contentSearchSlice";
 import styles from "./SearchHeader.less";
 import {
   SearchInput,
-  ReplaceInput,
   TopActions,
   FilesInclude,
   FilesExclude,
@@ -20,7 +19,7 @@ import {
 const SearchHeader = () => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
-  const { keyword, filesInclude, filesExclude, showReplaceInput } =
+  const { keyword, filesInclude, filesExclude, showFileFilters } =
     useAppSelector((state) => state.contentSearch);
 
   useEffect(() => {
@@ -37,8 +36,8 @@ const SearchHeader = () => {
     };
   }, [dispatch, keyword, filesInclude, filesExclude]);
 
-  const toggleExpanded = () => {
-    dispatch(setShowReplaceInput(!showReplaceInput));
+  const toggleFileFilters = () => {
+    dispatch(setShowFileFilters(!showFileFilters));
   };
 
   return (
@@ -47,32 +46,31 @@ const SearchHeader = () => {
       <div className={styles.fields}>
         <Tip
           title={
-            showReplaceInput
-              ? i18n.text("search.action.hideReplace")
-              : i18n.text("search.action.showReplace")
+            showFileFilters
+              ? i18n.text("search.action.hideFiles")
+              : i18n.text("search.action.showFiles")
           }
           type="tooltip"
         >
           <button
             type="button"
             className={classnames(styles.expandBtn, {
-              [styles.expandBtnOpen]: showReplaceInput,
+              [styles.expandBtnOpen]: showFileFilters,
             })}
-            aria-expanded={showReplaceInput}
+            aria-expanded={showFileFilters}
             aria-label={
-              showReplaceInput
-                ? i18n.text("search.action.hideReplace")
-                : i18n.text("search.action.showReplace")
+              showFileFilters
+                ? i18n.text("search.action.hideFiles")
+                : i18n.text("search.action.showFiles")
             }
-            onClick={toggleExpanded}
+            onClick={toggleFileFilters}
           >
             <ChevronRight size={16} strokeWidth={2} />
           </button>
         </Tip>
         <div className={styles.inputs}>
           <SearchInput />
-          {showReplaceInput && <ReplaceInput />}
-          {showReplaceInput && (
+          {showFileFilters && (
             <div className={styles.filesRangeBox}>
               <FilesInclude />
               <FilesExclude />

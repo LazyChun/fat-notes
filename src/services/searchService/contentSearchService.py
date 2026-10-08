@@ -75,6 +75,52 @@ def extract_rich_text_content(nodes) -> str:
                 text_parts.append(extract_rich_text_content(node["children"]))
     return "".join(text_parts)
 
+
+def _as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _option_text(options: dict, key: str) -> str:
+    """读取 options.xxx.content。字段缺失或显式为 null 时按空文本处理。"""
+    content = _as_dict(options.get(key)).get("content")
+    if isinstance(content, str):
+        return content
+    return ""
+
+
+def _board_name_results(pattern, board_id: str, board_name: str, widgets: list) -> list:
+    matched_fields = _collect_line_matches(pattern, board_name, "boardName")
+    if not matched_fields:
+        return []
+    first_widget = next((item for item in widgets if isinstance(item, dict)), None)
+    widget_id = first_widget.get("id") if isinstance(first_widget, dict) else board_id
+    widget_type = first_widget.get("type", "") if isinstance(first_widget, dict) else ""
+    return [{
+        "boardId": board_id,
+        "boardName": board_name,
+        "widgetId": widget_id,
+        "widgetType": widget_type,
+        "widgetName": board_name,
+        "matchedFields": matched_fields,
+    }]
+
+
+def _collect_line_matches(pattern, text: str, field_name: str) -> list:
+    if not text:
+        return []
+    matched_fields = []
+    for i, line in enumerate(text.split("\n")):
+        line_matches = list(pattern.finditer(line))
+        if not line_matches:
+            continue
+        matched_fields.append({
+            "field": field_name,
+            "line": i + 1,
+            "text": line,
+            "matches": [{"start": m.start(), "end": m.end()} for m in line_matches],
+        })
+    return matched_fields
+
 @contentSearchApp.post("/content", response_model=Resp)
 async def search_content(input: ContentSearchInput):
     keyword = input.keyword
@@ -136,61 +182,49 @@ async def search_content(input: ContentSearchInput):
             if exclude_pattern and any(exclude_pattern.search(name) for name in file_name_candidates):
                 continue
             widgets = blockUtils.get_blocks(blockUtils.normalize_board(board_data) or board_data)
-            
+            file_results = []
+
             for w in widgets:
                 if not isinstance(w, dict):
                     continue
-                    
-                w_id = w.get("id")
-                w_type = w.get("type", "")
-                name = blockUtils.get_title(w)
-                defaultTitle = str(w.get("defaultTitle") or "")
-                
-                # 提取不同类型的文本内容
-                options = blockUtils.get_options(w)
-                markdown_content = str(options.get("markdown", {}).get("content", ""))
-                text_content = str(options.get("text", {}).get("content", ""))
-                
-                rich_text_nodes = options.get("richText", {}).get("content", [])
-                rich_text_content = extract_rich_text_content(rich_text_nodes)
-                
-                ai_marks_desc = str(w.get("aiMarks", {}).get("description", ""))
-                
-                matched_fields = []
-                
-                def check_and_add(text: str, field_name: str):
-                    if not text:
-                        return
-                    matches = list(pattern.finditer(text))
-                    if matches:
-                        # 提取匹配行的上下文，仿照vscode
-                        lines = text.split('\n')
-                        for i, line in enumerate(lines):
-                            line_matches = list(pattern.finditer(line))
-                            if line_matches:
-                                matched_fields.append({
-                                    "field": field_name,
-                                    "line": i + 1,
-                                    "text": line,
-                                    "matches": [{"start": m.start(), "end": m.end()} for m in line_matches]
-                                })
-                
-                check_and_add(name, "title")
-                check_and_add(defaultTitle, "defaultTitle")
-                check_and_add(markdown_content, "markdown.content")
-                check_and_add(text_content, "text.content")
-                check_and_add(rich_text_content, "richText.content")
-                check_and_add(ai_marks_desc, "aiMarks.description")
-                
-                if matched_fields:
-                    results.append({
-                        "boardId": board_id,
-                        "boardName": board_name,
-                        "widgetId": w_id,
-                        "widgetType": w_type,
-                        "widgetName": name or defaultTitle or w_type,
-                        "matchedFields": matched_fields
-                    })
+                try:
+                    w_id = w.get("id")
+                    w_type = w.get("type", "")
+                    name = blockUtils.get_title(w)
+                    defaultTitle = str(w.get("defaultTitle") or "")
+
+                    options = blockUtils.get_options(w)
+                    markdown_content = _option_text(options, "markdown")
+                    text_content = _option_text(options, "text")
+                    rich_text_nodes = _as_dict(options.get("richText")).get("content", [])
+                    rich_text_content = extract_rich_text_content(rich_text_nodes)
+                    ai_marks_desc = str(_as_dict(w.get("aiMarks")).get("description") or "")
+
+                    matched_fields = []
+                    matched_fields.extend(_collect_line_matches(pattern, name, "title"))
+                    matched_fields.extend(_collect_line_matches(pattern, defaultTitle, "defaultTitle"))
+                    matched_fields.extend(_collect_line_matches(pattern, markdown_content, "markdown.content"))
+                    matched_fields.extend(_collect_line_matches(pattern, text_content, "text.content"))
+                    matched_fields.extend(_collect_line_matches(pattern, rich_text_content, "richText.content"))
+                    matched_fields.extend(_collect_line_matches(pattern, ai_marks_desc, "aiMarks.description"))
+
+                    if matched_fields:
+                        file_results.append({
+                            "boardId": board_id,
+                            "boardName": board_name,
+                            "widgetId": w_id,
+                            "widgetType": w_type,
+                            "widgetName": name or defaultTitle or w_type,
+                            "matchedFields": matched_fields
+                        })
+                except Exception as widget_error:
+                    print(f"搜索卡片出错: {file_path}, 卡片: {w.get('id')}, 错误: {widget_error}")
+                    continue
+
+            # 页面名本身命中、但页面里没有卡片命中时，仍把这个页面列出来
+            if not file_results:
+                file_results.extend(_board_name_results(pattern, board_id, board_name, widgets))
+            results.extend(file_results)
                     
         except Exception as e:
             print(f"搜索文件出错: {file_path}, 错误: {e}")
