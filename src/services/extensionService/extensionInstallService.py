@@ -106,11 +106,6 @@ def _upsert_install_info(
     _write_install_info(install_info_path, install_info)
 
 
-def _assert_release_url(download_url: str) -> None:
-    if not is_allowed_plugin_download_url(download_url):
-        raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_host_not_allowed"))
-
-
 def _lookup_engines(extension_id: str) -> str:
     sqlite_path = os.path.normpath(os.path.join(configService.get_queries_path(), "extension.sqlite"))
     if not extension_id or not os.path.exists(sqlite_path):
@@ -143,6 +138,10 @@ def _lookup_catalog_release(extension_id: str) -> Dict[str, str]:
         "release_tag": "",
         "github_repo": "",
         "gitee_repo": "",
+        "download_url": "",
+        "fallback_download_url": "",
+        "github_download_url": "",
+        "gitee_download_url": "",
     }
     sqlite_path = os.path.normpath(os.path.join(configService.get_queries_path(), "extension.sqlite"))
     if not extension_id or not os.path.exists(sqlite_path):
@@ -151,9 +150,9 @@ def _lookup_catalog_release(extension_id: str) -> Dict[str, str]:
     try:
         conn = sqlite3.connect(sqlite_path)
         columns = {str(row[1] or "") for row in conn.execute("pragma table_info(extension_search_exports)")}
-        wanted = ("code", "version", "release_tag", "github_repo", "gitee_repo")
+        wanted = tuple(empty.keys())
         selected = [name for name in wanted if name in columns]
-        if "code" not in selected:
+        if not selected:
             return empty
         row = conn.execute(
             f"select {', '.join(selected)} from extension_search_exports where extension_id = ?",
@@ -179,31 +178,74 @@ def _assert_engine_compatible(extension_id: str) -> None:
         raise HTTPException(status_code=400, detail=i18n_t("errors.extension_engine_not_compatible"))
 
 
-def _download_release_zip(url: str, dest: str) -> bool:
+_DOWNLOAD_HEADERS = {
+    "User-Agent": "fat-notes",
+    "Accept": "application/octet-stream",
+}
+
+
+def _candidate_urls(*urls: str) -> List[str]:
+    seen = set()
+    result: List[str] = []
+    for url in urls:
+        text = _safe_text(url)
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        if is_allowed_plugin_download_url(text):
+            result.append(text)
+    return result
+
+
+def _write_zip_bytes(content: bytes, dest: str) -> bool:
+    if len(content) < 4 or not content.startswith(b"PK"):
+        return False
+    with open(dest, "wb") as handle:
+        handle.write(content)
+    return True
+
+
+def _download_once(url: str, dest: str, trust_env: bool) -> bool:
+    session = requests.Session()
+    session.trust_env = trust_env
     try:
-        response = requests.get(url, timeout=60)
-        if response.status_code != 200 or not response.content:
-            return False
-        with open(dest, "wb") as handle:
-            handle.write(response.content)
-        return True
+        response = session.get(
+            url,
+            timeout=(15, 60),
+            headers=_DOWNLOAD_HEADERS,
+            allow_redirects=True,
+        )
+        content = response.content or b""
+        if response.status_code == 200 and _write_zip_bytes(content, dest):
+            return True
+        print(
+            f"[install_extension] 下载失败: {url} proxy={trust_env} "
+            f"status={response.status_code} len={len(content)}"
+        )
+        return False
     except Exception as exc:
-        print(f"[install_extension] 下载失败: {url} {exc}")
+        print(f"[install_extension] 下载失败: {url} proxy={trust_env} {type(exc).__name__}: {exc}")
         return False
 
 
-def _download_with_fallback(download_url: str, fallback_url: str, dest: str) -> None:
-    _assert_release_url(download_url)
-    if _download_release_zip(download_url, dest):
-        return
-    if os.path.exists(dest):
-        os.remove(dest)
-    fallback = _safe_text(fallback_url)
-    if not fallback:
-        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
-    _assert_release_url(fallback)
-    if not _download_release_zip(fallback, dest):
-        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
+def _download_release_zip(url: str, dest: str) -> bool:
+    # 本机系统代理（如 127.0.0.1 上的代理客户端）断开时，再直连试一次。
+    for trust_env in (True, False):
+        if os.path.exists(dest):
+            os.remove(dest)
+        if _download_once(url, dest, trust_env):
+            return True
+    return False
+
+
+def _download_with_fallback(urls: List[str], dest: str) -> None:
+    candidates = _candidate_urls(*urls)
+    if not candidates:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_host_not_allowed"))
+    for url in candidates:
+        if _download_release_zip(url, dest):
+            return
+    raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
 
 
 # 安装插件
@@ -225,11 +267,20 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
         catalog["github_repo"],
         catalog["gitee_repo"],
     )
-    if composed_url:
-        download_url = composed_url
-        fallback_url = composed_fallback
-    if not download_url:
-        raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_cannot_be_empty"))
+    download_urls = [
+        composed_url,
+        composed_fallback,
+        catalog["gitee_download_url"],
+        catalog["download_url"],
+        catalog["github_download_url"],
+        catalog["fallback_download_url"],
+        download_url,
+        fallback_url,
+    ]
+    if not _candidate_urls(*download_urls):
+        if not download_url and not composed_url:
+            raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_cannot_be_empty"))
+        raise HTTPException(status_code=400, detail=i18n_t("errors.download_url_host_not_allowed"))
     if not extension_type:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_type_cannot_be_empty"))
     _assert_engine_compatible(extension_id)
@@ -246,7 +297,7 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_zip_path = os.path.normpath(os.path.join(tmp_dir, f"{extension_id}.zip"))
-        _download_with_fallback(download_url, fallback_url, tmp_zip_path)
+        _download_with_fallback(download_urls, tmp_zip_path)
         if not os.path.exists(tmp_zip_path):
             raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
 
