@@ -82,7 +82,7 @@ const SearchResults = () => {
   if (loading && results.length === 0) {
     return (
       <div className="flex justify-center p-8">
-        <Spin tip={i18n.text("search.searching")} />
+        <Spin description={i18n.text("search.searching")} />
       </div>
     );
   }
