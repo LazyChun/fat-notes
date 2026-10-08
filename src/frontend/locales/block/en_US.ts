@@ -2558,4 +2558,12 @@ export default {
   "block.flow.zoom.custom": "Zoom",
   "block.flow.zoom.fixLayout.hint": "Optimize layout",
   "block.flow.zoom.run": "Test run",
+  "block.plugin.unavailable":
+    "The {name} plugin is not installed or enabled, so this component cannot be displayed",
+  "block.plugin.unavailable.unnamed":
+    "The plugin that provides this component is not installed or enabled, so it cannot be displayed",
+  "block.plugin.loadFailed":
+    "The {name} plugin is enabled, but this component failed to load and cannot be displayed",
+  "block.plugin.loadFailed.unnamed":
+    "The plugin is enabled, but this component failed to load and cannot be displayed",
 };

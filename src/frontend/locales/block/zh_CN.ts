@@ -2485,4 +2485,9 @@ export default {
   "block.query.metricAlias": "指标别名",
   "block.query.dimensionAliases": "维度别名",
   "block.alert.title": "告警",
+  "block.plugin.unavailable": "{name}插件未安装或未启用，组件无法展示",
+  "block.plugin.unavailable.unnamed":
+    "提供该组件的插件未安装或未启用，组件无法展示",
+  "block.plugin.loadFailed": "{name}插件已启用，但组件加载失败，无法展示",
+  "block.plugin.loadFailed.unnamed": "插件已启用，但组件加载失败，无法展示",
 };

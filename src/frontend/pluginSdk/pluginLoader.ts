@@ -19,7 +19,11 @@ import {
 } from "@module-federation/runtime";
 import type { FatNotesPluginSDK, PluginModule } from "./types";
 import { createSdk } from "./sdkFactory";
-import { disposePlugin } from "./registry";
+import {
+  disposePlugin,
+  markPluginsSynced,
+  rememberPluginName,
+} from "./registry";
 import requests from "@/utils/requests";
 
 /* --------------------- Module-Federation cache busting ---------------------
@@ -477,6 +481,12 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
     // can delete them on the next reload.
     captureNewChunkKeys(plugin.id);
     const mod = normalizeModule(raw);
+    const manifest = plugin.manifest || {};
+    const manifestName =
+      (typeof manifest.displayName === "string" && manifest.displayName) ||
+      (typeof manifest.name === "string" && manifest.name) ||
+      "";
+    rememberPluginName(plugin.id, plugin.name || manifestName);
     const sdk = createSdk(plugin.id, plugin.name);
     await mod.activate(sdk);
     captureNewStyleNodes(plugin.id, styleNodesBeforeLoad);
@@ -573,24 +583,35 @@ export function isPluginLoaded(pluginId: string): boolean {
 export async function syncPlugins(
   plugins: ActiveBespokePlugin[],
 ): Promise<void> {
-  const activeIds = new Set(plugins.filter((p) => p.active).map((p) => p.id));
+  try {
+    const activeIds = new Set(
+      plugins.filter((p) => p.active).map((p) => p.id),
+    );
+    plugins.forEach((plugin) => {
+      if (plugin.name) {
+        rememberPluginName(plugin.id, plugin.name);
+      }
+    });
 
-  // Unload plugins that are no longer active
-  for (const id of Array.from(loaded.keys())) {
-    if (!activeIds.has(id)) {
-      await unloadPlugin(id);
+    // Unload plugins that are no longer active
+    for (const id of Array.from(loaded.keys())) {
+      if (!activeIds.has(id)) {
+        await unloadPlugin(id);
+      }
     }
-  }
 
-  // Load active plugins that aren't yet loaded
-  await Promise.all(
-    plugins
-      .filter((p) => p.active && !loaded.has(p.id))
-      .map((p) =>
-        loadPlugin(p).catch((e) => {
-          // eslint-disable-next-line no-console
-          console.error(`[fatNotes] syncPlugins failed for ${p.id}:`, e);
-        }),
-      ),
-  );
+    // Load active plugins that aren't yet loaded
+    await Promise.all(
+      plugins
+        .filter((p) => p.active && !loaded.has(p.id))
+        .map((p) =>
+          loadPlugin(p).catch((e) => {
+            // eslint-disable-next-line no-console
+            console.error(`[fatNotes] syncPlugins failed for ${p.id}:`, e);
+          }),
+        ),
+    );
+  } finally {
+    markPluginsSynced();
+  }
 }

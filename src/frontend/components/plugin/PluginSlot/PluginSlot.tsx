@@ -42,6 +42,7 @@ import { block } from "utils";
 import BlockFrame from "../../blocks/BlockFrame/BlockFrame";
 import BlockActions from "../../frame/BlockActions/BlockActions";
 import useBlockAction from "../../../hooks/useBlockAction";
+import { MissingPluginBlock } from "./components";
 
 export type PluginSlotKind =
   | "activityBar"
@@ -351,7 +352,27 @@ const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
     () => `plugin-block-${item?.id || type}`,
     [item?.id, type],
   );
-  if (!def) return null;
+  if (!def) {
+    const missing = (
+      <div
+        className={classnames(
+          styles["plugin-slot-block-type"],
+          styles["plugin-slot-block-missing"],
+          className,
+        )}
+      >
+        <MissingPluginBlock type={type} />
+      </div>
+    );
+    if (!item) {
+      return missing;
+    }
+    return (
+      <BlockFrame item={item} inConfig={inConfig}>
+        {missing}
+      </BlockFrame>
+    );
+  }
   if (!item) {
     return (
       <div

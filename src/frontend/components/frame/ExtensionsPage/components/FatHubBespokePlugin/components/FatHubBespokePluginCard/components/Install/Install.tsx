@@ -10,6 +10,7 @@ import {
   uninstallExtension,
   updateExtension,
 } from "reducers/extension/extensionInstallSlice";
+import { loadActiveBespokePlugins } from "reducers/extension/bespokePluginSlice";
 
 interface FatHubBespokePluginItem {
   bespokePluginId: string;
@@ -91,6 +92,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
         }),
       ).unwrap();
       await refreshInstallInfo();
+      await dispatch(loadActiveBespokePlugins());
       message.success(
         i18n.text("extensions.fatHub.bespokePlugins.install.success"),
       );
@@ -123,6 +125,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
         }),
       ).unwrap();
       await refreshInstallInfo();
+      await dispatch(loadActiveBespokePlugins());
       message.success(
         i18n.text("extensions.fatHub.bespokePlugins.uninstall.success"),
       );
@@ -160,6 +163,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
         }),
       ).unwrap();
       await refreshInstallInfo();
+      await dispatch(loadActiveBespokePlugins());
       message.success(
         i18n.text("extensions.fatHub.bespokePlugins.update.success"),
       );
@@ -194,6 +198,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
         }),
       ).unwrap();
       await refreshInstallInfo();
+      await dispatch(loadActiveBespokePlugins());
       message.success(
         i18n.text(
           nextActive

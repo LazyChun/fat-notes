@@ -18,6 +18,7 @@ import {
   unloadPlugin,
   type ActiveBespokePlugin,
 } from "@/pluginSdk/pluginLoader";
+import { markPluginsSynced, setPluginReloading } from "@/pluginSdk/registry";
 
 export interface BespokePluginState {
   loading: boolean;
@@ -44,13 +45,18 @@ const initialState: BespokePluginState = {
 export const loadActiveBespokePlugins = createAsyncThunk(
   "bespokePlugin/loadActive",
   async () => {
-    const resp = await requests.get<ActiveBespokePlugin[]>(
-      "app/bespokePlugin/listActiveBespokePlugins",
-    );
-    if (!resp.isOk || !Array.isArray(resp.data))
-      return [] as ActiveBespokePlugin[];
-    await syncPlugins(resp.data);
-    return resp.data;
+    try {
+      const resp = await requests.get<ActiveBespokePlugin[]>(
+        "app/bespokePlugin/listActiveBespokePlugins",
+      );
+      if (!resp.isOk || !Array.isArray(resp.data)) {
+        return [] as ActiveBespokePlugin[];
+      }
+      await syncPlugins(resp.data);
+      return resp.data;
+    } finally {
+      markPluginsSynced();
+    }
   },
 );
 
@@ -58,50 +64,55 @@ export const loadActiveBespokePlugins = createAsyncThunk(
 export const refreshBespokePlugin = createAsyncThunk(
   "bespokePlugin/refreshOne",
   async (pluginId: string) => {
-    // eslint-disable-next-line no-console
-    console.log(`[fatNotes] refreshBespokePlugin start: ${pluginId}`);
-    // Unload first so that when we re-register the MF remote with a new
-    // cache-busted entryUrl, no stale module factories are reused.
-    await unloadPlugin(pluginId);
-    // Use the listing-shaped endpoint so we get the full ActiveBespokePlugin
-    // (including a fresh `entryUrl` with an updated `?t=<version>` refresh key
-    // that reflects both dist AND backend file changes in dev mode).
-    const resp = await requests.get<ActiveBespokePlugin>(
-      `app/bespokePlugin/getActiveBespokePlugin/${pluginId}`,
-    );
-    if (!resp.isOk || !resp.data) {
+    setPluginReloading(pluginId, true);
+    try {
       // eslint-disable-next-line no-console
-      console.warn(
-        `[fatNotes] refreshBespokePlugin: no payload for ${pluginId}`,
-        resp,
+      console.log(`[fatNotes] refreshBespokePlugin start: ${pluginId}`);
+      // Unload first so that when we re-register the MF remote with a new
+      // cache-busted entryUrl, no stale module factories are reused.
+      await unloadPlugin(pluginId);
+      // Use the listing-shaped endpoint so we get the full ActiveBespokePlugin
+      // (including a fresh `entryUrl` with an updated `?t=<version>` refresh key
+      // that reflects both dist AND backend file changes in dev mode).
+      const resp = await requests.get<ActiveBespokePlugin>(
+        `app/bespokePlugin/getActiveBespokePlugin/${pluginId}`,
       );
-      return null;
-    }
-    // eslint-disable-next-line no-console
-    console.log(
-      `[fatNotes] refreshBespokePlugin got entryUrl: ${resp.data.entryUrl}`,
-    );
-    if (resp.data.active) {
-      // 一次性构建（npm run build）的 emit 非原子：轮询可能在 chunk 写到一半时
-      // 触发刷新，首次加载会因文件尚未写完而失败。短暂延迟重试，避免插件
-      // 停留在已卸载状态（图表直接消失）。
-      const maxAttempts = 3;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          await loadPlugin(resp.data);
-          break;
-        } catch (e) {
-          if (attempt >= maxAttempts) throw e;
-          // eslint-disable-next-line no-console
-          console.warn(
-            `[fatNotes] refreshBespokePlugin load attempt ${attempt} failed, retrying in 1s...`,
-            e,
-          );
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (!resp.isOk || !resp.data) {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `[fatNotes] refreshBespokePlugin: no payload for ${pluginId}`,
+          resp,
+        );
+        return null;
+      }
+      // eslint-disable-next-line no-console
+      console.log(
+        `[fatNotes] refreshBespokePlugin got entryUrl: ${resp.data.entryUrl}`,
+      );
+      if (resp.data.active) {
+        // 一次性构建（npm run build）的 emit 非原子：轮询可能在 chunk 写到一半时
+        // 触发刷新，首次加载会因文件尚未写完而失败。短暂延迟重试，避免插件
+        // 停留在已卸载状态（图表直接消失）。
+        const maxAttempts = 3;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            await loadPlugin(resp.data);
+            break;
+          } catch (e) {
+            if (attempt >= maxAttempts) throw e;
+            // eslint-disable-next-line no-console
+            console.warn(
+              `[fatNotes] refreshBespokePlugin load attempt ${attempt} failed, retrying in 1s...`,
+              e,
+            );
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+          }
         }
       }
+      return resp.data;
+    } finally {
+      setPluginReloading(pluginId, false);
     }
-    return resp.data;
   },
 );
 

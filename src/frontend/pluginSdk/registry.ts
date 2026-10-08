@@ -313,11 +313,156 @@ export function getRoutePages(): RoutePageDef[] {
 }
 
 /* ------------------- Block Types ------------------- */
+
+/** 卡片类型曾经由哪个插件提供。卸载后注册项会清掉，这条记录留下来给空卡片提示用。 */
+export interface BlockTypeProviderRecord {
+  type: string;
+  pluginId: string;
+  pluginName: string;
+  title: string;
+}
+
+const BLOCK_TYPE_PROVIDER_KEY = "fatNotes.blockTypeProviders";
+const blockTypeProviders = new Map<string, BlockTypeProviderRecord>();
+const pluginNames = new Map<string, string>();
+const reloadingPluginIds = new Set<string>();
+let pluginsSynced = false;
+
+const canUseStorage = (): boolean => {
+  try {
+    return typeof localStorage !== "undefined";
+  } catch {
+    return false;
+  }
+};
+
+const persistBlockTypeProviders = (): void => {
+  if (!canUseStorage()) {
+    return;
+  }
+  try {
+    localStorage.setItem(
+      BLOCK_TYPE_PROVIDER_KEY,
+      JSON.stringify(Array.from(blockTypeProviders.values())),
+    );
+  } catch {
+    /* 存储不可用时仅保留本次会话的内存记录 */
+  }
+};
+
+const loadBlockTypeProviders = (): void => {
+  if (!canUseStorage()) {
+    return;
+  }
+  try {
+    const raw = localStorage.getItem(BLOCK_TYPE_PROVIDER_KEY);
+    if (!raw) {
+      return;
+    }
+    const parsed = JSON.parse(raw) as BlockTypeProviderRecord[];
+    if (!Array.isArray(parsed)) {
+      return;
+    }
+    parsed.forEach((item) => {
+      if (!item || !item.type || !item.pluginId) {
+        return;
+      }
+      blockTypeProviders.set(item.type, item);
+      if (item.pluginName) {
+        pluginNames.set(item.pluginId, item.pluginName);
+      }
+    });
+  } catch {
+    /* 忽略损坏的本地记录 */
+  }
+};
+
+loadBlockTypeProviders();
+
+/** 记住插件展示名，供卡片类型登记和卸载后的提示使用。 */
+export function rememberPluginName(pluginId: string, pluginName: string): void {
+  const name = (pluginName || "").trim();
+  if (!pluginId || !name) {
+    return;
+  }
+  pluginNames.set(pluginId, name);
+  let changed = false;
+  blockTypeProviders.forEach((record, type) => {
+    if (record.pluginId === pluginId && record.pluginName !== name) {
+      blockTypeProviders.set(type, { ...record, pluginName: name });
+      changed = true;
+    }
+  });
+  if (changed) {
+    persistBlockTypeProviders();
+  }
+}
+
+const rememberBlockTypeProvider = (pluginId: string, def: BlockTypeDef): void => {
+  const next: BlockTypeProviderRecord = {
+    type: def.type,
+    pluginId,
+    pluginName: pluginNames.get(pluginId) || "",
+    title: def.title || "",
+  };
+  const prev = blockTypeProviders.get(def.type);
+  if (
+    prev &&
+    prev.pluginId === next.pluginId &&
+    prev.pluginName === next.pluginName &&
+    prev.title === next.title
+  ) {
+    return;
+  }
+  blockTypeProviders.set(def.type, next);
+  persistBlockTypeProviders();
+};
+
+export function getBlockTypeProvider(
+  type: string,
+): BlockTypeProviderRecord | undefined {
+  return blockTypeProviders.get(type);
+}
+
+/** 插件正在热重载时先显示加载，避免卸载间隙误报“未安装”。 */
+export function setPluginReloading(pluginId: string, reloading: boolean): void {
+  if (!pluginId) {
+    return;
+  }
+  const existed = reloadingPluginIds.has(pluginId);
+  if (reloading) {
+    reloadingPluginIds.add(pluginId);
+  } else {
+    reloadingPluginIds.delete(pluginId);
+  }
+  if (existed !== reloadingPluginIds.has(pluginId)) {
+    notify();
+  }
+}
+
+export function isPluginReloading(pluginId: string): boolean {
+  return !!pluginId && reloadingPluginIds.has(pluginId);
+}
+
+/** 首轮插件同步结束后才允许展示“未安装”提示，避免启动时空卡片闪一下。 */
+export function markPluginsSynced(): void {
+  if (pluginsSynced) {
+    return;
+  }
+  pluginsSynced = true;
+  notify();
+}
+
+export function hasSyncedPlugins(): boolean {
+  return pluginsSynced;
+}
+
 export function registerBlockType(
   pluginId: string,
   def: BlockTypeDef,
 ): Disposable {
   const order = orderCounter++;
+  rememberBlockTypeProvider(pluginId, def);
   blockTypes.set(def.type, {
     pluginId,
     order,
