@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useMemo } from "react";
+import React, { Fragment, useEffect, useMemo, useRef } from "react";
 import { flatMap, isEmpty, isEqual } from "lodash";
 import styles from "./LinklinesMask.less";
 import { useSafeState } from "ahooks";
@@ -17,6 +17,127 @@ interface LinePath {
   connectionId: string;
 }
 
+const SCALE_EPSILON = 0.01;
+
+const roundPx = (value: number) => Math.round(value * 10) / 10;
+
+// getBoundingClientRect 是视觉像素，SVG 路径用的是局部坐标。祖先有缩放时两者会差一个比例。
+const resolveSvgScale = (svg: SVGSVGElement | null) => {
+  if (!svg || svg.clientWidth <= 0 || svg.clientHeight <= 0) {
+    return { x: 1, y: 1 };
+  }
+  const rect = svg.getBoundingClientRect();
+  const rawX = rect.width / svg.clientWidth;
+  const rawY = rect.height / svg.clientHeight;
+  return {
+    x: Number.isFinite(rawX) && Math.abs(rawX - 1) > SCALE_EPSILON ? rawX : 1,
+    y: Number.isFinite(rawY) && Math.abs(rawY - 1) > SCALE_EPSILON ? rawY : 1,
+  };
+};
+
+const sameLinePaths = (prev: LinePath[], next: LinePath[]) => {
+  if (prev.length !== next.length) {
+    return false;
+  }
+  return prev.every(
+    (item, index) =>
+      item.connectionId === next[index].connectionId &&
+      item.path === next[index].path,
+  );
+};
+
+const calcConnectPath = (
+  connection: Connection,
+  wrapDom: HTMLElement,
+  origin: DOMRect,
+  scaleX: number,
+  scaleY: number,
+) => {
+  const fromDotRect = wrapDom
+    .querySelector(
+      "#" + "dot_" + connection.fromId + "_slot_" + connection.fromAnchor,
+    )
+    ?.getBoundingClientRect();
+  const toDotRect = wrapDom
+    .querySelector(
+      "#" + "dot_" + connection.toId + "_slot_" + connection.toAnchor,
+    )
+    ?.getBoundingClientRect();
+  if (
+    !fromDotRect ||
+    !toDotRect ||
+    fromDotRect.width === 0 ||
+    fromDotRect.height === 0 ||
+    toDotRect.width === 0 ||
+    toDotRect.height === 0
+  ) {
+    return "";
+  }
+
+  const toLocalX = (value: number) => (value - origin.left) / scaleX;
+  const toLocalY = (value: number) => (value - origin.top) / scaleY;
+  const fromW = fromDotRect.width / scaleX;
+  const fromH = fromDotRect.height / scaleY;
+  const toW = toDotRect.width / scaleX;
+  const toH = toDotRect.height / scaleY;
+
+  let startX = toLocalX(fromDotRect.left);
+  let startY = toLocalY(fromDotRect.top) + fromH / 2;
+  if (connection.fromAnchor === "right") {
+    startX = toLocalX(fromDotRect.left) + fromW;
+  } else if (connection.fromAnchor === "bottom") {
+    startX = toLocalX(fromDotRect.left) + fromW / 2;
+    startY = toLocalY(fromDotRect.top) + fromH;
+  } else if (connection.fromAnchor === "top") {
+    startX = toLocalX(fromDotRect.left) + fromW / 2;
+    startY = toLocalY(fromDotRect.top);
+  }
+
+  let endX = toLocalX(toDotRect.left);
+  let endY = toLocalY(toDotRect.top) + toH / 2;
+  if (connection.toAnchor === "right") {
+    endX = toLocalX(toDotRect.left) + toW;
+  } else if (connection.toAnchor === "bottom") {
+    endX = toLocalX(toDotRect.left) + toW / 2;
+    endY = toLocalY(toDotRect.top) + toH;
+  } else if (connection.toAnchor === "top") {
+    endX = toLocalX(toDotRect.left) + toW / 2;
+    endY = toLocalY(toDotRect.top);
+  }
+
+  const startControlPointOffset = 60;
+  const controlPointOffset = 150;
+  let path = "";
+
+  if (connection.fromAnchor === "right") {
+    path = `M ${roundPx(startX)} ${roundPx(startY)} C ${roundPx(
+      startX + startControlPointOffset,
+    )} ${roundPx(startY)},`;
+  } else if (connection.fromAnchor === "left") {
+    path = `M ${roundPx(startX)} ${roundPx(startY)} C ${roundPx(
+      startX - startControlPointOffset,
+    )} ${roundPx(startY)},`;
+  } else if (connection.fromAnchor === "bottom") {
+    path = `M ${roundPx(startX)} ${roundPx(startY)} C ${roundPx(startX)} ${roundPx(
+      startY + startControlPointOffset,
+    )},`;
+  } else if (connection.fromAnchor === "top") {
+    path = `M ${roundPx(startX)} ${roundPx(startY)} C ${roundPx(startX)} ${roundPx(
+      startY - startControlPointOffset,
+    )},`;
+  }
+  if (connection.toAnchor === "left") {
+    path += `${roundPx(endX - controlPointOffset)} ${roundPx(endY)}, ${roundPx(endX)} ${roundPx(endY)}`;
+  } else if (connection.toAnchor === "top") {
+    path += `${roundPx(endX)} ${roundPx(endY - controlPointOffset)}, ${roundPx(endX)} ${roundPx(endY)}`;
+  } else if (connection.toAnchor === "right") {
+    path += `${roundPx(endX + controlPointOffset)} ${roundPx(endY)}, ${roundPx(endX)} ${roundPx(endY)}`;
+  } else if (connection.toAnchor === "bottom") {
+    path += `${roundPx(endX)} ${roundPx(endY + controlPointOffset)}, ${roundPx(endX)} ${roundPx(endY)}`;
+  }
+  return path;
+};
+
 interface _LinklinesMaskProps {
   blocks: Block.Item[];
   containerWidth: number;
@@ -33,6 +154,9 @@ const _LinklinesMask = (props: _LinklinesMaskProps) => {
   }, isEqual);
   //  连接线
   const [linePaths, setLinePaths] = useSafeState<LinePath[]>([]);
+  const linePathsRef = useRef<LinePath[]>([]);
+  linePathsRef.current = linePaths;
+  const svgRef = useRef<SVGSVGElement>(null);
   const connections = useMemo(() => {
     // 隐藏的group 或者 多标签的tabs 或者多页的scene
     const hiddenLayouts = blocks.filter(
@@ -139,114 +263,72 @@ const _LinklinesMask = (props: _LinklinesMaskProps) => {
     }
     return "";
   }, isEqual);
-  const calcConnectPath = (
-    connection: Connection,
-    wrapDom: HTMLElement,
-    wrapRect: DOMRect
-  ) => {
-    const fromDotRect = wrapDom
-      .querySelector(
-        "#" + "dot_" + connection.fromId + "_slot_" + connection.fromAnchor
-      )
-      ?.getBoundingClientRect();
-    const toDotRect = wrapDom
-      .querySelector(
-        "#" + "dot_" + connection.toId + "_slot_" + connection.toAnchor
-      )
-      ?.getBoundingClientRect();
-    if (!fromDotRect || !toDotRect || !wrapRect) {
-      return "";
-    }
-    const dotSize = 8;
-    let startX = fromDotRect.left - wrapRect.left;
-    let startY = fromDotRect.top - wrapRect.top + dotSize / 2;
-    if (connection.fromAnchor === "right") {
-      startX = fromDotRect.left - wrapRect.left + dotSize;
-    } else if (connection.fromAnchor === "bottom") {
-      startX = fromDotRect.left - wrapRect.left + dotSize / 2;
-      startY = fromDotRect.top - wrapRect.top + dotSize;
-    } else if (connection.fromAnchor === "top") {
-      startX = fromDotRect.left - wrapRect.left + dotSize / 2;
-      startY = fromDotRect.top - wrapRect.top;
-    }
-
-    let endX = toDotRect.left - wrapRect.left;
-    let endY = toDotRect.top - wrapRect.top + dotSize / 2;
-
-    if (connection.toAnchor === "right") {
-      endX = toDotRect.left - wrapRect.left + dotSize;
-    } else if (connection.toAnchor === "bottom") {
-      endX = toDotRect.left - wrapRect.left + dotSize / 2;
-      endY = toDotRect.top - wrapRect.top + dotSize;
-    } else if (connection.toAnchor === "top") {
-      endX = toDotRect.left - wrapRect.left + dotSize / 2;
-      endY = toDotRect.top - wrapRect.top;
-    }
-    const startControlPointOffset = 60;
-    const controlPointOffset = 150;
-
-    let path = "";
-
-    if (connection.fromAnchor === "right") {
-      path = `M ${startX} ${startY} C ${
-        startX + startControlPointOffset
-      } ${startY},`;
-    } else if (connection.fromAnchor === "left") {
-      path = `M ${startX} ${startY} C ${
-        startX - startControlPointOffset
-      } ${startY},`;
-    } else if (connection.fromAnchor === "bottom") {
-      path = `M ${startX} ${startY} C ${startX} ${
-        startY + startControlPointOffset
-      },`;
-    } else if (connection.fromAnchor === "top") {
-      path = `M ${startX} ${startY} C ${startX} ${
-        startY - startControlPointOffset
-      },`;
-    }
-    if (connection.toAnchor === "left") {
-      path += `${endX - controlPointOffset} ${endY}, ${endX} ${endY}`;
-    } else if (connection.toAnchor === "top") {
-      path += `${endX} ${endY - controlPointOffset}, ${endX} ${endY}`;
-    } else if (connection.toAnchor === "right") {
-      path += `${endX + controlPointOffset} ${endY}, ${endX} ${endY}`;
-    } else if (connection.toAnchor === "bottom") {
-      path += `${endX} ${endY + controlPointOffset}, ${endX} ${endY}`;
-    }
-    return path;
-  };
-
-  // 批量计算路径
+  // 栅格用百分比定位，窗口缩放时卡片会跟着走，但连线是绝对像素，必须按锚点重算
   useEffect(() => {
-    if (connections.length) {
-      const timer = setTimeout(() => {
-        requestAnimationFrame(() => {
-          const wrapEle = document.getElementById(wrapId);
+    let cancelled = false;
+    let raf = 0;
 
-          // 表盘绝对位置
-          const wRect = wrapEle.getBoundingClientRect();
+    const measure = () => {
+      if (cancelled) {
+        return;
+      }
+      const wrapEle = document.getElementById(wrapId);
+      if (!wrapEle || !connections.length) {
+        if (linePathsRef.current.length) {
+          linePathsRef.current = [];
+          setLinePaths([]);
+        }
+        return;
+      }
+      const origin = wrapEle.getBoundingClientRect();
+      const scale = resolveSvgScale(svgRef.current);
+      const paths: LinePath[] = connections.map((item) => {
+        return {
+          connectionId: item.id,
+          path: calcConnectPath(item, wrapEle, origin, scale.x, scale.y),
+        };
+      });
+      if (!sameLinePaths(linePathsRef.current, paths)) {
+        linePathsRef.current = paths;
+        setLinePaths(paths);
+      }
+    };
 
-          const paths: LinePath[] = connections.map((item) => {
-            return {
-              connectionId: item.id,
-              path: calcConnectPath(item, wrapEle, wRect),
-            };
-          });
-          setLinePaths(paths);
-        });
-        clearTimeout(timer);
-      }, 200);
+    // GridStack 在父级 effect 里写定位，下一帧再量才读得到锚点
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      measure();
+    });
+    const slowTimer = window.setTimeout(measure, 200);
+
+    const wrapEle = document.getElementById(wrapId);
+    let resizeObserver: ResizeObserver | undefined;
+    if (wrapEle && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        measure();
+      });
+      resizeObserver.observe(wrapEle);
     }
+
+    return () => {
+      cancelled = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+      }
+      window.clearTimeout(slowTimer);
+      resizeObserver?.disconnect();
+    };
   }, [
     $.toKey(
       connections,
       blocks.map((item) => item.layout),
-      refreshLinkLines
+      refreshLinkLines,
     ),
     wrapId,
   ]);
   return (
     <svg
+      ref={svgRef}
       style={{
         position: "absolute",
         top: 0,
