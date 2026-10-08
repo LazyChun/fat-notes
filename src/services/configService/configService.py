@@ -774,7 +774,7 @@ def get_extension_catalog_config():
         prefer = "gitee"
     return {
         "prefer": prefer,
-        "github_repo": str(get_env("EXTENSION_CATALOG_GITHUB_REPO") or "fat-notes/fat-notes-extensions").strip(),
+        "github_repo": str(get_env("EXTENSION_CATALOG_GITHUB_REPO") or "LazyChun/fat-notes-extension-query").strip(),
         "gitee_repo": str(get_env("EXTENSION_CATALOG_GITEE_REPO") or "fat-notes/fat-notes-extensions").strip(),
     }
 
