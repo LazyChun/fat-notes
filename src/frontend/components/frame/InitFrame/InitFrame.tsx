@@ -112,7 +112,7 @@ const InitFrame = (props: InitFrameProps) => {
       config?: Record<string, unknown>,
     ) => {
       return notification.success({
-        message: title,
+        title,
         description: content,
         ...config,
       });
@@ -123,7 +123,7 @@ const InitFrame = (props: InitFrameProps) => {
       config?: Record<string, unknown>,
     ) => {
       return notification.error({
-        message: title,
+        title,
         description: content,
         ...config,
       });
@@ -134,7 +134,7 @@ const InitFrame = (props: InitFrameProps) => {
       config?: Record<string, unknown>,
     ) => {
       return notification.info({
-        message: title,
+        title,
         description: content,
         ...config,
       });
@@ -145,7 +145,7 @@ const InitFrame = (props: InitFrameProps) => {
       config?: Record<string, unknown>,
     ) => {
       return notification.warning({
-        message: title,
+        title,
         description: content,
         ...config,
       });
