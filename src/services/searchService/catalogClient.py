@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import tempfile
+import urllib.request
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import quote
 
@@ -38,16 +39,36 @@ def refresh_extension_catalog(
         if _download_sqlite(download_url, sqlite_path, getter):
             _write_index(index_path, tag, download_url)
             return True
-        return False
+    if _sqlite_ok(sqlite_path):
+        print("[extension_catalog] 远程目录不可用，继续使用本地 extension.sqlite")
+        return True
+    return False
 
 
 def _default_get(url: str, timeout: int) -> Tuple[int, bytes]:
-    response = requests.get(
-        url,
-        timeout=timeout,
-        headers={"User-Agent": "fat-notes", "Accept": "application/vnd.github+json"},
-    )
-    return response.status_code, response.content
+    # 系统代理（如 127.0.0.1 上的代理客户端）断开时，再直连试一次。
+    use_proxy = bool(urllib.request.getproxies())
+    attempts = (True, False) if use_proxy else (False,)
+    last_error: Optional[BaseException] = None
+    for trust_env in attempts:
+        session = requests.Session()
+        session.trust_env = trust_env
+        try:
+            response = session.get(
+                url,
+                timeout=timeout,
+                headers={"User-Agent": "fat-notes", "Accept": "application/vnd.github+json"},
+            )
+            return response.status_code, response.content
+        except Exception as exc:
+            last_error = exc
+            if trust_env:
+                print(f"[extension_catalog] 系统代理请求失败，改为直连: {exc}")
+                continue
+            raise
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("catalog request failed")
 
 
 def _latest_tag(platform: str, repo: str, http_get: HttpGet) -> str:
