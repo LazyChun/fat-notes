@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo } from "react";
-import { Empty } from "antd";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
   onActiveFuncTab,
@@ -8,9 +7,12 @@ import {
 } from "reducers/func/funcSlice";
 import { BlockType, DEFAULT_BLOCK_SIZE } from "enums";
 import { block } from "utils";
-import { useI18n } from "hooks";
 import styles from "./FuncsPage.less";
-import { FuncBoard, FuncTabs } from "./components";
+import {
+  FuncBoard,
+  FuncTabs,
+  FuncsPageEmpty,
+} from "./components";
 
 const toPositiveInt = (value: unknown): number | undefined => {
   const n = Number(value);
@@ -22,7 +24,6 @@ const toPositiveInt = (value: unknown): number | undefined => {
 
 const FuncsPage = () => {
   const dispatch = useAppDispatch();
-  const i18n = useI18n();
   const tabs = useAppSelector((state) => state.func.tabs);
   const activeFuncId = useAppSelector((state) => state.func.activeFuncId);
 
@@ -168,7 +169,7 @@ const FuncsPage = () => {
           </div>
         ) : (
           <div className={styles.empty}>
-            <Empty description={i18n.text("funcs.page.empty")} />
+            <FuncsPageEmpty />
           </div>
         )}
       </div>

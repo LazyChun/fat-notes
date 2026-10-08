@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import styles from "./FuncsFilter.less";
-import { Checkbox, Empty, Input, Popover, Space, Tag } from "antd";
+import classNames from "classnames";
+import { Checkbox, Empty, Input, Popover, Tag } from "antd";
 import { useI18n } from "hooks";
 import { SearchOutlined } from "@ant-design/icons";
 import { Icon, Tip } from "components";
@@ -60,15 +61,18 @@ const FuncsFilter = (props: FuncsFilterProps) => {
     onChange({ ...value, tags: nextTags });
   };
 
+  const hasTags = (value.tags || []).length > 0;
+
   return (
     <div className={styles.container}>
-      <Space size={8} style={{ width: "100%" }}>
+      <div className={styles.toolbar}>
         <Input
           allowClear
+          className={styles.search}
           value={value.searchText}
           onChange={(e) => onChange({ ...value, searchText: e.target.value })}
           placeholder={i18n.text("common.search.placeholder")}
-          suffix={<SearchOutlined />}
+          prefix={<SearchOutlined className={styles.searchIcon} />}
         />
         <Popover
           open={openTags}
@@ -116,14 +120,22 @@ const FuncsFilter = (props: FuncsFilterProps) => {
             </div>
           }
         >
-          <span>
+          <span className={styles.tagTrigger}>
             <Tip type="tooltip" text={"选择标签进行过滤"}>
-              <Icon button type={IconType.TAG} />
+              <Icon
+                button
+                noStopPropagation
+                type={IconType.TAG}
+                size={16}
+                buttonClass={classNames(styles.tagBtn, {
+                  [styles.tagBtnActive]: hasTags,
+                })}
+              />
             </Tip>
           </span>
         </Popover>
-      </Space>
-      <When condition={(value.tags || []).length > 0}>
+      </div>
+      <When condition={hasTags}>
         <div className={styles.selectedTags}>
           {value.tags.map((t) => {
             const found = systemTags.find((st) => st.id === t);

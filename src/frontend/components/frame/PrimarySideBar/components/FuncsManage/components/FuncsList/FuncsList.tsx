@@ -6,9 +6,9 @@ import {
   type ListChildComponentProps,
 } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
-import { Empty, Spin, Tag, Tooltip } from "antd";
+import { Spin, Tag, Tooltip } from "antd";
 import { HighLightText } from "components";
-import { useI18n } from "hooks";
+import { FuncsEmpty } from "./components";
 import { isEmpty, trim } from "lodash";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import {
@@ -165,7 +165,6 @@ const Row = (props: ListChildComponentProps<RowData>) => {
 
 const FuncsList = (props: FuncsListProps) => {
   const { loading, items, searchText } = props;
-  const i18n = useI18n();
   const dispatch = useAppDispatch();
   const systemTags = useAppSelector((state) => state.systemData.tags);
   const didLoadSystemData = useAppSelector((state) => state.systemData.didLoad);
@@ -220,13 +219,7 @@ const FuncsList = (props: FuncsListProps) => {
   if (isEmpty(items)) {
     return (
       <div className={classNames(styles.empty)}>
-        <Empty
-          description={
-            q
-              ? i18n.text("common.search.empty")
-              : i18n.text("common.data.empty.now")
-          }
-        />
+        <FuncsEmpty kind={q ? "search" : "data"} />
       </div>
     );
   }
