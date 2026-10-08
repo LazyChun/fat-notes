@@ -1,46 +1,48 @@
 import React from "react";
-import { Input, Button, Tooltip, Space } from "antd";
 import { Replace, ReplaceAll } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "reducers/store";
+import { Tip } from "components";
+import { useI18n } from "hooks";
+import { useAppDispatch, useAppSelector } from "reducers/store";
 import { setReplaceText } from "reducers/search/contentSearchSlice";
+import styles from "./ReplaceInput.less";
 
 const ReplaceInput = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { replaceText } = useSelector(
-    (state: RootState) => state.contentSearch,
-  );
-
-  const suffix = (
-    <Space size={2}>
-      <Tooltip title="Replace">
-        <Button
-          type="text"
-          size="small"
-          icon={<Replace size={14} />}
-          className="flex items-center justify-center"
-          style={{ width: 24, height: 24, padding: 0 }}
-        />
-      </Tooltip>
-      <Tooltip title="Replace All">
-        <Button
-          type="text"
-          size="small"
-          icon={<ReplaceAll size={14} />}
-          className="flex items-center justify-center"
-          style={{ width: 24, height: 24, padding: 0 }}
-        />
-      </Tooltip>
-    </Space>
+  const i18n = useI18n();
+  const dispatch = useAppDispatch();
+  const replaceText = useAppSelector(
+    (state) => state.contentSearch.replaceText,
   );
 
   return (
-    <Input
-      placeholder="Replace..."
-      value={replaceText}
-      onChange={(e) => dispatch(setReplaceText(e.target.value))}
-      suffix={suffix}
-    />
+    <div className={styles.box}>
+      <input
+        className={styles.input}
+        placeholder={i18n.text("search.replace.placeholder")}
+        value={replaceText}
+        spellCheck={false}
+        onChange={(e) => dispatch(setReplaceText(e.target.value))}
+      />
+      <div className={styles.controls}>
+        <Tip title={i18n.text("search.replace")} type="tooltip">
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-label={i18n.text("search.replace")}
+          >
+            <Replace size={14} />
+          </button>
+        </Tip>
+        <Tip title={i18n.text("search.replaceAll")} type="tooltip">
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-label={i18n.text("search.replaceAll")}
+          >
+            <ReplaceAll size={14} />
+          </button>
+        </Tip>
+      </div>
+    </div>
   );
 };
 

@@ -1,5 +1,4 @@
 import React from "react";
-import { Input } from "antd";
 import styles from "./FilesInclude.less";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { setFilesInclude } from "reducers/search/contentSearchSlice";
@@ -13,12 +12,15 @@ const FilesInclude = () => {
   );
 
   return (
-    <Input
-      className={styles.input}
-      placeholder={i18n.text("search.files.include.placeholder")}
-      value={filesInclude}
-      onChange={(e) => dispatch(setFilesInclude(e.target.value))}
-    />
+    <div className={styles.box}>
+      <input
+        className={styles.input}
+        placeholder={i18n.text("search.files.include.placeholder")}
+        value={filesInclude}
+        spellCheck={false}
+        onChange={(e) => dispatch(setFilesInclude(e.target.value))}
+      />
+    </div>
   );
 };
 

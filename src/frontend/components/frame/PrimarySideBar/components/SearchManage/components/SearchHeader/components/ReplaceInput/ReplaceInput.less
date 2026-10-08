@@ -1,0 +1,68 @@
+.box {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-bg-container);
+}
+.box:focus-within {
+  border-color: var(--color-primary);
+}
+.input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 24px;
+}
+.input::placeholder {
+  color: var(--color-text-description);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 1px;
+  padding-right: 2px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+.toggle:focus-visible {
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+}
+.checked {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  border-color: var(--color-primary);
+}
+.checked:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}

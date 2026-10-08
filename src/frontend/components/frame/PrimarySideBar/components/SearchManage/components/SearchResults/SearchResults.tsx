@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "reducers/store";
-import { Spin, Empty } from "antd";
+import { Spin } from "antd";
 import { LevelTree } from "components";
-import { FileItem, ResultItem } from "./components";
+import { useI18n } from "hooks";
+import { FileItem, ResultItem, EmptyResult } from "./components";
 import { setExpandedKeys } from "reducers/search/contentSearchSlice";
 import styles from "./SearchResults.less";
 
@@ -13,6 +14,7 @@ interface SearchTreeNode extends FatNode.DataNode {
 }
 
 const SearchResults = () => {
+  const i18n = useI18n();
   const dispatch = useDispatch();
   const { results, loading, error, keyword, expandedKeys } = useSelector(
     (state: RootState) => state.contentSearch,
@@ -80,7 +82,7 @@ const SearchResults = () => {
   if (loading && results.length === 0) {
     return (
       <div className="flex justify-center p-8">
-        <Spin tip="Searching..." />
+        <Spin tip={i18n.text("search.searching")} />
       </div>
     );
   }
@@ -90,11 +92,7 @@ const SearchResults = () => {
   }
 
   if (results.length === 0 && keyword) {
-    return (
-      <div className="p-8">
-        <Empty description="No results found." />
-      </div>
-    );
+    return <EmptyResult />;
   }
 
   if (results.length === 0) {

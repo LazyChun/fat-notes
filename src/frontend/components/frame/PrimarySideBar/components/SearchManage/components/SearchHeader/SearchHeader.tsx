@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "reducers/store";
-import { fetchContentSearch } from "reducers/search/contentSearchSlice";
+import React, { useEffect } from "react";
+import classnames from "classnames";
+import { ChevronRight } from "lucide-react";
+import { Tip } from "components";
+import { useI18n } from "hooks";
+import { useAppDispatch, useAppSelector } from "reducers/store";
+import {
+  fetchContentSearch,
+  setShowReplaceInput,
+} from "reducers/search/contentSearchSlice";
 import styles from "./SearchHeader.less";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   SearchInput,
   ReplaceInput,
@@ -13,11 +18,10 @@ import {
 } from "./components";
 
 const SearchHeader = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { keyword, filesInclude, filesExclude, showReplaceInput } = useSelector(
-    (state: RootState) => state.contentSearch,
-  );
-  const [isRangeExpanded, setIsRangeExpanded] = useState(false);
+  const i18n = useI18n();
+  const dispatch = useAppDispatch();
+  const { keyword, filesInclude, filesExclude, showReplaceInput } =
+    useAppSelector((state) => state.contentSearch);
 
   useEffect(() => {
     if (!keyword) {
@@ -33,31 +37,49 @@ const SearchHeader = () => {
     };
   }, [dispatch, keyword, filesInclude, filesExclude]);
 
+  const toggleExpanded = () => {
+    dispatch(setShowReplaceInput(!showReplaceInput));
+  };
+
   return (
-    <div className="flex flex-col gap-2 p-2">
+    <div className={styles.container}>
       <TopActions />
-      <SearchInput />
-      {showReplaceInput && <ReplaceInput />}
-
-      <div
-        className="flex items-center justify-center gap-2 cursor-pointer  opacity-60 hover:opacity-100 transition-opacity"
-        onClick={() => setIsRangeExpanded(!isRangeExpanded)}
-      >
-        <div className="flex-1 h-px bg-border" />
-        {isRangeExpanded ? (
-          <ChevronUp size={14} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={14} className="text-muted-foreground" />
-        )}
-        <div className="flex-1 h-px bg-border" />
-      </div>
-
-      {isRangeExpanded && (
-        <div className={styles.filesRangeBox}>
-          <FilesInclude />
-          <FilesExclude />
+      <div className={styles.fields}>
+        <Tip
+          title={
+            showReplaceInput
+              ? i18n.text("search.action.hideReplace")
+              : i18n.text("search.action.showReplace")
+          }
+          type="tooltip"
+        >
+          <button
+            type="button"
+            className={classnames(styles.expandBtn, {
+              [styles.expandBtnOpen]: showReplaceInput,
+            })}
+            aria-expanded={showReplaceInput}
+            aria-label={
+              showReplaceInput
+                ? i18n.text("search.action.hideReplace")
+                : i18n.text("search.action.showReplace")
+            }
+            onClick={toggleExpanded}
+          >
+            <ChevronRight size={16} strokeWidth={2} />
+          </button>
+        </Tip>
+        <div className={styles.inputs}>
+          <SearchInput />
+          {showReplaceInput && <ReplaceInput />}
+          {showReplaceInput && (
+            <div className={styles.filesRangeBox}>
+              <FilesInclude />
+              <FilesExclude />
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
