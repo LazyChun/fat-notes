@@ -90,9 +90,14 @@ def _download_sqlite(url: str, target_path: str, http_get: HttpGet) -> bool:
         return False
     tmp_file = ""
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".sqlite") as handle:
-            handle.write(body)
-            tmp_file = handle.name
+        # 临时文件必须和目标在同一磁盘，Windows 上 os.replace 不能跨盘。
+        target_dir = os.path.dirname(os.path.abspath(target_path)) or "."
+        os.makedirs(target_dir, exist_ok=True)
+        fd, tmp_file = tempfile.mkstemp(suffix=".sqlite", dir=target_dir)
+        try:
+            os.write(fd, body)
+        finally:
+            os.close(fd)
         if not _sqlite_ok(tmp_file):
             print("[extension_catalog] 目录库缺少 extension_search_exports")
             return False
