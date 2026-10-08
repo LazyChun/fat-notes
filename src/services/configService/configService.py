@@ -775,7 +775,7 @@ def get_extension_catalog_config():
     return {
         "prefer": prefer,
         "github_repo": str(get_env("EXTENSION_CATALOG_GITHUB_REPO") or "LazyChun/fat-notes-extension-query").strip(),
-        "gitee_repo": str(get_env("EXTENSION_CATALOG_GITEE_REPO") or "fat-notes/fat-notes-extensions").strip(),
+        "gitee_repo": str(get_env("EXTENSION_CATALOG_GITEE_REPO") or "lazychun/fat-notes-extension-query").strip(),
     }
 
 # 获取默认音频输出路径
