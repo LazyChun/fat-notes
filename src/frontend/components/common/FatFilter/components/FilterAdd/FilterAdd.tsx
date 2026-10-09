@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import classNames from "classnames";
 import styles from "./FilterAdd.less";
 import { Icon, Tip } from "components";
@@ -21,6 +21,7 @@ interface FilterAddProps {
 const FilterAdd = (props: FilterAddProps) => {
   const { repeatable, options, usedItems, onAdd } = props;
   const i18n = useI18n();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const filterOptions = useMemo(() => {
     if (repeatable) {
       return options;
@@ -43,6 +44,7 @@ const FilterAdd = (props: FilterAddProps) => {
     <div className={classNames(styles.container)}>
       <Dropdown
         trigger={["click"]}
+        onOpenChange={setDropdownOpen}
         classNames={{ root: styles.overlay }}
         menu={{
           items: filterOptions.map((o) => {
@@ -68,8 +70,11 @@ const FilterAdd = (props: FilterAddProps) => {
           }),
         }}
       >
-        <Tip text={i18n.text("common.filter.add.hint")}>
-          <Icon type={IconType.ADD} button size={16} />
+        <Tip
+          text={i18n.text("common.filter.add.hint")}
+          noTipWhen={dropdownOpen}
+        >
+          <Icon type={IconType.ADD} button noStopPropagation size={16} />
         </Tip>
       </Dropdown>
     </div>
