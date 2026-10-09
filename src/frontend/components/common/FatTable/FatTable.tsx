@@ -47,6 +47,19 @@ import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
 import { get, isEmpty } from "lodash";
 import { useExecute } from "hooks";
 
+// dnd-kit 判断排序项时写的是 `'id' in item`。
+// null 的 typeof 也是 "object"，主键为空的行会直接抛 TypeError。
+const toSortableItemId = (value: unknown, fallback: string): string | number => {
+  if (value == null) {
+    return fallback;
+  }
+  if (typeof value === "object") {
+    const id = (value as { id?: unknown }).id;
+    return id == null ? fallback : (id as string | number);
+  }
+  return value as string | number;
+};
+
 interface DragIndexState {
   active: UniqueIdentifier;
   over: UniqueIdentifier | undefined;
@@ -332,8 +345,12 @@ const FatTable = <T,>(props: FatTableProps<T>) => {
         <SortableContext
           items={
             rowSortable && inBody
-              ? dataSource.map((i) => get(i, "key"))
-              : resizableColumns.map((item) => item.key)
+              ? dataSource.map((record, index) =>
+                  toSortableItemId(get(record, "key"), `row_${index}`),
+                )
+              : resizableColumns.map((item, index) =>
+                  toSortableItemId(item?.key, `col_${index}`),
+                )
           }
           strategy={
             rowSortable && inBody

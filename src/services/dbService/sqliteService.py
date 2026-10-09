@@ -95,6 +95,7 @@ def query_sqlite_db_table_data(sqlite3Id:str,tableName:str,pagination:FilterInpu
    items = [] 
    #cols = get_sqlite_db_table_cols(sqlite3Id,tableName)
    with conn:
+      ensure_sqlite_id_column(conn, tableName)
       sql, count_sql, params = db.filter_to_sql(tableName,pagination,filterItems,True)
       print("sql=====>>>",sql,params)
       cur = conn.cursor()
@@ -178,12 +179,114 @@ def sqlite3_to_csv(sqlite3Id:str):
 def csv_to_sqlite3(sqlite3Id:str):
    pass
 
+def _quote_ident(name: str) -> str:
+    return '"' + str(name).replace('"', '""') + '"'
+
+def _column_ddl(col) -> str:
+    """按 PRAGMA table_info 还原列定义，保留 ID 的自增主键。"""
+    name = col[1]
+    col_type = col[2] or ""
+    notnull = col[3] == 1
+    default = col[4]
+    pk = col[5]
+    if str(name).lower() == "id" or (pk and "INT" in col_type.upper()):
+        return f"{_quote_ident(name)} INTEGER PRIMARY KEY AUTOINCREMENT"
+    parts = [_quote_ident(name)]
+    if col_type:
+        parts.append(col_type)
+    if notnull:
+        parts.append("NOT NULL")
+    if default is not None:
+        parts.append(f"DEFAULT {default}")
+    return " ".join(parts)
+
+def _lookup_id_column(cursor, table_name: str):
+    cursor.execute(f"PRAGMA table_info({_quote_ident(table_name)})")
+    for col in cursor.fetchall():
+        if str(col[1]).lower() == "id":
+            return col
+    return None
+
+def ensure_sqlite_id_column(conn, table_name: str):
+    """补上空 ID，并在主键丢失后把 ID 恢复为自增主键。
+
+    删除或重命名列时重建表曾丢掉 PRIMARY KEY，之后插入的行 ID 会是 NULL，
+    按 id 删除就匹配不到。
+    """
+    cur = conn.cursor()
+    id_col = _lookup_id_column(cur, table_name)
+    if not id_col:
+        return
+    id_name = id_col[1]
+    quoted_table = _quote_ident(table_name)
+    quoted_id = _quote_ident(id_name)
+    cur.execute(f"SELECT rowid FROM {quoted_table} WHERE {quoted_id} IS NULL ORDER BY rowid")
+    missing = cur.fetchall()
+    if missing:
+        cur.execute(f"SELECT COALESCE(MAX({quoted_id}), 0) FROM {quoted_table}")
+        next_id = cur.fetchone()[0] or 0
+        for (rowid,) in missing:
+            next_id += 1
+            cur.execute(
+                f"SELECT 1 FROM {quoted_table} WHERE {quoted_id} = ? LIMIT 1",
+                (next_id,),
+            )
+            while cur.fetchone() is not None:
+                next_id += 1
+                cur.execute(
+                    f"SELECT 1 FROM {quoted_table} WHERE {quoted_id} = ? LIMIT 1",
+                    (next_id,),
+                )
+            cur.execute(
+                f"UPDATE {quoted_table} SET {quoted_id} = ? WHERE rowid = ?",
+                (next_id, rowid),
+            )
+    if id_col[5]:
+        conn.commit()
+        return
+    cur.execute(f"PRAGMA table_info({quoted_table})")
+    columns = cur.fetchall()
+    col_names = [col[1] for col in columns]
+    col_defs = [_column_ddl(col) for col in columns]
+    temp_name = f"{table_name}__idfix"
+    quoted_temp = _quote_ident(temp_name)
+    cur.execute(f"DROP TABLE IF EXISTS {quoted_temp}")
+    cur.execute(f"CREATE TABLE {quoted_temp} ({', '.join(col_defs)})")
+    quoted_cols = ", ".join(_quote_ident(name) for name in col_names)
+    cur.execute(
+        f"INSERT INTO {quoted_temp} ({quoted_cols}) SELECT {quoted_cols} FROM {quoted_table}"
+    )
+    cur.execute(f"DROP TABLE {quoted_table}")
+    cur.execute(f"ALTER TABLE {quoted_temp} RENAME TO {quoted_table}")
+    conn.commit()
+
+def _assign_insert_ids(cursor, table_name: str, new_rows: List[Dict]):
+    """插入前给没有 ID 的行写上下一个序号。"""
+    ensure_sqlite_id_column(cursor.connection, table_name)
+    id_col = _lookup_id_column(cursor, table_name)
+    if not id_col:
+        return
+    id_name = id_col[1]
+    cursor.execute(
+        f"SELECT COALESCE(MAX({_quote_ident(id_name)}), 0) FROM {_quote_ident(table_name)}"
+    )
+    next_id = cursor.fetchone()[0] or 0
+    for row in new_rows:
+        existing_key = next((key for key in row.keys() if str(key).lower() == "id"), None)
+        if existing_key is None:
+            next_id += 1
+            row[id_name] = next_id
+        elif row[existing_key] is None:
+            next_id += 1
+            row[existing_key] = next_id
+
 # 删除数据列
 def delete_sqlite_column(database_path, table_name, column_to_delete):
     try:
         # 连接到数据库
         conn = sqlite3.connect(database_path)
         cursor = conn.cursor()
+        ensure_sqlite_id_column(conn, table_name)
         # 获取原表的列信息
         cursor.execute(f"PRAGMA table_info({table_name})")
         columns = cursor.fetchall()
@@ -191,10 +294,8 @@ def delete_sqlite_column(database_path, table_name, column_to_delete):
         # 构建新表的创建语句
         new_table_columns = []
         for col in columns:
-            col_name = col[1]
-            if col_name != column_to_delete:
-                col_type = col[2]
-                new_table_columns.append(f"{col_name} {col_type}")
+            if col[1] != column_to_delete:
+                new_table_columns.append(_column_ddl(col))
         new_table_columns_str = ", ".join(new_table_columns)
         new_table_name = f"{table_name}_new"
         create_table_query = f"CREATE TABLE {new_table_name} ({new_table_columns_str})"
@@ -225,6 +326,7 @@ def update_sqlite_column_name(database_path, table_name, old_col_name, new_col_n
         # 连接到 SQLite 数据库
         conn = sqlite3.connect(database_path)
         cursor = conn.cursor()
+        ensure_sqlite_id_column(conn, table_name)
 
         # 获取原表的表结构
         cursor.execute(f"PRAGMA table_info({table_name})")
@@ -234,9 +336,10 @@ def update_sqlite_column_name(database_path, table_name, old_col_name, new_col_n
         new_columns = []
         for col in columns:
             if col[1] == old_col_name:
-                new_columns.append(f"{new_col_name} {col[2]}")
+                renamed = (col[0], new_col_name, col[2], col[3], col[4], col[5])
+                new_columns.append(_column_ddl(renamed))
             else:
-                new_columns.append(f"{col[1]} {col[2]}")
+                new_columns.append(_column_ddl(col))
         new_table_def = ", ".join(new_columns)
         new_table_name = f"{table_name}_new"
         create_new_table_sql = f"CREATE TABLE {new_table_name} ({new_table_def})"
@@ -335,19 +438,17 @@ def add_sqlite_rows(database_path: str, table_name: str, new_rows: List[Dict]):
         if current_keys != expected_keys:
             raise ValueError(i18n_t("errors.row_has_different_fields_expected_actual", detail=idx, extra=expected_keys, more=current_keys))
 
-    # 构建SQL语句
-    columns_str = ", ".join(columns)
-    placeholders = ", ".join(["?"] * len(columns))
-    sql = f"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})"
-
-    # 构造参数列表（保持列顺序一致）
-    params = [tuple(row[col] for col in columns) for row in new_rows]
-
     # 连接数据库执行操作
     conn = sqlite3.connect(database_path)
     inserted_ids = []
     try:
         cursor = conn.cursor()
+        _assign_insert_ids(cursor, table_name, new_rows)
+        columns = list(new_rows[0].keys())
+        columns_str = ", ".join(columns)
+        placeholders = ", ".join(["?"] * len(columns))
+        sql = f"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})"
+        params = [tuple(row[col] for col in columns) for row in new_rows]
         # Use loop to capture all inserted IDs
         for param in params:
             cursor.execute(sql, param)
@@ -379,6 +480,7 @@ def add_sqlite_rows_before(database_path: str, table_name: str, new_rows: List[D
     cursor = conn.cursor()
 
     try:
+        _assign_insert_ids(cursor, table_name, new_rows)
         # 获取目标行的 P_INDEX 值
         cursor.execute(f"SELECT P_INDEX FROM {table_name} WHERE id = ?", (target_row_id,))
         result = cursor.fetchone()
@@ -417,6 +519,7 @@ def add_sqlite_rows_after(database_path: str, table_name: str, new_rows: List[Di
     conn = sqlite3.connect(database_path)
     cursor = conn.cursor()
     try:
+        _assign_insert_ids(cursor, table_name, new_rows)
         # 获取目标行的 P_INDEX 值
         cursor.execute(f"SELECT P_INDEX FROM {table_name} WHERE id = ?", (target_row_id,))
         result = cursor.fetchone()

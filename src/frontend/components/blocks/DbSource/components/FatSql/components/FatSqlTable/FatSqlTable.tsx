@@ -238,7 +238,11 @@ const FatSqlTable = (props: FatSqlTableProps) => {
           onChange: setSelectedKeys,
           columnWidth: 48,
         }}
-        dataSource={items.map((row) => ({ ...row, key: row.ID }))}
+        dataSource={items.map((row, index) => ({
+          ...row,
+          // 主键为空时不能把 null 交给表格排序，否则 dnd-kit 会抛错
+          key: row.ID ?? `row_${index}`,
+        }))}
         onRowSortEnd={(sortRows, info) => {
           handleSortRows(
             {

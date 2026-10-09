@@ -95,7 +95,7 @@ const InitFrame = (props: InitFrameProps) => {
         okText: okText || i18n.text("common.ok"),
         cancelText: cancelText || i18n.text("common.cancel"),
         style: { ...style, borderRadius: 2, padding: 8 },
-        wrapStyle: { borderRadius: 3 },
+        styles: { wrapper: { borderRadius: 3 } },
         okButtonProps: { style: { borderRadius: 2 }, size: "small" },
         cancelButtonProps: { style: { borderRadius: 2 }, size: "small" },
         width: style?.width,
