@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import styles from "./FatHubMcpServer.less";
 import classnames from "classnames";
-import { Empty, Spin } from "antd";
+import { Spin } from "antd";
 import { FatHubMcpServerCard, FatHubMcpServerHeader } from "./components";
 import { useI18n } from "hooks";
 import { useAppDispatch } from "reducers/store";
@@ -158,7 +158,7 @@ const FatHubMcpServer: React.FC = () => {
       <div className={styles.content} onScroll={handleScroll}>
         <Spin spinning={loading} classNames={{ root: styles.spinWrapper }}>
           {items.length === 0 && !loading ? (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <div className={styles.empty}>{i18n.text("common.data.empty")}</div>
           ) : (
             <div className={styles.cardGrid}>
               {items.map((item) => (

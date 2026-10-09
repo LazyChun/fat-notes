@@ -24,6 +24,7 @@ const CustomBespokePluginHeader: React.FC<CustomBespokePluginHeaderProps> = (
   return (
     <div className={classnames(styles.header)}>
       <Input
+        size="small"
         placeholder={i18n.text("bespokePlugin.search.placeholder")}
         prefix={<SearchOutlined />}
         value={searchText}
@@ -32,7 +33,12 @@ const CustomBespokePluginHeader: React.FC<CustomBespokePluginHeaderProps> = (
         allowClear
       />
       <div className={styles.spacer} />
-      <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
+      <Button
+        type="primary"
+        size="small"
+        icon={<PlusOutlined />}
+        onClick={onCreate}
+      >
         {i18n.text("bespokePlugin.action.create")}
       </Button>
     </div>

@@ -36,6 +36,7 @@ const MyFuncsHeader: React.FC = () => {
   return (
     <div className={classnames(styles.header)}>
       <Input
+        size="small"
         placeholder={i18n.text("extensions.myFuncs.search.placeholder")}
         prefix={<SearchOutlined />}
         value={myFuncsFilterValue.searchText}

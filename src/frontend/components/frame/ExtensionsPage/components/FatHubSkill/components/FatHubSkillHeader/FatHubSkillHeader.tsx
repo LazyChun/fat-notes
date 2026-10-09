@@ -32,6 +32,7 @@ const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
     <div className={classnames(styles.header)}>
       <Input
         className={styles.searchInput}
+        size="small"
         prefix={<SearchOutlined />}
         allowClear
         value={searchText}
@@ -40,6 +41,7 @@ const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedCategory || "__all__"}
         onChange={(value) =>
           onCategoryChange(value === "__all__" ? "" : String(value))
@@ -54,6 +56,7 @@ const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedStatus || "__all__"}
         onChange={(value) =>
           onStatusChange(value === "__all__" ? "" : String(value))

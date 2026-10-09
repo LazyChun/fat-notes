@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import styles from "./FatHubBespokePlugin.less";
 import classnames from "classnames";
-import { Empty, Spin } from "antd";
+import { Spin } from "antd";
 import {
   FatHubBespokePluginCard,
   FatHubBespokePluginHeader,
@@ -161,7 +161,7 @@ const FatHubBespokePlugin: React.FC = () => {
       <div className={styles.content} onScroll={handleScroll}>
         <Spin spinning={loading} classNames={{ root: styles.spinWrapper }}>
           {items.length === 0 && !loading ? (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <div className={styles.empty}>{i18n.text("common.data.empty")}</div>
           ) : (
             <div className={styles.cardGrid}>
               {items.map((item) => (

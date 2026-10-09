@@ -31,6 +31,7 @@ const FatHubMcpServerHeader: React.FC<FatHubMcpServerHeaderProps> = ({
   return (
     <div className={classnames(styles.header)}>
       <Input
+        size="small"
         className={styles.searchInput}
         prefix={<SearchOutlined />}
         allowClear
@@ -40,6 +41,7 @@ const FatHubMcpServerHeader: React.FC<FatHubMcpServerHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedCategory || "__all__"}
         onChange={(value) =>
           onCategoryChange(value === "__all__" ? "" : String(value))
@@ -54,6 +56,7 @@ const FatHubMcpServerHeader: React.FC<FatHubMcpServerHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedStatus || "__all__"}
         onChange={(value) =>
           onStatusChange(value === "__all__" ? "" : String(value))

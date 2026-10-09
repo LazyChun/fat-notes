@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./CustomBespokePlugin.less";
 import classnames from "classnames";
-import { Empty, Spin, message } from "antd";
+import { Spin, message } from "antd";
 import {
   DndContext,
   PointerSensor,
@@ -122,7 +122,7 @@ const CustomBespokePlugin: React.FC = () => {
       <div className={styles.content}>
         <Spin spinning={loading} classNames={{ root: styles.spinWrapper }}>
           {filteredList.length === 0 && !loading ? (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <div className={styles.empty}>{i18n.text("common.data.empty")}</div>
           ) : (
             <DndContext
               sensors={sensors}

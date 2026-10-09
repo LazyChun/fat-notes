@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo } from "react";
 import styles from "./MyFuncs.less";
 import classnames from "classnames";
-import { Empty, Spin } from "antd";
+import { Spin } from "antd";
+import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onLoadMyFuncs } from "reducers/extension/extensionSlice";
 import { FixedSizeList as List } from "react-window";
@@ -13,6 +14,7 @@ const MIN_CARD_WIDTH = 300;
 const GAP = 16;
 
 const MyFuncs: React.FC = () => {
+  const i18n = useI18n();
   const dispatch = useAppDispatch();
   const { myFuncsList, myFuncsLoading, myFuncsFilterValue } = useAppSelector(
     (state) => state.extension,
@@ -83,7 +85,7 @@ const MyFuncs: React.FC = () => {
       <div className={styles.content}>
         <Spin spinning={myFuncsLoading} classNames={{ root: styles.spinWrapper }}>
           {filteredList.length === 0 && !myFuncsLoading ? (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <div className={styles.empty}>{i18n.text("common.data.empty")}</div>
           ) : (
             <AutoSizer disableHeight={false} disableWidth={false}>
               {({ height, width }) => {

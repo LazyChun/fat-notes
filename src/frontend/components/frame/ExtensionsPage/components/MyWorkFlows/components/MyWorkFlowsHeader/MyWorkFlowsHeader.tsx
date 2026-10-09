@@ -36,6 +36,7 @@ const MyWorkFlowsHeader: React.FC = () => {
   return (
     <div className={classnames(styles.header)}>
       <Input
+        size="small"
         placeholder={i18n.text("extensions.myWorkFlows.search.placeholder")}
         prefix={<SearchOutlined />}
         value={myWorkFlowsFilterValue.searchText}

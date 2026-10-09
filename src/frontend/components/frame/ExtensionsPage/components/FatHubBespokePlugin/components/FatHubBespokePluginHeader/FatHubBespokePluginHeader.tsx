@@ -31,6 +31,7 @@ const FatHubBespokePluginHeader: React.FC<FatHubBespokePluginHeaderProps> = ({
   return (
     <div className={classnames(styles.header)}>
       <Input
+        size="small"
         className={styles.searchInput}
         prefix={<SearchOutlined />}
         allowClear
@@ -42,6 +43,7 @@ const FatHubBespokePluginHeader: React.FC<FatHubBespokePluginHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedCategory || "__all__"}
         onChange={(value) =>
           onCategoryChange(value === "__all__" ? "" : String(value))
@@ -58,6 +60,7 @@ const FatHubBespokePluginHeader: React.FC<FatHubBespokePluginHeaderProps> = ({
       />
       <Select
         className={styles.filterSelect}
+        size="small"
         value={selectedStatus || "__all__"}
         onChange={(value) =>
           onStatusChange(value === "__all__" ? "" : String(value))
