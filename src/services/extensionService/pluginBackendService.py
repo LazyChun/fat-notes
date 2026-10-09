@@ -626,8 +626,10 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
     设计背景：SDK `dataSource` API 只读，`/app/db/saveDatabaseItem` 会强制测试
     连接且自动生成 id，无法满足插件「数据源 id 固定」的要求（如 fat-stock 的
     `fat-stock-timescale`）。本方法按传入的固定 id 幂等写入：
-      1. `databaseSources.json` 已有同 id 数据源 → 幂等 upsert 表/列元数据后返回
-         {"registered": False, "reason": "exists", "tablesUpdated": ...}；
+      1. `databaseSources.json` 已有同 id 数据源 → 按本次 db 配置同步连接
+         （name 即 Postgres/Timescale 库名，以及地址、账号、密码），有变化则重建连接池；
+         再幂等 upsert 表/列元数据后返回
+         {"registered": False, "reason": "exists", "tablesUpdated": ..., "connectionUpdated": ...}；
       2. `dbs/items.json` 无同 id 连接 → 追加 DbItem（使用传入固定 id，不自动生成，
          不强制测试连接——连接可用性由插件后端在调用前自行验证，密码不经前端流转）；
       3. 追加数据源条目 `{ id, name, dbId, tables }`；
@@ -647,7 +649,7 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     Returns:
         {"registered": True, "dsId": ...} 或
-        {"registered": False, "reason": "exists", "dsId": ..., "tablesUpdated": ...}
+        {"registered": False, "reason": "exists", "dsId": ..., "tablesUpdated": ..., "connectionUpdated": ...}
 
     Raises:
         RuntimeError: 入参缺失时抛出，由 api_host_call 统一捕获返回。
@@ -691,28 +693,71 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
     ds_tables = payload.get("dsTables")
     ds_tables = ds_tables if isinstance(ds_tables, list) else None
 
-    # 1. 同 id 数据源已存在 → 幂等 upsert 表/列元数据后返回
+    # 连接字段。name 同时是界面名称和 Postgres/Timescale 的库名。
+    conn_fields = {
+        "dbType": db_type,
+        "name": db_name,
+        "dbIp": db_conf.get("dbIp"),
+        "dbPort": str(db_conf.get("dbPort") or ""),
+        "dbUsername": db_conf.get("dbUsername"),
+        "dbPassword": db_conf.get("dbPassword"),
+    }
+
+    def _sync_connection(existing_db: Dict[str, Any]) -> bool:
+        changed = False
+        for key, value in conn_fields.items():
+            current = existing_db.get(key)
+            if key == "dbPort" and current is not None:
+                current = str(current)
+            if current != value:
+                existing_db[key] = value
+                changed = True
+        return changed
+
+    # 1. 同 id 数据源已存在 → 同步连接配置，再幂等 upsert 表/列元数据
     ds_items = _ds.get_ds_items() or []
-    existing_ds = _arr.find(ds_items, lambda d: d.get("id") == ds_id)
+    existing_ds = _arr.find(ds_items, lambda d: isinstance(d, dict) and d.get("id") == ds_id)
     if existing_ds is not None:
         tables_updated = False
-        if db_tables:
-            db_items = _db.get_database_items() or []
-            existing_db = _arr.find(db_items, lambda d: d.get("id") == db_id)
-            if existing_db is not None:
+        connection_updated = False
+        db_items = _db.get_database_items() or []
+        existing_db = _arr.find(db_items, lambda d: isinstance(d, dict) and d.get("id") == db_id)
+        if existing_db is None:
+            db_items.append({
+                "id": db_id,
+                "enable": True,
+                "sqlite3Id": None,
+                "storeInGit": False,
+                "tables": db_tables or [],
+                **conn_fields,
+            })
+            connection_updated = True
+        else:
+            if _sync_connection(existing_db):
+                connection_updated = True
+            if db_tables:
                 if not isinstance(existing_db.get("tables"), list):
                     existing_db["tables"] = []
                 if _upsert_tables(existing_db["tables"], db_tables):
-                    _db.save_data_items(db_items)
-                    _db.refresh_db_pool()
                     tables_updated = True
+        if connection_updated or tables_updated:
+            _db.save_data_items(db_items)
+        if connection_updated:
+            _db.drop_db_pool(db_id)
+            _db.refresh_db_pool()
         if ds_tables:
             if not isinstance(existing_ds.get("tables"), list):
                 existing_ds["tables"] = []
             if _upsert_tables(existing_ds["tables"], ds_tables):
                 _ds.save_ds_items(ds_items)
                 tables_updated = True
-        return {"registered": False, "reason": "exists", "dsId": ds_id, "tablesUpdated": tables_updated}
+        return {
+            "registered": False,
+            "reason": "exists",
+            "dsId": ds_id,
+            "tablesUpdated": tables_updated,
+            "connectionUpdated": connection_updated,
+        }
 
     # 2. 同 id 连接不存在 → 追加（固定 id，不自动生成）
     db_items = _db.get_database_items() or []

@@ -12,7 +12,7 @@ import {
 } from "reducers/frame/dbRowsSlice";
 import { TableColumnsType } from "antd";
 import { useI18n } from "hooks";
-import { DbValue, ColTitle } from "../../../common";
+import { DbValue, ColTitle, withDbRowKeys } from "../../../common";
 import { PostgreSqlActions } from "./components";
 
 interface PostgreSqlTableProps {
@@ -91,7 +91,6 @@ const PostgreSqlTable = (props: PostgreSqlTableProps) => {
       });
     return [...columns];
   }, [dbColumns, hideCols]);
-  const primaryCol = dbColumns.find((item) => item.primary);
   return (
     <div className={classNames(styles.container)}>
       <PostgreSqlActions dbItem={dbItem} dbTable={dbTable} />
@@ -118,10 +117,7 @@ const PostgreSqlTable = (props: PostgreSqlTableProps) => {
           onChange: handleSelect,
           columnWidth: 48,
         }}
-        dataSource={rows.map((row) => ({
-          ...row,
-          key: row[primaryCol?.name || "id"],
-        }))}
+        dataSource={withDbRowKeys(rows, dbColumns)}
       ></FatTable>
     </div>
   );

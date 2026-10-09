@@ -13,7 +13,7 @@ import {
 } from "reducers/frame/dbRowsSlice";
 import { TableColumnsType } from "antd";
 import { useDbEntityRows, useI18n } from "hooks";
-import { DbValue, ColTitle } from "../../../common";
+import { DbValue, ColTitle, withDbRowKeys } from "../../../common";
 import { EditStaticColumnModal } from "../../../common";
 
 interface MySqlTableProps {
@@ -124,10 +124,7 @@ const MySqlTable = (props: MySqlTableProps) => {
           onChange: handleSelect,
           columnWidth: 48,
         }}
-        dataSource={rows.map((row) => ({
-          ...row,
-          key: row[primaryCol?.name || "id"],
-        }))}
+        dataSource={withDbRowKeys(rows, dbColumns)}
       ></FatTable>
       <EditStaticColumnModal
         open={!!editCol}

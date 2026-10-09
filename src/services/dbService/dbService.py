@@ -201,6 +201,15 @@ def get_pool_connection(dbId:str):
       refresh_db_pool()
    return POOP_MAP[dbId].connection()
 
+# 丢掉指定连接池。插件数据源重注册、库名变更后必须重建，否则仍连旧库。
+def drop_db_pool(db_id:str):
+   pool = POOP_MAP.pop(db_id, None)
+   if pool is not None:
+      try:
+         pool.close()
+      except Exception:
+         pass
+
 # 删除数据库
 @dbApp.post("/deleteDatabaseItem",response_model=Resp)
 def delete_database_item(delete:DbInput.Delete):
