@@ -5,6 +5,10 @@ import { useFlowNode, useI18n } from "hooks";
 import { FlowNodeContext } from "contexts";
 import { CodeEdit } from "./components";
 import codeUtils from "@/utils/code";
+import {
+  isPlaceholderCode,
+  resolveDefaultCode,
+} from "@/locales/code/defaultCode";
 import { useSafeState } from "ahooks";
 import { When } from "react-if";
 
@@ -33,10 +37,14 @@ const CodeNodeEdit = () => {
   };
   // 更新codeType
   const handleUpdateCodeType = (codeType: string) => {
+    const code = resolveDefaultCode(codeType, i18n.text);
     onUpdateNode({
       ...tNode,
       codeType,
-      code: i18n.text("flow.code.defaultCode." + codeType),
+      code,
+      outParams: codeUtils.parseCodeOutParams(code, codeType),
+      outParamsCode: code,
+      outParamsCodeType: codeType,
     });
   };
 
@@ -69,9 +77,30 @@ const CodeNodeEdit = () => {
   };
 
   useEffect(() => {
-    const code = tNode?.code || "";
     const codeType = tNode?.codeType || "javascript";
+    let code = tNode?.code || "";
     const outParams = tNode?.outParams || [];
+
+    if (isPlaceholderCode(code)) {
+      code = resolveDefaultCode(codeType, i18n.text);
+      const nextOutParams = codeUtils.parseCodeOutParams(
+        code,
+        codeType,
+        outParams,
+      );
+      onUpdateNode({
+        ...tNode,
+        code,
+        codeType,
+        outParams: nextOutParams.length > 0 ? nextOutParams : outParams,
+        outParamsCode: code,
+        outParamsCodeType: codeType,
+      });
+      if (nextOutParams.length > 0) {
+        setInited(true);
+      }
+      return;
+    }
 
     if (!inited && outParams.length > 0) {
       setInited(true);

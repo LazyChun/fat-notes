@@ -2,6 +2,10 @@ import React, { useEffect } from "react";
 import styles from "./CodeEdit.less";
 import { FlowCollapse } from "../../../base";
 import { useI18n } from "hooks";
+import {
+  isPlaceholderCode,
+  resolveDefaultCode,
+} from "@/locales/code/defaultCode";
 import { ExpandAltOutlined } from "@ant-design/icons";
 import Editor from "@monaco-editor/react";
 import { CodeEditDrawer } from "./components";
@@ -130,7 +134,8 @@ const CodeEdit = (props: CodeEditProps) => {
       const paramDeclarations = paramsWithNames
         .map((param) => {
           const pyType = mapDataTypeToPy(param.dataType);
-          return `        ${param.name || "unnamed"}: ${pyType}`;
+          const name = param.name || "unnamed";
+          return `        self.${name}: ${pyType} = params.get("${name}")`;
         })
         .join("\n");
 
@@ -139,7 +144,8 @@ const CodeEdit = (props: CodeEditProps) => {
         `from typing import Dict, List, Any\n` +
         `\nclass Args:\n` +
         `    def __init__(self, params: Dict[str, Any]):\n` +
-        `${paramDeclarations ? paramDeclarations : "        pass"}\n\n`
+        `        self.params = params\n` +
+        `${paramDeclarations}\n\n`
       );
     } else {
       // For JavaScript/TypeScript, generate interface
@@ -161,13 +167,13 @@ const CodeEdit = (props: CodeEditProps) => {
 
   useEffect(() => {
     // 如果没有code 默认赋值
-    if (!codeValue) {
+    if (isPlaceholderCode(codeValue)) {
       const nextCodeType = codeType || "javascript";
       if (!codeType && onUpdateCodeType) {
         onUpdateCodeType(nextCodeType);
         return;
       }
-      onUpdateCode(i18n.text("flow.code.defaultCode." + nextCodeType));
+      onUpdateCode(resolveDefaultCode(nextCodeType, i18n.text));
     }
   }, [codeValue, codeType, onUpdateCodeType]);
 

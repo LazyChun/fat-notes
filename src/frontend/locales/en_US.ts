@@ -10,6 +10,7 @@ import asset from "./asset/en_US";
 import bespokePlugin from "./bespokePlugin/en_US";
 import block from "./block/en_US";
 import chat from "./chat/en_US";
+import code from "./code/en_US";
 import common from "./common/en_US";
 import components from "./components/en_US";
 import db from "./db/en_US";
@@ -48,6 +49,7 @@ const intlValue: IntlConfig = {
   ...bespokePlugin,
   ...block,
   ...chat,
+  ...code,
   ...common,
   ...components,
   ...db,

@@ -7,6 +7,8 @@
 import { isEmpty, cloneDeep } from "lodash";
 import { basic } from "utils";
 import { IconType } from "enums";
+import codeUtils from "./code";
+import { resolveDefaultCode } from "../locales/code/defaultCode";
 
 const VAR_PARAM_FLAG = "$[varRef]&";
 
@@ -1409,7 +1411,8 @@ const initDefaultNodeConf = (
     const tNode = newNode as LogicFlow.CodeNode;
     tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "string" }];
     tNode.codeType = "javascript";
-    tNode.code = i18nText("flow.code.defaultCode.javascript");
+    tNode.code = resolveDefaultCode("javascript", i18nText);
+    tNode.outParams = codeUtils.parseCodeOutParams(tNode.code, tNode.codeType);
   } else if (newNode.type === "text") {
     const tNode = newNode as LogicFlow.TextNode;
     tNode.arrJoin = ",";
