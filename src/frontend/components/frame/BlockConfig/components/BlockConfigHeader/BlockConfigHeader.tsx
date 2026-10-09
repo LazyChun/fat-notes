@@ -52,6 +52,10 @@ const BlockConfigHeader = (props: BlockConfigHeaderProps) => {
       dispatch(onEditBlock());
     }
   };
+  // 运行：按当前配置重新查询预览数据
+  const handleRun = () => {
+    onUpdateTime(relativeTime, startTime, endTime);
+  };
 
   return (
     <div className={classNames(styles.container)}>
@@ -79,6 +83,7 @@ const BlockConfigHeader = (props: BlockConfigHeaderProps) => {
             loading={dataLoading}
             className={classNames(styles.runButton)}
             variant={"outlined"}
+            onClick={handleRun}
           >
             <Space size={2}>
               <Icon size={16} type={IconType.RUN}></Icon>
