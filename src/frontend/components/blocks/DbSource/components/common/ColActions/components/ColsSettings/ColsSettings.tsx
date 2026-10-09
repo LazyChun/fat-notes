@@ -35,7 +35,9 @@ const ColsSettings = (props: ColsSettingsProps) => {
       cols={cols}
       onOk={(cols) => handleUpdateCols(cols)}
     >
-      <Spin spinning={loading}>{children}</Spin>
+      <div>
+        <Spin spinning={loading}>{children}</Spin>
+      </div>
     </DsTableColsSettings>
   );
 };

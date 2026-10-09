@@ -73,7 +73,7 @@ const EditColModal = (props: EditColModalProps) => {
       name: editItem?.name,
       dataType: dbCol?.dataType,
       required: dbCol?.required,
-      colType: editItem?.colType,
+      colType: editItem?.colType || "dimension",
     });
   }, [$.toKey(editItem, dbCol)]);
 

@@ -106,10 +106,10 @@ const EditColumnModal = (props: EditColumnModalProps) => {
       name: editItem?.name,
       dataType: isNew ? "string" : dbCol?.dataType,
       required: dbCol?.required,
-      colType: editItem?.colType,
+      colType: editItem?.colType || "dimension",
       precision: editItem?.precision,
     });
-    setColType(editItem?.colType);
+    setColType(editItem?.colType || "dimension");
     setUnit(editItem?.unit);
   }, [$.toKey(editItem, dbCol, isNew)]);
 

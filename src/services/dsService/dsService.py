@@ -143,8 +143,7 @@ def create_private_fatsql_table(create:DsInput.DsFatSqlTableCreate):
         "name":create.name,
         "dbTableId":lastDbTable["id"],
         "privateDbTable":True,
-        "colType":"dimension",
-        "columns":arr.map(lastDbTableCols,lambda col:{"id":id.new(),"name":col['name'],"dbColumnId":col['id']})
+        "columns":arr.map(lastDbTableCols,lambda col:{"id":id.new(),"name":col['name'],"dbColumnId":col['id'],"colType":"dimension"})
     }
     dsTables.append(newDsTable)
     dsItem["tables"] = dsTables
@@ -175,8 +174,7 @@ def create_ds_table(create:DsInput.DsTableCreate):
         "name":create.name,
         "dbTableId":create.dbTableId,
         "privateDbTable":False,
-        "colType":"dimension",
-        "columns":arr.map(dbTableCols,lambda col:{"id":id.new(),"name":col['name'],"dbColumnId":col['id']})
+        "columns":arr.map(dbTableCols,lambda col:{"id":id.new(),"name":col['name'],"dbColumnId":col['id'],"colType":"dimension"})
     }
     dsTables.append(newDsTable)
     dsItem["tables"] = dsTables
