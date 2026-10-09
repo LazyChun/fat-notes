@@ -11,11 +11,15 @@ import { FatForm } from "components";
 
 interface TitleHighLightProps {}
 
+// 避免 selector 每次返回新数组，触发 react-redux 引用不稳定警告 - AgentCode
+const EMPTY_TITLE_HIGHLIGHTS: UI.HighLightText[] = [];
+
 const TitleHighLight = (props: TitleHighLightProps) => {
   const i18n = useI18n();
   const items = useAppSelector(
     (state) =>
-      state.blockEdit.currentBlock?.commonOptions?.titleHighLight || []
+      state.blockEdit.currentBlock?.commonOptions?.titleHighLight ??
+      EMPTY_TITLE_HIGHLIGHTS,
   );
   const dispatch = useAppDispatch();
   const handleChange = (items: UI.HighLightText[]) => {
@@ -23,7 +27,7 @@ const TitleHighLight = (props: TitleHighLightProps) => {
       onUpdateEditBlock({
         path: "commonOptions.titleHighLight",
         value: items,
-      })
+      }),
     );
   };
   return (
