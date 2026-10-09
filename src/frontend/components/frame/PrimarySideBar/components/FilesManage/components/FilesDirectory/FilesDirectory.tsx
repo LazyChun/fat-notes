@@ -74,7 +74,8 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
   useEffect(() => {
     if (!activeBoardId || activeBoardId === "new") return;
 
-    if (activeCatalog !== activeBoardId) {
+    // 当前页不在文件目录里时（插件页、已删除文件）不要写成选中项
+    if (activeCatalog !== activeBoardId && parentIdMap.has(activeBoardId)) {
       dispatch(onSelectCatalog(activeBoardId));
     }
 

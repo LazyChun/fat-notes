@@ -502,25 +502,39 @@ export const bookSlice = createSlice<
       state.creatingOriginalCatalog = parentId || currentId || "";
       const activeCatalog = state.activeCatalog;
       const pageInfos = state.pageInfos.filter((item) => item.id != "new");
+      // 锚点文件已不在目录中时，退回根级新建，避免读取 parentId 报错
+      const insertAtRoot = () => {
+        state.creatingOriginalCatalog = "";
+        state.activeCatalog = "";
+        state.pageInfos = [{ id: "new", name: "" }, ...pageInfos];
+      };
       if (parentId) {
         const infos = cloneDeep(pageInfos);
         const parentIndex = infos.findIndex((item) => item.id === parentId);
-        infos.splice(parentIndex + 1, 0, { id: "new", name: "", parentId });
-        // 自动展开父级组件
-        state.expandedCatalogs = [...state.expandedCatalogs, parentId];
-        state.pageInfos = infos;
+        if (parentIndex < 0) {
+          insertAtRoot();
+        } else {
+          infos.splice(parentIndex + 1, 0, { id: "new", name: "", parentId });
+          // 自动展开父级组件
+          state.expandedCatalogs = [...state.expandedCatalogs, parentId];
+          state.pageInfos = infos;
+        }
       } else if (currentId) {
         const infos = cloneDeep(pageInfos);
         const currentPageInfo = infos.find((item) => item.id === currentId);
         const currentIndex = infos.findIndex((item) => item.id === currentId);
-        infos.splice(currentIndex + 1, 0, {
-          id: "new",
-          name: "",
-          parentId: currentPageInfo.parentId,
-        });
-        state.pageInfos = infos;
+        if (!currentPageInfo || currentIndex < 0) {
+          insertAtRoot();
+        } else {
+          infos.splice(currentIndex + 1, 0, {
+            id: "new",
+            name: "",
+            parentId: currentPageInfo.parentId,
+          });
+          state.pageInfos = infos;
+        }
       } else if (activeCatalog) {
-        // 如果有选中的目录，则在该目录下新建
+        // 如果有选中的目录，则在该目录旁边新建
         const infos = cloneDeep(pageInfos);
         const activeCatalogItem = infos.find(
           (item) => item.id === activeCatalog,
@@ -528,14 +542,18 @@ export const bookSlice = createSlice<
         const activeIndex = infos.findIndex(
           (item) => item.id === activeCatalog,
         );
-        infos.splice(activeIndex + 1, 0, {
-          id: "new",
-          name: "",
-          parentId: activeCatalogItem.parentId,
-        });
-        state.pageInfos = infos;
-      } else if (!parentId && !activeCatalog) {
-        // 如果没有选中的目录和父目录，则直接再第一位新建
+        if (!activeCatalogItem || activeIndex < 0) {
+          insertAtRoot();
+        } else {
+          infos.splice(activeIndex + 1, 0, {
+            id: "new",
+            name: "",
+            parentId: activeCatalogItem.parentId,
+          });
+          state.pageInfos = infos;
+        }
+      } else {
+        // 如果没有选中的目录和父目录，则直接在第一位新建
         state.pageInfos = [{ id: "new", name: "" }, ...pageInfos];
       }
       state.catalogs = book.pageInfosToCatalogs(state.pageInfos);
@@ -571,9 +589,14 @@ export const bookSlice = createSlice<
         }
       })
       .addCase(onLoadCatalogs.fulfilled, (state, action) => {
-        state.pageInfos = action.payload.pageInfos;
+        const pageInfos = action.payload.pageInfos || [];
+        state.pageInfos = pageInfos;
         const conf = action.payload.conf;
-        state.activeCatalog = conf.activeCatalog;
+        const loadedActive = conf?.activeCatalog || "";
+        // 配置里的选中项可能已删除，不在当前目录时清掉，避免新建文件读到空对象
+        state.activeCatalog = pageInfos.some((item) => item.id === loadedActive)
+          ? loadedActive
+          : "";
         state.expandedCatalogs = conf.expandedCatalogs;
         state.filesDirectoryExpandedKeys = conf.filesDirectoryExpandedKeys;
         state.catalogs = book.pageInfosToCatalogs(state.pageInfos);
