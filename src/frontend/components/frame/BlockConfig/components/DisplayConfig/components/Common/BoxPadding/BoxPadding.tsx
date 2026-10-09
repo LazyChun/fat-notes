@@ -2,9 +2,11 @@ import React from "react";
 import classNames from "classnames";
 import styles from "./BoxPadding.less";
 import { Form, Space, InputNumber } from "antd";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { DisplayBox, DisplayHighLight } from "../../Common";
+import {
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../EditTarget/EditTarget";
 import { useI18n } from "hooks";
 import { get } from "lodash";
 interface BoxPaddingProps {
@@ -17,20 +19,13 @@ interface BoxPaddingProps {
 const BoxPadding = (props: BoxPaddingProps) => {
   const { paddingPath, title, configRoot = "options" } = props;
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
-  const rootValue = useAppSelector((state) =>
-    configRoot === "commonOptions"
-      ? state.blockEdit.currentBlock?.commonOptions
-      : state.blockEdit.currentBlock?.options
+  const update = useEditTargetUpdate();
+  const rootValue = useEditTargetValue((block) =>
+    configRoot === "commonOptions" ? block?.commonOptions : block?.options
   );
   const padding = get(rootValue, paddingPath);
   const handleUpdatePadding = (key: string, value: number) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: `${configRoot}.${paddingPath}.` + key,
-        value,
-      })
-    );
+    update(`${configRoot}.${paddingPath}.` + key, value);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

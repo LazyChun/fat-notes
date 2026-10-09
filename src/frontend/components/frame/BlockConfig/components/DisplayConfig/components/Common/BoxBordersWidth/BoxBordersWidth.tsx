@@ -1,14 +1,16 @@
 import React, { useEffect } from "react";
 import classNames from "classnames";
 import styles from "./BoxBordersWidth.less";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { useI18n } from "hooks";
 import { DisplayBox, DisplayHighLight } from "../../Common";
 import { Form } from "antd";
 import { WidthItem } from "./components";
 import { get, isEmpty, last } from "lodash";
 import { basic } from "utils";
+import {
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../EditTarget/EditTarget";
 
 const CONF_TYPE = ["all", "left", "right", "top", "bottom"];
 
@@ -31,35 +33,26 @@ interface BoxBordersWidthProps {
 const BoxBordersWidth = (props: BoxBordersWidthProps) => {
   const { borderPath, title, configRoot = "options", recommend } = props;
   const i18n = useI18n();
-  const rootValue = useAppSelector((state) =>
-    configRoot === "commonOptions"
-      ? state.blockEdit.currentBlock?.commonOptions
-      : state.blockEdit.currentBlock?.options
+  const rootValue = useEditTargetValue((block) =>
+    configRoot === "commonOptions" ? block?.commonOptions : block?.options
   );
-  const dispatch = useAppDispatch();
+  const update = useEditTargetUpdate();
   const border = get(rootValue, borderPath, []) as Block.FrameBorder[];
 
   useEffect(() => {
     if (isEmpty(border)) {
-      dispatch(
-        onUpdateEditBlock({
-          path: configRoot + "." + borderPath,
-          value: [DEFAULT_ITEM],
-        })
-      );
+      update(configRoot + "." + borderPath, [DEFAULT_ITEM]);
     }
   }, [border.length]);
   // 更新配置
   const handleUpdate = (item: Block.FrameBorder) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: configRoot + "." + borderPath,
-        value: border.map((b) => {
-          if (b.id === item.id) {
-            return item;
-          }
-          return b;
-        }),
+    update(
+      configRoot + "." + borderPath,
+      border.map((b) => {
+        if (b.id === item.id) {
+          return item;
+        }
+        return b;
       })
     );
   };
@@ -69,21 +62,14 @@ const BoxBordersWidth = (props: BoxBordersWidthProps) => {
     const newType = CONF_TYPE.find((t) => !border.find((b) => b.position == t));
     if (newType) {
       const newBorder = { ...lastBorder, id: basic.uuid(), position: newType };
-      dispatch(
-        onUpdateEditBlock({
-          path: configRoot + "." + borderPath,
-          value: [...border, newBorder],
-        })
-      );
+      update(configRoot + "." + borderPath, [...border, newBorder]);
     }
   };
   // 删除边设置
   const handleRemove = (id: string) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: configRoot + "." + borderPath,
-        value: border.filter((item) => item.id !== id),
-      })
+    update(
+      configRoot + "." + borderPath,
+      border.filter((item) => item.id !== id)
     );
   };
   return (

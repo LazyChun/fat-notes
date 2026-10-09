@@ -12,6 +12,7 @@ import { getSettingsPage, subscribe } from "@/pluginSdk/registry";
 import {
   BasicSettings,
   ColorSettings,
+  ComponentStyleSettings,
   IconsSettings,
   LanguageSettings,
   SystemI18nTextsSettings,
@@ -125,6 +126,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "basic.colors"}>
           <ColorSettings />
+        </Case>
+        <Case condition={kind === "basic.componentStyle"}>
+          <ComponentStyleSettings />
         </Case>
         <Case condition={isPluginPage}>
           {pluginPage ? (

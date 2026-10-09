@@ -4,9 +4,11 @@ import styles from "./BoxBordersRaduis.less";
 import { useI18n } from "hooks";
 import { DisplayBox, DisplayHighLight } from "../../Common";
 import { Form, Space, InputNumber } from "antd";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { get } from "lodash";
+import {
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../EditTarget/EditTarget";
 
 interface BoxBordersRaduisProps {
   radiusPath: string;
@@ -18,21 +20,14 @@ interface BoxBordersRaduisProps {
 const BoxBordersRadius = (props: BoxBordersRaduisProps) => {
   const { radiusPath, title, configRoot = "options" } = props;
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
+  const update = useEditTargetUpdate();
 
-  const rootValue = useAppSelector((state) =>
-    configRoot === "commonOptions"
-      ? state.blockEdit.currentBlock?.commonOptions
-      : state.blockEdit.currentBlock?.options
+  const rootValue = useEditTargetValue((block) =>
+    configRoot === "commonOptions" ? block?.commonOptions : block?.options
   );
   const radius = get(rootValue, radiusPath);
   const handleUpdateRadius = (key: string, value: number) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: `${configRoot}.${radiusPath}.` + key,
-        value,
-      })
-    );
+    update(`${configRoot}.${radiusPath}.` + key, value);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

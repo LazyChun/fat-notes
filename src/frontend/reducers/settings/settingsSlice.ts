@@ -5,7 +5,8 @@
  * @Last Modified time: 2026-09-17 10:00:00
  */
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { requests } from "utils";
+import { requests, componentStyle } from "utils";
+import type { ComponentStyle } from "@/utils/componentStyle";
 
 // 语言持久化 key
 const LOCALE_STORAGE_KEY = "locale";
@@ -75,11 +76,44 @@ export const saveShowEventLinkLines = createAsyncThunk<boolean, boolean>(
   },
 );
 
+// 新建卡片读取的是 utils 中的默认样式，请求成功后同步过去
+export const fetchComponentStyle = createAsyncThunk<ComponentStyle, void>(
+  "settings/fetchComponentStyle",
+  async () => {
+    const resp = await requests.get<{ style: ComponentStyle }>(
+      "app/system/componentStyle",
+    );
+    if (!resp.isOk) {
+      throw new Error(resp.message || "Request failed");
+    }
+    const style = resp.data?.style || {};
+    componentStyle.setSavedStyle(style);
+    return style;
+  },
+);
+
+export const saveComponentStyle = createAsyncThunk<
+  ComponentStyle,
+  ComponentStyle
+>("settings/saveComponentStyle", async (style) => {
+  const resp = await requests.post<{ style: ComponentStyle }>(
+    "app/system/setComponentStyle",
+    { style },
+  );
+  if (!resp.isOk) {
+    throw new Error(resp.message || "Request failed");
+  }
+  const saved = resp.data?.style || {};
+  componentStyle.setSavedStyle(saved);
+  return saved;
+});
+
 export const settingsSlice = createSlice({
   name: "settings",
   initialState: {
     locale: getInitialLocale(),
     recommendColors: {} as Record<string, string[]>,
+    componentStyle: {} as ComponentStyle,
     showEventLinkLines: true,
   },
   reducers: {
@@ -99,6 +133,12 @@ export const settingsSlice = createSlice({
     });
     builder.addCase(saveRecommendColors.fulfilled, (state, action) => {
       state.recommendColors = action.payload;
+    });
+    builder.addCase(fetchComponentStyle.fulfilled, (state, action) => {
+      state.componentStyle = action.payload;
+    });
+    builder.addCase(saveComponentStyle.fulfilled, (state, action) => {
+      state.componentStyle = action.payload;
     });
     builder.addCase(fetchShowEventLinkLines.fulfilled, (state, action) => {
       state.showEventLinkLines = action.payload;

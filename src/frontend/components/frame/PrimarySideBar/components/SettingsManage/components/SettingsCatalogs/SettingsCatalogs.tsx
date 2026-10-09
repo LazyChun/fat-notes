@@ -58,6 +58,10 @@ const SettingsCatalogs: React.FC = () => {
         makeNode("basic.serverPort", "settings.catalog.basic.serverPort"),
         makeNode("basic.language", "settings.catalog.basic.language"),
         makeNode("basic.colors", "settings.catalog.basic.colors"),
+        makeNode(
+          "basic.componentStyle",
+          "settings.catalog.basic.componentStyle",
+        ),
       ]),
       makeNode("systemData", "settings.catalog.systemData", [
         makeNode("systemData.variables", "settings.catalog.systemData.vars"),
@@ -107,6 +111,7 @@ const SettingsCatalogs: React.FC = () => {
             key === "basic.serverPort" ||
             key === "basic.language" ||
             key === "basic.colors" ||
+            key === "basic.componentStyle" ||
             key === "systemData.variables" ||
             key === "systemData.tags" ||
             key === "systemData.members" ||

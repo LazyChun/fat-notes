@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { onAddToEventItems } from "reducers/frame/eventSlice";
 import { fetchAiConf } from "reducers/settings/aiSlice";
 import {
+  fetchComponentStyle,
   fetchRecommendColors,
   fetchShowEventLinkLines,
 } from "reducers/settings/settingsSlice";
@@ -156,6 +157,7 @@ const useInit = (options?: { enabled?: boolean }) => {
     dispatch(onLoadUnits());
     dispatch(fetchAiConf());
     dispatch(fetchRecommendColors());
+    dispatch(fetchComponentStyle());
     dispatch(fetchShowEventLinkLines());
     dispatch(loadActiveApps());
     dispatch(loadActiveBespokePlugins());

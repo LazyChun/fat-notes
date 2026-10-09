@@ -23,6 +23,11 @@ export default {
   "settings.basic.colors.limit": "每项最多配置 {max} 个颜色",
   "settings.basic.colors.remove": "移除颜色",
   "settings.basic.colors.invalid": "颜色格式无效",
+  "settings.catalog.basic.componentStyle": "组件样式",
+  "settings.basic.componentStyle.title": "卡片默认样式",
+  "settings.basic.componentStyle.desc":
+    "配置新建卡片外框与浮层的默认值，保存后对之后新建的卡片生效，已有卡片不受影响。文本、表单等自带透明背景或特殊内边距的卡片会保留各自的设置；浮层默认值作用于折线图、饼图、雷达图、热力图、K线图等带浮层的卡片。",
+  "settings.basic.componentStyle.reset": "恢复默认",
   "settings.basic.language.title": "界面语言",
   "settings.basic.language.desc": "切换后立即生效，将同时应用于界面与系统文案",
   "settings.basic.serverPort.title": "后端服务端口",

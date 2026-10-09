@@ -1,6 +1,7 @@
 export { default as BasicSettings } from "./BasicSettings/BasicSettings";
 export { default as LanguageSettings } from "./LanguageSettings/LanguageSettings";
 export { default as ColorSettings } from "./ColorSettings/ColorSettings";
+export { default as ComponentStyleSettings } from "./ComponentStyleSettings/ComponentStyleSettings";
 export { default as SystemVariablesSettings } from "./SystemVariablesSettings/SystemVariablesSettings";
 export { default as SystemTagsSettings } from "./SystemTagsSettings/SystemTagsSettings";
 export { default as SystemMembersSettings } from "./SystemMembersSettings/SystemMembersSettings";

@@ -1,24 +1,21 @@
 import React from "react";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { Form, Switch } from "antd";
 import { useI18n } from "hooks";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 
 const TooltipShadow = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
-  const showShadow = useAppSelector(
-    (state) =>
-      state.blockEdit?.currentBlock?.commonOptions?.tooltip?.showShadow
+  const update = useEditTargetUpdate();
+  const showShadow = useEditTargetValue(
+    (block) => block?.commonOptions?.tooltip?.showShadow
   );
   const handleChange = (show: boolean) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: "commonOptions.tooltip.showShadow",
-        value: show,
-      })
-    );
+    update("commonOptions.tooltip.showShadow", show);
   };
   return (
     <DisplayBox>

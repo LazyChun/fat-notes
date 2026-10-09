@@ -13,24 +13,30 @@ import {
   Padding,
 } from "./components";
 import { FatForm } from "components";
+import { When } from "react-if";
 
 interface PanelDisplayProps {
   hideTitleAlign?: boolean;
+  // 标题高亮与卡片标题文本相关，设置默认样式时不展示
+  hideTitleHighLight?: boolean;
+  defaultExpand?: boolean;
 }
 
 // 卡片外框配置
 const PanelDisplay = (props: PanelDisplayProps) => {
-  const { hideTitleAlign } = props;
+  const { hideTitleAlign, hideTitleHighLight, defaultExpand = false } = props;
   const i18n = useI18n();
   return (
     <DisplayCollapse
       title={i18n.text("block.config.display.panel")}
-      defaultExpand={false}
+      defaultExpand={defaultExpand}
     >
       <FatForm>
         <BgColor />
         <TitleAlign hideTitleAlign={hideTitleAlign} />
-        <TitleHighLight />
+        <When condition={!hideTitleHighLight}>
+          <TitleHighLight />
+        </When>
         <ShowShadow />
         <Padding />
         <BordersWidth />

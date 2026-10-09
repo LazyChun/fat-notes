@@ -18,6 +18,7 @@ import {
 import { CSSProperties } from "react";
 import { chars, basic, filter as filterUtils, expression } from "utils";
 import fatStyle from "./fatStyle";
+import componentStyle from "./componentStyle";
 
 /**
  * 创建空的子组件容器 - AgentCode
@@ -63,7 +64,11 @@ const createNewBlock = (
       ],
     },
     showTitle: wConf.showTitle,
-    commonOptions: wConf.commonOptions,
+    commonOptions: componentStyle.applyToNewBlock(
+      type,
+      wConf.commonOptions,
+      PANEL_DEFAULT_CONF,
+    ),
     options: wConf.options,
   };
   return newItem;
@@ -535,14 +540,7 @@ const FLOW_STYLE_DEFAULT_CONF: BlockOptions.FlowStyle = {
 };
 
 const PANEL_DEFAULT_CONF: Block.CommonOptions = {
-  bgColor: "#ffffff",
-  titleAlign: "center",
-  titleColor: "#172634",
-  titleBold: false,
-  titleItalic: false,
-  showShadow: false,
-  padding: { all: 8 },
-  shadow: "0px 0px 4px 0px rgba(0, 0, 0, 0.2)",
+  ...componentStyle.PANEL_STYLE_BUILTIN,
   theme: "classic",
   // 色彩，对齐 fat-notes PANEL_DEFAULT_CONF.graphTheme
   graphTheme: "classic",

@@ -1,43 +1,35 @@
 import React from "react";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 import { useI18n } from "hooks";
 import { FatForm } from "components";
 import classNames from "classnames";
 import styles from "./TooltipTypeSelector.less";
 import { Space, Select } from "antd";
 import { ColorSelector } from "components";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 
 const TooltipTypeSelector = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
+  const update = useEditTargetUpdate();
   // 背景色
-  const bgColor = useAppSelector(
-    (state) =>
-      state.blockEdit.currentBlock?.commonOptions?.tooltip?.bgColor
+  const bgColor = useEditTargetValue(
+    (block) => block?.commonOptions?.tooltip?.bgColor
   );
   // 类型
-  const tooltipType = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.commonOptions?.tooltip?.type
+  const tooltipType = useEditTargetValue(
+    (block) => block?.commonOptions?.tooltip?.type
   );
   // 更新背景色
   const handleChangeBgColor = (color: string) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: "commonOptions.tooltip.bgColor",
-        value: color,
-      })
-    );
+    update("commonOptions.tooltip.bgColor", color);
   };
   // 更新类型
   const handleChangeType = (type: string) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: "commonOptions.tooltip.type",
-        value: type,
-      })
-    );
+    update("commonOptions.tooltip.type", type);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

@@ -41,6 +41,7 @@ import chart from "./chart";
 import gridstackDrag from "./gridstackDrag";
 import queryAi from "./queryAi";
 import pageScreenshot from "./pageScreenshot";
+import componentStyle from "./componentStyle";
 
 export {
   basic,
@@ -80,4 +81,5 @@ export {
   gridstackDrag,
   queryAi,
   pageScreenshot,
+  componentStyle,
 };

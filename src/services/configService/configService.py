@@ -77,6 +77,8 @@ default_config = {
     "activityBarMenuOrder": [],
     # 外框与浮层各项颜色的推荐色。key 为颜色项，value 最多 64 个；缺省项使用内置色板
     "recommendColors": {},
+    # 新建卡片的外框与浮层默认样式。panel 为外框，tooltip 为浮层；缺省项使用内置默认值
+    "componentStyleDefaults": {},
     # 是否显示看板事件连线
     "showEventLinkLines": True
 }
@@ -219,6 +221,46 @@ def set_recommend_colors(colors) -> dict:
     normalized = normalize_recommend_color_map(colors)
     config = get_common_config()
     config["recommendColors"] = normalized
+    _save_common_config(config)
+    return normalized
+
+# 组件默认样式中允许保存的字段，与前端 commonOptions / commonOptions.tooltip 保持一致
+COMPONENT_STYLE_KEYS = {
+    "panel": (
+        "bgColor", "titleAlign", "titleColor", "titleBold", "titleItalic",
+        "showShadow", "shadow", "padding", "border", "radius",
+    ),
+    "tooltip": (
+        "show", "type", "bgColor", "color", "fontFamily", "bold", "italic",
+        "activeColor", "activeFontFamily", "activeBold", "activeItalic",
+        "showShadow", "boxShadow", "padding", "border", "radius",
+    ),
+}
+
+def normalize_component_style(raw) -> dict:
+    """只保留外框与浮层的已知字段，未配置的分组不写入。"""
+    if not isinstance(raw, dict):
+        return {}
+    result = {}
+    for section, keys in COMPONENT_STYLE_KEYS.items():
+        value = raw.get(section)
+        if not isinstance(value, dict):
+            continue
+        picked = {key: value[key] for key in keys if value.get(key) is not None}
+        if picked:
+            result[section] = picked
+    return result
+
+# 获取新建卡片的外框与浮层默认样式
+def get_component_style() -> dict:
+    config = get_common_config()
+    return normalize_component_style(config.get("componentStyleDefaults") or {})
+
+# 保存新建卡片的外框与浮层默认样式
+def set_component_style(style) -> dict:
+    normalized = normalize_component_style(style)
+    config = get_common_config()
+    config["componentStyleDefaults"] = normalized
     _save_common_config(config)
     return normalized
 

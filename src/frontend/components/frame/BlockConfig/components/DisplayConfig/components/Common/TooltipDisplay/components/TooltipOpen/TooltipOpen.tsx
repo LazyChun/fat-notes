@@ -1,28 +1,26 @@
 import React from "react";
 import classNames from "classnames";
 import { useI18n } from "hooks";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 import { FatForm } from "components";
 import styles from "./TooltipOpen.less";
 import { Switch } from "antd";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 
 // 是否展示tooltip
 const TooltipOpen = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
+  const update = useEditTargetUpdate();
   // 展示tooltip
-  const showTooltip = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.commonOptions?.tooltip?.show
+  const showTooltip = useEditTargetValue(
+    (block) => block?.commonOptions?.tooltip?.show
   );
   const handleShow = (v: boolean) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: "commonOptions.tooltip.show",
-        value: v,
-      })
-    );
+    update("commonOptions.tooltip.show", v);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

@@ -46,6 +46,10 @@ class SetShowEventLinkLinesReq(BaseModel):
     show: bool = True
 
 
+class SetComponentStyleReq(BaseModel):
+    style: dict[str, Any] = {}
+
+
 def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
     """构造单个端口的信息段。
 
@@ -187,6 +191,19 @@ def set_event_link_lines(req: SetShowEventLinkLinesReq):
     """保存看板事件连线的显示状态"""
     show = configService.set_show_event_link_lines(req.show)
     return Resp.ok({"show": show})
+
+
+@systemApp.get("/componentStyle")
+def get_component_style():
+    """新建卡片的外框与浮层默认样式"""
+    return Resp.ok({"style": configService.get_component_style()})
+
+
+@systemApp.post("/setComponentStyle")
+def set_component_style(req: SetComponentStyleReq):
+    """保存新建卡片的外框与浮层默认样式"""
+    style = configService.set_component_style(req.style or {})
+    return Resp.ok({"style": style})
 
 def _get_cursor_pos_win() -> tuple[int, int]:
     pt = wintypes.POINT()

@@ -23,6 +23,11 @@ export default {
   "settings.basic.colors.limit": "Each item allows at most {max} colors",
   "settings.basic.colors.remove": "Remove color",
   "settings.basic.colors.invalid": "Invalid color",
+  "settings.catalog.basic.componentStyle": "Component Style",
+  "settings.basic.componentStyle.title": "Default Card Style",
+  "settings.basic.componentStyle.desc":
+    "Configure the default frame and overlay of new cards. Changes apply to cards created after saving; existing cards are not affected. Cards such as text and form controls keep their own transparent background or special padding. Overlay defaults apply to cards with overlays, such as line, pie, radar, heat and candlestick charts.",
+  "settings.basic.componentStyle.reset": "Restore defaults",
   "settings.basic.language.title": "Interface Language",
   "settings.basic.language.desc":
     "Takes effect immediately, applying to the UI and system texts",

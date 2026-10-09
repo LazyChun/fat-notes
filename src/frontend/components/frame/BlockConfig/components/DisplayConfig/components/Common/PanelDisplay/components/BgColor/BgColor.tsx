@@ -1,25 +1,24 @@
 import React from "react";
 import classNames from "classnames";
 import styles from "./BgColor.less";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 import { Space } from "antd";
 import { useI18n } from "hooks";
 import { ColorSelector, FatForm } from "components";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 
 const BgColor = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
+  const update = useEditTargetUpdate();
   // 背景色
-  const bgColor = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.commonOptions?.bgColor
-  );
+  const bgColor = useEditTargetValue((block) => block?.commonOptions?.bgColor);
   // 更新背景色
   const handleChangeBgColor = (color: string) => {
-    dispatch(
-      onUpdateEditBlock({ path: "commonOptions.bgColor", value: color })
-    );
+    update("commonOptions.bgColor", color);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

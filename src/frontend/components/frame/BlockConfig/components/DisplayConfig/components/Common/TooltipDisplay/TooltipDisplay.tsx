@@ -12,13 +12,18 @@ import {
   TooltipOpen,
 } from "./components";
 
+interface TooltipDisplayProps {
+  defaultExpand?: boolean;
+}
+
 // 浮层配置
-const TooltipDisplay = () => {
+const TooltipDisplay = (props: TooltipDisplayProps) => {
+  const { defaultExpand = false } = props;
   const i18n = useI18n();
   return (
     <DisplayCollapse
       title={i18n.text("block.config.display.tooltip")}
-      defaultExpand={false}
+      defaultExpand={defaultExpand}
     >
       <FatForm>
         <TooltipOpen />

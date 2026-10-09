@@ -2,21 +2,22 @@ import React, { useMemo } from "react";
 import classNames from "classnames";
 import { FatForm, ColorSelector, IconButton } from "components";
 import { useI18n } from "hooks";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
-import { useAppDispatch, useAppSelector } from "reducers/store";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 import styles from "./TooltipFont.less";
 import { Select, Space } from "antd";
 import { font } from "utils";
 import { IconType } from "enums";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { When } from "react-if";
 
 const TooltipFont = () => {
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
-  const tooltip = useAppSelector(
-    (state) => state.blockEdit.currentBlock?.commonOptions?.tooltip
-  );
+  const update = useEditTargetUpdate();
+  const tooltip = useEditTargetValue((block) => block?.commonOptions?.tooltip);
   const options = useMemo(() => {
     return font.getFontOptions(i18n.text);
   }, [i18n.locale]);
@@ -25,12 +26,7 @@ const TooltipFont = () => {
     key: keyof Block.ChartTooltip,
     value: boolean | string
   ) => {
-    dispatch(
-      onUpdateEditBlock({
-        path: "commonOptions.tooltip." + key,
-        value: value,
-      })
-    );
+    update("commonOptions.tooltip." + key, value);
   };
   return (
     <DisplayBox className={classNames(styles.container)}>

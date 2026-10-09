@@ -31,8 +31,15 @@ import ModalFooterDisplay from "./ModalFooterDisplay/ModalFooterDisplay";
 import DrawerFooterDisplay from "./DrawerFooterDisplay/DrawerFooterDisplay";
 import RelateLabelDisplay from "./RelateLabelDisplay/RelateLabelDisplay";
 import AiMarksDisplay from "./AiMarksDisplay/AiMarksDisplay";
+import EditTarget, {
+  useEditTargetValue,
+  useEditTargetUpdate,
+} from "./EditTarget/EditTarget";
 
 export {
+  EditTarget,
+  useEditTargetValue,
+  useEditTargetUpdate,
   DisplayBox,
   DisplayHighLight,
   BlockName,

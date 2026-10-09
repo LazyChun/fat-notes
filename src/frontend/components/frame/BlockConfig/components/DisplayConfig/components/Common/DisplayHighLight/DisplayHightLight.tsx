@@ -1,10 +1,10 @@
 import React from "react";
 import { HighLightText, Tip } from "components";
-import { useAppSelector } from "reducers/store";
 import classNames from "classnames";
 import styles from "./DisplayHightLight.less";
 import { isString } from "lodash";
 import { If, Then, Else } from "react-if";
+import { useEditTargetSearchValue } from "../EditTarget/EditTarget";
 
 interface DisplayHighLightProps {
   children: string | React.ReactNode;
@@ -15,9 +15,7 @@ interface DisplayHighLightProps {
 // 高亮文本
 const DisplayHighLight = (props: DisplayHighLightProps) => {
   const { children, className, text } = props;
-  const searchValue = useAppSelector(
-    (state) => state.blockEdit.optionsSearchValue
-  );
+  const searchValue = useEditTargetSearchValue();
 
   return isString(children) ? (
     <HighLightText

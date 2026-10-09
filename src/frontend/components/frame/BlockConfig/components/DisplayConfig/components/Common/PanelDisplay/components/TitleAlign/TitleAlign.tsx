@@ -1,14 +1,17 @@
 import React from "react";
 import { Radio, Space } from "antd";
 import { useI18n } from "hooks";
-import { DisplayBox, DisplayHighLight } from "../../../../Common";
+import {
+  DisplayBox,
+  DisplayHighLight,
+  useEditTargetUpdate,
+  useEditTargetValue,
+} from "../../../../Common";
 import {
   AlignLeftOutlined,
   AlignRightOutlined,
   AlignCenterOutlined,
 } from "@ant-design/icons";
-import { useAppDispatch, useAppSelector } from "reducers/store";
-import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { ColorSelector, IconButton, FatForm } from "components";
 import { IconType } from "enums";
 import { When } from "react-if";
@@ -21,36 +24,26 @@ interface TitleAlignProps {
 const TitleAlign = (props: TitleAlignProps) => {
   const { hideTitleAlign } = props;
   const i18n = useI18n();
-  const dispatch = useAppDispatch();
-  const base = useAppSelector(
-    (state) => state.blockEdit.currentBlock.commonOptions
-  );
+  const update = useEditTargetUpdate();
+  const base = useEditTargetValue((block) => block?.commonOptions);
   // 修改字体bold
   const handleChangeBold = (bold: boolean) => {
-    dispatch(
-      onUpdateEditBlock({ path: "commonOptions.titleBold", value: bold })
-    );
+    update("commonOptions.titleBold", bold);
   };
 
   // 修改字体italic
   const handleChangeItalic = (italic: boolean) => {
-    dispatch(
-      onUpdateEditBlock({ path: "commonOptions.titleItalic", value: italic })
-    );
+    update("commonOptions.titleItalic", italic);
   };
 
   // 修改字体颜色
   const handleChangeColor = (color: string) => {
-    dispatch(
-      onUpdateEditBlock({ path: "commonOptions.titleColor", value: color })
-    );
+    update("commonOptions.titleColor", color);
   };
 
   // 修改对齐方式
   const handleTextAlign = (align: string) => {
-    dispatch(
-      onUpdateEditBlock({ path: "commonOptions.titleAlign", value: align })
-    );
+    update("commonOptions.titleAlign", align);
   };
   return (
     <DisplayBox>
@@ -70,7 +63,7 @@ const TitleAlign = (props: TitleAlignProps) => {
               onChange={(e) => {
                 handleTextAlign(e.target.value);
               }}
-              value={base.titleAlign}
+              value={base?.titleAlign}
             >
               <Radio.Button value={"left"}>
                 <AlignLeftOutlined />
@@ -96,7 +89,7 @@ const TitleAlign = (props: TitleAlignProps) => {
           <ColorSelector
             onSelect={(color) => handleChangeColor(color)}
             type="text"
-            value={base.titleColor}
+            value={base?.titleColor}
             recommend="panel.title"
           />
         </Space>

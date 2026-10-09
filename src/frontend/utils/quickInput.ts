@@ -589,9 +589,9 @@ const buildBlockFromParse = (
       autoCarryOverOfUnits: true,
       enUnit: true,
     })),
-    border: [
-      { id: basic.uuid(), position: "all", color: "#ccccdc12", width: 1 },
-    ],
+    border: newItem.commonOptions.border?.length
+      ? newItem.commonOptions.border
+      : [{ id: basic.uuid(), position: "all", color: "#ccccdc12", width: 1 }],
   };
   if (type === BlockType.radar && newItem.options.radar) {
     newItem.options.radar.maxValues = newItem.reqParams.queries.map((q) => ({

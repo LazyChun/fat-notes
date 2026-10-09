@@ -5,8 +5,8 @@ import { Icon } from "components";
 import { IconType } from "enums";
 import { DisplayBox, DisplayHighLight } from "../";
 import { useSafeState } from "ahooks";
-import { useAppSelector } from "reducers/store";
 import { Divider } from "antd";
+import { useEditTargetSearchValue } from "../EditTarget/EditTarget";
 
 interface DisplayCollapseProps {
   title: string;
@@ -19,9 +19,7 @@ interface DisplayCollapseProps {
 const DisplayCollapse = (props: DisplayCollapseProps) => {
   const { title, children, defaultExpand = true } = props;
   const [expand, setExpand] = useSafeState(defaultExpand);
-  const searchValue = useAppSelector(
-    (state) => state.blockEdit.optionsSearchValue
-  );
+  const searchValue = useEditTargetSearchValue();
   useEffect(() => {
     if (searchValue) {
       setExpand(true);

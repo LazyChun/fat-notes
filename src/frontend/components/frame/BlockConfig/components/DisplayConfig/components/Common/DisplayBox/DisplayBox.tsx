@@ -1,6 +1,6 @@
 import React, { CSSProperties, ReactNode } from "react";
 import { SearchBox } from "components";
-import { useAppSelector } from "reducers/store";
+import { useEditTargetSearchValue } from "../EditTarget/EditTarget";
 
 interface DisplayBoxProps {
   children: ReactNode;
@@ -11,9 +11,7 @@ interface DisplayBoxProps {
 // 展示区域
 const DisplayBox = (props: DisplayBoxProps) => {
   const { children, className, style } = props;
-  const searchValue = useAppSelector(
-    (state) => state.blockEdit.optionsSearchValue
-  );
+  const searchValue = useEditTargetSearchValue();
   return (
     <SearchBox
       searchValue={searchValue}
