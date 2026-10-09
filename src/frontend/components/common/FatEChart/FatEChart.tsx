@@ -112,6 +112,12 @@ const FatEChart = (props: FatEChartProps) => {
   const { width, height } = getChartSize(props.style, box);
   const ready = width > 0 && height > 0;
 
+  // 尺寸归零时 ReactECharts 卸载并 dispose 实例，新实例要等 onChartReady 才写回 ref - AgentCode
+  const getAliveChart = (): EChartsInstance | null => {
+    const instance = chartRef.current;
+    return instance && !instance.isDisposed() ? instance : null;
+  };
+
   // 监听外层容器尺寸。gridstack 完成布局后才会有真实宽高 - AgentCode
   useEffect(() => {
     const node = wrapRef.current;
@@ -145,7 +151,7 @@ const FatEChart = (props: FatEChartProps) => {
 
   // 配置变化后写入图表 - AgentCode
   useEffect(() => {
-    const eChartInstance = chartRef.current;
+    const eChartInstance = getAliveChart();
     if (!ready || !eChartInstance) {
       return;
     }
@@ -158,7 +164,7 @@ const FatEChart = (props: FatEChartProps) => {
     if (!ready) {
       return;
     }
-    chartRef.current?.resize();
+    getAliveChart()?.resize();
   }, [ready, width, height]);
 
   return (
