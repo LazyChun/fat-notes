@@ -23,6 +23,8 @@ namespace BlockEditState {
     endTime?: string;
     relativeTime?: string;
     refreshTime: number;
+    // 卡片配置保存后的刷新标记 blockId -> 刷新时间
+    blockRefreshKeys: { [blockId: string]: number };
   }
 }
 

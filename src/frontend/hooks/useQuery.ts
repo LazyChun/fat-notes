@@ -50,6 +50,10 @@ const useQuery = (props: UseQueryProps) => {
       }) || [],
     isEqual,
   );
+  // 配置保存后的刷新标记
+  const blockRefreshKey = useAppSelector(
+    (state) => state.blockEdit.blockRefreshKeys?.[bConfig.id],
+  );
 
   const qryData = async () => {
     if (!(startTime && endTime)) {
@@ -146,7 +150,7 @@ const useQuery = (props: UseQueryProps) => {
         qryData();
       }
     },
-    [refreshTime, eItems],
+    [refreshTime, eItems, blockRefreshKey],
     loadImmediately,
   );
 

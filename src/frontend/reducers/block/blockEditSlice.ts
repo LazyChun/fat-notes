@@ -220,6 +220,7 @@ export const blockEditSlice = createSlice<
     endTime: "",
     relativeTime: "",
     refreshTime: 0,
+    blockRefreshKeys: {},
   },
   reducers: {
     // 添加卡片抽屉状态更新
@@ -402,10 +403,18 @@ export const blockEditSlice = createSlice<
       .addCase(onEditBlock.pending, (state) => {
         state.dataLoading = true;
       })
-      .addCase(onEditBlock.fulfilled, (state) => {
+      .addCase(onEditBlock.fulfilled, (state, action) => {
         state.dataLoading = false;
         state.currentBlock = undefined;
         state.optionsSearchValue = "";
+        // 与关闭配置抽屉在同一次更新中标记，避免预览卡片在卸载前多发一次请求
+        const blockId = action.payload?.id;
+        if (blockId) {
+          state.blockRefreshKeys = {
+            ...state.blockRefreshKeys,
+            [blockId]: Date.now(),
+          };
+        }
       })
       .addCase(onEditBlock.rejected, (state) => {
         state.dataLoading = false;
