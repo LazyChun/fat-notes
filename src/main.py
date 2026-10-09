@@ -10,6 +10,8 @@ from locales import bind_locale, reset_locale, t as i18n_t
 import uvicorn.server
 import uuid
 import os
+import base64
+import re
 import webview
 import webview.window        
 from services import configService, updateService, pluginService
@@ -26,7 +28,10 @@ import sys
 import subprocess
 import ctypes
 from ctypes import wintypes
-from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest
+from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,BaseRequest
+
+# 页面截图是整页 PNG，允许较大的保存请求体
+BaseRequest.MEMFILE_MAX = 64 * 1024 * 1024
 from webview.platforms.winforms import BrowserView
 from utils import winNative
 from d_types import Resp
@@ -405,9 +410,63 @@ def selectZipFile(windowUid:str):
    if result and len(result) > 0:
       return {"code": 200, "message": "success", "data": {"path": result[0]}, "isOk": True}
    return {"code": 200, "message": "success", "data": {}, "isOk": True}
+
+
+def _png_save_name(raw_name):
+   name = os.path.basename(str(raw_name or "").replace("\\", "/")).strip()
+   name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "screenshot"
+   if not name.lower().endswith(".png"):
+      name += ".png"
+   return name
+
+
+def _ensure_png_path(path):
+   if not str(path).lower().endswith(".png"):
+      return str(path) + ".png"
+   return path
+
+
+# 把页面截图保存为 PNG。保存类型限定为 png，避免系统对话框按“所有文件”丢掉后缀
+@uiServer.route('/saveScreenshot/<windowUid>', method='POST')
+def saveScreenshot(windowUid: str):
+   win = findWindow(windowUid)
+   if win is None:
+      return Resp.fail("errors.window_not_found")
+   body = bRequest.json or {}
+   filename = _png_save_name(body.get("filename"))
+   data = str(body.get("data") or "")
+   payload = data.split(",", 1)[-1].strip()
+   if not payload:
+      return Resp.fail("errors.screenshot_failed")
+   try:
+      image_bytes = base64.b64decode(payload)
+   except Exception:
+      return Resp.fail("errors.screenshot_failed")
+   if not image_bytes:
+      return Resp.fail("errors.screenshot_failed")
+   try:
+      result = win.create_file_dialog(
+         webview.FileDialog.SAVE,
+         save_filename=filename,
+         file_types=("PNG (*.png)",),
+      )
+   except Exception:
+      return Resp.fail("errors.screenshot_failed")
+   if not result:
+      return {"code": 200, "message": "success", "data": {"cancelled": True}, "isOk": True}
+   path = _ensure_png_path(result[0] if not isinstance(result, str) else result)
+   try:
+      folder = os.path.dirname(path)
+      if folder:
+         os.makedirs(folder, exist_ok=True)
+      with open(path, "wb") as image_file:
+         image_file.write(image_bytes)
+   except Exception:
+      return Resp.fail("errors.screenshot_failed")
+   return {"code": 200, "message": "success", "data": {"path": path}, "isOk": True}
   
      
-      
+     
 # 扩展插件静态文件（优先于通用捕获路由）
 # 允许浏览器通过 /extensions/<path> 加载高级插件的 remoteEntry.js 及其他 chunk
 @uiServer.route('/extensions/bespokePluginsDev/<plugin_id>/<sub_path:path>')

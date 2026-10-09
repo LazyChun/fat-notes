@@ -5,10 +5,13 @@ import { AddBlock, MoreActions, RunAction } from "./components";
 import { TimeSelector } from "components";
 import { TimeContext } from "contexts";
 
-interface TabsActionsProps {}
+interface TabsActionsProps {
+  panel: WorkFrameState.SplitPanel;
+}
 
 // tabs操作栏
 const TabsActions = (props: TabsActionsProps) => {
+  const { panel } = props;
   const { startTime, endTime, relativeTime, onUpdateTime } =
     useContext(TimeContext);
 
@@ -25,7 +28,7 @@ const TabsActions = (props: TabsActionsProps) => {
           onUpdateTime={onUpdateTime}
         />
         <AddBlock />
-        <MoreActions />
+        <MoreActions panel={panel} />
       </div>
     </div>
   );

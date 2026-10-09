@@ -125,7 +125,7 @@ const PageTabs = (props: PageTabsProps) => {
         })}
       </div>
       <div className={styles.actions}>
-        <TabsActions />
+        <TabsActions panel={panel} />
       </div>
     </div>
   );

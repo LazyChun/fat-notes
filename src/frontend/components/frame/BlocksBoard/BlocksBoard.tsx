@@ -779,6 +779,7 @@ const BlocksBoard = (props: BlocksBoardProps) => {
   return (
     <div
       className={styles.container}
+      data-file-page={panel.id}
       onDoubleClick={() => dispatch(onEditBoard(tabId))}
     >
       <AutoSizer disableWidth={true}>
