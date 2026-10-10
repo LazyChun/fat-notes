@@ -6,7 +6,7 @@ import { useAppDispatch } from "reducers/store";
 import { onUpdateBlock } from "reducers/board/boardSlice";
 import { useBlockEvents } from "hooks";
 import blockModalService from "reducers/blockModal/blockModalService";
-import { ActionExecContext } from "contexts";
+import { ActionExecContext, TimeContext } from "contexts";
 
 interface DrawerProps {
   item: Block.Item;
@@ -18,6 +18,8 @@ const Drawer = (props: DrawerProps) => {
   const dispatch = useAppDispatch();
   const { toEItems, onRemoveEventItems } = useBlockEvents({ bConfig: item });
   const actionExec = useContext(ActionExecContext);
+  const { startTime, endTime, relativeTime, refreshTime } =
+    useContext(TimeContext);
 
   const drawerConf = item.options?.drawer;
 
@@ -59,6 +61,7 @@ const Drawer = (props: DrawerProps) => {
         renderedBlockIds: actionExec?.renderedBlockIds,
         blocksOverride: actionExec?.blocksOverride,
         blockItem: actionExec?.blocksOverride ? item : undefined,
+        time: { startTime, endTime, relativeTime, refreshTime },
       });
       if (openCloseEventIds.length > 0) {
         onRemoveEventItems(openCloseEventIds);

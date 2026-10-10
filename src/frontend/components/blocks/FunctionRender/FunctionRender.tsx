@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import styles from "./FunctionRender.less";
 import classNames from "classnames";
 import { BlockFrame, BlocksBox } from "../";
 import { Spin, Empty } from "antd";
 import { useSafeState } from "ahooks";
 import { groupBy, isEqual } from "lodash";
-import { ActionExecContext } from "contexts";
+import { ActionExecContext, TimeContext } from "contexts";
 import { BlockType } from "enums";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import blockModalService from "reducers/blockModal/blockModalService";
@@ -48,6 +48,8 @@ const FunctionRender = (props: FunctionRenderProps) => {
   const funcId = item.options?.functionRender?.funcId;
   const [loading, setLoading] = useSafeState(false);
   const [data, setData] = useSafeState<FuncRenderData | null>(null);
+  const { startTime, endTime, relativeTime, refreshTime } =
+    useContext(TimeContext);
 
   useEffect(() => {
     const id = String(funcId || "").trim();
@@ -158,6 +160,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
 
     const grouped = groupBy(toModalLikeItems, (e) => e.toBlockId);
     const removeEventIds: string[] = [];
+    const time = { startTime, endTime, relativeTime, refreshTime };
     for (const [targetBlockId, items] of Object.entries(grouped)) {
       const targetBlock = modalLikeBlockMap.get(targetBlockId);
       if (!targetBlock) continue;
@@ -197,6 +200,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
             boardPath: data?.boardPath,
             renderedBlockIds,
             blocksOverride: renderBlocks,
+            time,
           });
           removeEventIds.push(...openCloseIds);
           continue;
@@ -219,6 +223,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
             boardPath: data?.boardPath,
             renderedBlockIds,
             blocksOverride: renderBlocks,
+            time,
           });
           removeEventIds.push(...openCloseIds);
           continue;
@@ -241,6 +246,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
             boardPath: data?.boardPath,
             renderedBlockIds,
             blocksOverride: renderBlocks,
+            time,
           });
           removeEventIds.push(...openCloseIds);
           continue;
@@ -263,6 +269,7 @@ const FunctionRender = (props: FunctionRenderProps) => {
             boardPath: data?.boardPath,
             renderedBlockIds,
             blocksOverride: renderBlocks,
+            time,
           });
           removeEventIds.push(...openCloseIds);
           continue;

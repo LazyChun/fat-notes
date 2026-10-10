@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { shallowEqual } from "react-redux";
+import { omit } from "lodash";
 import {
   Button,
   Drawer,
@@ -8,13 +9,14 @@ import {
   notification as antNotification,
 } from "antd";
 import type { DrawerProps, ModalProps } from "antd";
-import { useI18n } from "hooks";
+import { useI18n, useTime } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
   onClearBlockMessage,
   onClearBlockNotification,
   onHideBlockDrawer,
   onHideBlockModal,
+  type BlockModalTimeSnapshot,
 } from "reducers/blockModal/blockModalSlice";
 import BlocksBox from "../../blocks/BlocksBox/BlocksBox";
 import { onUpdateBlock } from "reducers/board/boardSlice";
@@ -25,7 +27,7 @@ import {
   fetchIcons,
   type IconItem,
 } from "reducers/settings/componentConfSlice";
-import { ActionExecContext, BlockContext } from "contexts";
+import { ActionExecContext, BlockContext, TimeContext } from "contexts";
 
 const ICON_PREFIX = "[icon]";
 const iconTypeValues = Object.values(IconType) as string[];
@@ -84,6 +86,23 @@ const renderIconByRaw = (icons: IconItem[] | undefined, raw?: string) => {
   return undefined;
 };
 
+interface BlockTimeProviderProps {
+  time?: BlockModalTimeSnapshot;
+  children: React.ReactNode;
+}
+
+// 全局弹层挂在画布 TimeContext 之外，没有时间时 useQuery 不发请求，卡片会一直 loading。
+// 优先用打开时画布的时间快照；在弹层内改过时间或没有快照时，改用本地时间 - AgentCode
+const BlockTimeProvider = ({ time, children }: BlockTimeProviderProps) => {
+  const localTime = useTime({});
+  const useSnapshot =
+    !!time?.startTime && !!time?.endTime && !localTime.refreshTime;
+  const value = useSnapshot
+    ? { ...time, onUpdateTime: localTime.onUpdateTime }
+    : localTime;
+  return <TimeContext.Provider value={value}>{children}</TimeContext.Provider>;
+};
+
 const BlockModal = () => {
   const dispatch = useAppDispatch();
   const i18n = useI18n();
@@ -117,6 +136,28 @@ const BlockModal = () => {
     if (loadingIcons) return;
     dispatch(fetchIcons());
   }, [didLoadIcons, dispatch, loadingIcons]);
+
+  // 打开动画已结束的弹框。动画期间弹框带 transform 缩放，内部图表会量到缩小后的尺寸，
+  // 所以弹框内容等动画结束后再渲染 - AgentCode
+  const [openedModalIds, setOpenedModalIds] = useState<
+    Record<string, boolean>
+  >({});
+
+  // 弹框关闭后清除标记，下次打开重新等待动画结束 - AgentCode
+  useEffect(() => {
+    setOpenedModalIds((prev) => {
+      const closedIds = Object.keys(prev).filter((id) => !modals[id]?.open);
+      return closedIds.length ? omit(prev, closedIds) : prev;
+    });
+  }, [modals]);
+
+  const handleModalAfterOpenChange = useCallback(
+    (id: string, open: boolean) => {
+      if (!open) return;
+      setOpenedModalIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+    },
+    [],
+  );
 
   const handleCloseModal = useCallback(
     (id: string) => {
@@ -255,33 +296,35 @@ const BlockModal = () => {
         if (contentType === "itemsBox" && contentItemsBox) {
           const wrapId = `msg_box_${blockItem.id}_${instId}`;
           return (
-            <ActionExecContext.Provider
-              value={{ boardPath, renderedBlockIds, blocksOverride }}
-            >
-              <div style={{ minWidth: 240, minHeight: 80, maxWidth: 520 }}>
-                <BlockContext.Provider
-                  value={{
-                    inConfig: false,
-                    wrapId,
-                    rowHeight: 8,
-                    boardId: blockItem.boardId,
-                    draggableField: "noDrag",
-                  }}
-                >
-                  <BlocksBox
-                    cols={24}
-                    boardId={blockItem.boardId}
-                    blockId={blockItem.id}
-                    box={contentItemsBox}
-                    readonly={true}
-                    blocksOverride={blocksOverride}
-                    onUpdateBox={(box) =>
-                      handleUpdateBlockMessageBox(blockItem, box)
-                    }
-                  />
-                </BlockContext.Provider>
-              </div>
-            </ActionExecContext.Provider>
+            <BlockTimeProvider time={config.time}>
+              <ActionExecContext.Provider
+                value={{ boardPath, renderedBlockIds, blocksOverride }}
+              >
+                <div style={{ minWidth: 240, minHeight: 80, maxWidth: 520 }}>
+                  <BlockContext.Provider
+                    value={{
+                      inConfig: false,
+                      wrapId,
+                      rowHeight: 8,
+                      boardId: blockItem.boardId,
+                      draggableField: "noDrag",
+                    }}
+                  >
+                    <BlocksBox
+                      cols={24}
+                      boardId={blockItem.boardId}
+                      blockId={blockItem.id}
+                      box={contentItemsBox}
+                      readonly={true}
+                      blocksOverride={blocksOverride}
+                      onUpdateBox={(box) =>
+                        handleUpdateBlockMessageBox(blockItem, box)
+                      }
+                    />
+                  </BlockContext.Provider>
+                </div>
+              </ActionExecContext.Provider>
+            </BlockTimeProvider>
           );
         }
         return contentText || i18n.text("block.name.message");
@@ -401,33 +444,35 @@ const BlockModal = () => {
         if (descriptionType === "itemsBox" && descriptionItemsBox) {
           const wrapId = `notification_box_${blockItem.id}_${instId}`;
           return (
-            <ActionExecContext.Provider
-              value={{ boardPath, renderedBlockIds, blocksOverride }}
-            >
-              <div style={{ minWidth: 280, minHeight: 100, maxWidth: 560 }}>
-                <BlockContext.Provider
-                  value={{
-                    inConfig: false,
-                    wrapId,
-                    rowHeight: 8,
-                    boardId: blockItem.boardId,
-                    draggableField: "noDrag",
-                  }}
-                >
-                  <BlocksBox
-                    cols={24}
-                    boardId={blockItem.boardId}
-                    blockId={blockItem.id}
-                    readonly={true}
-                    box={descriptionItemsBox}
-                    blocksOverride={blocksOverride}
-                    onUpdateBox={(box) =>
-                      handleUpdateBlockNotificationBox(blockItem, box)
-                    }
-                  />
-                </BlockContext.Provider>
-              </div>
-            </ActionExecContext.Provider>
+            <BlockTimeProvider time={config.time}>
+              <ActionExecContext.Provider
+                value={{ boardPath, renderedBlockIds, blocksOverride }}
+              >
+                <div style={{ minWidth: 280, minHeight: 100, maxWidth: 560 }}>
+                  <BlockContext.Provider
+                    value={{
+                      inConfig: false,
+                      wrapId,
+                      rowHeight: 8,
+                      boardId: blockItem.boardId,
+                      draggableField: "noDrag",
+                    }}
+                  >
+                    <BlocksBox
+                      cols={24}
+                      boardId={blockItem.boardId}
+                      blockId={blockItem.id}
+                      readonly={true}
+                      box={descriptionItemsBox}
+                      blocksOverride={blocksOverride}
+                      onUpdateBox={(box) =>
+                        handleUpdateBlockNotificationBox(blockItem, box)
+                      }
+                    />
+                  </BlockContext.Provider>
+                </div>
+              </ActionExecContext.Provider>
+            </BlockTimeProvider>
           );
         }
         return descriptionText || undefined;
@@ -585,6 +630,11 @@ const BlockModal = () => {
           handleCloseModal(id);
         };
 
+        const afterOpenChange: ModalProps["afterOpenChange"] = (open) => {
+          (extraProps as Partial<ModalProps>)?.afterOpenChange?.(open);
+          handleModalAfterOpenChange(id, open);
+        };
+
         return (
           <Modal
             key={id}
@@ -604,40 +654,53 @@ const BlockModal = () => {
             {...(extraProps || {})}
             open={inst.open}
             onCancel={onCancel}
+            afterOpenChange={afterOpenChange}
           >
             <div style={{ height: "100%" }}>
-              <ActionExecContext.Provider
-                value={{ boardPath, renderedBlockIds, blocksOverride }}
-              >
-                <BlockContext.Provider
-                  value={{
-                    inConfig: false,
-                    wrapId: `modal_box_${blockItem.id}_${id}`,
-                    rowHeight: 8,
-                    boardId: blockItem.boardId,
-                    draggableField: "noDrag",
-                    readonly: true,
-                  }}
-                >
-                  <BlocksBox
-                    cols={blockItem.layout?.w || 24}
-                    boardId={blockItem.boardId}
-                    blockId={blockItem.id}
-                    readonly={true}
-                    box={modalConf?.box}
-                    blocksOverride={blocksOverride}
-                    onUpdateBox={(box) =>
-                      handleUpdateBlockModalBox(blockItem, box)
-                    }
-                  />
-                </BlockContext.Provider>
-              </ActionExecContext.Provider>
+              {openedModalIds[id] ? (
+                <BlockTimeProvider time={config.time}>
+                  <ActionExecContext.Provider
+                    value={{ boardPath, renderedBlockIds, blocksOverride }}
+                  >
+                    <BlockContext.Provider
+                      value={{
+                        inConfig: false,
+                        wrapId: `modal_box_${blockItem.id}_${id}`,
+                        rowHeight: 8,
+                        boardId: blockItem.boardId,
+                        draggableField: "noDrag",
+                        readonly: true,
+                      }}
+                    >
+                      <BlocksBox
+                        cols={blockItem.layout?.w || 24}
+                        boardId={blockItem.boardId}
+                        blockId={blockItem.id}
+                        readonly={true}
+                        box={modalConf?.box}
+                        blocksOverride={blocksOverride}
+                        onUpdateBox={(box) =>
+                          handleUpdateBlockModalBox(blockItem, box)
+                        }
+                      />
+                    </BlockContext.Provider>
+                  </ActionExecContext.Provider>
+                </BlockTimeProvider>
+              ) : null}
             </div>
           </Modal>
         );
       })
       .filter((x) => x);
-  }, [modals, boards, i18n, handleCloseModal, handleUpdateBlockModalBox]);
+  }, [
+    modals,
+    boards,
+    i18n,
+    openedModalIds,
+    handleCloseModal,
+    handleModalAfterOpenChange,
+    handleUpdateBlockModalBox,
+  ]);
 
   const drawerNodes = useMemo(() => {
     return Object.entries(drawers)
@@ -769,21 +832,23 @@ const BlockModal = () => {
             onClose={onClose}
           >
             <div style={{ height: "100%" }}>
-              <ActionExecContext.Provider
-                value={{ boardPath, renderedBlockIds, blocksOverride }}
-              >
-                <BlocksBox
-                  cols={blockItem.layout?.w || 24}
-                  boardId={blockItem.boardId}
-                  blockId={blockItem.id}
-                  box={drawerConf?.box}
-                  readonly={true}
-                  blocksOverride={blocksOverride}
-                  onUpdateBox={(box) =>
-                    handleUpdateBlockDrawerBox(blockItem, box)
-                  }
-                />
-              </ActionExecContext.Provider>
+              <BlockTimeProvider time={config.time}>
+                <ActionExecContext.Provider
+                  value={{ boardPath, renderedBlockIds, blocksOverride }}
+                >
+                  <BlocksBox
+                    cols={blockItem.layout?.w || 24}
+                    boardId={blockItem.boardId}
+                    blockId={blockItem.id}
+                    box={drawerConf?.box}
+                    readonly={true}
+                    blocksOverride={blocksOverride}
+                    onUpdateBox={(box) =>
+                      handleUpdateBlockDrawerBox(blockItem, box)
+                    }
+                  />
+                </ActionExecContext.Provider>
+              </BlockTimeProvider>
             </div>
           </AntDrawer>
         );

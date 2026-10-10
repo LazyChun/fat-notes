@@ -14,6 +14,14 @@ import type { ReactNode } from "react";
 
 export type BlockModalShowKind = "custom" | "block";
 
+/** 打开时所在画布的时间上下文快照（全局弹层不在画布 TimeContext 内） */
+export interface BlockModalTimeSnapshot {
+  relativeTime?: string;
+  startTime?: string;
+  endTime?: string;
+  refreshTime?: number;
+}
+
 export interface BlockModalCustomConfig {
   kind: "custom";
   props?: Record<string, unknown>;
@@ -29,6 +37,7 @@ export interface BlockModalBlockConfig {
   blocksOverride?: Block.Item[];
   boardPath?: string;
   renderedBlockIds?: string[];
+  time?: BlockModalTimeSnapshot;
 }
 
 export type BlockModalShowPayload =
@@ -50,6 +59,7 @@ export interface BlockDrawerBlockConfig {
   blocksOverride?: Block.Item[];
   boardPath?: string;
   renderedBlockIds?: string[];
+  time?: BlockModalTimeSnapshot;
 }
 
 export type BlockDrawerShowPayload =
@@ -71,6 +81,7 @@ export interface BlockMessageBlockConfig {
   blocksOverride?: Block.Item[];
   boardPath?: string;
   renderedBlockIds?: string[];
+  time?: BlockModalTimeSnapshot;
 }
 
 export type BlockMessageShowPayload =
@@ -92,6 +103,7 @@ export interface BlockNotificationBlockConfig {
   blocksOverride?: Block.Item[];
   boardPath?: string;
   renderedBlockIds?: string[];
+  time?: BlockModalTimeSnapshot;
 }
 
 export type BlockNotificationShowPayload =

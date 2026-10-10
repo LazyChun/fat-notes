@@ -7,7 +7,7 @@ import { onUpdateBlock } from "reducers/board/boardSlice";
 import { basic } from "utils";
 import { useBlockEvents } from "hooks";
 import blockModalService from "reducers/blockModal/blockModalService";
-import { ActionExecContext } from "contexts";
+import { ActionExecContext, TimeContext } from "contexts";
 
 interface NotificationWidgetProps {
   item: Block.Item;
@@ -19,6 +19,8 @@ const NotificationWidget = (props: NotificationWidgetProps) => {
   const dispatch = useAppDispatch();
   const { toEItems, onRemoveEventItems } = useBlockEvents({ bConfig: item });
   const actionExec = useContext(ActionExecContext);
+  const { startTime, endTime, relativeTime, refreshTime } =
+    useContext(TimeContext);
 
   const nConf = item.options?.notification;
   const descriptionType = nConf?.descriptionType || "text";
@@ -81,6 +83,7 @@ const NotificationWidget = (props: NotificationWidgetProps) => {
         boardPath: actionExec?.boardPath,
         renderedBlockIds: actionExec?.renderedBlockIds,
         blocksOverride: actionExec?.blocksOverride,
+        time: { startTime, endTime, relativeTime, refreshTime },
       });
       if (openCloseEventIds.length > 0) {
         onRemoveEventItems(openCloseEventIds);
