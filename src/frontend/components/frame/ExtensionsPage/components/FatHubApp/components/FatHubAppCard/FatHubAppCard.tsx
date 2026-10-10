@@ -5,6 +5,7 @@ import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
 import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
+import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
 interface FatHubAppItem {
   appId: string;
@@ -25,6 +26,8 @@ interface FatHubAppItem {
   appCreatedAt: number;
   appUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface FatHubAppCardProps {
@@ -84,6 +87,9 @@ const FatHubAppCard: React.FC<FatHubAppCardProps> = ({ item }) => {
         </div>
       </div>
       <div className={styles.desc}>{item.appDescription || "--"}</div>
+      <div className={styles.badges}>
+        <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+      </div>
       <div className={styles.bottomRow}>
         <span>
           {i18n.text("extensions.fatHub.apps.version")}:{" "}

@@ -24,6 +24,8 @@ interface FatHubSkillItem {
   skillCreatedAt: number;
   skillUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QuerySkillsResp {

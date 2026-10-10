@@ -27,6 +27,8 @@ interface FatHubMcpToolItem {
   mcpToolCreatedAt: number;
   mcpToolUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryMcpToolsResp {

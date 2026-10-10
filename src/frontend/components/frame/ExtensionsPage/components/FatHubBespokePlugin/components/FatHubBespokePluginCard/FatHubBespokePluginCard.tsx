@@ -5,6 +5,7 @@ import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
 import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
+import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
 interface FatHubBespokePluginItem {
   bespokePluginId: string;
@@ -25,6 +26,8 @@ interface FatHubBespokePluginItem {
   bespokePluginCreatedAt: number;
   bespokePluginUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface FatHubBespokePluginCardProps {
@@ -83,6 +86,9 @@ const FatHubBespokePluginCard: React.FC<FatHubBespokePluginCardProps> = ({
         </div>
       </div>
       <div className={styles.desc}>{item.bespokePluginDescription || "--"}</div>
+      <div className={styles.badges}>
+        <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+      </div>
       <div className={styles.bottomRow}>
         <span>
           {i18n.text("extensions.fatHub.bespokePlugins.version")}:{" "}

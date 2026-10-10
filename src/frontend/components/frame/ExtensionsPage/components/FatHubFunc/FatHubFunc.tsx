@@ -27,6 +27,8 @@ interface FatHubFuncItem {
   funcCreatedAt: number;
   funcUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryFuncsResp {

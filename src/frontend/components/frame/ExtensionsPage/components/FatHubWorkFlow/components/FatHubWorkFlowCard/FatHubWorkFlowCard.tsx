@@ -5,6 +5,7 @@ import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
 import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
+import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
 interface FatHubWorkFlowItem {
   workFlowId: string;
@@ -25,6 +26,8 @@ interface FatHubWorkFlowItem {
   workFlowCreatedAt: number;
   workFlowUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface FatHubWorkFlowCardProps {
@@ -81,6 +84,9 @@ const FatHubWorkFlowCard: React.FC<FatHubWorkFlowCardProps> = ({ item }) => {
         </div>
       </div>
       <div className={styles.desc}>{item.workFlowDescription || "--"}</div>
+      <div className={styles.badges}>
+        <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+      </div>
       <div className={styles.bottomRow}>
         <span>
           {i18n.text("extensions.fatHub.workflows.version")}:{" "}

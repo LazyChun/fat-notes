@@ -83,7 +83,9 @@ CREATE TABLE IF NOT EXISTS extension_search_exports (
   source_funcs_sha        TEXT,
   catalog_updated_at      INTEGER NOT NULL,
   catalog_source          TEXT NOT NULL DEFAULT '',
-  items_json              TEXT NOT NULL DEFAULT '[]'
+  items_json              TEXT NOT NULL DEFAULT '[]',
+  tags_json               TEXT NOT NULL DEFAULT '[]',
+  security_level          TEXT NOT NULL DEFAULT 'normal'
 );
 """
 
@@ -586,6 +588,14 @@ def _ensure_table(conn: sqlite3.Connection) -> None:
     if "items_json" not in columns:
         conn.execute(
             "ALTER TABLE extension_search_exports ADD COLUMN items_json TEXT NOT NULL DEFAULT '[]'"
+        )
+    if "tags_json" not in columns:
+        conn.execute(
+            "ALTER TABLE extension_search_exports ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'"
+        )
+    if "security_level" not in columns:
+        conn.execute(
+            "ALTER TABLE extension_search_exports ADD COLUMN security_level TEXT NOT NULL DEFAULT 'normal'"
         )
 
 

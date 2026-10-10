@@ -107,9 +107,19 @@
   -webkit-box-orient: vertical;
 }
 
-.bottomRow {
+.badges {
   grid-column: 2 / -1;
   grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bottomRow {
+  grid-column: 2 / -1;
+  grid-row: 4;
   display: flex;
   align-items: center;
   gap: 16px;

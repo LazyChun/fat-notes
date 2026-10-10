@@ -27,6 +27,8 @@ interface FatHubAppItem {
   appCreatedAt: number;
   appUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryAppsResp {

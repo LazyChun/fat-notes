@@ -10,6 +10,7 @@ import {
   describeCollectionInstall,
   type CollectionInstallResult,
 } from "../../../collectionInstall";
+import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
 export interface FatHubCollectionItem {
   collectionId: string;
@@ -20,6 +21,8 @@ export interface FatHubCollectionItem {
   version?: string;
   catalogSource?: string;
   items?: Array<{ id?: string; type?: string; name?: string }>;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface FatHubCollectionCardProps {
@@ -152,6 +155,9 @@ const FatHubCollectionCard: React.FC<FatHubCollectionCardProps> = ({ item }) => 
         </div>
       </div>
       <div className={styles.desc}>{item.collectionDescription || "--"}</div>
+      <div className={styles.badges}>
+        <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+      </div>
       <div className={styles.bottomRow}>
         <span>
           {i18n.text("extensions.fatHub.collections.version")}:{" "}

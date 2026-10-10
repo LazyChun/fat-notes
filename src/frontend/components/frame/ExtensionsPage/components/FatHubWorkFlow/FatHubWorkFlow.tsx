@@ -27,6 +27,8 @@ interface FatHubWorkFlowItem {
   workFlowCreatedAt: number;
   workFlowUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryWorkFlowsResp {

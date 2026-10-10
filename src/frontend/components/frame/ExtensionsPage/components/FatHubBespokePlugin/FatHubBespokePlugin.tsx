@@ -30,6 +30,8 @@ interface FatHubBespokePluginItem {
   bespokePluginCreatedAt: number;
   bespokePluginUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryBespokePluginsResp {

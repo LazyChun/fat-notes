@@ -143,6 +143,44 @@ def _sqlite_json_enabled(cur: sqlite3.Cursor) -> bool:
         return False
 
 
+_SECURITY_LEVELS = {"safe", "fairly_safe", "normal", "mild_risk", "dangerous"}
+
+
+def _normalize_security(raw: Any) -> str:
+    level = str(raw or "").strip()
+    if level in _SECURITY_LEVELS:
+        return level
+    return "normal"
+
+
+def _parse_catalog_tags(raw: Any) -> List[Dict[str, str]]:
+    text = str(raw or "").strip()
+    if not text:
+        return []
+    try:
+        data = json.loads(text)
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    tags: List[Dict[str, str]] = []
+    seen = set()
+    for item in data:
+        tag_id = ""
+        name = ""
+        if isinstance(item, dict):
+            name = str(item.get("name") or "").strip()
+            tag_id = str(item.get("id") or name).strip()
+        elif isinstance(item, str):
+            name = item.strip()
+            tag_id = name
+        if not name or tag_id in seen:
+            continue
+        seen.add(tag_id)
+        tags.append({"id": tag_id, "name": name})
+    return tags
+
+
 def _parse_items_json(raw: Any) -> List[Dict[str, str]]:
     text = str(raw or "").strip()
     if not text:
@@ -286,6 +324,10 @@ def _query_extensions_by_type(
             optional_select += ", catalog_source"
         if "items_json" in column_names:
             optional_select += ", items_json"
+        if "tags_json" in column_names:
+            optional_select += ", tags_json"
+        if "security_level" in column_names:
+            optional_select += ", security_level"
         query_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
@@ -343,6 +385,8 @@ def _query_extensions_by_type(
                     "installable": satisfies(app_version, engines) if engines else True,
                     "catalogSource": str(item.get("catalog_source") or "").strip(),
                     "items": _parse_items_json(item.get("items_json")),
+                    "tags": _parse_catalog_tags(item.get("tags_json")),
+                    "securityLevel": _normalize_security(item.get("security_level")),
                     created_at_key: _safe_int(item.get("extension_created_at"), 0),
                     updated_at_key: _safe_int(item.get("extension_updated_at"), 0),
                     "versionPublishedAt": _safe_int(item.get("version_published_at"), 0),

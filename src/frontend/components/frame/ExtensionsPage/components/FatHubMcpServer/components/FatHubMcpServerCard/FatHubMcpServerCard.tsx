@@ -5,6 +5,7 @@ import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
 import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
+import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
 interface FatHubMcpServerItem {
   mcpServerId: string;
@@ -25,6 +26,8 @@ interface FatHubMcpServerItem {
   mcpServerCreatedAt: number;
   mcpServerUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface FatHubMcpServerCardProps {
@@ -81,6 +84,9 @@ const FatHubMcpServerCard: React.FC<FatHubMcpServerCardProps> = ({ item }) => {
         </div>
       </div>
       <div className={styles.desc}>{item.mcpServerDescription || "--"}</div>
+      <div className={styles.badges}>
+        <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+      </div>
       <div className={styles.bottomRow}>
         <span>
           {i18n.text("extensions.fatHub.mcpServers.version")}:{" "}

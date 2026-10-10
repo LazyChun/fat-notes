@@ -27,6 +27,8 @@ interface FatHubMcpServerItem {
   mcpServerCreatedAt: number;
   mcpServerUpdatedAt: number;
   versionPublishedAt: number;
+  tags?: Array<{ id?: string; name?: string }>;
+  securityLevel?: string;
 }
 
 interface QueryMcpServersResp {
