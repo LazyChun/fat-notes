@@ -1,3 +1,4 @@
+import uuid
 from utils import arr
 from enums.WidgetType import WidgetType
 
@@ -242,3 +243,38 @@ def get_all_descendant_block_ids(all_blocks: list, block: dict) -> list:
         if child:
             all_ids.extend(get_all_descendant_block_ids(all_blocks, child))
     return all_ids
+
+
+# 递归替换值中所有与 id_map 键完全相等的字符串
+def replace_ids(value, id_map: dict):
+    if isinstance(value, str):
+        return id_map.get(value, value)
+    if isinstance(value, list):
+        return [replace_ids(item, id_map) for item in value]
+    if isinstance(value, dict):
+        return {key: replace_ids(item, id_map) for key, item in value.items()}
+    return value
+
+
+# 克隆卡片列表：卡片 id、流程 id 全部重新生成，卡片间的引用（容器子卡片、管线、连接线、事件等）同步替换
+def clone_blocks(blocks: list, id_map: dict = None) -> list:
+    id_map = dict(id_map or {})
+    for w in blocks or []:
+        if not isinstance(w, dict):
+            continue
+        w_id = w.get("id")
+        if w_id and w_id not in id_map:
+            id_map[w_id] = uuid.uuid4().__str__()
+        flow = get_flow_from_block(w)
+        flow_id = flow.get("id") if flow else None
+        if flow_id and flow_id not in id_map:
+            id_map[flow_id] = uuid.uuid4().__str__()
+    cloned = replace_ids(blocks or [], id_map)
+    for w in cloned:
+        if not isinstance(w, dict) or w.get("type") != "dbSource":
+            continue
+        # 克隆的数据源卡片不持有私有表，避免删除克隆卡片时连带删除原数据表
+        for t in get_ds_info(w).get("tables") or []:
+            if isinstance(t, dict):
+                t["privateDbTable"] = False
+    return cloned

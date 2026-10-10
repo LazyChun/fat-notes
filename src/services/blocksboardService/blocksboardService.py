@@ -318,15 +318,33 @@ async def clone_board(input:BoardInput.Clone, request: Request):
     if not editFileInfo:
        return Resp.fail(i18n_t("errors.clone_failed_file_not_found"))
     fileName = editFileInfo['id']+".json"
-    editFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+fileName)
+    try:
+     editFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+fileName)
+    except FileNotFoundError:
+     editFile = {}
+    if not isinstance(editFile, dict):
+     editFile = {}
     cloneFile = clone_deep(editFile)
-    cloneFile["id"] = uuid.uuid4().__str__()
-    cloneFileName = cloneFile["id"]+".json"
-    cloneFileInfo = {"id":cloneFile["id"],"parentId":cloneFile["parentId"],"name":cloneFile["name"]}
+    blockUtils.normalize_board(cloneFile)
+    cloneId = uuid.uuid4().__str__()
+    # 卡片、流程等 id 重新生成，并把内容中对原文件 id 的引用指向新文件
+    cloneBlocks = blockUtils.clone_blocks(blockUtils.get_blocks(cloneFile), {input.id: cloneId})
+    blockUtils.set_blocks(cloneFile, cloneBlocks)
+    now = fTime.now()
+    cloneFile["id"] = cloneId
+    cloneFile["parentId"] = editFileInfo.get("parentId")
+    cloneFile["name"] = editFileInfo.get("name")
+    cloneFile["type"] = cloneFile.get("type") or "dashboard"
+    cloneFile["version"] = cloneFile.get("version") or "0.01"
+    cloneFile["createTime"] = now
+    cloneFile["lastUpdatedTime"] = now
+    cloneFileName = cloneId+".json"
+    cloneFileInfo = {"id":cloneId,"parentId":cloneFile["parentId"],"name":cloneFile["name"]}
     arr.insert_after(filesInfo,cloneFileInfo,lambda item:item['id'] == input.id) 
     try:
+     fileService.write_json(get_files_folder_path()+"/"+cloneFileName,cloneFile)
      fileService.write_json(get_files_info_path(), filesInfo)
-     fileService.write_json(get_files_folder_path()+"/"+cloneFileName,cloneFileInfo)
+     blockService.sync_blocks(cloneBlocks)
      cloneFile = fileService.read_json_to_dict(get_files_folder_path()+"/"+cloneFileName)
      return Resp.ok(cloneFile)
     except Exception as e:
