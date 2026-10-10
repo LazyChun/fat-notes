@@ -12,9 +12,7 @@ interface TextContentProps {}
 const TextContent = (props: TextContentProps) => {
   // 国际化
   const i18n = useI18n();
-  const currentBlock = useAppSelector(
-    (state) => state.blockEdit.currentBlock,
-  );
+  const currentBlock = useAppSelector((state) => state.blockEdit.currentBlock);
   const dispatch = useAppDispatch();
   const { inputVars } = useBlockInputBindings({
     bConfig:
@@ -42,14 +40,10 @@ const TextContent = (props: TextContentProps) => {
     [dispatch],
   );
 
-  console.log("mVars==========>>>", mentionVars);
-
   return (
     <div className={classNames(styles.container)}>
       <EasyVarInput.TextArea
-        placeholder={i18n.text(
-          "block.text.config.display.content.placeholder",
-        )}
+        placeholder={i18n.text("block.text.config.display.content.placeholder")}
         value={currentBlock?.options?.text?.content}
         onChange={(e) => handleChangeValue(e.target.value)}
         vars={mentionVars}
