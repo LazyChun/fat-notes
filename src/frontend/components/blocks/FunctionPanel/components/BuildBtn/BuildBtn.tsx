@@ -37,9 +37,7 @@ const BuildBtn: React.FC<BuildBtnProps> = (props) => {
         boardId: item.boardId,
       });
       if (resp.isOk) {
-        message.success(
-          resp.message || i18n.text("block.functionPanel.build.success"),
-        );
+        message.success(i18n.text("block.functionPanel.build.success"));
       } else {
         message.error(
           resp.message || i18n.text("block.functionPanel.build.fail"),

@@ -157,8 +157,8 @@ const ButtonWidget = (props: ButtonWidgetProps) => {
             autoInsertSpace={buttonProperty?.autoInsertSpace}
             htmlType={buttonProperty?.htmlType as AntButtonProps["htmlType"]}
             icon={iconNode}
-            iconPosition={
-              buttonProperty?.iconPlacement as AntButtonProps["iconPosition"]
+            iconPlacement={
+              buttonProperty?.iconPlacement as AntButtonProps["iconPlacement"]
             }
             loading={loading}
             onClick={(e) => handleTrigger("onClick", e)}
