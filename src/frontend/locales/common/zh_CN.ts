@@ -243,6 +243,8 @@ export default {
   "common.header.layout.customize": "自定义布局",
   "common.header.eventLinkLines.show": "显示事件连线",
   "common.header.eventLinkLines.hide": "隐藏事件连线",
+  "common.header.previewMode.toPreview": "切换到预览模式",
+  "common.header.previewMode.toEdit": "切换到正常模式",
   "common.newFile": "新建文件",
   "common.newFolder": "新建文件夹",
   "common.explorer": "刷新文件管理器",

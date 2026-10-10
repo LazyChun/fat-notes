@@ -42,6 +42,9 @@ enum IconType {
   // 事件连线
   EVENT_LINK_LINES = "eventLinkLines",
   EVENT_LINK_LINES_OFF = "eventLinkLinesOff",
+  // 预览模式（实心眼为预览，描边眼为正常）
+  PREVIEW_MODE = "previewMode",
+  PREVIEW_MODE_OFF = "previewModeOff",
   LAYOUT_PANEL_RIGHT = "layoutPanelRight",
   LAYOUT_PANEL_LEFT = "layoutPanelLeft",
   LAYOUT_PANEL_JUSTIFY = "layoutPanelJustify",

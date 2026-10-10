@@ -22,6 +22,9 @@ const getInitialLocale = (): AppLocale => {
     : "zh_CN";
 };
 
+// 预览模式持久化 key
+const PREVIEW_MODE_STORAGE_KEY = "previewMode";
+
 export const fetchRecommendColors = createAsyncThunk<
   Record<string, string[]>,
   void
@@ -115,8 +118,16 @@ export const settingsSlice = createSlice({
     recommendColors: {} as Record<string, string[]>,
     componentStyle: {} as ComponentStyle,
     showEventLinkLines: true,
+    // 预览模式：卡片只渲染，不可编辑
+    previewMode: localStorage.getItem(PREVIEW_MODE_STORAGE_KEY) === "1",
   },
   reducers: {
+    // 切换正常/预览模式
+    setPreviewMode: (state, action) => {
+      const previewMode = !!action.payload;
+      state.previewMode = previewMode;
+      localStorage.setItem(PREVIEW_MODE_STORAGE_KEY, previewMode ? "1" : "0");
+    },
     // 设置语言
     changeLanguage: (state, action) => {
       const locale = action.payload as AppLocale;
@@ -155,5 +166,5 @@ export const settingsSlice = createSlice({
   },
 });
 
-export const { changeLanguage } = settingsSlice.actions;
+export const { changeLanguage, setPreviewMode } = settingsSlice.actions;
 export default settingsSlice.reducer;

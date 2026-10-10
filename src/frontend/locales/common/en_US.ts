@@ -175,6 +175,8 @@ export default {
   "common.header.layout.customize": "Customize Layout",
   "common.header.eventLinkLines.show": "Show event links",
   "common.header.eventLinkLines.hide": "Hide event links",
+  "common.header.previewMode.toPreview": "Switch to preview mode",
+  "common.header.previewMode.toEdit": "Switch to normal mode",
   "common.newFile": "New File",
   "common.newFolder": "New Folder",
   "common.explorer": "Refresh Explorer",

@@ -73,6 +73,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   }, isEqual);
   const blocks = board?.blocks || [];
   const dispatch = useAppDispatch();
+  const previewMode = useAppSelector((state) => state.settings.previewMode);
+  const previewModeRef = useRef(previewMode);
+  previewModeRef.current = previewMode;
 
   const gridRef = useRef<GridStack | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,9 +130,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         margin: LAYOUT_MARGIN[0],
         float: false,
         handle: ".draggableField",
-        acceptWidgets: () => true,
+        acceptWidgets: () => !previewModeRef.current,
         animate: false,
-        staticGrid: false,
+        staticGrid: previewModeRef.current,
         alwaysShowResizeHandle: true,
         minRow: Math.ceil(panelHeight / ROW_HEIGHT) - 1,
         sizeToContent: false,
@@ -467,6 +470,11 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     }
   }, [panelHeight]);
 
+  // 预览模式下锁定栅格：禁止拖动、缩放和拖入
+  useEffect(() => {
+    gridRef.current?.setStatic(previewMode);
+  }, [previewMode, boardId]);
+
   // 当 block 增删时：注册新元素 / 移除旧元素
   const prevBlockIdsRef = useRef<Set<string>>(new Set());
 
@@ -686,7 +694,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   // 双击空白区域唤起快捷输入（双击卡片仍走外层「看板编辑」）
   const handleGridDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
-    if (!boardId) return;
+    if (!boardId || previewMode) return;
     e.stopPropagation();
     dispatch(
       onOpenQuickInput({
@@ -712,7 +720,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         <LinklinesMask
           blocks={blocks}
           containerWidth={wrapWidth}
-          inEdit={true}
+          inEdit={!previewMode}
           wrapId={wrapId}
           boardId={boardId}
           dragging={!!draggingBlockId}
@@ -771,6 +779,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
                         wrapId={wrapId}
                         allLinklines={allLinklines}
                         rowHeight={ROW_HEIGHT}
+                        readonly={previewMode}
                       />
                     </div>
                   </BlockRightMenu>
@@ -788,12 +797,16 @@ const BlocksBoard = (props: BlocksBoardProps) => {
   const { panel } = props;
   const tabId = panel.activeTabId;
   const dispatch = useAppDispatch();
+  const previewMode = useAppSelector((state) => state.settings.previewMode);
 
   return (
     <div
       className={styles.container}
       data-file-page={panel.id}
-      onDoubleClick={() => dispatch(onEditBoard(tabId))}
+      onDoubleClick={() => {
+        if (previewMode) return;
+        dispatch(onEditBoard(tabId));
+      }}
     >
       <AutoSizer disableWidth={true}>
         {({ height }) => <_BlocksBoard {...props} panelHeight={height} />}

@@ -230,6 +230,8 @@ import flowThink from "../flow/images/flow-think.svg";
 import flowRichText from "../flow/images/flow-rich-text.svg";
 import eventLinkLines from "./images/event-link-lines.svg";
 import eventLinkLinesOff from "./images/event-link-lines-off.svg";
+import previewMode from "./images/preview-mode.svg";
+import previewModeOff from "./images/preview-mode-off.svg";
 
 export default {
   trash,
@@ -445,4 +447,6 @@ export default {
   flowRichText,
   eventLinkLines,
   eventLinkLinesOff,
+  previewMode,
+  previewModeOff,
 };
