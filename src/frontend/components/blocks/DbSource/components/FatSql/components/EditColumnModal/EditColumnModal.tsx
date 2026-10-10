@@ -102,6 +102,10 @@ const EditColumnModal = (props: EditColumnModalProps) => {
   };
 
   useEffect(() => {
+    // 弹框未打开时 Form 还没挂上，setFieldsValue 会触发 useForm 未连接警告
+    if (!open) {
+      return;
+    }
     form?.setFieldsValue({
       name: editItem?.name,
       dataType: isNew ? "string" : dbCol?.dataType,
@@ -111,7 +115,7 @@ const EditColumnModal = (props: EditColumnModalProps) => {
     });
     setColType(editItem?.colType || "dimension");
     setUnit(editItem?.unit);
-  }, [$.toKey(editItem, dbCol, isNew)]);
+  }, [open, $.toKey(editItem, dbCol, isNew)]);
 
   // 关闭弹框
   const handleClose = () => {

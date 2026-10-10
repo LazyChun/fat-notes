@@ -69,13 +69,17 @@ const EditColModal = (props: EditColModalProps) => {
   };
 
   useEffect(() => {
+    // 弹框未打开时 Form 还没挂上，setFieldsValue 会触发 useForm 未连接警告
+    if (!open) {
+      return;
+    }
     form?.setFieldsValue({
       name: editItem?.name,
       dataType: dbCol?.dataType,
       required: dbCol?.required,
       colType: editItem?.colType || "dimension",
     });
-  }, [$.toKey(editItem, dbCol)]);
+  }, [open, $.toKey(editItem, dbCol)]);
 
   // 关闭弹框
   const handleClose = () => {

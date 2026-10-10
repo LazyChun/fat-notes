@@ -105,8 +105,12 @@ const EditStaticColumnModal = (props: EditStaticColumnModalProps) => {
   }, [selectedEntity, dbItems]);
 
   useEffect(() => {
+    // 弹框未打开时 Form 还没挂上，setFieldValue 会触发 useForm 未连接警告
+    if (!open) {
+      return;
+    }
     form.setFieldValue("displayCol", head(displayColOptions)?.value);
-  }, [displayColOptions]);
+  }, [open, displayColOptions]);
   const hanldeSave = async (value: Db.DbColumn) => {
     const editColumn: Db.DbColumn = {
       ...omit(value, ["displayCol", "entity"]),
@@ -137,6 +141,9 @@ const EditStaticColumnModal = (props: EditStaticColumnModalProps) => {
   };
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
     form?.setFieldsValue({
       name: editItem?.name,
       dataType: editItem?.dataType,
@@ -150,7 +157,7 @@ const EditStaticColumnModal = (props: EditStaticColumnModalProps) => {
     if (["tags", "entity"].includes(editItem?.dataType) && editItem.entity) {
       setSelectedEntity([editItem.entity?.dbId, editItem.entity?.dbTableId]);
     }
-  }, [$.toKey(editItem)]);
+  }, [open, $.toKey(editItem)]);
   // 关闭弹框
   const handleClose = () => {
     onClose?.();
