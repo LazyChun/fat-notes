@@ -33,6 +33,17 @@ EXTENSION_TYPES = (
     "mcpServer",
     "func",
     "workFlow",
+    "collection",
+)
+
+MEMBER_TYPES = (
+    "app",
+    "skill",
+    "bespokePlugin",
+    "mcpTool",
+    "mcpServer",
+    "func",
+    "workFlow",
 )
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
@@ -71,7 +82,8 @@ CREATE TABLE IF NOT EXISTS extension_search_exports (
   engines                 TEXT,
   source_funcs_sha        TEXT,
   catalog_updated_at      INTEGER NOT NULL,
-  catalog_source          TEXT NOT NULL DEFAULT ''
+  catalog_source          TEXT NOT NULL DEFAULT '',
+  items_json              TEXT NOT NULL DEFAULT '[]'
 );
 """
 
@@ -265,10 +277,37 @@ def _normalize_manifest(funcs: Dict[str, Any], plugin: Dict[str, Any]) -> Dict[s
         "engines": engines[:80],
         "icon": icon,
         "code": code[:80],
+        "items": _normalize_collection_items(funcs.get("items"), extension_type),
         "funcsSha": hashlib.sha256(
             json.dumps(funcs, ensure_ascii=False, sort_keys=True).encode("utf-8")
         ).hexdigest(),
     }
+
+
+def _normalize_collection_items(raw: Any, extension_type: str) -> List[Dict[str, str]]:
+    if extension_type != "collection" or not isinstance(raw, list):
+        return []
+    items: List[Dict[str, str]] = []
+    seen = set()
+    for item in raw[:100]:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("id") or "").strip()
+        item_type = str(item.get("type") or "").strip()
+        if item_type not in MEMBER_TYPES or not _ID_RE.fullmatch(item_id):
+            continue
+        key = f"{item_type}:{item_id}"
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append(
+            {
+                "id": item_id,
+                "type": item_type,
+                "name": str(item.get("name") or "").strip()[:80],
+            }
+        )
+    return items
 
 
 def _normalize_features(raw: Any, name: str, description: str) -> List[Dict[str, str]]:
@@ -381,6 +420,7 @@ def _build_row(manifest: Dict[str, Any], previous: Optional[Dict[str, Any]]) -> 
         "gitee_download_url": "",
         "feature_match": _feature_match(features),
         "features_json": json.dumps(features, ensure_ascii=False),
+        "items_json": json.dumps(manifest.get("items") or [], ensure_ascii=False),
         "engines": manifest["engines"],
         "source_funcs_sha": manifest["funcsSha"],
         "catalog_updated_at": now,
@@ -542,6 +582,10 @@ def _ensure_table(conn: sqlite3.Connection) -> None:
     if "catalog_source" not in columns:
         conn.execute(
             "ALTER TABLE extension_search_exports ADD COLUMN catalog_source TEXT NOT NULL DEFAULT ''"
+        )
+    if "items_json" not in columns:
+        conn.execute(
+            "ALTER TABLE extension_search_exports ADD COLUMN items_json TEXT NOT NULL DEFAULT '[]'"
         )
 
 

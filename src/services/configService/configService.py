@@ -877,6 +877,12 @@ def get_extension_functions_path():
 def get_extension_workflows_path():
     return os.path.normpath(os.path.join(get_extensions_path(), "flows"))
 
+# 获取插件集合路径
+def get_extension_collections_path():
+    path = os.path.normpath(os.path.join(get_extensions_path(), "collections"))
+    os.makedirs(path, exist_ok=True)
+    return path
+
 # 获取扩展插件安装路径
 def get_extension_themes_path():
     return os.path.normpath(os.path.join(get_extensions_path(), "themes"))

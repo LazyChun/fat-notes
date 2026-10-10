@@ -5,15 +5,21 @@ import { LevelTree } from "components";
 import { useI18n } from "hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "reducers/store";
-import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
 import {
+  bumpCollectionsRevision,
+  setActiveCatalogKey,
+} from "reducers/extension/extensionSlice";
+import {
+  CreateCollectionButton,
   CreatePluginButton,
   CreateMcpToolButton,
   CreateSkillButton,
   CreateMcpServerButton,
+  CollectionCatalogItemMenu,
   PluginCatalogItemMenu,
   SkillCatalogItemMenu,
   SkillEditModal,
+  type CustomCollectionItem,
   type CustomMcpToolItem,
   type CustomMcpServerItem,
   type CustomPluginItem,
@@ -29,6 +35,9 @@ type TreeKey =
   | "fathub.skills"
   | "fathub.mcpTool"
   | "fathub.mcpServer"
+  | "fathub.collections"
+  | "myCollections"
+  | `myCollections.${string}`
   | "myFuncs"
   | "myWorkflows"
   | "customPlugins"
@@ -76,11 +85,16 @@ const ExtensionsCatalogs: React.FC = () => {
 
   const [expandedKeys, setExpandedKeys] = useState<string[]>([
     "fathub",
+    "myCollections",
     "customPlugins",
     "customSkills",
     "customMcpTools",
     "customMcpServers",
   ]);
+  const [collections, setCollections] = useState<CustomCollectionItem[]>([]);
+  const collectionsRevision = useAppSelector(
+    (state) => state.extension.collectionsRevision,
+  );
   const [customPlugins, setCustomPlugins] = useState<CustomPluginItem[]>([]);
   const [customSkills, setCustomSkills] = useState<CustomSkillItem[]>([]);
   const [customMcpTools, setCustomMcpTools] = useState<
@@ -92,6 +106,25 @@ const ExtensionsCatalogs: React.FC = () => {
   const [editingSkill, setEditingSkill] = useState<CustomSkillItem | null>(
     null,
   );
+
+  useEffect(() => {
+    (async () => {
+      const resp = await $.get<
+        Array<{ id?: string; name?: string; description?: string | null }>
+      >("app/extension/listCollections");
+      if (!resp.isOk) return;
+      const list = Array.isArray(resp.data) ? resp.data : [];
+      setCollections(
+        list
+          .map((it) => ({
+            id: String(it.id || "").trim(),
+            name: String(it.name || "").trim(),
+            description: it.description ?? null,
+          }))
+          .filter((it) => !!it.id && !!it.name),
+      );
+    })();
+  }, [collectionsRevision]);
 
   useEffect(() => {
     (async () => {
@@ -167,6 +200,30 @@ const ExtensionsCatalogs: React.FC = () => {
       );
     })();
   }, []);
+
+  const handleCollectionCreated = useCallback(
+    (item: CustomCollectionItem) => {
+      if (!item.id || !item.name) return;
+      setExpandedKeys((prev) =>
+        prev.includes("myCollections") ? prev : prev.concat("myCollections"),
+      );
+      dispatch(setActiveCatalogKey(`myCollections.${item.id}`));
+      dispatch(bumpCollectionsRevision({}));
+    },
+    [dispatch],
+  );
+
+  const handleCollectionDeleted = useCallback(
+    (collectionId: string) => {
+      const cid = String(collectionId || "").trim();
+      if (!cid) return;
+      if (activeKey === `myCollections.${cid}`) {
+        dispatch(setActiveCatalogKey("fathub.collections"));
+      }
+      dispatch(bumpCollectionsRevision({}));
+    },
+    [activeKey, dispatch],
+  );
 
   const handlePluginCreated = useCallback(
     (item: CustomPluginItem) => {
@@ -308,6 +365,10 @@ const ExtensionsCatalogs: React.FC = () => {
             "fathub.mcpServer",
             <ExtensionsCatalogItem titleId="extensions.catalog.fatHub.mcpServers" />,
           ),
+          makeNode(
+            "fathub.collections",
+            <ExtensionsCatalogItem titleId="extensions.catalog.fatHub.collections" />,
+          ),
         ],
       ),
       makeNode(
@@ -382,12 +443,33 @@ const ExtensionsCatalogs: React.FC = () => {
         "customBespokePlugins",
         <ExtensionsCatalogItem titleId="extensions.catalog.customBespokePlugins" />,
       ),
+      makeNode(
+        "myCollections",
+        <ExtensionsCatalogItem
+          titleId="extensions.catalog.myCollections"
+          right={<CreateCollectionButton onCreated={handleCollectionCreated} />}
+        />,
+        collections.map((it) =>
+          makeNode(
+            `myCollections.${it.id}`,
+            <CollectionCatalogItemMenu
+              item={it}
+              onDeleted={handleCollectionDeleted}
+            >
+              <ExtensionsCatalogItem title={it.name} />
+            </CollectionCatalogItemMenu>,
+          ),
+        ),
+      ),
     ];
   }, [
+    collections,
     customPlugins,
     customSkills,
     customMcpTools,
     customMcpServers,
+    handleCollectionCreated,
+    handleCollectionDeleted,
     handlePluginCreated,
     handlePluginDeleted,
     handleSkillCreated,
@@ -407,6 +489,7 @@ const ExtensionsCatalogs: React.FC = () => {
           if (!key) return;
           if (
             key === "fathub" ||
+            key === "myCollections" ||
             key === "customPlugins" ||
             key === "customSkills" ||
             key === "customMcpTools" ||

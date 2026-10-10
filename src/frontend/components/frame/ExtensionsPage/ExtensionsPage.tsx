@@ -17,6 +17,8 @@ import {
   FatHubMcpTool,
   FatHubMcpServer,
   CustomBespokePlugin,
+  FatHubCollection,
+  MyCollection,
 } from "./components";
 import { fetchSystemDataConf } from "reducers/settings/systemDataSlice";
 
@@ -59,6 +61,10 @@ const ExtensionsPage: React.FC = () => {
       {activeCatalogKey === "fathub.skills" && <FatHubSkill />}
       {activeCatalogKey === "fathub.mcpTool" && <FatHubMcpTool />}
       {activeCatalogKey === "fathub.mcpServer" && <FatHubMcpServer />}
+      {activeCatalogKey === "fathub.collections" && <FatHubCollection />}
+      {String(activeCatalogKey || "").startsWith("myCollections.") && (
+        <MyCollection />
+      )}
       {activeCatalogKey === "customBespokePlugins" && <CustomBespokePlugin />}
       {/* Other components will be added here based on activeCatalogKey */}
     </div>

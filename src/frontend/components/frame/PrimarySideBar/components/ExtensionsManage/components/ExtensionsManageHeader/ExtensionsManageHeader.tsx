@@ -19,6 +19,7 @@ const catalogKeyByType: Record<string, string> = {
   skill: "fathub.skills",
   mcpTool: "fathub.mcpTool",
   mcpServer: "fathub.mcpServer",
+  collection: "fathub.collections",
 };
 
 interface ImportLocalResult {

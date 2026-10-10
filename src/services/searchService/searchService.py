@@ -1,3 +1,4 @@
+import json
 import os
 import sqlite3
 import threading
@@ -80,6 +81,7 @@ def _installed_extension_ids() -> set:
         "mcpServer",
         "func",
         "workFlow",
+        "collection",
     ):
         try:
             install_info_path = get_install_info_path(extension_type)
@@ -139,6 +141,34 @@ def _sqlite_json_enabled(cur: sqlite3.Cursor) -> bool:
         return True
     except Exception:
         return False
+
+
+def _parse_items_json(raw: Any) -> List[Dict[str, str]]:
+    text = str(raw or "").strip()
+    if not text:
+        return []
+    try:
+        data = json.loads(text)
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    items: List[Dict[str, str]] = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("id") or "").strip()
+        item_type = str(item.get("type") or "").strip()
+        if not item_id or not item_type:
+            continue
+        items.append(
+            {
+                "id": item_id,
+                "type": item_type,
+                "name": str(item.get("name") or "").strip(),
+            }
+        )
+    return items
 
 
 def _build_empty_query_result(page: int, page_size: int) -> Dict[str, Any]:
@@ -254,6 +284,8 @@ def _query_extensions_by_type(
             optional_select += ", gitee_repo"
         if "catalog_source" in column_names:
             optional_select += ", catalog_source"
+        if "items_json" in column_names:
+            optional_select += ", items_json"
         query_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
@@ -310,6 +342,7 @@ def _query_extensions_by_type(
                     "fallbackDownloadUrl": fallback_url,
                     "installable": satisfies(app_version, engines) if engines else True,
                     "catalogSource": str(item.get("catalog_source") or "").strip(),
+                    "items": _parse_items_json(item.get("items_json")),
                     created_at_key: _safe_int(item.get("extension_created_at"), 0),
                     updated_at_key: _safe_int(item.get("extension_updated_at"), 0),
                     "versionPublishedAt": _safe_int(item.get("version_published_at"), 0),
@@ -484,6 +517,25 @@ def query_mcp_servers(
     return _query_extensions_by_type(
         extension_type="mcpServer",
         item_prefix="mcpServer",
+        keyword=keyword,
+        category=category,
+        status=status,
+        page=page,
+        pageSize=pageSize,
+    )
+
+
+@searchApp.get("/queryCollections")
+def query_collections(
+    keyword: str = "",
+    category: str = "",
+    status: str = "",
+    page: int = 1,
+    pageSize: int = 30,
+):
+    return _query_extensions_by_type(
+        extension_type="collection",
+        item_prefix="collection",
         keyword=keyword,
         category=category,
         status=status,

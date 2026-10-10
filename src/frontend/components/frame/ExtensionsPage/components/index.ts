@@ -12,6 +12,8 @@ import FatHubBespokePlugin from "./FatHubBespokePlugin/FatHubBespokePlugin";
 import FatHubMcpTool from "./FatHubMcpTool/FatHubMcpTool";
 import FatHubMcpServer from "./FatHubMcpServer/FatHubMcpServer";
 import CustomBespokePlugin from "./CustomBespokePlugin/CustomBespokePlugin";
+import FatHubCollection from "./FatHubCollection/FatHubCollection";
+import MyCollection from "./MyCollection/MyCollection";
 
 export {
   MyFuncs,
@@ -28,4 +30,6 @@ export {
   FatHubMcpTool,
   FatHubMcpServer,
   CustomBespokePlugin,
+  FatHubCollection,
+  MyCollection,
 };

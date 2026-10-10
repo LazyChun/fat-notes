@@ -6,7 +6,8 @@ export type GlobalSearchItemType =
   | "skill"
   | "mcp_tool"
   | "mcp_server"
-  | "bespoke_plugin";
+  | "bespoke_plugin"
+  | "collection";
 
 export type GlobalSearchActionKind =
   | "open_file"

@@ -86,6 +86,10 @@ zh_CN:
   directory_not_found: '目录不存在: %{detail}'
   document_not_found: 文档不存在
   documentpath_is_required: 必须提供文档路径
+  collection_not_found: 插件集合不存在
+  collection_name_cannot_be_empty: 插件集合名称不能为空
+  collection_item_invalid: 插件集合成员不合法：%{detail}
+  collection_has_no_items: 插件集合没有可安装的成员
   download_url_cannot_be_empty: 下载地址不能为空
   download_url_host_not_allowed: 只允许从 GitHub 或 Gitee 的 Release 下载插件
   extension_engine_not_compatible: 当前应用版本不满足该插件要求

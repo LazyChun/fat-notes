@@ -15,6 +15,7 @@ EXTENSION_TYPES = (
     "func",
     "workFlow",
     "bespokePlugin",
+    "collection",
 )
 
 _lock = threading.Lock()

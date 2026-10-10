@@ -275,6 +275,7 @@ export default {
   "common.globalSearch.type.mcp_tool": "MCP Tool",
   "common.globalSearch.type.mcp_server": "MCP Server",
   "common.globalSearch.type.bespoke_plugin": "高级插件",
+  "common.globalSearch.type.collection": "插件集合",
   "common.colorSelector.title": "请选择颜色",
   "common.position.all": "全部方位",
   "common.sort": "排序",

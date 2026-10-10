@@ -31,6 +31,8 @@ def get_install_path(extension_type:str):
         return configService.get_extension_workflows_path()
     elif extension_type == "bespokePlugin":
         return configService.get_extension_bespoke_plugins_path()
+    elif extension_type == "collection":
+        return configService.get_extension_collections_path()
     else:
         raise ValueError(i18n_t("errors.unknown_extension_type", detail=extension_type))
 

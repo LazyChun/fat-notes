@@ -211,6 +211,7 @@ export default {
   "common.globalSearch.type.mcp_tool": "MCP Tool",
   "common.globalSearch.type.mcp_server": "MCP Server",
   "common.globalSearch.type.bespoke_plugin": "Plugin",
+  "common.globalSearch.type.collection": "Collection",
   "common.colorSelector.title": "Select color",
   "common.position.all": "All",
   "common.position.top": "Top",

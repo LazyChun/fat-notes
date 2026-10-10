@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlparse
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-from . import extensionInstallService
+from . import collectionService, extensionInstallService
 from d_types import ExtensionInput, Resp
 from services import configService, fileService
 from utils import fTime
@@ -717,6 +717,42 @@ def remove_local_plugin(body: ExtensionInput.RemoveLocalPluginInput):
 @extensionApp.post("/installExtension")
 async def install_extension(input: ExtensionInput.IntallExtensionInput):
       return extensionInstallService.install_extension(input)
+
+@extensionApp.get("/listCollections")
+async def list_collections():
+      return collectionService.list_collections()
+
+@extensionApp.get("/getCollection/{collection_id}")
+async def get_collection(collection_id: str):
+      return collectionService.get_collection(collection_id)
+
+@extensionApp.post("/createCollection")
+async def create_collection(body: collectionService.SaveCollectionInput):
+      return collectionService.create_collection(body)
+
+@extensionApp.post("/updateCollection")
+async def update_collection(body: collectionService.SaveCollectionInput):
+      return collectionService.update_collection(body)
+
+@extensionApp.post("/deleteCollection")
+async def delete_collection(body: collectionService.CollectionIdInput):
+      return collectionService.delete_collection(body.id)
+
+@extensionApp.get("/listCollectionCandidates")
+async def list_collection_candidates(keyword: str = ""):
+      return collectionService.list_collection_candidates(keyword)
+
+@extensionApp.post("/buildCollection")
+async def build_collection(body: collectionService.CollectionIdInput):
+      return collectionService.build_collection(body.id)
+
+@extensionApp.post("/installCollection")
+async def install_collection(body: collectionService.CollectionIdInput):
+      return collectionService.install_collection(body.id, body.source or "local")
+
+@extensionApp.post("/uninstallCollection")
+async def uninstall_collection(body: collectionService.CollectionIdInput):
+      return collectionService.uninstall_collection(body.id)
 
 
 @extensionApp.post("/uninstallExtension")

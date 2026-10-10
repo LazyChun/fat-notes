@@ -11,7 +11,8 @@ export type ExtensionExportType =
   | "mcpServer"
   | "func"
   | "workFlow"
-  | "bespokePlugin";
+  | "bespokePlugin"
+  | "collection";
 
 interface ExportDirFieldProps {
   extensionType: ExtensionExportType;

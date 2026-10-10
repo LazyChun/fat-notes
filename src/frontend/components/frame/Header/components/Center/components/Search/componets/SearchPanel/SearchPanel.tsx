@@ -11,6 +11,7 @@ import { RecentUsePanel, SearchResultsPanel, WorksPanel } from "./components";
 import { GlobalSearchItem } from "./components/SearchTypes";
 import { useAppDispatch } from "reducers/store";
 import { onNavigate } from "reducers/router/routerSlice";
+import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
 
 interface SearchPanelProps {
   visible: boolean;
@@ -37,6 +38,7 @@ const SEARCH_TYPES: GlobalSearchItem["type"][] = [
   "mcp_tool",
   "mcp_server",
   "bespoke_plugin",
+  "collection",
 ];
 
 const SearchPanel: React.FC<SearchPanelProps> = (props) => {
@@ -130,6 +132,9 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
           await $.copy(filePath, "common.globalSearch.action.fileCopied");
         }
       } else {
+        if (item.type === "collection") {
+          dispatch(setActiveCatalogKey("fathub.collections"));
+        }
         window.dispatchEvent(
           new CustomEvent("fatnotes-global-search-select", {
             detail: { item },

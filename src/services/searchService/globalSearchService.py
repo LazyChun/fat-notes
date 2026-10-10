@@ -33,6 +33,7 @@ ALLOWED_TYPES = (
     "mcp_tool",
     "mcp_server",
     "bespoke_plugin",
+    "collection",
 )
 
 EXTENSION_TYPE_MAP: Dict[str, str] = {
@@ -43,6 +44,7 @@ EXTENSION_TYPE_MAP: Dict[str, str] = {
     "mcp_tool": "mcpTool",
     "mcp_server": "mcpServer",
     "bespoke_plugin": "bespokePlugin",
+    "collection": "collection",
 }
 
 TYPE_WEIGHT_MAP: Dict[str, float] = {
@@ -53,6 +55,7 @@ TYPE_WEIGHT_MAP: Dict[str, float] = {
     "skill": 0.84,
     "mcp_tool": 0.82,
     "mcp_server": 0.80,
+    "collection": 0.78,
     "file": 0.72,
 }
 

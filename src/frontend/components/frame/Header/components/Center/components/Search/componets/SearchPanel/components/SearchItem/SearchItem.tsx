@@ -41,6 +41,7 @@ const SearchItem: React.FC<SearchItemProps> = (props) => {
       case "mcp_server":
         return <McpServerSearchItem item={item} query={query} />;
       case "bespoke_plugin":
+      case "collection":
         return <AppSearchItem item={item} query={query} />;
       default:
         return <FuncSearchItem item={item} query={query} />;
