@@ -652,6 +652,10 @@ def get_validate_rules_conf_path():
 def get_icons_conf_path():
     return os.path.normpath(os.path.join(get_last_closed_folder(), "confs", "icons.json"))
 
+def get_add_bar_layouts_conf_path():
+    # 组件添加栏配置项 - By AICode
+    return os.path.normpath(os.path.join(get_last_closed_folder(), "confs", "addBarLayouts.json"))
+
 # 获取隐藏的ActivityBar菜单项
 def get_hidden_activity_bar_menus():
     config = get_common_config()

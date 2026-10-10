@@ -1,0 +1,54 @@
+/**
+ * 可拖拽排序列表样式
+ *
+ * @author By AICode
+ * @date 2026-10-11
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: transparent;
+}
+
+.drag {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--descriptionColor);
+  cursor: grab;
+  border-radius: 6px;
+  flex: none;
+}
+
+.drag:hover {
+  color: var(--fontColor);
+  background: var(--hoverBg);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  flex: none;
+  color: var(--descriptionColor);
+  font-size: 12px;
+}

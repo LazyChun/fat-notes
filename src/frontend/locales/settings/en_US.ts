@@ -58,4 +58,5 @@ export default {
   "settings.catalog.components": "Components",
   "settings.catalog.components.validateRules": "Validate Rules",
   "settings.catalog.components.icons": "Icons",
+  "settings.catalog.components.addBar": "Add Bar",
 };

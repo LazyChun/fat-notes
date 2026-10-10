@@ -6,6 +6,8 @@ import { useI18n } from "hooks";
 import { isEmpty, trim } from "lodash";
 import { FuncListItem } from "./components";
 import { useAppSelector } from "reducers/store";
+import { selectAppliedAddBarLayout } from "reducers/settings/componentConfSlice";
+import { selectVisibleAddBarFunctions } from "@/utils/addBarLayout";
 
 interface FuncIndexItem {
   funcId: string;
@@ -27,6 +29,7 @@ const FuncList = (props: FuncListProps) => {
   const i18n = useI18n();
   const showAddBlock = useAppSelector((state) => state.blockEdit.showAddBlock);
   const addType = useAppSelector((state) => state.blockEdit.addType);
+  const appliedLayout = useAppSelector(selectAppliedAddBarLayout);
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<FuncIndexItem[]>([]);
 
@@ -53,14 +56,15 @@ const FuncList = (props: FuncListProps) => {
   }, [addType, fetchFuncs, showAddBlock]);
 
   const filteredItems = useMemo(() => {
+    const laidOut = selectVisibleAddBarFunctions(items, appliedLayout);
     const q = trim(searchValue || "").toLowerCase();
-    if (!q) return items;
-    return items.filter((item) => {
+    if (!q) return laidOut;
+    return laidOut.filter((item) => {
       const name = String(item.funcName || "").toLowerCase();
       const desc = String(item.description || item.funcDesc || "").toLowerCase();
       return name.includes(q) || desc.includes(q);
     });
-  }, [items, searchValue]);
+  }, [appliedLayout, items, searchValue]);
 
   if (loading) {
     return (

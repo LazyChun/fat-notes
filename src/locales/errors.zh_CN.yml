@@ -1,4 +1,5 @@
 zh_CN:
+  add_bar_layout_not_found: 组件添加栏配置不存在
   afplay_error: afplay 错误：%{detail}
   agent_policy_already_exists: Agent策略已存在
   agent_policy_not_found: Agent策略不存在

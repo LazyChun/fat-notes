@@ -9,6 +9,8 @@ import { If, Else, Then } from "react-if";
 import { Empty } from "antd";
 import { useAppSelector } from "reducers/store";
 import { ActiveMenuType } from "enums";
+import { selectAppliedAddBarLayout } from "reducers/settings/componentConfSlice";
+import { selectVisibleAddBarBlocks } from "@/utils/addBarLayout";
 
 interface SearchResultsProps {
   searchValue?: string;
@@ -31,15 +33,19 @@ const SearchResults = (props: SearchResultsProps) => {
     (!!addBlockContext?.boardId?.startsWith("plugin:") &&
       !!addBlockContext?.tabId &&
       inEditTabs.includes(addBlockContext.tabId));
+  const appliedLayout = useAppSelector(selectAppliedAddBarLayout);
   const filterBlockTypes = useMemo(() => {
-    const typeItems = board.getBlockTypes({ includePlugin: showPlugin });
+    const typeItems = selectVisibleAddBarBlocks(
+      board.getBlockTypes({ includePlugin: showPlugin }),
+      appliedLayout,
+    );
     return typeItems.filter((type) => {
       const typeName = board.getBlockTypeName(type.type, i18n.text);
       return (
         typeName.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0
       );
     });
-  }, [i18n.locale, searchValue, showPlugin]);
+  }, [appliedLayout, i18n.locale, searchValue, showPlugin]);
   return (
     <If condition={!isEmpty(filterBlockTypes)}>
       <Then>

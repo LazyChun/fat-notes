@@ -17,6 +17,7 @@ import {
   fetchRecommendColors,
   fetchShowEventLinkLines,
 } from "reducers/settings/settingsSlice";
+import { fetchAddBarLayouts } from "reducers/settings/componentConfSlice";
 import { loadActiveApps } from "reducers/app/appSlice";
 import {
   loadActiveBespokePlugins,
@@ -159,6 +160,7 @@ const useInit = (options?: { enabled?: boolean }) => {
     dispatch(fetchRecommendColors());
     dispatch(fetchComponentStyle());
     dispatch(fetchShowEventLinkLines());
+    dispatch(fetchAddBarLayouts());
     dispatch(loadActiveApps());
     dispatch(loadActiveBespokePlugins());
     dispatch(onRefreshQueries());

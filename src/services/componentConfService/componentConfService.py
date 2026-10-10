@@ -68,6 +68,22 @@ class EnsureBuiltinIconsInput(BaseModel):
     names: List[str] = []
 
 
+class AddBarLayoutPayload(BaseModel):
+    # 添加栏配置的可编辑内容，是否应用由单独接口维护 - By AICode
+    name: str
+    description: Optional[str] = None
+    categoryOrder: List[str] = []
+    hiddenCategories: List[str] = []
+    componentOrder: List[str] = []
+    hiddenComponents: List[str] = []
+    functionOrder: List[str] = []
+    hiddenFunctions: List[str] = []
+
+
+class UpdateAddBarLayoutInput(AddBarLayoutPayload):
+    id: str
+
+
 def _ensure_parent_dir(path: str) -> None:
     parent = os.path.dirname(path)
     if parent:
@@ -131,6 +147,102 @@ def _validate_rule_conf_path() -> str:
 
 def _icons_conf_path() -> str:
     return configService.get_icons_conf_path()
+
+
+def _add_bar_layouts_conf_path() -> str:
+    # 组件添加栏配置文件路径 - By AICode
+    return configService.get_add_bar_layouts_conf_path()
+
+
+def _string_list(value: Any) -> List[str]:
+    # 收成去重后的字符串列表 - By AICode
+    if not isinstance(value, list):
+        return []
+    result: List[str] = []
+    seen = set()
+    for item in value:
+        text = str(item or "").strip()
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        result.append(text)
+    return result
+
+
+def _clean_optional_text(value: Optional[str]) -> Optional[str]:
+    # 空白描述存成空 - By AICode
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _layout_from_raw(raw: Any, applied: bool) -> Optional[Dict[str, Any]]:
+    # 单条添加栏配置 - By AICode
+    if not isinstance(raw, dict):
+        return None
+    item_id = str(raw.get("id") or "").strip()
+    name = str(raw.get("name") or "").strip()
+    if not item_id or not name:
+        return None
+    return {
+        "id": item_id,
+        "name": name,
+        "description": raw.get("description"),
+        "applied": applied,
+        "categoryOrder": _string_list(raw.get("categoryOrder")),
+        "hiddenCategories": _string_list(raw.get("hiddenCategories")),
+        "componentOrder": _string_list(raw.get("componentOrder")),
+        "hiddenComponents": _string_list(raw.get("hiddenComponents")),
+        "functionOrder": _string_list(raw.get("functionOrder")),
+        "hiddenFunctions": _string_list(raw.get("hiddenFunctions")),
+    }
+
+
+def _normalize_layouts(raw_items: Any) -> List[Dict[str, Any]]:
+    # 读出配置项，并保证最多只有一条处于应用中 - By AICode
+    if not isinstance(raw_items, list):
+        return []
+    normalized: List[Dict[str, Any]] = []
+    applied_used = False
+    for raw in raw_items:
+        want_applied = isinstance(raw, dict) and bool(raw.get("applied")) and not applied_used
+        item = _layout_from_raw(raw, want_applied)
+        if not item:
+            continue
+        if item["applied"]:
+            applied_used = True
+        normalized.append(item)
+    return normalized
+
+
+def _load_layouts() -> List[Dict[str, Any]]:
+    # 读取并回写规范化后的添加栏配置 - By AICode
+    path = _add_bar_layouts_conf_path()
+    conf = _normalize_items_conf(_read_items_conf(path))
+    items = _normalize_layouts(conf.get("items"))
+    conf["items"] = items
+    try:
+        _write_items_conf(path, conf)
+    except Exception as e:
+        print(f"Failed to write to {path}: {e}")
+    return items
+
+
+def _layout_payload(input_data: "AddBarLayoutPayload", item_id: str, applied: bool) -> Dict[str, Any]:
+    # 用请求体生成一条配置 - By AICode
+    return {
+        "id": item_id,
+        "name": (input_data.name or "").strip(),
+        "description": _clean_optional_text(input_data.description),
+        "applied": applied,
+        "categoryOrder": _string_list(input_data.categoryOrder),
+        "hiddenCategories": _string_list(input_data.hiddenCategories),
+        "componentOrder": _string_list(input_data.componentOrder),
+        "hiddenComponents": _string_list(input_data.hiddenComponents),
+        "functionOrder": _string_list(input_data.functionOrder),
+        "hiddenFunctions": _string_list(input_data.hiddenFunctions),
+    }
 
 
 def _safe_image_suffix(filename: Optional[str]) -> str:
@@ -495,3 +607,112 @@ async def upload_icon_file(file: UploadFile = File(...)):
     if not ok:
         return Resp.fail(svg_or_err)
     return Resp.ok({"svg": svg_or_err})
+
+
+@componentConfApp.get("/addBarLayouts/getAll", response_model=Resp)
+def get_add_bar_layouts():
+    # 全部添加栏配置项 - By AICode
+    return Resp.ok(_load_layouts())
+
+
+@componentConfApp.post("/addBarLayouts/add", response_model=Resp)
+def add_add_bar_layout(input: AddBarLayoutPayload):
+    # 新增配置，默认不应用 - By AICode
+    name = (input.name or "").strip()
+    if not name:
+        return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
+
+    path = _add_bar_layouts_conf_path()
+    items = _load_layouts()
+    if _name_exists(items, name, None):
+        return Resp.fail(i18n_t("errors.name_already_exists"))
+
+    item = _layout_payload(input, uuid.uuid4().__str__(), False)
+    item["name"] = name
+    items.append(item)
+    _write_items_conf(path, {"items": items})
+    return Resp.ok(item)
+
+
+@componentConfApp.post("/addBarLayouts/edit", response_model=Resp)
+def edit_add_bar_layout(input: UpdateAddBarLayoutInput):
+    # 编辑配置内容，保留原来的应用状态 - By AICode
+    layout_id = (input.id or "").strip()
+    if not layout_id:
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
+
+    name = (input.name or "").strip()
+    if not name:
+        return Resp.fail(i18n_t("errors.name_cannot_be_empty"))
+
+    path = _add_bar_layouts_conf_path()
+    items = _load_layouts()
+    idx = next((i for i, it in enumerate(items) if it.get("id") == layout_id), -1)
+    if idx < 0:
+        return Resp.fail(i18n_t("errors.add_bar_layout_not_found"))
+    if _name_exists(items, name, layout_id):
+        return Resp.fail(i18n_t("errors.name_already_exists"))
+
+    item = _layout_payload(input, layout_id, bool(items[idx].get("applied")))
+    item["name"] = name
+    items[idx] = item
+    _write_items_conf(path, {"items": items})
+    return Resp.ok(item)
+
+
+@componentConfApp.post("/addBarLayouts/delete", response_model=Resp)
+def delete_add_bar_layout(input: IdInput):
+    # 删除配置项 - By AICode
+    layout_id = (input.id or "").strip()
+    if not layout_id:
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
+
+    path = _add_bar_layouts_conf_path()
+    items = _load_layouts()
+    next_items = [it for it in items if it.get("id") != layout_id]
+    if len(next_items) == len(items):
+        return Resp.fail(i18n_t("errors.add_bar_layout_not_found"))
+    _write_items_conf(path, {"items": next_items})
+    return Resp.ok()
+
+
+@componentConfApp.post("/addBarLayouts/apply", response_model=Resp)
+def apply_add_bar_layout(input: IdInput):
+    # 应用一条配置，并取消其他配置的应用 - By AICode
+    layout_id = (input.id or "").strip()
+    if not layout_id:
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
+
+    path = _add_bar_layouts_conf_path()
+    items = _load_layouts()
+    found = False
+    for it in items:
+        if it.get("id") == layout_id:
+            it["applied"] = True
+            found = True
+        else:
+            it["applied"] = False
+    if not found:
+        return Resp.fail(i18n_t("errors.add_bar_layout_not_found"))
+    _write_items_conf(path, {"items": items})
+    return Resp.ok(items)
+
+
+@componentConfApp.post("/addBarLayouts/unapply", response_model=Resp)
+def unapply_add_bar_layout(input: IdInput):
+    # 取消应用，添加栏回到默认展示 - By AICode
+    layout_id = (input.id or "").strip()
+    if not layout_id:
+        return Resp.fail(i18n_t("errors.id_cannot_be_empty"))
+
+    path = _add_bar_layouts_conf_path()
+    items = _load_layouts()
+    found = False
+    for it in items:
+        if it.get("id") == layout_id:
+            it["applied"] = False
+            found = True
+    if not found:
+        return Resp.fail(i18n_t("errors.add_bar_layout_not_found"))
+    _write_items_conf(path, {"items": items})
+    return Resp.ok(items)

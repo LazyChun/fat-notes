@@ -8,3 +8,4 @@ export { default as SystemMembersSettings } from "./SystemMembersSettings/System
 export { default as SystemI18nTextsSettings } from "./SystemI18nTextsSettings/SystemI18nTextsSettings";
 export { default as ValidateRulesSettings } from "./ValidateRulesSettings/ValidateRulesSettings";
 export { default as IconsSettings } from "./IconsSettings/IconsSettings";
+export { default as AddBarSettings } from "./AddBarSettings/AddBarSettings";

@@ -3,25 +3,13 @@ import classNames from "classnames";
 import styles from "./BlockMenus.less";
 import { BlockMenuGroup } from "./components";
 import { board } from "utils";
-import { groupBy } from "lodash";
 import { useI18n } from "hooks";
 import { useSize, useSafeState } from "ahooks";
 import { useAppSelector } from "reducers/store";
 import { ActiveMenuType } from "enums";
 import { subscribe } from "@/pluginSdk/registry";
-const WIDGET_GROUP_DEFAULT_SORT = [
-  "chart",
-  "window",
-  "layout",
-  "ai",
-  "data",
-  "filter",
-  "form",
-  "office",
-  "modal",
-  "plugin",
-  "other",
-];
+import { selectAppliedAddBarLayout } from "reducers/settings/componentConfSlice";
+import { groupVisibleAddBarBlocks } from "@/utils/addBarLayout";
 
 // 组件菜单
 const BlockMenus = () => {
@@ -45,6 +33,7 @@ const BlockMenus = () => {
     (!!addBlockContext?.boardId?.startsWith("plugin:") &&
       !!addBlockContext?.tabId &&
       inEditTabs.includes(addBlockContext.tabId));
+  const appliedLayout = useAppSelector(selectAppliedAddBarLayout);
   const ref = useRef(null);
   const size = useSize(ref);
   const [containerSize, setContainerSize] = useSafeState<
@@ -70,22 +59,16 @@ const BlockMenus = () => {
           name: board.getBlockTypeName(item.type, i18n.text),
         };
       });
-    return groupBy(menuItems, (item) => item.category);
-  }, [i18n.locale, showPlugin, registryVersion]);
-
-  const sortedCategories = useMemo(() => {
-    return WIDGET_GROUP_DEFAULT_SORT.filter((category) => {
-      return Array.isArray(menuGroups[category]) && menuGroups[category].length;
-    });
-  }, [menuGroups]);
+    return groupVisibleAddBarBlocks(menuItems, appliedLayout);
+  }, [appliedLayout, i18n.locale, showPlugin, registryVersion]);
   return (
     <div className={classNames(styles.container)} ref={ref}>
-      {sortedCategories.map((category) => {
+      {menuGroups.map((group) => {
         return (
           <BlockMenuGroup
-            key={category}
-            category={category}
-            menuItems={menuGroups[category]}
+            key={group.category}
+            category={group.category}
+            menuItems={group.items}
             containerWidth={containerSize?.width}
           />
         );

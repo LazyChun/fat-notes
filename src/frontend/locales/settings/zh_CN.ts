@@ -56,4 +56,5 @@ export default {
   "settings.catalog.components": "组件配置",
   "settings.catalog.components.validateRules": "校验规则",
   "settings.catalog.components.icons": "图标管理",
+  "settings.catalog.components.addBar": "组件添加栏",
 };

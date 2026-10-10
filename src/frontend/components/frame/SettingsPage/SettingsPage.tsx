@@ -5,6 +5,7 @@ import { fetchSystemDataConf } from "reducers/settings/systemDataSlice";
 import {
   fetchIcons,
   fetchValidateRules,
+  fetchAddBarLayouts,
 } from "reducers/settings/componentConfSlice";
 import { Switch, Case, Default } from "react-if";
 import { ErrorBoundary } from "react-error-boundary";
@@ -14,6 +15,7 @@ import {
   ColorSettings,
   ComponentStyleSettings,
   IconsSettings,
+  AddBarSettings,
   LanguageSettings,
   SystemI18nTextsSettings,
   SystemMembersSettings,
@@ -42,10 +44,14 @@ const SettingsPage = (props: SettingsPageProps) => {
     loadingIcons,
     validateRules,
     icons,
+    didLoadAddBarLayouts,
+    loadingAddBarLayouts,
+    addBarLayouts,
   } = useAppSelector((s) => s.componentConf);
   const didTryFetchRef = useRef(false);
   const didTryFetchValidateRulesRef = useRef(false);
   const didTryFetchIconsRef = useRef(false);
+  const didTryFetchAddBarLayoutsRef = useRef(false);
 
   const kind = useMemo(
     () => activeCatalogKey || "systemData.variables",
@@ -102,6 +108,22 @@ const SettingsPage = (props: SettingsPageProps) => {
     dispatch(fetchIcons());
   }, [didLoadIcons, dispatch, icons.length, kind, loadingIcons]);
 
+  useEffect(() => {
+    if (kind !== "components.addBar") return;
+    if (didLoadAddBarLayouts) return;
+    if (loadingAddBarLayouts) return;
+    if (addBarLayouts.length > 0) return;
+    if (didTryFetchAddBarLayoutsRef.current) return;
+    didTryFetchAddBarLayoutsRef.current = true;
+    dispatch(fetchAddBarLayouts());
+  }, [
+    addBarLayouts.length,
+    didLoadAddBarLayouts,
+    dispatch,
+    kind,
+    loadingAddBarLayouts,
+  ]);
+
   const [registryVersion, setRegistryVersion] = React.useState(0);
   useEffect(() => {
     const sub = subscribe(() => setRegistryVersion((v) => v + 1));
@@ -144,6 +166,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "components.icons"}>
           <IconsSettings />
+        </Case>
+        <Case condition={kind === "components.addBar"}>
+          <AddBarSettings />
         </Case>
         <Case condition={kind === "systemData.tags"}>
           <SystemTagsSettings />

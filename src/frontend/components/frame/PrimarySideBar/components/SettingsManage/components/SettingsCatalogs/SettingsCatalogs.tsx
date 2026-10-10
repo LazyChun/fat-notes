@@ -78,6 +78,7 @@ const SettingsCatalogs: React.FC = () => {
           "settings.catalog.components.validateRules",
         ),
         makeNode("components.icons", "settings.catalog.components.icons"),
+        makeNode("components.addBar", "settings.catalog.components.addBar"),
       ]),
     ];
 
@@ -118,6 +119,7 @@ const SettingsCatalogs: React.FC = () => {
             key === "systemData.i18nTexts" ||
             key === "components.validateRules" ||
             key === "components.icons" ||
+            key === "components.addBar" ||
             key?.startsWith("plugin.")
           ) {
             dispatch(setActiveCatalogKey(key));
