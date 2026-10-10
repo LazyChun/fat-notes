@@ -349,7 +349,7 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
     <Drawer
       title={title}
       open={open}
-      width={DRAWER_WIDTH}
+      size={DRAWER_WIDTH}
       destroyOnHidden
       onClose={onCancel}
       footer={
