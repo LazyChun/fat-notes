@@ -5,8 +5,10 @@ import BorderRadius from "./BorderRadius/BorderRadius";
 import BordersWidth from "./BordersWidth/BordersWidth";
 import TitleHighLight from "./TitleHighLight/TitleHighLight";
 import Padding from "./Padding/Padding";
+import EventTagsHide from "./EventTagsHide/EventTagsHide";
 
 export {
+  EventTagsHide,
   BgColor,
   TitleAlign,
   ShowShadow,

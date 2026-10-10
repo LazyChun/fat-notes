@@ -9,6 +9,8 @@ namespace Block {
 
   // 组件类型枚举
   export type BlockType = import("enums").BlockType;
+  // 事件标签类型 trigger-触发事件 receive-接收事件
+  export type HideEventTagType = "trigger" | "receive";
   export interface Instance extends FatNode.Node {
     id: string;
     layout: Layout;
@@ -202,6 +204,8 @@ namespace Block {
     chartSort?: string;
     // 隐藏关联标签
     hideRelateLabel?: boolean;
+    // 隐藏指定类型的事件标签 trigger-触发事件 receive-接收事件
+    hideEventTags?: HideEventTagType[];
     // 展示属性
     chartDisplay?: ChartDisplay;
     // 数据展示配置

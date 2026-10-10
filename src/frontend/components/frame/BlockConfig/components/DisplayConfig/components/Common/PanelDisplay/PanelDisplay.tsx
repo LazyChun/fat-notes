@@ -11,6 +11,7 @@ import {
   BordersWidth,
   TitleHighLight,
   Padding,
+  EventTagsHide,
 } from "./components";
 import { FatForm } from "components";
 import { When } from "react-if";
@@ -41,6 +42,7 @@ const PanelDisplay = (props: PanelDisplayProps) => {
         <Padding />
         <BordersWidth />
         <BorderRadius />
+        <EventTagsHide />
       </FatForm>
     </DisplayCollapse>
   );

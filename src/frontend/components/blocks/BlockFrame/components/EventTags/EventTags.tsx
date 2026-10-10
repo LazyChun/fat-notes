@@ -43,14 +43,20 @@ const EventTags = (props: EventTagsProps) => {
     bConfig.type === BlockType.button;
   const hideRelateLabel =
     bConfig.commonOptions?.hideRelateLabel ?? isFormLikeWidget;
-  const hasVisibleTags = !isEmpty(fromTags) || !isEmpty(toTags) || !!drillEItem;
+  const hideEventTags = bConfig.commonOptions?.hideEventTags || [];
+  const hideTrigger = hideEventTags.includes("trigger");
+  const hideReceive = hideEventTags.includes("receive");
+  const showFromTags = !hideTrigger && !isEmpty(fromTags);
+  const showToTags = !hideReceive && !isEmpty(toTags);
+  const showDrillTag = !hideTrigger && !!drillEItem;
+  const hasVisibleTags = showFromTags || showToTags || showDrillTag;
 
   return hasEvents && hasVisibleTags && !inConfig && !hideRelateLabel ? (
     <div
       id={`eventTags_${bConfig.boardId}_${bConfig.id}`}
       className={styles.container}
     >
-      <When condition={!isEmpty(fromTags)}>
+      <When condition={showFromTags}>
         <div className={styles.tagsWrap}>
           {fromTags.map((tag) => {
             return (
@@ -59,7 +65,7 @@ const EventTags = (props: EventTagsProps) => {
           })}
         </div>
       </When>
-      <When condition={!isEmpty(toTags)}>
+      <When condition={showToTags}>
         <div className={styles.tagsWrap}>
           {toTags.map((tag) => {
             return (
@@ -68,7 +74,7 @@ const EventTags = (props: EventTagsProps) => {
           })}
         </div>
       </When>
-      <When condition={!!drillEItem}>
+      <When condition={showDrillTag}>
         <DrillTag drillEItem={drillEItem} onRemove={onRemoveEventItems} />
       </When>
     </div>
