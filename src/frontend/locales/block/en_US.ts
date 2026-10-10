@@ -2352,7 +2352,6 @@ export default {
   "block.dbSource.name": "Data source name",
   "block.dbSource.name.empty.error": "Data source name cannot be empty",
   "block.dbSource.name.placeholder": "Enter a data source name",
-  "block.dbSource.name.saveInGit": "Store in GIT",
   "block.dbSource.name.customPath": "Storage path",
   "block.dbSource.name.customPath.placeholder": "Custom storage path",
   "block.dbSource.user.account": "Account",

@@ -2259,7 +2259,6 @@ export default {
   "block.dbSource.name": "数据源名",
   "block.dbSource.name.empty.error": "数据源名不能为空",
   "block.dbSource.name.placeholder": "请输入数据源名称",
-  "block.dbSource.name.saveInGit": "存于GIT",
   "block.dbSource.name.customPath": "存储路径",
   "block.dbSource.name.customPath.placeholder": "自定义存储路径",
   "block.dbSource.user.account": "账号",

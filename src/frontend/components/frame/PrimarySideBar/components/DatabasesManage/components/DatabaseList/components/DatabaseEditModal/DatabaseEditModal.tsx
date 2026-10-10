@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import classNames from "classnames";
 import styles from "./DatabaseEditModal.less";
-import { Modal, Select, Input, Switch as ASwitch } from "antd";
+import { Modal, Select, Input } from "antd";
 import { FatForm } from "components";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { useI18n, useValid } from "hooks";
@@ -125,14 +125,6 @@ const DatabaseEditModal = () => {
         </FatForm.Item>
         <Switch>
           <Case condition={type === "fatsql"}>
-            <FatForm.Item
-              colon={false}
-              name={"storeInGit"}
-              label={i18n.text("db.storeInGit")}
-              valuePropName="checked"
-            >
-              <ASwitch />
-            </FatForm.Item>
             <FatForm.Item
               colon={false}
               name={"sqlite3Id"}

@@ -218,7 +218,6 @@ export const dbSlice = createSlice<
         enable: true,
         tables: [],
         sqlite3Id: basic.uuid(8),
-        storeInGit: true,
         name: "",
       };
     },

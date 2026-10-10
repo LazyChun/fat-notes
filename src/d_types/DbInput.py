@@ -67,8 +67,6 @@ class DbItem(BaseModel):
      
      # sqlite3数据库id  用来组成sqlite3 path
      sqlite3Id:Union[str,None] = None
-     # 是否保持在Git中 只在类型为fatsql时才生效
-     storeInGit:Union[bool,None] = None
 
 class Delete(BaseModel):
      id:str

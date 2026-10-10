@@ -727,7 +727,6 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
                 "id": db_id,
                 "enable": True,
                 "sqlite3Id": None,
-                "storeInGit": False,
                 "tables": db_tables or [],
                 **conn_fields,
             })
@@ -772,7 +771,6 @@ def _invoke_data_source_register(payload: Dict[str, Any]) -> Dict[str, Any]:
             "dbUsername": db_conf.get("dbUsername"),
             "dbPassword": db_conf.get("dbPassword"),
             "sqlite3Id": None,
-            "storeInGit": False,
             "tables": db_tables or [],
         })
         _db.save_data_items(db_items)

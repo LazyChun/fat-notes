@@ -12,8 +12,6 @@ namespace Db {
     tables: DbsTable[];
     // 所属块路径 就两个[boardId,blockId]
     blockPath?: string[];
-    // 是否将数据保存在git
-    storeInGit?: boolean;
     // 数据存储路径 默认为当前书籍目录下的dbs目录
     storePath?: string;
   }
@@ -89,8 +87,6 @@ namespace Db {
 
     // sqlite3数据库id  用来组成sqlite3 path
     sqlite3Id?: string;
-    // 是否保持在Git中 只在类型为fatsql时才生效
-    storeInGit?: boolean;
 
     // 数据表
     tables: DbTable[];

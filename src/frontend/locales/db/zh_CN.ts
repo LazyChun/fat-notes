@@ -17,7 +17,6 @@ export default {
   "db.port": "端口",
   "db.port.error.empty": "端口不能为空",
   "db.port.placeholder": "请输入数据库端口",
-  "db.storeInGit": "存入Git",
   "db.username": "用户名",
   "db.username.placeholder": "请输入用户名称",
   "db.username.password": "密码",

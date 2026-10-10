@@ -113,7 +113,6 @@ def save_database_item(input:DbInput.DbItem):
      editItem["dbPort"] = input.dbPort
      editItem["dbUsername"] = input.dbUsername
      editItem["dbPassword"] = input.dbPassword
-     editItem["storeInGit"] = input.storeInGit
      connect_successed = test_connect(input)
      if not connect_successed:
         return Resp.fail(i18n_t("errors.database_connection_failed_please_check_the_sett"))

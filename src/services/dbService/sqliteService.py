@@ -171,14 +171,6 @@ def get_fatsql_data_type(sqliteDataType:str):
     return "string"
 
 
-# sqlite3数据库转csv，用于git存储
-def sqlite3_to_csv(sqlite3Id:str):
-   pass
-
-# csv 转为sqlite3，用户查询
-def csv_to_sqlite3(sqlite3Id:str):
-   pass
-
 def _quote_ident(name: str) -> str:
     return '"' + str(name).replace('"', '""') + '"'
 

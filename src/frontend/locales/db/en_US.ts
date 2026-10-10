@@ -17,7 +17,6 @@ export default {
   "db.port": "Port",
   "db.port.error.empty": "Port cannot be empty",
   "db.port.placeholder": "Enter the database port",
-  "db.storeInGit": "Store in Git",
   "db.username": "Username",
   "db.username.placeholder": "Enter a username",
   "db.username.password": "Password",
