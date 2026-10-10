@@ -3,6 +3,8 @@ import { action, block } from "utils";
 import { useSafeState } from "ahooks";
 import { ActionExecContext, MsgContext, TimeContext } from "contexts";
 import { keysIn } from "lodash";
+import { useAppDispatch } from "reducers/store";
+import { onSwitchScenePage } from "reducers/frame/sceneSlice";
 
 interface UseTriggerBlockActionsProps {
   blockItem: Block.Item;
@@ -20,6 +22,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
   const { clientId } = useContext(MsgContext);
   const { startTime, endTime } = useContext(TimeContext);
   const actionExec = useContext(ActionExecContext);
+  const dispatch = useAppDispatch();
   const [execLoading, setExecLoading] = useSafeState(false);
 
   const buildParams = useCallback(
@@ -78,7 +81,11 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
       return actions.filter((a) => {
         if (!a.enable || a.validError) return false;
         if (a.actionId === "drill") return false;
-        if (!["relate", "update", "delete", "linkTo"].includes(a.actionId)) {
+        if (
+          !["relate", "update", "delete", "linkTo", "switchScene"].includes(
+            a.actionId,
+          )
+        ) {
           return false;
         }
         if (a.trigger) return a.trigger === trigger;
@@ -110,6 +117,20 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
         return;
       }
 
+      if (a.actionId === "switchScene") {
+        // 切换场景页面 纯前端行为 直接写入运行时状态
+        const payload = a.switchScene;
+        if (payload?.sceneBlockId && payload?.boxId) {
+          dispatch(
+            onSwitchScenePage({
+              blockId: payload.sceneBlockId,
+              boxId: payload.boxId,
+            }),
+          );
+        }
+        return;
+      }
+
       const resp = await $.post("app/action/executeAction", {
         blockId: item.id,
         boardId: item.boardId,
@@ -127,6 +148,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
       actionExec?.boardPath,
       actionExec?.renderedBlockIds,
       clientId,
+      dispatch,
       item.boardId,
       item.id,
     ],

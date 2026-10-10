@@ -1,6 +1,11 @@
 import React from "react";
 import styles from "./ActionOptions.less";
-import { DrillAction, LinkAction, RelateAction } from "./components";
+import {
+  DrillAction,
+  LinkAction,
+  RelateAction,
+  SwitchSceneAction,
+} from "./components";
 import { Switch, Case } from "react-if";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onEditAction } from "reducers/block/blockActionSlice";
@@ -34,6 +39,12 @@ const ActionOptions = (props: ActionOptionsProps) => {
         </Case>
         <Case condition={action.actionId === "relate"}>
           <RelateAction action={action} onUpdateValue={handleUpdateValue} />
+        </Case>
+        <Case condition={action.actionId === "switchScene"}>
+          <SwitchSceneAction
+            action={action}
+            onUpdateValue={handleUpdateValue}
+          />
         </Case>
       </Switch>
     </div>

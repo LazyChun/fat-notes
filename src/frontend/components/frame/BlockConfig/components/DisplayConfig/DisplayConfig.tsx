@@ -15,6 +15,7 @@ import {
   MessageDisplay,
   NotificationDisplay,
   TabsDisplay,
+  SceneDisplay,
   SplitterDisplay,
   TableDisplay,
   HeatDisplay,
@@ -131,6 +132,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.tabs}>
           <TabsDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.scene}>
+          <SceneDisplay />
         </Case>
         <Case condition={currentBlock?.type === BlockType.splitter}>
           <SplitterDisplay />

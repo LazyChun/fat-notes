@@ -15,6 +15,7 @@ import dbRowsReducer from "./frame/dbRowsSlice";
 import unitReducer from "./frame/unitSlice";
 import frameActionReducer from "./frame/actionSlice";
 import eventReducer from "./frame/eventSlice";
+import sceneReducer from "./frame/sceneSlice";
 import flowReducer from "./flow/flowSlice";
 import aiReducer from "./settings/aiSlice";
 import systemDataReducer from "./settings/systemDataSlice";
@@ -66,6 +67,7 @@ const store = configureStore({
     unit: unitReducer,
     frameAction: frameActionReducer,
     eventAction: eventReducer,
+    scene: sceneReducer,
     flow: flowReducer,
     agent: agentReducer,
     terminal: terminalReducer,

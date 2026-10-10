@@ -1,0 +1,37 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--fat-border-color, #e8e8e8);
+  cursor: pointer;
+  user-select: none;
+  max-width: 200px;
+  .name {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 120px;
+  }
+  .nameInput {
+    width: 120px;
+    font-size: 12px;
+  }
+  .icons {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  &:hover {
+    .icons {
+      display: flex;
+    }
+  }
+  &.active {
+    border-color: var(--fat-primary-color, #1677ff);
+    color: var(--fat-primary-color, #1677ff);
+  }
+}

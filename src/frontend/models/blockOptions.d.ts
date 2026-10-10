@@ -1345,9 +1345,18 @@ namespace BlockOptions {
 
   // 场景配置
   export interface Scene {
-    // 选中的Box Id
-    selectedBox: string;
-    boxs: ItemsBox[];
+    // 选中的Box Id 场景初始展示的页面
+    selectedBox?: string;
+    // 场景页面
+    boxs: SceneBox[];
+    // 预览时是否展示页面导航栏 默认隐藏，仅通过事件切换页面
+    showNavigator?: boolean;
+  }
+
+  // 场景页面
+  export interface SceneBox extends ItemsBox {
+    // 页面名称 为空时展示默认名称 页面1、页面2...
+    name?: string;
   }
 
   // 组件box

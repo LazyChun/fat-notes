@@ -6,6 +6,7 @@ import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { setPreviewMode } from "reducers/settings/settingsSlice";
 import { onClose, onShowAdd } from "reducers/block/blockEditSlice";
+import { onClearSceneActivePages } from "reducers/frame/sceneSlice";
 
 // 切换正常模式 / 预览模式
 const PreviewModeButton = () => {
@@ -19,6 +20,8 @@ const PreviewModeButton = () => {
     if (nextPreviewMode) {
       dispatch(onShowAdd(false));
       dispatch(onClose({}));
+      // 进入预览时场景组件从各自的初始页面开始展示
+      dispatch(onClearSceneActivePages(undefined));
     }
     dispatch(setPreviewMode(nextPreviewMode));
   };

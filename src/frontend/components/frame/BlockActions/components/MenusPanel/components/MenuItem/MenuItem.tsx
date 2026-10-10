@@ -9,6 +9,7 @@ import { BlockActionsContext, MsgContext } from "contexts";
 import { omit } from "lodash";
 import { useSafeState } from "ahooks";
 import { onAddToEventItem } from "reducers/frame/eventSlice";
+import { onSwitchScenePage } from "reducers/frame/sceneSlice";
 import { useAppDispatch } from "reducers/store";
 import { basic } from "utils";
 
@@ -97,6 +98,21 @@ const MenuItem = (props: MenuItemProps) => {
       console.log("item==============================>>>>", item);
       return;
     }
+
+    if (item.actionId === "switchScene") {
+      // 切换场景页面 纯前端行为 直接写入运行时状态
+      const payload = item.switchScene;
+      if (payload?.sceneBlockId && payload?.boxId) {
+        dispatch(
+          onSwitchScenePage({
+            blockId: payload.sceneBlockId,
+            boxId: payload.boxId,
+          }),
+        );
+        onClose();
+      }
+      return;
+    }
     setLoading(true);
     const resp = await $.post("app/action/executeAction", {
       blockId: cBlock.id,
@@ -135,7 +151,7 @@ const MenuItem = (props: MenuItemProps) => {
         <Else>
           <div
             className={classNames(
-              item.enable ? styles.name : styles.nameDisabled
+              item.enable ? styles.name : styles.nameDisabled,
             )}
           >
             {item.name}

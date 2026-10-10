@@ -11,6 +11,7 @@ import DrawerDisplay from "./DrawerDisplay/DrawerDisplay";
 import MessageDisplay from "./MessageDisplay/MessageDisplay";
 import NotificationDisplay from "./NotificationDisplay/NotificationDisplay";
 import TabsDisplay from "./TabsDisplay/TabsDisplay";
+import SceneDisplay from "./SceneDisplay/SceneDisplay";
 import SplitterDisplay from "./SplitterDisplay/SplitterDisplay";
 import TableDisplay from "./TableDisplay/TableDisplay";
 import HeatDisplay from "./HeatDisplay/HeatDisplay";
@@ -58,6 +59,7 @@ export {
   MessageDisplay,
   NotificationDisplay,
   TabsDisplay,
+  SceneDisplay,
   SplitterDisplay,
   TableDisplay,
   HeatDisplay,

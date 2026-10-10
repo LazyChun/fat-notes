@@ -85,6 +85,19 @@ const getActionIdsByBlockType = (type: string) => {
   ) {
     ids.push("linkTo");
   }
+  // 有切换场景页面的卡片 点击行/数据点/按钮后切换到场景的其他页面
+  if (
+    [
+      BlockType.table,
+      BlockType.button,
+      BlockType.line,
+      BlockType.pie,
+      BlockType.radar,
+      BlockType.candlestick,
+    ].find((item) => item.valueOf() === type)
+  ) {
+    ids.push("switchScene");
+  }
   return ids;
 };
 

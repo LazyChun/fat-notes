@@ -390,6 +390,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minW: 8,
     minH: 2,
   },
+  [BlockType.scene]: {
+    w: 24,
+    h: 32,
+    minW: 8,
+    minH: 2,
+  },
   [BlockType.splitter]: {
     w: 24,
     h: 16,

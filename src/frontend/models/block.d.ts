@@ -69,6 +69,16 @@ namespace Block {
     update?: UpdatePayload;
     // 关联配置
     relate?: RelatePayload;
+    // 切换场景页面配置
+    switchScene?: SwitchScenePayload;
+  }
+
+  // 切换场景页面配置
+  export interface SwitchScenePayload {
+    // 目标场景组件id
+    sceneBlockId?: string;
+    // 目标页面boxId
+    boxId?: string;
   }
 
   // 跳转配置

@@ -250,7 +250,7 @@ export interface BlockTypeDef {
   defaultCommonOptions?: Record<string, unknown>;
   /**
    * 事件编辑器中可选的事件类型。
-   * 内置 id：relate 联动、drill 下钻、update 更新、filter 过滤、delete 删除、linkTo 跳转。
+   * 内置 id：relate 联动、drill 下钻、update 更新、filter 过滤、delete 删除、linkTo 跳转、switchScene 切换场景页面。
    */
   actionIds?: string[];
   /**
