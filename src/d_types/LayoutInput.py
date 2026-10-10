@@ -10,8 +10,8 @@ class LayoutInput(BaseModel):
     layoutShowStatusBar:bool
     layoutLeft:bool
     layoutPanel:str
-    primarySidebarSize:int
-    secondarySidebarSize:int
-    panelSize:int
+    primarySidebarSize:float
+    secondarySidebarSize:float
+    panelSize:float
     splitPanels:List[PanelInput.PanelInput]
     activePanelId:str
