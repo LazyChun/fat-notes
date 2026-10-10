@@ -131,8 +131,14 @@ export const onAddAction = createAsyncThunk(
       });
     }
     const newActions = actionUtils.treeNodeToActions(actionTreeNodes);
-    thunkAPI.dispatch(onEditActions({ actions: newActions }));
-    return { newAction: newAction };
+    // 必须等保存完成、state.actions 包含新事件后再选中，否则右侧配置面板会基于旧 actions 并发保存，覆盖掉新事件
+    const { newBlock } = await thunkAPI
+      .dispatch(onEditActions({ actions: newActions }))
+      .unwrap();
+    const saved = !!newBlock?.actions?.some(
+      (item) => item.id === newAction.id,
+    );
+    return { newAction: saved ? newAction : undefined };
   },
 );
 
@@ -327,9 +333,13 @@ export const blockActionSlice = createSlice<
         }
       })
       .addCase(onAddAction.fulfilled, (state, action) => {
-        const newAction = action.payload.newAction;
-        state.selectedKey = newAction.id;
-        state.selectedAction = newAction;
+        const newAction = state.actions.find(
+          (item) => item.id === action.payload.newAction?.id,
+        );
+        if (newAction) {
+          state.selectedKey = newAction.id;
+          state.selectedAction = newAction;
+        }
       })
       .addCase(onEditLines.fulfilled, (state, action) => {
         const { newBlock } = action.payload;
