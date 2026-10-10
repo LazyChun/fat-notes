@@ -300,7 +300,15 @@ const BlockModal = () => {
               <ActionExecContext.Provider
                 value={{ boardPath, renderedBlockIds, blocksOverride }}
               >
-                <div style={{ minWidth: 240, minHeight: 80, maxWidth: 520 }}>
+                <div
+                  id={wrapId}
+                  style={{
+                    minWidth: 240,
+                    minHeight: 80,
+                    maxWidth: 520,
+                    position: "relative",
+                  }}
+                >
                   <BlockContext.Provider
                     value={{
                       inConfig: false,
@@ -448,7 +456,15 @@ const BlockModal = () => {
               <ActionExecContext.Provider
                 value={{ boardPath, renderedBlockIds, blocksOverride }}
               >
-                <div style={{ minWidth: 280, minHeight: 100, maxWidth: 560 }}>
+                <div
+                  id={wrapId}
+                  style={{
+                    minWidth: 280,
+                    minHeight: 100,
+                    maxWidth: 560,
+                    position: "relative",
+                  }}
+                >
                   <BlockContext.Provider
                     value={{
                       inConfig: false,
@@ -620,6 +636,7 @@ const BlockModal = () => {
         const boardPath = (config as { boardPath?: string }).boardPath;
         const renderedBlockIds = (config as { renderedBlockIds?: string[] })
           .renderedBlockIds;
+        const modalWrapId = `modal_box_${blockItem.id}_${id}`;
 
         const onCancel: ModalProps["onCancel"] = (e) => {
           if (
@@ -656,7 +673,10 @@ const BlockModal = () => {
             onCancel={onCancel}
             afterOpenChange={afterOpenChange}
           >
-            <div style={{ height: "100%" }}>
+            <div
+              id={modalWrapId}
+              style={{ height: "100%", position: "relative" }}
+            >
               {openedModalIds[id] ? (
                 <BlockTimeProvider time={config.time}>
                   <ActionExecContext.Provider
@@ -665,7 +685,7 @@ const BlockModal = () => {
                     <BlockContext.Provider
                       value={{
                         inConfig: false,
-                        wrapId: `modal_box_${blockItem.id}_${id}`,
+                        wrapId: modalWrapId,
                         rowHeight: 8,
                         boardId: blockItem.boardId,
                         draggableField: "noDrag",

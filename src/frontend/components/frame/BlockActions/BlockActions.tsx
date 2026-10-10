@@ -24,7 +24,7 @@ const BlockActions = (props: BlockActionsProps) => {
   });
   const { wrapId } = useContext(BlockContext);
   const show = actionState?.visible && !inConfig;
-  const ele = document.getElementById(wrapId) as HTMLElement;
+  const ele = wrapId ? document.getElementById(wrapId) : null;
   const handleClose = () => {
     setActionState({ ...actionState, visible: false, posX: 0, posY: 0 });
   };
@@ -46,7 +46,7 @@ const BlockActions = (props: BlockActionsProps) => {
       }}
     >
       {children}
-      {show ? createPortal(actionsDom(), ele) : <></>}
+      {show && ele ? createPortal(actionsDom(), ele) : <></>}
     </BlockActionsContext.Provider>
   );
 };

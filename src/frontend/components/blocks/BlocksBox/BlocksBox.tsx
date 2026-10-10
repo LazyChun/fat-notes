@@ -525,7 +525,14 @@ const BlocksBox = (props: BlocksBoxProps) => {
         container.removeChild = origRemoveChild;
         container.insertBefore = origInsertBefore;
       }
-      gridRef.current?.destroy(false);
+      const currentGrid = gridRef.current;
+      // 嵌套网格卸载时父网格可能已先 destroy（opts 被删除），
+      // 子网格 removeAll 会回调 parentGridNode.grid.opts.sizeToContent 导致报错，需先断开父子关联
+      if (currentGrid?.parentGridNode) {
+        delete currentGrid.parentGridNode.subGrid;
+        delete currentGrid.parentGridNode;
+      }
+      currentGrid?.destroy(false);
       gridRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
