@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
 import { GridStack, GridStackNode } from "gridstack";
 import "gridstack/dist/gridstack.min.css";
-import { ActionExecContext, BlockContext } from "contexts";
+import { ActionExecContext, BlockContext, TimeContext } from "contexts";
 import { board as boardUtils, block, gridstackDrag } from "utils";
 import classNames from "classnames";
 import { useAppSelector, useAppDispatch } from "reducers/store";
@@ -16,6 +16,7 @@ import {
   onNewBlock,
   onQuickAddDroppedBlock,
   onShowAdd,
+  onUpdateConfigTime,
 } from "reducers/block/blockEditSlice";
 import { onOpenQuickInput } from "reducers/block/quickInputSlice";
 
@@ -96,6 +97,9 @@ const BlocksBox = (props: BlocksBoxProps) => {
   boardsRef.current = boards;
   const boxRef = useRef(box);
   boxRef.current = box;
+  const timeContext = useContext(TimeContext);
+  const timeContextRef = useRef(timeContext);
+  timeContextRef.current = timeContext;
   const skipPositionSync = useRef(false);
   // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）
   const gridRemovedIdsRef = useRef<Set<string>>(new Set());
@@ -421,6 +425,8 @@ const BlocksBox = (props: BlocksBoxProps) => {
               name: blockName,
             }),
           );
+          const { startTime, endTime, relativeTime } = timeContextRef.current;
+          dispatch(onUpdateConfigTime({ startTime, endTime, relativeTime }));
         } else {
           // 如果不是新组件，更新组件位置和所属关系
           const droppedBlockId = newNode.id;

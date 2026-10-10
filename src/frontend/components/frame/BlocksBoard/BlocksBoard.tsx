@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useCallback } from "react";
+import React, {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { GridStack, GridStackNode } from "gridstack";
 import "gridstack/dist/gridstack.min.css";
@@ -8,8 +14,10 @@ import {
   onNewBlock,
   onQuickAddDroppedBlock,
   onShowAdd,
+  onUpdateConfigTime,
 } from "reducers/block/blockEditSlice";
 import { onOpenQuickInput } from "reducers/block/quickInputSlice";
+import { TimeContext } from "contexts";
 import {
   onUpdateBlocks,
   onEditBoard,
@@ -72,6 +80,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   blocksRef.current = blocks;
   const boardsRef = useRef(boards);
   boardsRef.current = boards;
+  const timeContext = useContext(TimeContext);
+  const timeContextRef = useRef(timeContext);
+  timeContextRef.current = timeContext;
   // 标记：位置变更来自 GridStack 拖拽/缩放，不需要反向同步
   const skipPositionSync = useRef(false);
   // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）
@@ -390,6 +401,8 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
               name: blockName,
             }),
           );
+          const { startTime, endTime, relativeTime } = timeContextRef.current;
+          dispatch(onUpdateConfigTime({ startTime, endTime, relativeTime }));
         }
         dispatch(onCancelHover({}));
       },
