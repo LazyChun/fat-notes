@@ -357,6 +357,24 @@ export const boardSlice = createSlice<
       }
       captureBoardSnapshot(state, boardId);
     },
+    // 文件重命名已落盘，同步内存中的名称，避免后续保存用旧名称覆盖
+    onRenameBoard: (state, action) => {
+      const { id, name }: { id: string; name: string } = action.payload;
+      const board = state.boards.find((item) => item.id === id);
+      if (!board) return;
+      board.name = name;
+      const saved = state.savedBoardSnapshots[id];
+      if (saved !== undefined) {
+        try {
+          const savedContent = JSON.parse(saved);
+          savedContent.name = name;
+          state.savedBoardSnapshots[id] = JSON.stringify(savedContent);
+        } catch (error) {
+          console.error("rename board snapshot failed:", error);
+        }
+      }
+      refreshBoardDirty(state, id);
+    },
   },
   extraReducers: (buider) => {
     buider
@@ -445,6 +463,7 @@ export const {
   onRemoveBlock,
   onEditBoard,
   onAcceptBoardSnapshot,
+  onRenameBoard,
   onRefreshLinkLines,
   onHoverBlock,
   onCancelHover,

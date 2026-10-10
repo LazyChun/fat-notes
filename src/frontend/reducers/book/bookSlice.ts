@@ -17,7 +17,7 @@ import { book, basic, layout } from "utils";
 import { RootState } from "reducers/store";
 import { cloneDeep, get, head, isEmpty, pick } from "lodash";
 import { onInitSplitPanels, onSetActivePanelId } from "reducers/frame/workSlice";
-import { onClearBoards } from "reducers/board/boardSlice";
+import { onClearBoards, onRenameBoard } from "reducers/board/boardSlice";
 
 // 加载目录和目录配置
 export const onLoadCatalogs = createAsyncThunk(
@@ -183,6 +183,7 @@ export const onRenameFile = createAsyncThunk(
       name,
     });
     if (resp.isOk) {
+      thunkAPI.dispatch(onRenameBoard({ id, name }));
       await thunkAPI.dispatch(onSaveCatalogsConf({ activeCatalog: id }));
       // 重命名文件后，重新加载数据目录
       thunkAPI.dispatch(
