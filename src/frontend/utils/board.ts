@@ -152,22 +152,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconType: IconType.BLOCK_ETL_DAG,
     category: "data",
   },
-  {
-    id: "in",
-    type: BlockType.in,
-    name: "block.name.in",
-    iconUrl: "",
-    iconType: IconType.BLOCK_IN,
-    category: "data",
-  },
-  {
-    id: "out",
-    type: BlockType.out,
-    name: "block.name.out",
-    iconUrl: "",
-    iconType: IconType.BLOCK_OUT,
-    category: "data",
-  },
+  // 输入/输出卡片仅在流程内部使用，不在卡片面板展示
   {
     id: "filter",
     type: BlockType.filter,
