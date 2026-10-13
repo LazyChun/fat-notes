@@ -412,6 +412,39 @@ def selectZipFile(windowUid:str):
    return {"code": 200, "message": "success", "data": {}, "isOk": True}
 
 
+# 通用文件多选对话框（支持类型过滤）—— FastAPI 子进程没有 pywebview 窗口对象，
+# 需弹原生对话框时通过 HTTP 回调到 UI 进程执行本路由（见 dialogService.pick_files）。
+@uiServer.route('/pickFilesDialog/<windowUid>', method='POST')
+def pickFilesDialog(windowUid:str):
+   win = findWindow(windowUid)
+   if win is None:
+      return {"code": 300, "message": i18n_t("errors.window_not_found"), "data": {}, "isOk": False}
+   try:
+      body = bRequest.json or {}
+   except Exception:
+      body = {}
+   multiple = bool(body.get("multiple", True))
+   # 复用 dialogService 的过滤器转换（[desc, extensions] → pywebview file_types 元组）
+   from services.dialogService import dialogService as _dlgService
+   file_types = _dlgService._build_filter_string(body.get("filters"))
+   try:
+      if file_types:
+         result = win.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=multiple, file_types=file_types)
+      else:
+         result = win.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=multiple)
+   except TypeError:
+      # 兼容旧版 pywebview：不支持 allow_multiple / file_types 组合时退化为单选
+      result = win.create_file_dialog(webview.OPEN_DIALOG)
+   except Exception as e:
+      return {"code": 500, "message": str(e), "data": {}, "isOk": False}
+   paths = []
+   if result:
+      if isinstance(result, str):
+         result = [result]
+      paths = [os.path.normpath(str(p)) for p in result]
+   return {"code": 200, "message": "success", "data": {"paths": paths, "cancelled": not paths}, "isOk": True}
+
+
 def _png_save_name(raw_name):
    name = os.path.basename(str(raw_name or "").replace("\\", "/")).strip()
    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "screenshot"

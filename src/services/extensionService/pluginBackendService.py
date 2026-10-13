@@ -477,6 +477,13 @@ def _build_host_context(plugin_id: str) -> Dict[str, Any]:
             "pluginConfig.get": True,
             "pluginConfig.set": True,
             "system.getPaths": True,
+            "system.pickFiles": True,
+            "system.pickFolder": True,
+            "system.openPath": True,
+            "ffmpeg.getPaths": True,
+            "ffmpeg.probe": True,
+            "ffmpeg.convert": True,
+            "ffmpeg.kill": True,
             "dataQuery.execute": True,
             "flow.execute": True,
             "flow.list": True,
@@ -505,6 +512,41 @@ async def _invoke_host_api(plugin_id: str, method: str, params: Optional[Dict[st
             "lastClosedFolder": configService.get_last_closed_folder()
         }
         return result
+    if method_name == "system.pickFiles":
+        from services.dialogService import dialogService as _dlg
+
+        return await asyncio.to_thread(
+            _dlg.pick_files,
+            bool(payload.get("multiple", True)),
+            payload.get("filters"),
+        )
+    if method_name == "system.pickFolder":
+        from services.dialogService import dialogService as _dlg
+
+        return await asyncio.to_thread(_dlg.pick_folder)
+    if method_name == "system.openPath":
+        from services.dialogService import dialogService as _dlg
+
+        return await asyncio.to_thread(
+            _dlg.open_path, payload.get("path"), bool(payload.get("select", False))
+        )
+    if method_name == "ffmpeg.getPaths":
+        from services.ffmpegService import ffmpegService as _ff
+
+        return await asyncio.to_thread(_ff.get_paths)
+    if method_name == "ffmpeg.probe":
+        from services.ffmpegService import ffmpegService as _ff
+
+        return await asyncio.to_thread(_ff.probe, payload.get("path"))
+    if method_name == "ffmpeg.convert":
+        from services.ffmpegService import ffmpegService as _ff
+
+        # 转码为长阻塞操作（可能持续数分钟），放入 worker 线程避免卡死事件循环
+        return await asyncio.to_thread(_ff.convert, payload)
+    if method_name == "ffmpeg.kill":
+        from services.ffmpegService import ffmpegService as _ff
+
+        return await asyncio.to_thread(_ff.kill, payload.get("procKey"))
     if method_name == "dataQuery.execute":
         return _invoke_data_query(payload)
     if method_name == "flow.execute":
