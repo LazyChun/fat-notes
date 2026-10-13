@@ -14,8 +14,10 @@ import type {
   FooterItemDef,
   MenuItemDef,
   PanelTabDef,
+  PluginSearchItemDef,
   RoutePageDef,
   RouteSnapshot,
+  SearchProviderDef,
   SidebarViewDef,
   SidebarSlot,
   BlockDisplayConfigDef,
@@ -66,6 +68,10 @@ const blockDisplayConfigs = new Map<
 >();
 const settingsPages = new Map<string, OwnedDef & { def: SettingsPageDef }>();
 const workbenchPages = new Map<string, OwnedDef & { def: WorkbenchPageDef }>();
+const searchProviders = new Map<
+  string,
+  OwnedDef & { def: SearchProviderDef }
+>();
 /**
  * Plugins currently requesting the secondary sidebar to be hidden.
  * Keyed by `${pluginId}:${uniqueToken}` so a single plugin can register
@@ -398,7 +404,10 @@ export function rememberPluginName(pluginId: string, pluginName: string): void {
   }
 }
 
-const rememberBlockTypeProvider = (pluginId: string, def: BlockTypeDef): void => {
+const rememberBlockTypeProvider = (
+  pluginId: string,
+  def: BlockTypeDef,
+): void => {
   const next: BlockTypeProviderRecord = {
     type: def.type,
     pluginId,
@@ -588,6 +597,48 @@ export function getWorkbenchPages(): WorkbenchPageDef[] {
   return Array.from(workbenchPages.values())
     .sort((a, b) => a.order - b.order)
     .map((x) => x.def);
+}
+
+/* ------------------- Search Providers ------------------- */
+export function registerSearchProvider(
+  pluginId: string,
+  def: SearchProviderDef,
+): Disposable {
+  const order = orderCounter++;
+  searchProviders.set(def.id, {
+    pluginId,
+    order,
+    def: tagDef(def, pluginId, order, def.id),
+  });
+  notify();
+  return {
+    dispose() {
+      searchProviders.delete(def.id);
+      notify();
+    },
+  };
+}
+
+export function getSearchProviders(): Array<{
+  pluginId: string;
+  def: SearchProviderDef;
+}> {
+  return Array.from(searchProviders.values())
+    .sort((a, b) => a.order - b.order)
+    .map((x) => ({ pluginId: x.pluginId, def: x.def }));
+}
+
+/** 按 pluginId/providerId/itemId 解析当前注册的搜索项（recent 重放 / icon 回退用） */
+export function resolvePluginSearchItem(
+  pluginId: string,
+  providerId: string,
+  itemId: string,
+): { provider: SearchProviderDef; item: PluginSearchItemDef } | undefined {
+  const entry = searchProviders.get(providerId);
+  if (!entry || entry.pluginId !== pluginId) return undefined;
+  const item = entry.def.items.find((x) => x.id === itemId);
+  if (!item) return undefined;
+  return { provider: entry.def, item };
 }
 
 /* ------------------- Hide Secondary Sidebar ------------------- */
@@ -830,6 +881,7 @@ export function disposePlugin(pluginId: string): void {
   filter(blockDisplayConfigs);
   filter(settingsPages);
   filter(workbenchPages);
+  filter(searchProviders);
 
   for (const [k, v] of Array.from(commandHandlers.entries())) {
     if (v.pluginId === pluginId) commandHandlers.delete(k);

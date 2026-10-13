@@ -9,7 +9,10 @@
 import React from "react";
 import { IntlShape } from "react-intl";
 import requests from "@/utils/requests";
-import { isComponentMissingMessage, isFlowNotFoundMessage } from "@/utils/apiMessage";
+import {
+  isComponentMissingMessage,
+  isFlowNotFoundMessage,
+} from "@/utils/apiMessage";
 import { getServerBase } from "@/utils/serverInfo";
 import store from "@/reducers/store";
 import type {
@@ -53,6 +56,7 @@ import type {
   QueryApi,
   RoutePageDef,
   RouterApi,
+  SearchProviderDef,
   SidebarSlot,
   SidebarViewDef,
   StoreApi,
@@ -114,6 +118,7 @@ import {
   registerSidebarView,
   registerBlockDisplayConfig,
   registerBlockType,
+  registerSearchProvider,
   registerSettingsPage,
   registerWorkbenchPage,
   routerBack,
@@ -470,6 +475,9 @@ function buildContributionsApi(
     },
     registerSettingsPage(def: SettingsPageDef): Disposable {
       return registerSettingsPage(pluginId, def);
+    },
+    registerSearchProvider(def: SearchProviderDef): Disposable {
+      return registerSearchProvider(pluginId, def);
     },
     registerMenu(target: string, items: MenuItemDef[]): Disposable {
       return registerMenu(pluginId, target, items);

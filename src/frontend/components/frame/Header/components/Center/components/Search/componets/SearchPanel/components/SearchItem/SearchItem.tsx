@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./SearchItem.less";
 import classNames from "classnames";
-import { GlobalSearchItem } from "../SearchTypes";
+import { GlobalSearchItem, PluginGlobalSearchItem } from "../SearchTypes";
 import { useI18n } from "hooks";
 import {
   AppSearchItem,
@@ -9,6 +9,7 @@ import {
   FuncSearchItem,
   McpServerSearchItem,
   McpToolSearchItem,
+  PluginSearchItem,
   SkillSearchItem,
   WorkFlowSearchItem,
 } from "./componnets";
@@ -40,6 +41,13 @@ const SearchItem: React.FC<SearchItemProps> = (props) => {
         return <McpToolSearchItem item={item} query={query} />;
       case "mcp_server":
         return <McpServerSearchItem item={item} query={query} />;
+      case "plugin":
+        return (
+          <PluginSearchItem
+            item={item as PluginGlobalSearchItem}
+            query={query}
+          />
+        );
       case "bespoke_plugin":
       case "collection":
         return <AppSearchItem item={item} query={query} />;
@@ -57,7 +65,8 @@ const SearchItem: React.FC<SearchItemProps> = (props) => {
     >
       {renderItemContent()}
       <span className={styles.typeTag}>
-        {i18n.text(`common.globalSearch.type.${item.type}`)}
+        {(item.meta?.tag as string | undefined) ||
+          i18n.text(`common.globalSearch.type.${item.type}`)}
       </span>
     </button>
   );

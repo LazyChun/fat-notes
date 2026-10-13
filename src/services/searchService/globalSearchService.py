@@ -34,6 +34,7 @@ ALLOWED_TYPES = (
     "mcp_server",
     "bespoke_plugin",
     "collection",
+    "plugin",
 )
 
 EXTENSION_TYPE_MAP: Dict[str, str] = {
@@ -766,6 +767,8 @@ def _query_recent_items(limit: int) -> List[Dict[str, Any]]:
                 action_kind = "open_tool"
             elif selected_type == "mcp_server":
                 action_kind = "open_server"
+            elif selected_type == "plugin":
+                action_kind = "open_plugin_item"
             results.append(
                 {
                     "id": selected_id,

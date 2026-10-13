@@ -1,3 +1,5 @@
+import type { ComponentType, CSSProperties } from "react";
+
 export type GlobalSearchItemType =
   | "file"
   | "extension"
@@ -7,7 +9,8 @@ export type GlobalSearchItemType =
   | "mcp_tool"
   | "mcp_server"
   | "bespoke_plugin"
-  | "collection";
+  | "collection"
+  | "plugin";
 
 export type GlobalSearchActionKind =
   | "open_file"
@@ -15,7 +18,8 @@ export type GlobalSearchActionKind =
   | "run_workflow"
   | "open_chat"
   | "open_tool"
-  | "open_server";
+  | "open_server"
+  | "open_plugin_item";
 
 export interface GlobalSearchAction {
   kind: GlobalSearchActionKind;
@@ -37,4 +41,14 @@ export interface GlobalSearchItem {
   action: GlobalSearchAction;
   match: GlobalSearchMatch;
   meta?: Record<string, string | number | boolean>;
+}
+
+/**
+ * 插件注册的搜索项在面板内的运行时形态：
+ * GlobalSearchItem.icon 是 string URL（AppSearchItem 走 CacheImg），
+ * 插件项的 React 图标组件走 pluginIcon 扩展字段，结构类型兼容
+ * GlobalSearchItem[] 的既有传递。
+ */
+export interface PluginGlobalSearchItem extends GlobalSearchItem {
+  pluginIcon?: ComponentType<{ style?: CSSProperties }>;
 }

@@ -8,9 +8,19 @@ import {
 } from "@ant-design/icons";
 import { useI18n } from "hooks";
 import { RecentUsePanel, SearchResultsPanel, WorksPanel } from "./components";
-import { GlobalSearchItem } from "./components/SearchTypes";
+import {
+  GlobalSearchItem,
+  PluginGlobalSearchItem,
+} from "./components/SearchTypes";
+import {
+  getSearchProviders,
+  resolvePluginSearchItem,
+  subscribe,
+} from "@/pluginSdk/registry";
+import type { PluginSearchItemDef } from "@/pluginSdk/types";
 import { useAppDispatch } from "reducers/store";
 import { onNavigate } from "reducers/router/routerSlice";
+import { onActiveMenu } from "reducers/frame/frameSlice";
 import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
 
 interface SearchPanelProps {
@@ -39,7 +49,77 @@ const SEARCH_TYPES: GlobalSearchItem["type"][] = [
   "mcp_server",
   "bespoke_plugin",
   "collection",
+  "plugin",
 ];
+
+/** 单个 provider 最多贡献的结果数，防止宽匹配淹没文件结果 */
+const PLUGIN_ITEMS_PER_PROVIDER_LIMIT = 8;
+/** 插件项总上限 */
+const PLUGIN_ITEMS_TOTAL_LIMIT = 12;
+
+/** 插件搜索项本地匹配评分（对齐后端 _match_text：名称前缀 1.0 / 名称包含 0.9 / 描述·关键词 0.72 / 多词 0.82·0.62） */
+const matchPluginSearchItem = (
+  item: PluginSearchItemDef,
+  query: string,
+): { field: "name" | "desc" | "keyword"; score: number } | null => {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const title = (item.title || "").trim();
+  const desc = (item.desc || "").trim();
+  const titleLower = title.toLowerCase();
+  const descLower = desc.toLowerCase();
+  if (titleLower.startsWith(q)) return { field: "name", score: 1.0 };
+  if (titleLower.includes(q)) return { field: "name", score: 0.9 };
+  if (descLower.includes(q)) return { field: "desc", score: 0.72 };
+  const keywordHit = (item.keywords || []).some((kw) =>
+    (kw || "").trim().toLowerCase().includes(q),
+  );
+  if (keywordHit) return { field: "keyword", score: 0.72 };
+  const tokens = q.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1) {
+    if (tokens.every((token) => titleLower.includes(token))) {
+      return { field: "name", score: 0.82 };
+    }
+    if (tokens.every((token) => descLower.includes(token))) {
+      return { field: "desc", score: 0.62 };
+    }
+  }
+  return null;
+};
+
+/** 聚合插件注册的搜索项并匹配当前 query */
+const matchPluginItems = (query: string): PluginGlobalSearchItem[] => {
+  const results: PluginGlobalSearchItem[] = [];
+  for (const { pluginId, def: provider } of getSearchProviders()) {
+    let providerCount = 0;
+    for (const item of provider.items) {
+      if (providerCount >= PLUGIN_ITEMS_PER_PROVIDER_LIMIT) break;
+      const matched = matchPluginSearchItem(item, query);
+      if (!matched) continue;
+      providerCount += 1;
+      results.push({
+        id: `${pluginId}:${provider.id}:${item.id}`,
+        type: "plugin",
+        name: item.title,
+        desc: item.desc || "",
+        action: {
+          kind: "open_plugin_item",
+          payload: {
+            pluginId,
+            providerId: provider.id,
+            itemId: item.id,
+            activityId: item.activityId || "",
+          },
+        },
+        match: { field: matched.field, ranges: [], score: matched.score },
+        meta: { tag: item.tag || provider.name || "" },
+        pluginIcon: item.icon,
+      });
+      if (results.length >= PLUGIN_ITEMS_TOTAL_LIMIT) return results;
+    }
+  }
+  return results;
+};
 
 const SearchPanel: React.FC<SearchPanelProps> = (props) => {
   const { visible, onClose } = props;
@@ -53,6 +133,13 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
   const [recentItems, setRecentItems] = React.useState<GlobalSearchItem[]>([]);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [searching, setSearching] = React.useState(false);
+  // 插件注册表版本号：插件异步加载/卸载时递增，触发查询 effect 重新聚合插件搜索项
+  const [registryVersion, setRegistryVersion] = React.useState(0);
+
+  React.useEffect(() => {
+    const d = subscribe(() => setRegistryVersion((v) => v + 1));
+    return () => d.dispose();
+  }, []);
 
   const quickActions = React.useMemo(
     () => [
@@ -131,6 +218,26 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         } else if (filePath) {
           await $.copy(filePath, "common.globalSearch.action.fileCopied");
         }
+      } else if (action.kind === "open_plugin_item") {
+        // 插件注册的搜索项：从注册表解析（recent 重放同样走这里），插件卸载时提示
+        const resolved = resolvePluginSearchItem(
+          String(actionPayload.pluginId || ""),
+          String(actionPayload.providerId || ""),
+          String(actionPayload.itemId || ""),
+        );
+        if (!resolved) {
+          $.warn(i18n.text("common.globalSearch.action.pluginMissing"));
+          onClose();
+          return;
+        }
+        const activityId =
+          String(actionPayload.activityId || "") ||
+          resolved.item.activityId ||
+          "";
+        if (activityId) {
+          dispatch(onActiveMenu(`bespoke:${activityId}`));
+        }
+        resolved.item.onSelect?.();
       } else {
         if (item.type === "collection") {
           dispatch(setActiveCatalogKey("fathub.collections"));
@@ -183,22 +290,25 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
       });
       if (currentRequestId !== requestIdRef.current) return;
       setSearching(false);
-      if (!resp.isOk) {
-        setStatus("result");
-        setResults([]);
-        setActiveIndex(0);
-        return;
-      }
-      const items = Array.isArray(resp.data?.items) ? resp.data.items : [];
+      const backendItems: GlobalSearchItem[] = resp.isOk
+        ? Array.isArray(resp.data?.items)
+          ? resp.data.items
+          : []
+        : [];
+      // 后端结果与插件注册项合并：按 match.score 稳定降序（同分后端项在前）
+      const pluginItems = matchPluginItems(key);
+      const merged = [...backendItems, ...pluginItems].sort(
+        (a, b) => (b.match?.score ?? 0) - (a.match?.score ?? 0),
+      );
       setStatus("result");
-      setResults(items);
+      setResults(merged.slice(0, 50));
       setActiveIndex(0);
     }, 150);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [query, visible]);
+  }, [query, registryVersion, visible]);
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
