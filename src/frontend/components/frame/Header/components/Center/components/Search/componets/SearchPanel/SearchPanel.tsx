@@ -57,11 +57,11 @@ const PLUGIN_ITEMS_PER_PROVIDER_LIMIT = 8;
 /** 插件项总上限 */
 const PLUGIN_ITEMS_TOTAL_LIMIT = 12;
 
-/** 插件搜索项本地匹配评分（对齐后端 _match_text：名称前缀 1.0 / 名称包含 0.9 / 描述·关键词 0.72 / 多词 0.82·0.62） */
+/** 插件搜索项本地匹配评分（对齐后端 _match_text：名称前缀 1.0 / 名称包含 0.9 / 描述·关键词 0.72 / 多词 0.82·0.62；输入模式命中 0.85） */
 const matchPluginSearchItem = (
   item: PluginSearchItemDef,
   query: string,
-): { field: "name" | "desc" | "keyword"; score: number } | null => {
+): { field: "name" | "desc" | "keyword" | "input"; score: number } | null => {
   const q = query.trim().toLowerCase();
   if (!q) return null;
   const title = (item.title || "").trim();
@@ -70,6 +70,18 @@ const matchPluginSearchItem = (
   const descLower = desc.toLowerCase();
   if (titleLower.startsWith(q)) return { field: "name", score: 1.0 };
   if (titleLower.includes(q)) return { field: "name", score: 0.9 };
+  // 输入内容匹配（如计算器算式 1+1）：优先级低于名称、高于描述/关键词
+  if (item.inputPattern) {
+    try {
+      // 插件侧正则可能带 g flag，test 有 lastIndex 状态，先复位
+      item.inputPattern.lastIndex = 0;
+      if (item.inputPattern.test(q)) {
+        return { field: "input", score: 0.85 };
+      }
+    } catch {
+      /* 非法正则忽略，继续走文本匹配 */
+    }
+  }
   if (descLower.includes(q)) return { field: "desc", score: 0.72 };
   const keywordHit = (item.keywords || []).some((kw) =>
     (kw || "").trim().toLowerCase().includes(q),
@@ -109,6 +121,8 @@ const matchPluginItems = (query: string): PluginGlobalSearchItem[] => {
             providerId: provider.id,
             itemId: item.id,
             activityId: item.activityId || "",
+            // 触发本次命中的搜索文本：随历史记录落库，recent 重放时还原（inputPattern 自动填入用）
+            query: query.trim(),
           },
         },
         match: { field: matched.field, ranges: [], score: matched.score },
@@ -237,7 +251,10 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         if (activityId) {
           dispatch(onActiveMenu(`bespoke:${activityId}`));
         }
-        resolved.item.onSelect?.();
+        // 优先用 payload 里落库的触发文本（recent 重放场景），否则用当前输入
+        const triggerQuery =
+          String(actionPayload.query || "") || query.trim() || undefined;
+        resolved.item.onSelect?.(triggerQuery);
       } else {
         if (item.type === "collection") {
           dispatch(setActiveCatalogKey("fathub.collections"));

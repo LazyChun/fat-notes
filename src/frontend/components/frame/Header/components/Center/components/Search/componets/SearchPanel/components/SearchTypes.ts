@@ -27,7 +27,7 @@ export interface GlobalSearchAction {
 }
 
 export interface GlobalSearchMatch {
-  field: "name" | "desc" | "feature_match" | "keyword";
+  field: "name" | "desc" | "feature_match" | "keyword" | "input";
   ranges: Array<[number, number]>;
   score: number;
 }
