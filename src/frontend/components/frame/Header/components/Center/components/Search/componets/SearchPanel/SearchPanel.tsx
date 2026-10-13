@@ -20,12 +20,14 @@ import {
 import type { PluginSearchItemDef } from "@/pluginSdk/types";
 import { useAppDispatch } from "reducers/store";
 import { onNavigate } from "reducers/router/routerSlice";
-import { onActiveMenu } from "reducers/frame/frameSlice";
+import { onActiveMenu, onLayoutShow } from "reducers/frame/frameSlice";
 import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
 
 interface SearchPanelProps {
   visible: boolean;
   onClose: () => void;
+  /** 打开命令面板（关闭搜索面板由外层处理） */
+  onOpenCommandPalette: () => void;
 }
 
 interface QueryRespData {
@@ -136,7 +138,7 @@ const matchPluginItems = (query: string): PluginGlobalSearchItem[] => {
 };
 
 const SearchPanel: React.FC<SearchPanelProps> = (props) => {
-  const { visible, onClose } = props;
+  const { visible, onClose, onOpenCommandPalette } = props;
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const inputRef = React.useRef<InputRef>(null);
@@ -163,7 +165,8 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         title: i18n.text("common.globalSearch.quick.openChat"),
         desc: i18n.text("common.globalSearch.quick.openChat.desc"),
         onClick: () => {
-          $.warn(i18n.text("common.globalSearch.quick.todo"));
+          // 显示 AI 聊天侧栏，快速进入 AI 对话
+          dispatch(onLayoutShow({ key: "secondarySidebar", value: true }));
           onClose();
         },
       },
@@ -173,12 +176,11 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         title: i18n.text("common.globalSearch.quick.openCommand"),
         desc: i18n.text("common.globalSearch.quick.openCommand.desc"),
         onClick: () => {
-          $.warn(i18n.text("common.globalSearch.quick.todo"));
-          onClose();
+          onOpenCommandPalette();
         },
       },
     ],
-    [i18n, onClose],
+    [dispatch, i18n, onClose, onOpenCommandPalette],
   );
 
   const loadRecent = React.useCallback(async () => {
