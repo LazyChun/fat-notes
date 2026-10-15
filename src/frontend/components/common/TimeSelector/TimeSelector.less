@@ -9,6 +9,8 @@
 
 .dropdownClass {
   padding: 0;
+  // 覆盖 ant-select-dropdown 默认 overflow:hidden，避免确定按钮被裁切 - AgentCode
+  overflow: visible !important;
 }
 
 .content {
@@ -16,11 +18,17 @@
   display: flex;
 }
 
+// 精确到秒时 RangePicker 含时分秒列与底部确定区，需更高容器 - AgentCode
+.contentWithSeconds {
+  height: 480x;
+}
+
 .left {
   padding: 9px;
   height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: visible;
 }
 
 .right {

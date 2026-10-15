@@ -60,6 +60,13 @@ const TimeSelector = (props: TimeSelectorProps) => {
   } = props;
   const i18n = useI18n();
   const [open, setOpen] = useSafeState(false);
+  const local = useMemo(() => {
+    return time.getLocalStorage();
+  }, []);
+  // 精确到秒时抬高下拉，避免 RangePicker 确定按钮被裁切（与 AbsoluteTimePicker 持久化状态对齐） - AgentCode
+  const [showSeconds, setShowSeconds] = useSafeState(() =>
+    local.get("showSeconds", false),
+  );
   // 选择框显示值（依赖 i18n.text：插件 IntlProvider 合并宿主消息后需重算） - AgentCode
   const timeValue = useMemo(() => {
     if (relativeTime) {
@@ -75,10 +82,6 @@ const TimeSelector = (props: TimeSelectorProps) => {
     }
     return startTime + " ~ " + endTime;
   }, [startTime, endTime, relativeTime, i18n.text, mode]);
-
-  const local = useMemo(() => {
-    return time.getLocalStorage();
-  }, []);
 
   const handleClose = () => {
     setOpen(false);
@@ -120,7 +123,9 @@ const TimeSelector = (props: TimeSelectorProps) => {
         popupRender={() => {
           return (
             <Content
-              className={classNames(styles.content)}
+              className={classNames(styles.content, {
+                [styles.contentWithSeconds]: showSeconds,
+              })}
               onClose={() => handleClose()}
             >
               <div className={classNames(styles.left)}>
@@ -130,6 +135,7 @@ const TimeSelector = (props: TimeSelectorProps) => {
                   endTime={endTime}
                   relativeTime={relativeTime}
                   onClose={handleClose}
+                  onShowSecondsChange={setShowSeconds}
                 />
                 <RecentlyUsed
                   open={open}

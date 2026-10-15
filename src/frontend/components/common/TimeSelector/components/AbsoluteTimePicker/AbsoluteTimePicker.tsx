@@ -24,10 +24,19 @@ interface AbsoluteTimePickerProps {
   endTime?: string;
   relativeTime?: string;
   onClose: () => void;
+  // 精确到秒开关变化时通知外层调整下拉高度，避免确定按钮被裁切 - AgentCode
+  onShowSecondsChange?: (showSeconds: boolean) => void;
 }
 
 const AbsoluteTimePicker = (props: AbsoluteTimePickerProps) => {
-  const { onUpdateTime, startTime, endTime, relativeTime, onClose } = props;
+  const {
+    onUpdateTime,
+    startTime,
+    endTime,
+    relativeTime,
+    onClose,
+    onShowSecondsChange,
+  } = props;
   const i18n = useI18n();
 
   const local = useMemo(() => {
@@ -38,9 +47,11 @@ const AbsoluteTimePicker = (props: AbsoluteTimePickerProps) => {
     local.get("showSeconds", false),
   );
 
+  // 切换精确到秒：同步持久化并通知外层抬高下拉 - AgentCode
   const handleCheckSeconds = (checked: boolean) => {
     local.set("showSeconds", checked);
     setShowSeconds(checked);
+    onShowSecondsChange?.(checked);
   };
 
   // 选择绝对时间：开始/结束任一为空时不提交、不关闭，等待完整区间 - AgentCode
@@ -77,6 +88,8 @@ const AbsoluteTimePicker = (props: AbsoluteTimePickerProps) => {
       </div>
       <RangePicker
         showTime={showSeconds}
+        // showTime 时 antd 默认 needConfirm，必须露出底部确定按钮才能提交 - AgentCode
+        needConfirm={showSeconds}
         value={timeValue}
         format={TIME_FORMAT}
         onChange={hanldeSelectTime}
