@@ -244,4 +244,9 @@ export default {
   "ai.kb.docs.status.error": "Error",
   "ai.settings.action.up": "Move up",
   "ai.settings.action.down": "Move down",
+  "ai.settings.pluginMissing.title": "Plugin settings",
+  "ai.settings.pluginMissing.desc":
+    "This section is provided by the \"{name}\" plugin. Install and enable the plugin first.",
+  "ai.settings.pluginMissing.unknownDesc":
+    "This section is provided by a plugin. Install and enable the plugin first.",
 };

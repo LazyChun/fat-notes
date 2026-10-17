@@ -3,8 +3,6 @@ import styles from "./AiSettingsPage.less";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { fetchAiConf, type AiTabType } from "reducers/settings/aiSlice";
 import {
-  AiOcrSettings,
-  AiKnowledgeBaseSettings,
   AiModelSettings,
   AiMemorySettings,
   AiTtsSettings,
@@ -13,6 +11,25 @@ import {
   AiAgentStrategySettings,
 } from "./components";
 import { Switch, Case } from "react-if";
+import { usePluginRegistryVersion } from "hooks";
+import {
+  getAllPluginAiSettingsSections,
+  getAiSettingsSectionProvider,
+} from "@/pluginSdk/registry";
+import {
+  MissingPluginAiSettingsSection,
+  PluginAiSettingsSectionRenderer,
+} from "./components/PluginAiSettingsSectionUI";
+
+/** 宿主内置 tab id 集合：插件 section 同 id 优先；占位记录仅用于非内置 id。 */
+const HOST_TAB_IDS = [
+  "model",
+  "memory",
+  "tts",
+  "asr",
+  "mcp",
+  "agentStrategy",
+] as const;
 
 const AiSettingsPage = () => {
   const dispatch = useAppDispatch();
@@ -63,33 +80,49 @@ const AiSettingsPage = () => {
 
   return (
     <div className={styles.container}>
-      <Switch>
-        <Case condition={kind === "ocr"}>
-          <AiOcrSettings />
-        </Case>
-        <Case condition={kind === "kb"}>
-          <AiKnowledgeBaseSettings />
-        </Case>
-        <Case condition={kind === "memory"}>
-          <AiMemorySettings />
-        </Case>
-        <Case condition={kind === "tts"}>
-          <AiTtsSettings />
-        </Case>
-        <Case condition={kind === "asr"}>
-          <AiAsrSettings />
-        </Case>
-        <Case condition={kind === "mcp"}>
-          <AiMcpSettings />
-        </Case>
-        <Case condition={kind === "agentStrategy"}>
-          <AiAgentStrategySettings />
-        </Case>
-        <Case condition={true}>
-          <AiModelSettings />
-        </Case>
-      </Switch>
+      <PluginAiSettingsSectionGate tab={kind} />
     </div>
+  );
+};
+
+/**
+ * 内置 tab 与插件区块的分发：插件注册的同 id section 优先于内置 tab；
+ * 非内置 id 且存在"曾由插件提供"记录时展示安装指引占位；
+ * 其余走宿主内置 Switch。
+ */
+const PluginAiSettingsSectionGate: React.FC<{ tab: AiTabType }> = ({ tab }) => {
+  usePluginRegistryVersion();
+  const pluginSection = getAllPluginAiSettingsSections().find(
+    (s) => s.id === (tab as string),
+  );
+  if (pluginSection) {
+    return <PluginAiSettingsSectionRenderer sectionId={pluginSection.id} />;
+  }
+  const isHostTab = (HOST_TAB_IDS as readonly string[]).includes(tab);
+  if (!isHostTab && getAiSettingsSectionProvider(tab)) {
+    return <MissingPluginAiSettingsSection sectionId={tab} />;
+  }
+  return (
+    <Switch>
+      <Case condition={tab === "memory"}>
+        <AiMemorySettings />
+      </Case>
+      <Case condition={tab === "tts"}>
+        <AiTtsSettings />
+      </Case>
+      <Case condition={tab === "asr"}>
+        <AiAsrSettings />
+      </Case>
+      <Case condition={tab === "mcp"}>
+        <AiMcpSettings />
+      </Case>
+      <Case condition={tab === "agentStrategy"}>
+        <AiAgentStrategySettings />
+      </Case>
+      <Case condition={true}>
+        <AiModelSettings />
+      </Case>
+    </Switch>
   );
 };
 

@@ -266,9 +266,95 @@ export interface SettingsPageDef {
   render: () => ReactNode;
 }
 
+// ── Flow Node Type (plugin-contributed workflow nodes) ───────────────
+
+/** Canvas render props handed to a plugin flow node's `render` component. */
+export interface PluginFlowNodeRenderProps {
+  /** The LogicFlow node being rendered (loose typing across SDK boundary). */
+  node: unknown;
+  /** Host i18n helper ({ text, field, locale }) — resolves host catalogs. */
+  i18n: unknown;
+}
+
+/** Context passed to a plugin node's `initDefaultNode` when the node is created. */
+export interface PluginFlowNodeInitCtx {
+  node: unknown;
+  flow: unknown;
+  i18nText: (text: string) => string;
+  extra?: unknown;
+}
+
+/**
+ * A workflow (flow) node type contributed by a plugin.
+ *
+ * Mirrors the host's `Block.FlowTypeItem` metadata plus the UI pieces the
+ * host needs to render/edit the node: `render` draws the canvas card,
+ * `edit` renders inside the host's FlowEditDrawer (it should consume
+ * `sdk.remoteComponents.FlowEditCommon.useFlowNode()` to read/write the
+ * node), and `initDefaultNode` assigns type-specific defaults on creation.
+ */
+export interface PluginFlowNodeTypeDef {
+  /** Node type id, e.g. "scBrowserClickWebElement". Must be globally unique. */
+  type: string;
+  /** Display name — host i18n key or plain text. */
+  name: string;
+  /** Host IconType value (e.g. "browser") or empty. */
+  iconType?: string;
+  iconUrl?: string;
+  /** Theme color (e.g. "#1677ff", "green"). */
+  color?: string;
+  /** Panel category, e.g. "browser" | "media" | "ai". */
+  category?: string;
+  theme?: "light" | "dark" | string;
+  /** Default description — host i18n key or plain text. */
+  defaultDescription?: string;
+  width?: number;
+  height?: number;
+  /** Assign type-specific defaults when a node of this type is created. */
+  initDefaultNode?: (ctx: PluginFlowNodeInitCtx) => void;
+  /** Canvas card component (rendered inside the node frame). */
+  render: ComponentType<PluginFlowNodeRenderProps>;
+  /** Edit-drawer component (rendered inside host FlowNodeContext). */
+  edit: ComponentType<Record<string, unknown>>;
+}
+
 export interface WorkbenchPageDef {
   id: string;
   render: () => ReactNode;
+}
+
+// ── AI Settings Section (plugin-contributed AI settings tabs) ────────
+
+/** Render props handed to a plugin AI-settings section's `render` callback. */
+export interface PluginAiSettingsSectionRenderProps {
+  /** Host i18n helper ({ text }) — resolves host catalogs. */
+  i18n: { text: (key: string, values?: any) => string };
+}
+
+/**
+ * A settings tab contributed by a plugin inside the host's "AI 配置"
+ * (AiSettingsPage) work area. The section appears in the AiManage sidebar
+ * menu (label resolved from `i18nTitleKey`) and its content renders inside
+ * the AiSettingsPage container. When a section id collides with a host
+ * built-in tab id, the plugin section takes precedence (mirrors
+ * flow.getSysNodeTypes merging). When the plugin is not installed, a
+ * persisted provider record keeps the menu entry alive with install
+ * guidance.
+ */
+export interface PluginAiSettingsSectionDef {
+  /** Section id, e.g. "kb". Same id as a host built-in tab overrides it. */
+  id: string;
+  /** Host i18n key for the sidebar menu label (e.g. "ai.manage.tab.kb"). */
+  i18nTitleKey: string;
+  /** Host IconType value (reserved for future menu icons). */
+  iconType?: string;
+  /**
+   * Sort weight — smaller comes first. Host built-in tabs occupy 0..N;
+   * sections without `order` append after all built-ins.
+   */
+  order?: number;
+  /** Section content component (rendered inside host AiSettingsPage). */
+  render: (props: PluginAiSettingsSectionRenderProps) => ReactNode;
 }
 
 export interface MenuItemDef {
@@ -337,6 +423,21 @@ export interface ContributionsApi {
   registerSettingsPage(def: SettingsPageDef): Disposable;
   registerSearchProvider(def: SearchProviderDef): Disposable;
   registerMenu(target: string, items: MenuItemDef[]): Disposable;
+  /**
+   * Register a workflow (flow) node type. The node appears in the host's
+   * add-node panel under `def.category` and is rendered/edited with the
+   * plugin-provided components. When the plugin is not installed, flows
+   * that contain the node render a placeholder with install guidance.
+   */
+  registerFlowNodeType(def: PluginFlowNodeTypeDef): Disposable;
+  /**
+   * Register a tab section inside the host's "AI 配置" settings page
+   * (AiSettingsPage + AiManage sidebar menu). The section's id may collide
+   * with a host built-in tab id — the plugin section then takes precedence.
+   * When the plugin is not installed, previously registered sections keep
+   * showing a placeholder with install guidance.
+   */
+  registerAiSettingsSection(def: PluginAiSettingsSectionDef): Disposable;
   /**
    * Request the host to hide the secondary sidebar while this registration
    * is active. Disposing the returned `Disposable` restores the previous
@@ -983,6 +1084,78 @@ export interface VarInputProps {
   className?: string;
 }
 
+/**
+ * Loose bag of host flow-edit infrastructure exposed to plugins that
+ * contribute flow node types. Every entry is the actual host export —
+ * components render inside the host tree so contexts (Redux, Intl,
+ * FlowNodeContext) keep working.
+ */
+export interface FlowEditCommonApi {
+  useFlowNode: unknown;
+  useI18n: unknown;
+  useAppDispatch: unknown;
+  useAppSelector: unknown;
+  fetchAiConf: unknown;
+  FlowNodeContext: unknown;
+  FatForm: unknown;
+  EasyVarInput: unknown;
+  VarInput: unknown;
+  Tip: unknown;
+  Icon: unknown;
+  EllipsisText: unknown;
+  FatJsonEditor: unknown;
+  IconType: unknown;
+  requests: unknown;
+  basic: unknown;
+  // FlowEditDrawer shared base components
+  VarsInputs: unknown;
+  VarsOutputs: unknown;
+  FlowCollapse: unknown;
+  VarValue: unknown;
+  VarName: unknown;
+  VarSelector: unknown;
+  BlockLine: unknown;
+  FlowIcon: unknown;
+  ErrorHandle: unknown;
+  ErrorOutput: unknown;
+  VarParams: unknown;
+  DsTableSelector: unknown;
+  DsConditions: unknown;
+  DsColsUpdate: unknown;
+  BasicConditions: unknown;
+  BasicFlowNodeEdit: unknown;
+  ErrorIgnore: unknown;
+  ActionsAfterDone: unknown;
+  MousePosPicker: unknown;
+  MouseRegionPicker: unknown;
+  MouseColorPicker: unknown;
+  MouseTextPicker: unknown;
+  WebElementSelectorPicker: unknown;
+  ModelSelect: unknown;
+  FrameStyleEdit: unknown;
+  // AI settings shared symbols (AiSettingsPage plugin sections)
+  addKnowledgeBase: unknown;
+  editKnowledgeBase: unknown;
+  deleteKnowledgeBase: unknown;
+  reorderKnowledgeBases: unknown;
+  addOcr: unknown;
+  editOcr: unknown;
+  deleteOcr: unknown;
+  reorderOcrs: unknown;
+  setDefaultOcr: unknown;
+  IconButton: unknown;
+  AiSettingsEmpty: unknown;
+  getServerBase: unknown;
+  TIME_FORMAT: unknown;
+}
+
+/** Loose bag of host canvas-node base components (BlockFlowNode base). */
+export interface FlowNodeCommonApi {
+  InputTags: unknown;
+  OutputTags: unknown;
+  DotRegion: unknown;
+}
+
 export interface RemoteComponentsApi {
   PluginBlockBox: ComponentType<{
     blocks?: unknown[];
@@ -997,6 +1170,20 @@ export interface RemoteComponentsApi {
   BlockConfigCommon: BlockConfigCommonApi;
   /** Public data-query config components for bespoke plugins. */
   DataQueryCommon: DataQueryCommonApi;
+  /**
+   * Host flow-edit infrastructure for plugins contributing flow node types
+   * (via `sdk.contributions.registerFlowNodeType`). Contains the shared
+   * edit-drawer base components (VarsInputs, VarsOutputs, ErrorHandle,
+   * FlowCollapse, FatForm, ...), the `useFlowNode`/`useI18n` hooks, the
+   * host `FlowNodeContext`, and misc utils (requests, basic). All members
+   * are loose `unknown` — plugin projects re-type them locally.
+   */
+  FlowEditCommon: FlowEditCommonApi;
+  /**
+   * Host canvas-node base components (InputTags, OutputTags, ...) for
+   * plugin flow node `render` components.
+   */
+  FlowNodeCommon: FlowNodeCommonApi;
   /** Host time-range selector for bespoke plugins. */
   TimeSelector: ComponentType<TimeSelectorProps>;
   /** Host unit selector (searchable cascader) for bespoke plugins. */

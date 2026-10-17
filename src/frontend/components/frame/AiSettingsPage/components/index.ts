@@ -1,5 +1,3 @@
-import AiOcrSettings from "./AiOcrSettings/AiOcrSettings";
-import AiKnowledgeBaseSettings from "./AiKnowledgeBaseSettings/AiKnowledgeBaseSettings";
 import AiModelSettings from "./AiModelSettings/AiModelSettings";
 import AiMemorySettings from "./AiMemorySettings/AiMemorySettings";
 import AiTtsSettings from "./AiTtsSettings/AiTtsSettings";
@@ -8,8 +6,6 @@ import AiMcpSettings from "./AiMcpSettings/AiMcpSettings";
 import AiAgentStrategySettings from "./AiAgentStrategySettings/AiAgentStrategySettings";
 
 export {
-  AiOcrSettings,
-  AiKnowledgeBaseSettings,
   AiModelSettings,
   AiMemorySettings,
   AiTtsSettings,

@@ -16,8 +16,8 @@ zh_CN:
   asr_query_failed: ASR查询失败：%{detail}
   asr_query_failed_http: ASR查询失败：HTTP %{detail}，%{extra}
   asr_query_timed_out: ASR查询超时：%{detail}
-  asr_request_failed_body: 'ASR请求失败：%{detail} (Body: %{extra})'
-  asr_request_failed_http_body: 'ASR请求失败：HTTP %{detail}，%{extra} (Body: %{more})'
+  asr_request_failed_body: "ASR请求失败：%{detail} (Body: %{extra})"
+  asr_request_failed_http_body: "ASR请求失败：HTTP %{detail}，%{extra} (Body: %{more})"
   asr_returned_no_text: asr未返回文本
   asset_category_not_found: 找不到资源分类
   audio_file_not_found: 音频文件不存在：%{detail}
@@ -65,7 +65,7 @@ zh_CN:
   database_connection_failed_please_check_the_sett: 数据库连接失败，请检查配置
   database_not_found: 数据库不存在
   database_not_found_2: 数据库不存在：%{detail}
-  database_operation_failed: '数据库操作失败: %{detail}'
+  database_operation_failed: "数据库操作失败: %{detail}"
   database_table_not_found: 数据表不存在：%{detail}
   dataquery_execute_failed: 执行数据查询失败：%{detail}：%{extra}
   datasource_column_not_found: 数据源列不存在：%{detail}
@@ -81,10 +81,10 @@ zh_CN:
   dev_path_not_found: 开发目录不存在
   dev_service_unavailable: 开发服务不可用
   development_directory_is_invalid_or_does_not_exi: 开发目录无效或不存在
-  development_directory_not_found: '开发目录不存在: %{detail}'
+  development_directory_not_found: "开发目录不存在: %{detail}"
   direction_must_be_left_right_when_orientation_is: 方向为水平时，移动方向必须是左或右
   direction_must_be_up_down_when_orientation_is_ve: 方向为垂直时，移动方向必须是上或下
-  directory_not_found: '目录不存在: %{detail}'
+  directory_not_found: "目录不存在: %{detail}"
   document_not_found: 文档不存在
   documentpath_is_required: 必须提供文档路径
   collection_not_found: 插件集合不存在
@@ -99,7 +99,7 @@ zh_CN:
   duplicate_data_source_column_name: 数据源数据列名称重复
   duplicate_data_source_table_name: 数据源表名称重复
   edit_failed: 编辑失败
-  edit_failed_2: '编辑失败: %{detail}'
+  edit_failed_2: "编辑失败: %{detail}"
   edit_failed_component_does_not_exist: 编辑失败，组件不存在
   edit_failed_file_not_found: 编辑失败，该文件不存在
   embedding_count_does_not_match: Embedding 数量不匹配
@@ -123,16 +123,16 @@ zh_CN:
   execution_failed: 执行失败：%{detail}
   expression_is_empty: 表达式为空
   extension_type_cannot_be_empty: extension_type不能为空
-  failed_to_copy_build_output: '拷贝构建产物失败: %{detail}'
+  failed_to_copy_build_output: "拷贝构建产物失败: %{detail}"
   failed_to_copy_logo: 复制logo失败%{detail}
   failed_to_copy_the_dashboard: 复制仪表失败%{detail}
-  failed_to_create_bespoke_plugin: '创建高级插件失败: %{detail}'
+  failed_to_create_bespoke_plugin: "创建高级插件失败: %{detail}"
   failed_to_create_chat: 创建对话失败
-  failed_to_create_mcp_tool: '创建MCP Tool失败: %{detail}'
-  failed_to_create_plugin: '创建插件失败: %{detail}'
-  failed_to_create_skill: '创建Skill失败: %{detail}'
+  failed_to_create_mcp_tool: "创建MCP Tool失败: %{detail}"
+  failed_to_create_plugin: "创建插件失败: %{detail}"
+  failed_to_create_skill: "创建Skill失败: %{detail}"
   failed_to_create_the_function_directory: 创建功能目录失败%{detail}
-  failed_to_create_workspace: '创建工作区失败: %{detail}'
+  failed_to_create_workspace: "创建工作区失败: %{detail}"
   failed_to_delete_chat: 删除对话失败
   failed_to_delete_the_plugin_directory: 删除插件目录失败
   failed_to_delete_the_plugin_source_directory: 删除插件源码目录失败
@@ -158,8 +158,8 @@ zh_CN:
   failed_to_read_chat_content: 读取对话内容失败
   failed_to_read_config: 读取配置失败：%{detail}
   failed_to_read_file: 读取文件失败
-  failed_to_read_file_2: '读取文件失败: %{detail}'
-  failed_to_read_funcs_json: '读取funcs.json失败: %{detail}'
+  failed_to_read_file_2: "读取文件失败: %{detail}"
+  failed_to_read_funcs_json: "读取funcs.json失败: %{detail}"
   failed_to_read_image: 读取图片失败
   failed_to_read_plugin_info: 读取插件信息失败
   failed_to_read_the_dashboard: 读取仪表失败
@@ -182,7 +182,7 @@ zh_CN:
   failed_to_solve_equation_system: 解方程组失败
   failed_to_start_backend_for_plugin_check_that_ba: 启动插件 %{detail} 的后端失败。请确认存在 backend/main.py，并且本机可用 Python。
   failed_to_start_playwright_driver_loop: 启动 Playwright 驱动循环失败
-  failed_to_sync_data_source: '数据源同步失败: %{detail}'
+  failed_to_sync_data_source: "数据源同步失败: %{detail}"
   failed_to_update_app_status: 更新应用状态失败
   failed_to_update_chat: 更新对话失败
   failed_to_update_mcp_server_status: 更新MCP Server状态失败
@@ -236,7 +236,7 @@ zh_CN:
   invalid_event_type: 事件类型不正确
   invalid_file_content: 文件内容格式错误
   invalid_fileurl: 文件地址无效：%{detail}
-  invalid_format_use_a_wildcard_or_a_regex_re_xxx: '%{detail}格式错误，可使用通配符(*, ?)或正则(re:xxx 或 /xxx/)'
+  invalid_format_use_a_wildcard_or_a_regex_re_xxx: "%{detail}格式错误，可使用通配符(*, ?)或正则(re:xxx 或 /xxx/)"
   invalid_framerate: 帧率无效：%{detail}
   invalid_function_dashboard_format: 功能仪表格式错误
   invalid_function_id: funcId不合法
@@ -249,7 +249,7 @@ zh_CN:
   invalid_pptx_content: PPTX内容格式错误
   invalid_query_item: 查询项无效 %{detail}：%{extra}：%{more}
   invalid_regular_expression: 正则表达式错误
-  invalid_regular_expression_in: '%{detail}正则表达式错误'
+  invalid_regular_expression_in: "%{detail}正则表达式错误"
   invalid_relative_path: 相对路径无效
   invalid_relativetimeunit: 相对时间单位无效：%{detail}
   invalid_requrl: 请求地址无效：%{detail}
@@ -257,9 +257,9 @@ zh_CN:
   invalid_selected_type: selected_type不合法
   invalid_skill_url: Skill URL格式错误
   invalid_uploadpath_url: 上传地址无效：%{detail}
-  invalid_value: '%{detail}的值无效：%{extra}'
+  invalid_value: "%{detail}的值无效：%{extra}"
   invalid_volume: 音量无效：%{detail}
-  is_required: '%{detail}不能为空'
+  is_required: "%{detail}不能为空"
   javascript_execution_error: JavaScript 执行错误：%{detail}
   knowledge_base_already_exists: 知识库已存在
   knowledge_base_not_found: 知识库不存在
@@ -270,12 +270,12 @@ zh_CN:
   llm_request_failed_http: LLM 请求失败：HTTP %{detail}，%{extra}
   llm_streaming_request_failed_http: LLM 流式请求失败：HTTP %{detail}，%{extra}
   local_plugin_id_invalid: 插件 id 无效
-  local_plugin_import_failed: '导入本地插件失败: %{detail}'
-  local_plugin_manifest_invalid: '插件清单无效: %{detail}'
+  local_plugin_import_failed: "导入本地插件失败: %{detail}"
+  local_plugin_manifest_invalid: "插件清单无效: %{detail}"
   local_plugin_manifest_missing: 安装包中没有 funcs.json 或 plugin.json
   local_plugin_not_found: 未找到本地导入的插件
   local_plugin_package_missing: 本地安装包不存在，请重新导入
-  local_plugin_type_invalid: '不支持的插件类型: %{detail}'
+  local_plugin_type_invalid: "不支持的插件类型: %{detail}"
   local_plugin_zip_invalid: 请选择有效的插件 zip 文件
   local_script_execution_failed: 本地脚本执行失败
   logo_not_found: logo不存在%{detail}
@@ -308,7 +308,7 @@ zh_CN:
   model_url_is_empty_set_it_in_ai_settings: 模型 URL 为空，请在 AI 设置里配置模型 URL。
   modelid_is_required: 必须提供 modelId
   move_failed: 移动失败
-  must_be_an_integer: '%{detail}必须是整数'
+  must_be_an_integer: "%{detail}必须是整数"
   name_already_exists: 名称已存在
   name_cannot_be_empty: 名称不能为空
   no_built_app_record_was_found: 未找到已构建的应用记录
@@ -331,7 +331,7 @@ zh_CN:
   path_not_found: 路径不存在
   path_required: 必须提供路径
   pip_install_failed: pip 安装失败：%{detail}
-  pip_install_timed_out_120s: pip 安装超时（120 秒）
+  pip_install_timed_out: pip 安装超时（%{timeout} 秒）
   plugin_backend_is_not_running: 插件后端未运行：%{detail}
   plugin_backend_process_is_not_running_plugin: 插件后端进程未运行（插件：%{detail}）
   plugin_directory_already_exists: 插件目录已存在
@@ -349,6 +349,8 @@ zh_CN:
   powershell_error_code: PowerShell 错误（代码 %{detail}）：%{extra}
   prefix_already_exists: 前缀已存在
   prefix_cannot_be_empty: 前缀不能为空
+  py_plugin_required: 功能需要插件 %{plugin} 支持（执行 %{script}）。请在扩展中心安装并启用该插件后重试
+  py_script_timeout: 脚本 %{script} 的函数 %{func} 执行超时（%{timeout} 秒）
   python_executable_not_found_in_path: 在 PATH 中找不到 Python
   python_execution_error: Python 执行错误：%{detail}
   python_not_found_or_error_checking_version: 找不到 Python，或读取版本失败
@@ -362,7 +364,7 @@ zh_CN:
   query_ai_unknown_query_ref: 已忽略无法匹配的查询引用：%{detail}
   query_ai_unknown_table: 未找到数据表：%{detail}
   read_failed: 读取失败
-  remoteentry_js_was_not_found_in_the_development: '开发目录中未找到 remoteEntry.js: %{detail}。请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。'
+  remoteentry_js_was_not_found_in_the_development: "开发目录中未找到 remoteEntry.js: %{detail}。请先在插件工程内执行 `fat-notes-plugin build` 生成 dist。"
   rename_failed: 重命名失败
   rename_failed_file_not_found: 重命名失败，该文件不存在
   request_failed_http: 请求失败：HTTP %{detail}，%{extra}
@@ -421,16 +423,17 @@ zh_CN:
   tts_process_failed_with_code: TTS 进程失败，退出码 %{detail}：%{extra}
   tts_type_is_not_supported: 暂不支持该tts类型：%{detail}
   undefined_variable: 未定义的变量：%{detail}
-  unexpected_embedding_response: 'Embedding 响应格式错误: %{detail}'
+  unexpected_embedding_response: "Embedding 响应格式错误: %{detail}"
   unique_key_cannot_be_empty: 唯一Key不能为空
   unknown: 出错了
   unknown_extension_type: 未知的扩展类型：%{detail}
+  unknown_local_script: 未知的脚本：%{script}
   unknown_runtype: 未知的运行类型：%{detail}
   unsupported_action: 不支持的操作：%{detail}
   unsupported_actiontype: 不支持的动作类型：%{detail}
   unsupported_aggregationtype: 不支持的聚合类型：%{detail}
   unsupported_downloadtype: 不支持的下载类型：%{detail}
-  unsupported_file_type: '不支持的文件类型: %{detail}'
+  unsupported_file_type: "不支持的文件类型: %{detail}"
   unsupported_host_api: 不支持的宿主接口：%{detail}
   unsupported_loopintervalunit: 不支持的循环间隔单位：%{detail}
   unsupported_mcp_tool_creation_type: MCP Tool创建类型不支持

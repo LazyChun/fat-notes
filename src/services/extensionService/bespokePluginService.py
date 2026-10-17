@@ -1532,7 +1532,14 @@ async def list_active_bespoke_plugins():
             manifest = {}
         if not isinstance(manifest, dict):
             manifest = {}
-        entry_rel = f"/extensions/bespokePlugins/remote/{pid}/dist/remoteEntry.js"
+        # Backend-only plugin (no frontend entry): entryUrl 留空，
+        # 前端 pluginLoader 据此只启动 backend、跳过 MF 前端加载
+        has_frontend = bool(_safe(manifest.get("entry")))
+        entry_rel = (
+            f"/extensions/bespokePlugins/remote/{pid}/dist/remoteEntry.js"
+            if has_frontend
+            else ""
+        )
         results.append(
             {
                 "id": pid,

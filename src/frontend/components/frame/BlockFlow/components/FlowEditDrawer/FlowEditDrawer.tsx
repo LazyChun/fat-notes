@@ -4,6 +4,15 @@ import styles from "./FlowEditDrawer.less";
 import classNames from "classnames";
 import { flow, color as colorUtils, basic } from "utils";
 import {
+  PluginFlowNodeEditRenderer,
+  MissingPluginFlowNodeEdit,
+} from "../PluginFlowNodeUI";
+import {
+  getFlowNodeTypeProvider,
+  getPluginFlowNodeType,
+} from "@/pluginSdk/registry";
+import { usePluginRegistryVersion } from "hooks";
+import {
   WaitNodeEdit,
   TextNodeEdit,
   IfNodeEdit,
@@ -30,19 +39,6 @@ import {
   LoopNodeEdit,
   IterationNodeEdit,
   ListVarNodeEdit,
-  ScBrowserCheckWebElementNodeEdit,
-  ScBrowserClickWebElementNodeEdit,
-  ScBrowserHoverWebElementNodeEdit,
-  ScBrowserInputTextNodeEdit,
-  ScBrowserSelectWebElementNodeEdit,
-  ScBrowserDragWebElementNodeEdit,
-  ScBrowserScrollWebElementNodeEdit,
-  ScBrowserGetWebElementDataNodeEdit,
-  ScBrowserOpenWebPageNodeEdit,
-  ScBrowserCloseWebPageNodeEdit,
-  ScBrowserRefreshWebPageNodeEdit,
-  ScBrowserDownloadFileNodeEdit,
-  ScBrowserUploadFileNodeEdit,
   ScMouseClickNodeEdit,
   ScMouseMoveNodeEdit,
   ScScrollNodeEdit,
@@ -62,7 +58,6 @@ import {
   AgentNodeEdit,
   LLMNodeEdit,
   QuestionClassificationNodeEdit,
-  KnowledgeRetrievalNodeEdit,
   DocumentExtractorNodeEdit,
   ComputerPerformanceNodeEdit,
   MemoryWriteNodeEdit,
@@ -172,10 +167,13 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
     };
   }, [editNode, onClose, drawerClass]);
 
+  // 插件注册表版本：插件加载/卸载时触发重渲染（sysType 颜色/图标联动）
+  const pluginRegistryVersion = usePluginRegistryVersion();
   const sysType = useMemo(() => {
     const types = flow.getSysNodeTypes();
     return types.find((t) => t.type === editNode?.type?.valueOf());
-  }, [editNode?.type]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editNode?.type, pluginRegistryVersion]);
   const headerBgColor = useMemo(() => {
     return colorUtils.createGradientBg(sysType?.color);
   }, [sysType?.color]);
@@ -222,6 +220,22 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
       >
         <Form>
           <Switch>
+            <Case
+              condition={!!getPluginFlowNodeType(String(editNode?.type || ""))}
+            >
+              <PluginFlowNodeEditRenderer
+                nodeType={String(editNode?.type || "")}
+              />
+            </Case>
+            <Case
+              condition={
+                !!getFlowNodeTypeProvider(String(editNode?.type || ""))
+              }
+            >
+              <MissingPluginFlowNodeEdit
+                nodeType={String(editNode?.type || "")}
+              />
+            </Case>
             <Case condition={editNode?.type === "text"}>
               <TextNodeEdit />
             </Case>
@@ -297,45 +311,6 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
             <Case condition={editNode?.type === "listVar"}>
               <ListVarNodeEdit />
             </Case>
-            <Case condition={editNode?.type === "scBrowserCheckWebElement"}>
-              <ScBrowserCheckWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserClickWebElement"}>
-              <ScBrowserClickWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserHoverWebElement"}>
-              <ScBrowserHoverWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserInputText"}>
-              <ScBrowserInputTextNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserSelectWebElement"}>
-              <ScBrowserSelectWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserDragWebElement"}>
-              <ScBrowserDragWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserScrollWebElement"}>
-              <ScBrowserScrollWebElementNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserGetWebElementData"}>
-              <ScBrowserGetWebElementDataNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserOpenWebPage"}>
-              <ScBrowserOpenWebPageNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserRefreshWebPage"}>
-              <ScBrowserRefreshWebPageNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserCloseWebPage"}>
-              <ScBrowserCloseWebPageNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserDownloadFile"}>
-              <ScBrowserDownloadFileNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "scBrowserUploadFile"}>
-              <ScBrowserUploadFileNodeEdit />
-            </Case>
             <Case condition={editNode?.type === "scMouseClick"}>
               <ScMouseClickNodeEdit />
             </Case>
@@ -392,9 +367,6 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
             </Case>
             <Case condition={editNode?.type === "questionClassification"}>
               <QuestionClassificationNodeEdit />
-            </Case>
-            <Case condition={editNode?.type === "knowledgeRetrieval"}>
-              <KnowledgeRetrievalNodeEdit />
             </Case>
             <Case condition={editNode?.type === "documentExtractor"}>
               <DocumentExtractorNodeEdit />

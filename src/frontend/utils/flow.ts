@@ -7,6 +7,11 @@
 import { isEmpty, cloneDeep } from "lodash";
 import { basic } from "utils";
 import { IconType } from "enums";
+import {
+  getAllPluginFlowNodeTypes,
+  getPluginFlowNodeType,
+} from "@/pluginSdk/registry";
+import type { PluginFlowNodeTypeDef } from "@/pluginSdk/types";
 import codeUtils from "./code";
 import { resolveDefaultCode } from "../locales/code/defaultCode";
 
@@ -580,6 +585,7 @@ const SYS_FLOW_TYPES: Block.FlowTypeItem[] = [
     width: 360,
     height: 124,
   },
+
   {
     id: "llm",
     type: "llm",
@@ -629,20 +635,6 @@ const SYS_FLOW_TYPES: Block.FlowTypeItem[] = [
     theme: "dark",
     iconType: IconType.HUBOT,
     defaultDescription: "block.flow.type.agent.default.description",
-    width: 360,
-    height: 124,
-  },
-  {
-    id: "knowledgeRetrieval",
-    type: "knowledgeRetrieval",
-    name: "block.flow.node.knowledgeRetrieval.defaultName",
-    iconUrl: "",
-    category: "think",
-    color: "#EB2F96",
-    theme: "dark",
-    iconType: IconType.LIBRARY,
-    defaultDescription:
-      "block.flow.type.knowledgeRetrieval.default.description",
     width: 360,
     height: 124,
   },
@@ -724,188 +716,6 @@ const SYS_FLOW_TYPES: Block.FlowTypeItem[] = [
     iconType: IconType.CLIPPY,
     defaultDescription:
       "block.flow.type.scReadFromClipboard.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserOpenWebPage",
-    type: "scBrowserOpenWebPage",
-    name: "block.flow.node.scBrowserOpenWebPage.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.BROWSER,
-    defaultDescription:
-      "block.flow.type.scBrowserOpenWebPage.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserCloseWebPage",
-    type: "scBrowserCloseWebPage",
-    name: "block.flow.node.scBrowserCloseWebPage.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.S_CLOSE,
-    defaultDescription:
-      "block.flow.type.scBrowserCloseWebPage.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserRefreshWebPage",
-    type: "scBrowserRefreshWebPage",
-    name: "block.flow.node.scBrowserRefreshWebPage.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.RESTART,
-    defaultDescription:
-      "block.flow.type.scBrowserRefreshWebPage.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserCheckWebElement",
-    type: "scBrowserCheckWebElement",
-    name: "block.flow.node.scBrowserCheckWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.PASS,
-    defaultDescription:
-      "block.flow.type.scBrowserCheckWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserClickWebElement",
-    type: "scBrowserClickWebElement",
-    name: "block.flow.node.scBrowserClickWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.RECORD,
-    defaultDescription:
-      "block.flow.type.scBrowserClickWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserHoverWebElement",
-    type: "scBrowserHoverWebElement",
-    name: "block.flow.node.scBrowserHoverWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.PREVIEW,
-    defaultDescription:
-      "block.flow.type.scBrowserHoverWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserInputText",
-    type: "scBrowserInputText",
-    name: "block.flow.node.scBrowserInputText.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.EDIT,
-    defaultDescription:
-      "block.flow.type.scBrowserInputText.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserSelectWebElement",
-    type: "scBrowserSelectWebElement",
-    name: "block.flow.node.scBrowserSelectWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.LIST_SELECTION,
-    defaultDescription:
-      "block.flow.type.scBrowserSelectWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserDragWebElement",
-    type: "scBrowserDragWebElement",
-    name: "block.flow.node.scBrowserDragWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.GRIPPER,
-    defaultDescription:
-      "block.flow.type.scBrowserDragWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserScrollWebElement",
-    type: "scBrowserScrollWebElement",
-    name: "block.flow.node.scBrowserScrollWebElement.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.ARROW_BOTH,
-    defaultDescription:
-      "block.flow.type.scBrowserScrollWebElement.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserGetWebElementData",
-    type: "scBrowserGetWebElementData",
-    name: "block.flow.node.scBrowserGetWebElementData.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.JSON,
-    defaultDescription:
-      "block.flow.type.scBrowserGetWebElementData.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserDownloadFile",
-    type: "scBrowserDownloadFile",
-    name: "block.flow.node.scBrowserDownloadFile.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.DESKTOP_DOWNLOAD,
-    defaultDescription:
-      "block.flow.type.scBrowserDownloadFile.default.description",
-    width: 360,
-    height: 100,
-  },
-  {
-    id: "scBrowserUploadFile",
-    type: "scBrowserUploadFile",
-    name: "block.flow.node.scBrowserUploadFile.defaultName",
-    iconUrl: "",
-    category: "browser",
-    color: "#1677FF",
-    theme: "dark",
-    iconType: IconType.CLOUD_UPLOAD,
-    defaultDescription:
-      "block.flow.type.scBrowserUploadFile.default.description",
     width: 360,
     height: 100,
   },
@@ -1161,14 +971,53 @@ const isDeletableNode = (node: LogicFlow.Node) => {
   return true;
 };
 
-// 获取节点类型
+// 插件贡献的 flow 节点类型 → 宿主 FlowTypeItem 形状转换
+const pluginFlowNodeTypeToItem = (
+  def: PluginFlowNodeTypeDef,
+): Block.FlowTypeItem => ({
+  id: def.type,
+  type: def.type,
+  name: def.name || def.type,
+  iconUrl: def.iconUrl || "",
+  color: def.color || "#1677ff",
+  category: def.category || "logic",
+  theme: def.theme || "dark",
+  iconType: (def.iconType as IconType) || IconType.CODE,
+  defaultDescription: def.defaultDescription || def.name || def.type,
+  width: def.width || 360,
+  height: def.height || 100,
+});
+
+// 获取节点类型（内置 + 插件贡献；插件同 id 覆盖内置，宿主内置已迁移的类型卸载后不再出现）
 const getSysNodeTypes = (omitTypes?: string[]) => {
-  return SYS_FLOW_TYPES.filter((item) => !omitTypes?.includes(item.id));
+  const pluginItems = getAllPluginFlowNodeTypes().map(pluginFlowNodeTypeToItem);
+  const pluginIds = new Set(pluginItems.map((item) => item.id));
+  const merged = [
+    ...SYS_FLOW_TYPES.filter((item) => !pluginIds.has(item.id)),
+    ...pluginItems,
+  ];
+  return merged.filter((item) => !omitTypes?.includes(item.id));
 };
 
 // 根据类型获取节点类型
 const getSysNodeTypeByTYpe = (type: string) => {
-  return getSysNodeTypes()?.find((item) => item.id === type);
+  const found = getSysNodeTypes()?.find((item) => item.id === type);
+  if (found) return found;
+  // 未知类型兜底（例如插件未安装时旧 flow 中残留的插件节点）：
+  // 返回一个通用条目，保证取宽高/颜色等调用不崩溃。
+  return {
+    id: type,
+    type: type,
+    name: type,
+    iconUrl: "",
+    color: "#8c8c8c",
+    category: "logic",
+    theme: "dark",
+    iconType: IconType.CODE,
+    defaultDescription: type,
+    width: 360,
+    height: 100,
+  } as Block.FlowTypeItem;
 };
 
 // 获取新节点的位置
@@ -1323,6 +1172,17 @@ const initDefaultNodeConf = (
   i18nText: (text: string) => string,
   extra?: any,
 ) => {
+  // 插件贡献的节点类型优先：由插件提供的 initDefaultNode 负责初始化
+  const pluginDef = getPluginFlowNodeType(newNode.type);
+  if (pluginDef?.initDefaultNode) {
+    pluginDef.initDefaultNode({
+      node: newNode,
+      flow,
+      i18nText,
+      extra,
+    });
+    return;
+  }
   if (newNode.type === "http") {
     const tNode = newNode as LogicFlow.HttpNode;
     tNode.reqType = "post";
@@ -1462,151 +1322,6 @@ const initDefaultNodeConf = (
     tNode.time = 3;
     tNode.randomTimeRange = [0, 30];
     tNode.timeUnit = "s";
-  } else if (newNode.type === "scBrowserCheckWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserCheckWebElementNode;
-    tNode.selector = "";
-    tNode.action = "check";
-    tNode.modifiers = [];
-    tNode.delayAfterAction = 0;
-  } else if (newNode.type === "scBrowserClickWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserClickWebElementNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.action = "click";
-    tNode.modifiers = [];
-    tNode.duration = 0;
-    tNode.clickCount = 1;
-    tNode.interval = 0;
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserHoverWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserHoverWebElementNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.action = "hover";
-    tNode.modifiers = [];
-    tNode.duration = 0;
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserInputText") {
-    const tNode = newNode as LogicFlow.ScBrowserInputTextNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-      { id: basic.uuid(), name: "text", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.text = "";
-    tNode.modifiers = [];
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserSelectWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserSelectWebElementNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-      { id: basic.uuid(), name: "selectType", dataType: "string" },
-      { id: basic.uuid(), name: "value", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.selectType = "value";
-    tNode.value = "";
-    tNode.modifiers = [];
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserDragWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserDragWebElementNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-      { id: basic.uuid(), name: "targetSelector", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.targetSelector = "";
-    tNode.action = "drag";
-    tNode.modifiers = [];
-    tNode.duration = 0;
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserScrollWebElement") {
-    const tNode = newNode as LogicFlow.ScBrowserScrollWebElementNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.actionType = "mouseScroll";
-    tNode.orientation = "vertical";
-    tNode.direction = "down";
-    tNode.modifiers = [];
-    tNode.duration = 0;
-    tNode.delayAfterAction = 0;
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-      },
-    ];
-  } else if (newNode.type === "scBrowserGetWebElementData") {
-    const tNode = newNode as LogicFlow.ScBrowserGetWebElementDataNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "selector", dataType: "string" },
-    ];
-    tNode.selector = "";
-    tNode.dataType = "text";
-    tNode.delayAfterAction = 0;
-    const outId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: outId,
-        path: [outId],
-        dataType: "string",
-        name: "data",
-      },
-    ];
   } else if (newNode.type === "scWriteToClipboard") {
     const tNode = newNode as LogicFlow.ScWriteToClipboardNode;
     tNode.writeType = "text";
@@ -2120,47 +1835,6 @@ const initDefaultNodeConf = (
         dataType: "number",
         name: "timeUsedMs",
         fieldKey: "timeUsedMs",
-      },
-    ];
-  } else if (newNode.type === "knowledgeRetrieval") {
-    const tNode = newNode as LogicFlow.KnowledgeRetrievalNode;
-    tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "string" }];
-    tNode.knowledgeBaseIds = [];
-    tNode.queryText = "";
-    tNode.delayAfterAction = 0;
-
-    const passagesId = basic.uuid();
-    const contentId = basic.uuid();
-    const rawId = basic.uuid();
-    const timeUsedId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: passagesId,
-        path: [passagesId],
-        dataType: "arrObject",
-        name: "passages",
-        fieldKey: "passages",
-      },
-      {
-        id: contentId,
-        path: [contentId],
-        dataType: "string",
-        name: "content",
-        fieldKey: "content",
-      },
-      {
-        id: rawId,
-        path: [rawId],
-        dataType: "object",
-        name: "raw",
-        fieldKey: "raw",
-      },
-      {
-        id: timeUsedId,
-        path: [timeUsedId],
-        dataType: "number",
-        name: "time_used(ms)",
-        fieldKey: "time_used(ms)",
       },
     ];
   } else if (newNode.type === "questionClassification") {
@@ -2691,157 +2365,6 @@ const initDefaultNodeConf = (
       metrics: tNode.metrics,
       outParams: [],
     });
-  } else if (newNode.type === "scBrowserCloseWebPage") {
-    const tNode = newNode as LogicFlow.ScBrowserCloseWebPageNode;
-    tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "string" }];
-    tNode.closeType = "all";
-    tNode.browser = "all";
-    tNode.customCloseType = "autoMatch";
-    tNode.isExactMatch = false;
-    tNode.matchValue = "";
-    tNode.delayAfterAction = 0;
-    const urlsId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: urlsId,
-        path: [urlsId],
-        dataType: "arrString",
-        name: "closed_urls",
-      },
-    ];
-  } else if (newNode.type === "scBrowserRefreshWebPage") {
-    const tNode = newNode as LogicFlow.ScBrowserRefreshWebPageNode;
-    tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "string" }];
-    tNode.refreshType = "default";
-    tNode.customRefreshType = undefined;
-    tNode.browser = "default";
-    tNode.matchType = undefined;
-    tNode.isExactMatch = false;
-    tNode.matchValue = undefined;
-    tNode.delayAfterAction = 0;
-    const urlsId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: urlsId,
-        path: [urlsId],
-        dataType: "arrString",
-        name: "refresh_urls",
-      },
-    ];
-  } else if (newNode.type === "scBrowserDownloadFile") {
-    const tNode = newNode as LogicFlow.ScBrowserDownloadFileNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "downloadType", dataType: "string" },
-      { id: basic.uuid(), name: "triggerSelector", dataType: "string" },
-      { id: basic.uuid(), name: "fileUrl", dataType: "string" },
-      { id: basic.uuid(), name: "downloadPath", dataType: "string" },
-      { id: basic.uuid(), name: "fileName", dataType: "string" },
-    ];
-    tNode.downloadType = "trigger";
-    tNode.triggerSelector = "";
-    tNode.fileUrl = "";
-    tNode.downloadPath = "";
-    tNode.fileName = "";
-    tNode.delayAfterAction = 0;
-    const filePathId = basic.uuid();
-    const fileNameId = basic.uuid();
-    const downloadPathId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: filePathId,
-        path: [filePathId],
-        dataType: "string",
-        name: "filePath",
-      },
-      {
-        id: fileNameId,
-        path: [fileNameId],
-        dataType: "string",
-        name: "fileName",
-      },
-      {
-        id: downloadPathId,
-        path: [downloadPathId],
-        dataType: "string",
-        name: "downloadPath",
-      },
-    ];
-  } else if (newNode.type === "scBrowserUploadFile") {
-    const tNode = newNode as LogicFlow.ScBrowserUploadFileNode;
-    tNode.inParams = [
-      { id: basic.uuid(), name: "uploadType", dataType: "string" },
-      { id: basic.uuid(), name: "triggerSelector", dataType: "string" },
-      { id: basic.uuid(), name: "fileUrl", dataType: "string" },
-      { id: basic.uuid(), name: "requestType", dataType: "string" },
-      { id: basic.uuid(), name: "uploadPath", dataType: "string" },
-    ];
-    tNode.uploadType = "trigger";
-    tNode.triggerSelector = "";
-    tNode.fileUrl = "";
-    tNode.requestType = "POST";
-    tNode.uploadParams = [];
-    tNode.uploadPath = "";
-    tNode.delayAfterAction = 0;
-    const okId = basic.uuid();
-    const uploadTypeId = basic.uuid();
-    const filePathId = basic.uuid();
-    const fileNameId = basic.uuid();
-    const statusCodeId = basic.uuid();
-    const respTextId = basic.uuid();
-    tNode.outParams = [
-      { id: okId, path: [okId], dataType: "boolean", name: "ok" },
-      {
-        id: uploadTypeId,
-        path: [uploadTypeId],
-        dataType: "string",
-        name: "uploadType",
-      },
-      {
-        id: filePathId,
-        path: [filePathId],
-        dataType: "string",
-        name: "filePath",
-      },
-      {
-        id: fileNameId,
-        path: [fileNameId],
-        dataType: "string",
-        name: "fileName",
-      },
-      {
-        id: statusCodeId,
-        path: [statusCodeId],
-        dataType: "number",
-        name: "statusCode",
-      },
-      {
-        id: respTextId,
-        path: [respTextId],
-        dataType: "string",
-        name: "respText",
-      },
-    ];
-  } else if (newNode.type === "scBrowserOpenWebPage") {
-    const tNode = newNode as LogicFlow.ScBrowserOpenWebPageNode;
-    tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "string" }];
-    tNode.url = "";
-    tNode.delayAfterAction = 0;
-    const urlId = basic.uuid();
-    const pageTitleId = basic.uuid();
-    tNode.outParams = [
-      {
-        id: urlId,
-        path: [urlId],
-        dataType: "string",
-        name: "url",
-      },
-      {
-        id: pageTitleId,
-        path: [pageTitleId],
-        dataType: "string",
-        name: "web_page_title",
-      },
-    ];
   } else if (newNode.type === "scMouseClick") {
     const tNode = newNode as LogicFlow.ScMouseClickNode;
     tNode.inParams = [{ id: basic.uuid(), name: "input", dataType: "number" }];

@@ -2575,4 +2575,9 @@ export default {
     "The {name} plugin is enabled, but this component failed to load and cannot be displayed",
   "block.plugin.loadFailed.unnamed":
     "The plugin is enabled, but this component failed to load and cannot be displayed",
+  "block.flow.node.pluginMissing.title": "Plugin node",
+  "block.flow.node.pluginMissing.desc":
+    "This node is provided by the \"{name}\" plugin. Install and enable the plugin first.",
+  "block.flow.node.pluginMissing.unknownDesc":
+    "This node is provided by a plugin. Install and enable the plugin first.",
 };

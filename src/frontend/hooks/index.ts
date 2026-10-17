@@ -1,8 +1,8 @@
 /*
  * @Author: lazychun
  * @Date: 2026-09-15 02:38:10
- * @Last Modified by:   lazychun
- * @Last Modified time: 2026-09-15 02:38:10
+ * @Last Modified by: zhangchun
+ * @Last Modified time: 2026-10-17 06:54:28
  */
 import useInit from "./useInit";
 import useI18n from "./useI18n";
@@ -27,12 +27,12 @@ import useFixLayout from "./useFixLayout";
 import useTooltipFuncs from "./useTooltipFuncs";
 import useBoxFrameStyle from "./useBoxFrameStyle";
 import useFlowNode from "./useFlowNode";
-import useLocalPkgs from "./useLocalPkgs";
 import useBlockFormRules from "./useBlockFormRules";
 import useTriggerBlockActions from "./useTriggerBlockActions";
 import useBlockInputBindings from "./useBlockInputBindings";
 import useAppLayout from "./useAppLayout";
 import useWorkbench from "./useWorkbench";
+import usePluginRegistryVersion from "./usePluginRegistryVersion";
 
 export {
   useInit,
@@ -58,10 +58,10 @@ export {
   useTooltipFuncs,
   useBoxFrameStyle,
   useFlowNode,
-  useLocalPkgs,
   useBlockFormRules,
   useTriggerBlockActions,
   useBlockInputBindings,
   useAppLayout,
   useWorkbench,
+  usePluginRegistryVersion,
 };

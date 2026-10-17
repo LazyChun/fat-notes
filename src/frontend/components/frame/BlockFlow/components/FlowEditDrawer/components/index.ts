@@ -24,19 +24,6 @@ import ExpressionNodeEdit from "./ExpressionNodeEdit/ExpressionNodeEdit";
 import LoopNodeEdit from "./LoopNodeEdit/LoopNodeEdit";
 import IterationNodeEdit from "./IterationNodeEdit/IterationNodeEdit";
 import ListVarNodeEdit from "./ListVarNodeEdit/ListVarNodeEdit";
-import ScBrowserCheckWebElementNodeEdit from "./ScBrowserCheckWebElementNodeEdit/ScBrowserCheckWebElementNodeEdit";
-import ScBrowserClickWebElementNodeEdit from "./ScBrowserClickWebElementNodeEdit/ScBrowserClickWebElementNodeEdit";
-import ScBrowserHoverWebElementNodeEdit from "./ScBrowserHoverWebElementNodeEdit/ScBrowserHoverWebElementNodeEdit";
-import ScBrowserInputTextNodeEdit from "./ScBrowserInputTextNodeEdit/ScBrowserInputTextNodeEdit";
-import ScBrowserSelectWebElementNodeEdit from "./ScBrowserSelectWebElementNodeEdit/ScBrowserSelectWebElementNodeEdit";
-import ScBrowserDragWebElementNodeEdit from "./ScBrowserDragWebElementNodeEdit/ScBrowserDragWebElementNodeEdit";
-import ScBrowserScrollWebElementNodeEdit from "./ScBrowserScrollWebElementNodeEdit/ScBrowserScrollWebElementNodeEdit";
-import ScBrowserGetWebElementDataNodeEdit from "./ScBrowserGetWebElementDataNodeEdit/ScBrowserGetWebElementDataNodeEdit";
-import ScBrowserOpenWebPageNodeEdit from "./ScBrowserOpenWebPageNodeEdit/ScBrowserOpenWebPageNodeEdit";
-import ScBrowserCloseWebPageNodeEdit from "./ScBrowserCloseWebPageNodeEdit/ScBrowserCloseWebPageNodeEdit";
-import ScBrowserRefreshWebPageNodeEdit from "./ScBrowserRefreshWebPageNodeEdit/ScBrowserRefreshWebPageNodeEdit";
-import ScBrowserDownloadFileNodeEdit from "./ScBrowserDownloadFileNodeEdit/ScBrowserDownloadFileNodeEdit";
-import ScBrowserUploadFileNodeEdit from "./ScBrowserUploadFileNodeEdit/ScBrowserUploadFileNodeEdit";
 import ScMouseClickNodeEdit from "./ScMouseClickNodeEdit/ScMouseClickNodeEdit";
 import ScMouseMoveNodeEdit from "./ScMouseMoveNodeEdit/ScMouseMoveNodeEdit";
 import ScScrollNodeEdit from "./ScScrollNodeEdit/ScScrollNodeEdit";
@@ -56,7 +43,6 @@ import ThinkFlowNodeEdit from "./ThinkFlowNodeEdit/ThinkFlowNodeEdit";
 import AgentNodeEdit from "./AgentNodeEdit/AgentNodeEdit";
 import LLMNodeEdit from "./LLMNodeEdit/LLMNodeEdit";
 import QuestionClassificationNodeEdit from "./QuestionClassificationNodeEdit/QuestionClassificationNodeEdit";
-import KnowledgeRetrievalNodeEdit from "./KnowledgeRetrievalNodeEdit/KnowledgeRetrievalNodeEdit";
 import DocumentExtractorNodeEdit from "./DocumentExtractorNodeEdit/DocumentExtractorNodeEdit";
 import ComputerPerformanceNodeEdit from "./ComputerPerformanceNodeEdit/ComputerPerformanceNodeEdit";
 import MemoryWriteNodeEdit from "./MemoryWriteNodeEdit/MemoryWriteNodeEdit";
@@ -105,19 +91,6 @@ export {
   LoopNodeEdit,
   IterationNodeEdit,
   ListVarNodeEdit,
-  ScBrowserCheckWebElementNodeEdit,
-  ScBrowserClickWebElementNodeEdit,
-  ScBrowserHoverWebElementNodeEdit,
-  ScBrowserInputTextNodeEdit,
-  ScBrowserSelectWebElementNodeEdit,
-  ScBrowserDragWebElementNodeEdit,
-  ScBrowserScrollWebElementNodeEdit,
-  ScBrowserGetWebElementDataNodeEdit,
-  ScBrowserOpenWebPageNodeEdit,
-  ScBrowserCloseWebPageNodeEdit,
-  ScBrowserRefreshWebPageNodeEdit,
-  ScBrowserDownloadFileNodeEdit,
-  ScBrowserUploadFileNodeEdit,
   ScMouseClickNodeEdit,
   ScMouseMoveNodeEdit,
   ScScrollNodeEdit,
@@ -137,7 +110,6 @@ export {
   AgentNodeEdit,
   LLMNodeEdit,
   QuestionClassificationNodeEdit,
-  KnowledgeRetrievalNodeEdit,
   DocumentExtractorNodeEdit,
   ComputerPerformanceNodeEdit,
   MemoryWriteNodeEdit,

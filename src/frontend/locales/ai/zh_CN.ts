@@ -239,4 +239,9 @@ export default {
   "ai.kb.docs.status.error": "失败",
   "ai.settings.action.up": "上移",
   "ai.settings.action.down": "下移",
+  "ai.settings.pluginMissing.title": "插件设置项",
+  "ai.settings.pluginMissing.desc":
+    "该项由插件「{name}」提供，请先安装并启用该插件",
+  "ai.settings.pluginMissing.unknownDesc":
+    "该项由插件提供，请先安装并启用对应插件",
 };

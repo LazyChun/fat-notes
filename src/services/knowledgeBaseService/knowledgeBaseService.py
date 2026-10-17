@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from c_types import Ai
 from d_types import Resp
 from services import configService, fileService
-from services.localPkgsService.localPkgsService import resident_process
+from services.pyBackendBridgeService import execute_script_sync
 from utils import id as idUtils
 from locales import t as i18n_t
 
@@ -161,12 +161,7 @@ def _run_local_script(
     args: Optional[List[Any]] = None,
     kwargs: Optional[Dict[str, Any]] = None,
 ) -> Any:
-    resp = resident_process.execute_sync(script, func, args=args or [], kwargs=kwargs or {})
-    if isinstance(resp, dict) and resp.get("status") == "success":
-        return resp.get("result")
-    if isinstance(resp, dict) and resp.get("error"):
-        raise RuntimeError(str(resp.get("error")))
-    raise RuntimeError(i18n_t("errors.local_script_execution_failed"))
+    return execute_script_sync(script, func, args=args, kwargs=kwargs)
 
 
 def _kb_chroma_collection_name() -> str:

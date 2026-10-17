@@ -109,7 +109,8 @@ function captureNewStyleNodes(
   pluginId: string,
   before: Set<HTMLStyleElement>,
 ): void {
-  const existing = pluginStyleNodes.get(pluginId) || new Set<HTMLStyleElement>();
+  const existing =
+    pluginStyleNodes.get(pluginId) || new Set<HTMLStyleElement>();
   for (const style of listStyleElements()) {
     if (!before.has(style)) existing.add(style);
   }
@@ -292,10 +293,7 @@ function removeRemoteByUniqueName(uniqueName: string): void {
     host?.remoteHandler?.removeRemote?.({ name: uniqueName });
   } catch (e) {
     // eslint-disable-next-line no-console
-    console.warn(
-      `[fatNotes] removeRemote(${uniqueName}) failed:`,
-      e,
-    );
+    console.warn(`[fatNotes] removeRemote(${uniqueName}) failed:`, e);
   }
 }
 
@@ -416,6 +414,34 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
   if (loaded.has(plugin.id)) return;
   const inflight = loadingPromises.get(plugin.id);
   if (inflight) return inflight;
+
+  // Backend-only plugin (no frontend entry, e.g. fat-ai-base /
+  // fat-browser-use): only ensure the backend process is
+  // running; no Module Federation frontend to load.
+  if (!plugin.entryUrl) {
+    const p = (async () => {
+      if (plugin.hasBackend) {
+        await startBackend(plugin.id);
+      }
+      loaded.set(plugin.id, {
+        sdk: null as unknown as FatNotesPluginSDK,
+        mod: null as unknown as PluginModule,
+        mfName: plugin.mfName,
+        pluginId: plugin.id,
+      });
+      // eslint-disable-next-line no-console
+      console.log(
+        `[fatNotes] backend-only plugin loaded: ${plugin.id} (backend=${plugin.hasBackend})`,
+      );
+    })();
+    loadingPromises.set(plugin.id, p);
+    try {
+      await p;
+    } finally {
+      loadingPromises.delete(plugin.id);
+    }
+    return;
+  }
 
   const p = (async () => {
     // Start backend process before activating frontend (if enabled)
@@ -543,7 +569,8 @@ export async function unloadPlugin(pluginId: string): Promise<void> {
   const entry = loaded.get(pluginId);
   if (!entry) return;
   try {
-    if (typeof entry.mod.deactivate === "function") {
+    // Backend-only plugins have no frontend module (mod is null)
+    if (entry.mod && typeof entry.mod.deactivate === "function") {
       await entry.mod.deactivate();
     }
   } catch (e) {
@@ -584,9 +611,7 @@ export async function syncPlugins(
   plugins: ActiveBespokePlugin[],
 ): Promise<void> {
   try {
-    const activeIds = new Set(
-      plugins.filter((p) => p.active).map((p) => p.id),
-    );
+    const activeIds = new Set(plugins.filter((p) => p.active).map((p) => p.id));
     plugins.forEach((plugin) => {
       if (plugin.name) {
         rememberPluginName(plugin.id, plugin.name);

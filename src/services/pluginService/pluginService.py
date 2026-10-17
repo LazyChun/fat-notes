@@ -1,6 +1,8 @@
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -192,6 +194,100 @@ def _extract_ffmpeg_zip(zip_path: str, target_dir: str) -> None:
                 shutil.copyfileobj(src, dst)
 
 
+# ---------------------------------------------------------------------------
+# 系统 ffmpeg 版本门槛：用户机器上的系统 ffmpeg 版本必须 >= 宿主自带
+# _static_ffmpeg_bin 的版本才允许复用，否则忽略系统 ffmpeg，改走自带/下载
+# 副本，避免低版本 ffmpeg 在转码等节点运行期才暴露功能缺失。
+# ---------------------------------------------------------------------------
+
+_static_version_resolved = False
+_static_version: Optional[Tuple[int, int]] = None
+
+
+def _get_bundled_ffmpeg_path() -> Optional[str]:
+    """自带 _static_ffmpeg_bin 目录里的 ffmpeg 路径（任意平台子目录）。"""
+    exe_file = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    base = os.path.normpath(os.path.join(_get_install_root(), "localPyScripts", "_static_ffmpeg_bin"))
+    if not os.path.isdir(base):
+        return None
+    try:
+        names = os.listdir(base)
+    except Exception:
+        return None
+    for name in names:
+        p = os.path.join(base, name, exe_file)
+        if os.path.isfile(p):
+            return os.path.normpath(p)
+    return None
+
+
+def _parse_ffmpeg_version(output: str) -> Optional[Tuple[int, int]]:
+    # 兼容 "ffmpeg version 8.0.1-essentials_build-www.gyan.dev" 与
+    # "ffmpeg version n4.4.2-0ubuntu0.22.04.1"（Debian 系构建带 n 前缀）
+    m = re.search(r"ffmpeg version\s+n?(\d+)\.(\d+)", output)
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2)))
+
+
+def _get_ffmpeg_version(exe_path: str) -> Optional[Tuple[int, int]]:
+    try:
+        proc = subprocess.run(
+            [exe_path, "-version"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except Exception:
+        return None
+    if proc.returncode != 0:
+        return None
+    return _parse_ffmpeg_version(proc.stdout or "")
+
+
+def _get_static_ffmpeg_version() -> Optional[Tuple[int, int]]:
+    """自带静态 ffmpeg 的版本（懒解析、进程内缓存）；无自带二进制时返回 None。"""
+    global _static_version_resolved, _static_version
+    if not _static_version_resolved:
+        _static_version_resolved = True
+        bundled = _get_bundled_ffmpeg_path()
+        _static_version = _get_ffmpeg_version(bundled) if bundled else None
+    return _static_version
+
+
+def _is_managed_ffmpeg_path(p: Optional[str]) -> bool:
+    """路径是否位于宿主管理的 ffmpeg 目录（自带 _static_ffmpeg_bin 或 plugins/ffmpeg 下载目录）。"""
+    if not p:
+        return False
+    # Windows 路径大小写不敏感（盘符大小写尤其不稳定），须用 normcase 归一后再比较
+    norm = os.path.normcase(os.path.normpath(p))
+    managed_bases = [
+        _get_ffmpeg_plugin_dir(),
+        os.path.join(_get_install_root(), "localPyScripts", "_static_ffmpeg_bin"),
+    ]
+    for base in managed_bases:
+        base_prefix = os.path.normcase(os.path.normpath(base)) + os.sep
+        if norm.startswith(base_prefix):
+            return True
+    return False
+
+
+def _system_ffmpeg_acceptable(exe_path: str) -> bool:
+    """系统 ffmpeg 复用条件：版本 >= 自带 _static_ffmpeg_bin 的版本。
+
+    自带二进制不存在（如打包缺失）时不设门槛，保持旧有行为；
+    版本探测失败的系统 ffmpeg 视为不可用，改走自带/下载副本。
+    """
+    baseline = _get_static_ffmpeg_version()
+    if baseline is None:
+        return True
+    version = _get_ffmpeg_version(exe_path)
+    if version is None:
+        return False
+    return version >= baseline
+
+
 def ensure_ffmpeg_installed(force_download: bool = False) -> Dict[str, Optional[str]]:
     global _cached_paths
     with _lock:
@@ -201,15 +297,22 @@ def ensure_ffmpeg_installed(force_download: bool = False) -> Dict[str, Optional[
     if not force_download:
         cached = _read_cache()
         if cached and cached.get("ffmpegPath"):
-            env_home = os.path.dirname(cached["ffmpegPath"])
-            if env_home:
-                os.environ["FFMPEG_HOME"] = env_home
-            with _lock:
-                _cached_paths = dict(cached)
-                return dict(_cached_paths)
+            # 老缓存可能指向低版本系统 ffmpeg：管理目录外的缓存路径同样要过
+            # 版本门槛，不通过则继续往下重新解析，后续自带/下载会覆写缓存
+            if _is_managed_ffmpeg_path(cached["ffmpegPath"]) or _system_ffmpeg_acceptable(cached["ffmpegPath"]):
+                env_home = os.path.dirname(cached["ffmpegPath"])
+                if env_home:
+                    os.environ["FFMPEG_HOME"] = env_home
+                with _lock:
+                    _cached_paths = dict(cached)
+                    return dict(_cached_paths)
 
         ffmpeg_path = _find_system_ffmpeg()
-        if ffmpeg_path and os.path.exists(ffmpeg_path):
+        if (
+            ffmpeg_path
+            and os.path.exists(ffmpeg_path)
+            and (_is_managed_ffmpeg_path(ffmpeg_path) or _system_ffmpeg_acceptable(ffmpeg_path))
+        ):
             ffplay_path = _resolve_peer_exe(ffmpeg_path, "ffplay")
             ffprobe_path = _resolve_peer_exe(ffmpeg_path, "ffprobe")
             env_home = os.path.dirname(ffmpeg_path)

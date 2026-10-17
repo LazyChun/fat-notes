@@ -14,6 +14,8 @@ import type {
   FooterItemDef,
   MenuItemDef,
   PanelTabDef,
+  PluginAiSettingsSectionDef,
+  PluginFlowNodeTypeDef,
   PluginSearchItemDef,
   RoutePageDef,
   RouteSnapshot,
@@ -101,6 +103,8 @@ const eventListeners = new Map<
 
 const listeners = new Set<Listener>();
 let orderCounter = 0;
+/** Monotonic version bumped on every notify() — React useSyncExternalStore snapshot. */
+let registryVersion = 0;
 
 /**
  * Stable per-registration key stamped onto every contribution def we return.
@@ -137,6 +141,7 @@ function tagDef<T extends object>(
 }
 
 function notify() {
+  registryVersion += 1;
   listeners.forEach((l) => {
     try {
       l();
@@ -153,6 +158,11 @@ export function subscribe(l: Listener): Disposable {
       listeners.delete(l);
     },
   };
+}
+
+/** Current registry version — use as a useSyncExternalStore snapshot. */
+export function getRegistryVersion(): number {
+  return registryVersion;
 }
 
 /* ------------------- Activity Bar ------------------- */
@@ -535,6 +545,255 @@ export function getBlockDisplayConfigs(
     });
 }
 
+/* ------------------- Flow Node Types ------------------- */
+
+/** Flow node type contributed by a plugin, tagged with owner + reg key. */
+export interface OwnedFlowNodeType {
+  pluginId: string;
+  def: PluginFlowNodeTypeDef;
+}
+
+/**
+ * Flow node type 曾经由哪个插件提供。卸载后注册项清掉，这条记录留下来给
+ * 旧 flow 里的"插件未安装"占位提示用（与 blockTypeProviders 同一模式）。
+ */
+export interface FlowNodeTypeProviderRecord {
+  type: string;
+  pluginId: string;
+  pluginName: string;
+  name: string;
+}
+
+const FLOW_NODE_TYPE_PROVIDER_KEY = "fatNotes.flowNodeTypeProviders";
+const flowNodeTypes = new Map<string, OwnedFlowNodeType>();
+const flowNodeTypeProviders = new Map<string, FlowNodeTypeProviderRecord>();
+
+const persistFlowNodeTypeProviders = (): void => {
+  if (!canUseStorage()) return;
+  try {
+    localStorage.setItem(
+      FLOW_NODE_TYPE_PROVIDER_KEY,
+      JSON.stringify(Array.from(flowNodeTypeProviders.values())),
+    );
+  } catch {
+    /* 存储不可用时仅保留内存记录 */
+  }
+};
+
+const loadFlowNodeTypeProviders = (): void => {
+  if (!canUseStorage()) return;
+  try {
+    const raw = localStorage.getItem(FLOW_NODE_TYPE_PROVIDER_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as FlowNodeTypeProviderRecord[];
+    if (!Array.isArray(parsed)) return;
+    parsed.forEach((item) => {
+      if (!item || !item.type || !item.pluginId) return;
+      flowNodeTypeProviders.set(item.type, item);
+    });
+  } catch {
+    /* 忽略损坏的本地记录 */
+  }
+};
+
+loadFlowNodeTypeProviders();
+
+const rememberFlowNodeTypeProvider = (
+  pluginId: string,
+  def: PluginFlowNodeTypeDef,
+): void => {
+  const next: FlowNodeTypeProviderRecord = {
+    type: def.type,
+    pluginId,
+    pluginName: pluginNames.get(pluginId) || "",
+    name: def.name || "",
+  };
+  const prev = flowNodeTypeProviders.get(def.type);
+  if (
+    prev &&
+    prev.pluginId === next.pluginId &&
+    prev.pluginName === next.pluginName &&
+    prev.name === next.name
+  ) {
+    return;
+  }
+  flowNodeTypeProviders.set(def.type, next);
+  persistFlowNodeTypeProviders();
+};
+
+export function registerFlowNodeType(
+  pluginId: string,
+  def: PluginFlowNodeTypeDef,
+): Disposable {
+  const order = orderCounter++;
+  rememberFlowNodeTypeProvider(pluginId, def);
+  flowNodeTypes.set(def.type, {
+    pluginId,
+    def: tagDef(def, pluginId, order, def.type) as PluginFlowNodeTypeDef,
+  });
+  notify();
+  return {
+    dispose() {
+      flowNodeTypes.delete(def.type);
+      notify();
+    },
+  };
+}
+
+/** Look up a plugin-contributed flow node type by node type id. */
+export function getPluginFlowNodeType(
+  type: string,
+): PluginFlowNodeTypeDef | undefined {
+  return flowNodeTypes.get(type)?.def;
+}
+
+/** All plugin-contributed flow node types (registration order). */
+export function getAllPluginFlowNodeTypes(): PluginFlowNodeTypeDef[] {
+  return Array.from(flowNodeTypes.values()).map((x) => x.def);
+}
+
+/**
+ * 持久化的"该类型曾由某插件提供"记录。用于插件未安装时在画布/编辑抽屉
+ * 展示安装指引（区别于完全未知的节点类型）。
+ */
+export function getFlowNodeTypeProvider(
+  type: string,
+): FlowNodeTypeProviderRecord | undefined {
+  return flowNodeTypeProviders.get(type);
+}
+
+/* ------------------- AI Settings Sections ------------------- */
+
+/** AI settings section contributed by a plugin, tagged with owner + reg key. */
+export interface OwnedAiSettingsSection {
+  pluginId: string;
+  def: PluginAiSettingsSectionDef;
+}
+
+/**
+ * AI settings section 曾经由哪个插件提供。卸载后注册项清掉，这条记录留下来给
+ * AI 配置侧边栏的"插件未安装"占位提示用（与 flowNodeTypeProviders 同一模式）。
+ */
+export interface AiSettingsSectionProviderRecord {
+  id: string;
+  pluginId: string;
+  pluginName: string;
+  i18nTitleKey: string;
+  order?: number;
+}
+
+const AI_SETTINGS_SECTION_PROVIDER_KEY = "fatNotes.aiSettingsSectionProviders";
+const aiSettingsSections = new Map<string, OwnedAiSettingsSection>();
+const aiSettingsSectionProviders = new Map<
+  string,
+  AiSettingsSectionProviderRecord
+>();
+
+const persistAiSettingsSectionProviders = (): void => {
+  if (!canUseStorage()) return;
+  try {
+    localStorage.setItem(
+      AI_SETTINGS_SECTION_PROVIDER_KEY,
+      JSON.stringify(Array.from(aiSettingsSectionProviders.values())),
+    );
+  } catch {
+    /* 存储不可用时仅保留内存记录 */
+  }
+};
+
+const loadAiSettingsSectionProviders = (): void => {
+  if (!canUseStorage()) return;
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_SECTION_PROVIDER_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as AiSettingsSectionProviderRecord[];
+    if (!Array.isArray(parsed)) return;
+    parsed.forEach((item) => {
+      if (!item || !item.id || !item.pluginId) return;
+      aiSettingsSectionProviders.set(item.id, {
+        ...item,
+        i18nTitleKey: item.i18nTitleKey || "",
+        pluginName: item.pluginName || "",
+      });
+    });
+  } catch {
+    /* 忽略损坏的本地记录 */
+  }
+};
+
+loadAiSettingsSectionProviders();
+
+const rememberAiSettingsSectionProvider = (
+  pluginId: string,
+  def: PluginAiSettingsSectionDef,
+): void => {
+  const next: AiSettingsSectionProviderRecord = {
+    id: def.id,
+    pluginId,
+    pluginName: pluginNames.get(pluginId) || "",
+    i18nTitleKey: def.i18nTitleKey || "",
+    order: def.order,
+  };
+  const prev = aiSettingsSectionProviders.get(def.id);
+  if (
+    prev &&
+    prev.pluginId === next.pluginId &&
+    prev.pluginName === next.pluginName &&
+    prev.i18nTitleKey === next.i18nTitleKey &&
+    prev.order === next.order
+  ) {
+    return;
+  }
+  aiSettingsSectionProviders.set(def.id, next);
+  persistAiSettingsSectionProviders();
+};
+
+export function registerAiSettingsSection(
+  pluginId: string,
+  def: PluginAiSettingsSectionDef,
+): Disposable {
+  const order = orderCounter++;
+  rememberAiSettingsSectionProvider(pluginId, def);
+  aiSettingsSections.set(def.id, {
+    pluginId,
+    def: tagDef(def, pluginId, order, def.id) as PluginAiSettingsSectionDef,
+  });
+  notify();
+  return {
+    dispose() {
+      aiSettingsSections.delete(def.id);
+      notify();
+    },
+  };
+}
+
+/** Look up a plugin-contributed AI settings section by tab id. */
+export function getPluginAiSettingsSection(
+  id: string,
+): PluginAiSettingsSectionDef | undefined {
+  return aiSettingsSections.get(id)?.def;
+}
+
+/** All plugin-contributed AI settings sections (registration order). */
+export function getAllPluginAiSettingsSections(): PluginAiSettingsSectionDef[] {
+  return Array.from(aiSettingsSections.values()).map((x) => x.def);
+}
+
+/**
+ * 持久化的"该 section 曾由某插件提供"记录。用于插件未安装时在 AI 配置
+ * 侧边栏/内容区展示安装指引（区别于完全未知的 tab id）。
+ */
+export function getAiSettingsSectionProvider(
+  id: string,
+): AiSettingsSectionProviderRecord | undefined {
+  return aiSettingsSectionProviders.get(id);
+}
+
+/** All persisted provider records (menu placeholder entries). */
+export function getAllAiSettingsSectionProviders(): AiSettingsSectionProviderRecord[] {
+  return Array.from(aiSettingsSectionProviders.values());
+}
+
 /* ------------------- Settings Pages ------------------- */
 export function registerSettingsPage(
   pluginId: string,
@@ -866,7 +1125,7 @@ export function routerSubscribe(
 
 /* ------------------- Dispose by plugin ------------------- */
 export function disposePlugin(pluginId: string): void {
-  const filter = <V extends OwnedDef>(map: Map<string, V>) => {
+  const filter = <V extends { pluginId: string }>(map: Map<string, V>) => {
     for (const [k, v] of Array.from(map.entries())) {
       if (v.pluginId === pluginId) map.delete(k);
     }
@@ -879,6 +1138,8 @@ export function disposePlugin(pluginId: string): void {
   filter(routePages);
   filter(blockTypes);
   filter(blockDisplayConfigs);
+  filter(flowNodeTypes);
+  filter(aiSettingsSections);
   filter(settingsPages);
   filter(workbenchPages);
   filter(searchProviders);

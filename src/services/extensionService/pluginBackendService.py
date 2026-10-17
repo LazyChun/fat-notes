@@ -395,7 +395,16 @@ def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
 
 
 def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
-    """For 'install' strategy, install dependencies if not already done."""
+    """For 'install' strategy, install dependencies if not already done.
+
+    Manifest options (backend section):
+        depsStrategy:      "vendor" (pre-bundled) | "install" (pip on first start)
+        depsTimeoutSeconds: pip install timeout, default 120s. Heavy plugins
+                            (e.g. fat-ai-base ~1-2GB) need much longer.
+        pipIndexUrl:       optional PyPI mirror (e.g. tsinghua) appended as
+                            `pip install -i <url>` for weak-network users.
+        pipExtraArgs:      optional list of extra pip CLI args.
+    """
     backend_conf = manifest.get("backend", {})
     deps_strategy = backend_conf.get("depsStrategy", "vendor")
 
@@ -423,21 +432,38 @@ def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
             f.write("no-deps")
         return
 
+    try:
+        timeout_s = float(backend_conf.get("depsTimeoutSeconds") or 120)
+    except (TypeError, ValueError):
+        timeout_s = 120.0
+    if timeout_s <= 0:
+        timeout_s = 120.0
+
     vendor_dir = os.path.join(backend_dir, "vendor")
     os.makedirs(vendor_dir, exist_ok=True)
 
     python_cmd = shutil.which("python") or shutil.which("python3") or "python"
     pip_cmd = [python_cmd, "-m", "pip", "install", "-r", req_path, "--target", vendor_dir, "--no-compile", "--quiet"]
 
+    pip_index_url = str(backend_conf.get("pipIndexUrl") or "").strip()
+    if pip_index_url:
+        pip_cmd += ["-i", pip_index_url]
+
+    extra_args = backend_conf.get("pipExtraArgs")
+    if isinstance(extra_args, (list, tuple)):
+        pip_cmd += [str(a) for a in extra_args if str(a).strip()]
+
     try:
-        result = subprocess.run(pip_cmd, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(pip_cmd, capture_output=True, text=True, timeout=timeout_s)
         if result.returncode == 0:
             with open(marker_path, "w") as f:
                 f.write("installed")
         else:
             raise RuntimeError(i18n_t("errors.pip_install_failed", detail=result.stderr))
     except subprocess.TimeoutExpired:
-        raise RuntimeError(i18n_t("errors.pip_install_timed_out_120s"))
+        raise RuntimeError(
+            i18n_t("errors.pip_install_timed_out", timeout=int(timeout_s))
+        )
 
 
 # ----------------------- Host Helpers -----------------------

@@ -4,6 +4,7 @@ import classNames from "classnames";
 import { useSafeState } from "ahooks";
 import { SearchNodesInput, NodesGroup, NodesEmpty } from "./components";
 import { flow } from "utils";
+import { usePluginRegistryVersion } from "hooks";
 import { groupBy, keysIn } from "lodash";
 
 interface FlowMeta {
@@ -52,11 +53,14 @@ const NodesPanel = (props: NodesPanelProps) => {
     categoriesSort,
   } = props;
   const [searchValue, setSearchValue] = useSafeState<string>();
+  // 插件注册表版本：插件加载/卸载时节点面板自动刷新（插件贡献节点出现/消失）
+  const pluginRegistryVersion = usePluginRegistryVersion();
 
   const nodeTypesGroup = useMemo(() => {
     const types = flow.getSysNodeTypes(omitTypes);
     return groupBy(types, (t) => t.category);
-  }, [omitTypes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [omitTypes, pluginRegistryVersion]);
 
   const categories = useMemo(() => {
     const originalCategories = keysIn(nodeTypesGroup);

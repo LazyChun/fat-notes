@@ -95,11 +95,40 @@ import {
   EasyVarInput,
 } from "@/components";
 import { useI18n } from "@/hooks";
+import useFlowNode from "@/hooks/useFlowNode";
+import { useAppDispatch, useAppSelector } from "@/reducers/store";
+import {
+  addKnowledgeBase,
+  deleteKnowledgeBase,
+  editKnowledgeBase,
+  fetchAiConf,
+  reorderKnowledgeBases,
+  addOcr,
+  deleteOcr,
+  editOcr,
+  reorderOcrs,
+  setDefaultOcr,
+} from "@/reducers/settings/aiSlice";
+import { FlowNodeContext } from "@/contexts";
+import {
+  FatForm,
+  IconButton,
+  VarInput,
+  Tip,
+  Icon,
+  EllipsisText,
+  FatJsonEditor,
+} from "@/components";
+import AiSettingsEmpty from "@/components/frame/AiSettingsPage/components/AiSettingsEmpty/AiSettingsEmpty";
+import { IconType } from "@/enums";
+import { basic } from "@/utils";
+import { TIME_FORMAT } from "@/utils/time";
 import * as BlockConfigCommon from "@/components/frame/BlockConfig/components/DisplayConfig/components/Common";
 import * as DataQueryCommon from "@/components/frame/BlockConfig/components/DataConfig/components/DataQueryCommon";
+import * as FlowEditBase from "@/components/frame/BlockFlow/components/FlowEditDrawer/components/base";
+import * as FlowNodeBase from "@/components/frame/BlockFlow/components/BlockFlowNode/components/base";
 import blockUtils from "@/utils/block";
 import { BlockType } from "enums";
-import { basic } from "utils";
 import { TimeContext } from "@/contexts";
 import { EndNodeExtraContext, type EndNodeExtraRenderer } from "@/contexts";
 import { time as timeUtils } from "@/utils";
@@ -108,6 +137,7 @@ import {
   emitEvent,
   executeCommand,
   registerActivityBarItem,
+  registerAiSettingsSection,
   registerCommand,
   registerFooterItem,
   registerHidePanel,
@@ -118,6 +148,7 @@ import {
   registerSidebarView,
   registerBlockDisplayConfig,
   registerBlockType,
+  registerFlowNodeType,
   registerSearchProvider,
   registerSettingsPage,
   registerWorkbenchPage,
@@ -472,6 +503,16 @@ function buildContributionsApi(
     },
     registerBlockDisplayConfig(def: BlockDisplayConfigDef): Disposable {
       return registerBlockDisplayConfig(pluginId, def);
+    },
+    registerFlowNodeType(
+      def: import("./types").PluginFlowNodeTypeDef,
+    ): Disposable {
+      return registerFlowNodeType(pluginId, def);
+    },
+    registerAiSettingsSection(
+      def: import("./types").PluginAiSettingsSectionDef,
+    ): Disposable {
+      return registerAiSettingsSection(pluginId, def);
     },
     registerSettingsPage(def: SettingsPageDef): Disposable {
       return registerSettingsPage(pluginId, def);
@@ -1271,6 +1312,41 @@ function buildRemoteComponentsApi(pluginId: string): RemoteComponentsApi {
     ThinkFlow: ThinkFlowAdapter,
     BlockConfigCommon: BlockConfigCommon as unknown as BlockConfigCommonApi,
     DataQueryCommon: DataQueryCommon as unknown as DataQueryCommonApi,
+    FlowEditCommon: {
+      useFlowNode,
+      useI18n,
+      useAppDispatch,
+      useAppSelector,
+      fetchAiConf,
+      FlowNodeContext,
+      FatForm,
+      EasyVarInput,
+      VarInput,
+      Tip,
+      Icon,
+      EllipsisText,
+      FatJsonEditor,
+      IconType,
+      requests,
+      basic,
+      ...FlowEditBase,
+      // AI settings shared symbols (plugin-contributed AiSettingsPage sections)
+      addKnowledgeBase,
+      editKnowledgeBase,
+      deleteKnowledgeBase,
+      reorderKnowledgeBases,
+      addOcr,
+      editOcr,
+      deleteOcr,
+      reorderOcrs,
+      setDefaultOcr,
+      IconButton,
+      AiSettingsEmpty,
+      getServerBase,
+      TIME_FORMAT,
+    } as unknown as import("./types").FlowEditCommonApi,
+    FlowNodeCommon:
+      FlowNodeBase as unknown as import("./types").FlowNodeCommonApi,
     TimeSelector:
       TimeSelector as unknown as React.ComponentType<TimeSelectorProps>,
     UnitSelector:

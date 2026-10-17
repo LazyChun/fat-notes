@@ -60,7 +60,6 @@ from services.memoryService.memoryService import memoryApp
 from services.skillService.skillService import skillApp
 from services.agentService.agentService import agentApp
 from services.brainService.fatAgentService import fatAgentService
-from services.localPkgsService.localPkgsService import localPkgsApp
 from services.systemService import systemService
 from services.systemService.systemService import systemApp
 from services.systemDataService.systemDataService import systemDataApp
@@ -124,7 +123,6 @@ app.include_router(asrApp,prefix="/app/asr",tags=["ASR"])
 app.include_router(memoryApp,prefix="/app/ai",tags=["AI"])
 app.include_router(skillApp,prefix="/app/ai",tags=["AI"])
 app.include_router(agentApp,prefix="/app/ai",tags=["AI"])
-app.include_router(localPkgsApp,prefix="/app/localPkgs",tags=["本地包"])
 app.include_router(assetApp,prefix="/app/asset",tags=["资源管理"])
 app.include_router(systemApp,prefix="/app/system",tags=["系统"])
 app.include_router(systemDataApp,prefix="/app/systemData",tags=["系统数据"])
@@ -148,12 +146,15 @@ async def init_services_on_startup():
   except Exception as _e:
       print(f"ensure_workspace_folders failed: {_e}")
   try:
-      init_ocr_engines()
+      # OCR 引擎预热可能触发 fat-ai-base 插件按需启动（首装含 pip install
+      # 重型包，耗时可达小时级），放后台执行；get_ocr_cache 有懒初始化
+      # 兜底，晚就绪不影响正确性
+      loop = asyncio.get_running_loop()
+      loop.run_in_executor(None, init_ocr_engines)
       init_ai_conf()
       await asyncio.to_thread(pluginService.ensure_ffmpeg_installed)
       await asyncio.to_thread(start_asset_watchers)
       # 异步启动更新检查，不阻塞主线程
-      loop = asyncio.get_running_loop()
       # Register the running loop with the plugin backend service so plugin
       # stdout/stderr logs captured in subprocess reader threads can be
       # broadcast to connected frontend clients via the /app/msg WebSocket.

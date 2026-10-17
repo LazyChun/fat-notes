@@ -12,19 +12,6 @@ import {
   InToJsonNode,
   JsonToOutNode,
   LogNode,
-  ScBrowserCheckWebElementNode,
-  ScBrowserOpenWebPageNode,
-  ScBrowserCloseWebPageNode,
-  ScBrowserRefreshWebPageNode,
-  ScBrowserClickWebElementNode,
-  ScBrowserHoverWebElementNode,
-  ScBrowserInputTextNode,
-  ScBrowserSelectWebElementNode,
-  ScBrowserDragWebElementNode,
-  ScBrowserScrollWebElementNode,
-  ScBrowserGetWebElementDataNode,
-  ScBrowserDownloadFileNode,
-  ScBrowserUploadFileNode,
   ScLaunchCloseExeNode,
   ScFindImgNode,
   ScFindColorNode,
@@ -46,7 +33,6 @@ import {
   QuestionClassificationNode,
   MemoryWriteNode,
   MemoryReadNode,
-  KnowledgeRetrievalNode,
   DocumentExtractorNode,
   AgentNode,
   TTSNode,
@@ -62,6 +48,14 @@ import {
   BackdropNode,
   DrawingBoardNode,
 } from "./components";
+import {
+  PluginFlowNodeRenderer,
+  MissingPluginFlowNode,
+} from "../PluginFlowNodeUI";
+import {
+  getFlowNodeTypeProvider,
+  getPluginFlowNodeType,
+} from "@/pluginSdk/registry";
 import styles from "./BlockFlowNode.less";
 import { Switch, Case, Default } from "react-if";
 
@@ -90,9 +84,14 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
     outerPreNodes,
   } = props;
   const nodeType = node.type.valueOf();
+  // 插件贡献的节点类型：由插件 render 组件渲染（优先于宿主内置分支）
+  const pluginNodeType = getPluginFlowNodeType(nodeType);
   return (
     <div className={styles.container}>
       <Switch>
+        <Case condition={!!pluginNodeType}>
+          <PluginFlowNodeRenderer node={node} i18n={i18n} />
+        </Case>
         <Case condition={nodeType === "if"}>
           <IfNode
             node={node as LogicFlow.IfNode}
@@ -130,84 +129,6 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
         </Case>
         <Case condition={nodeType === "http"}>
           <HttpNode node={node as LogicFlow.HttpNode} />
-        </Case>
-        <Case condition={nodeType === "scBrowserCheckWebElement"}>
-          <ScBrowserCheckWebElementNode
-            node={node as LogicFlow.ScBrowserCheckWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserOpenWebPage"}>
-          <ScBrowserOpenWebPageNode
-            node={node as LogicFlow.ScBrowserOpenWebPageNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserCloseWebPage"}>
-          <ScBrowserCloseWebPageNode
-            node={node as LogicFlow.ScBrowserCloseWebPageNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserRefreshWebPage"}>
-          <ScBrowserRefreshWebPageNode
-            node={node as LogicFlow.ScBrowserRefreshWebPageNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserClickWebElement"}>
-          <ScBrowserClickWebElementNode
-            node={node as LogicFlow.ScBrowserClickWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserHoverWebElement"}>
-          <ScBrowserHoverWebElementNode
-            node={node as LogicFlow.ScBrowserHoverWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserInputText"}>
-          <ScBrowserInputTextNode
-            node={node as LogicFlow.ScBrowserInputTextNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserSelectWebElement"}>
-          <ScBrowserSelectWebElementNode
-            node={node as LogicFlow.ScBrowserSelectWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserDragWebElement"}>
-          <ScBrowserDragWebElementNode
-            node={node as LogicFlow.ScBrowserDragWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserScrollWebElement"}>
-          <ScBrowserScrollWebElementNode
-            node={node as LogicFlow.ScBrowserScrollWebElementNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserGetWebElementData"}>
-          <ScBrowserGetWebElementDataNode
-            node={node as LogicFlow.ScBrowserGetWebElementDataNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserDownloadFile"}>
-          <ScBrowserDownloadFileNode
-            node={node as LogicFlow.ScBrowserDownloadFileNode}
-            i18n={i18n}
-          />
-        </Case>
-        <Case condition={nodeType === "scBrowserUploadFile"}>
-          <ScBrowserUploadFileNode
-            node={node as LogicFlow.ScBrowserUploadFileNode}
-            i18n={i18n}
-          />
         </Case>
         <Case condition={nodeType === "scLaunchCloseExe"}>
           <ScLaunchCloseExeNode
@@ -317,11 +238,6 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
         <Case condition={nodeType === "memoryRead"}>
           <MemoryReadNode node={node as LogicFlow.MemoryReadNode} />
         </Case>
-        <Case condition={nodeType === "knowledgeRetrieval"}>
-          <KnowledgeRetrievalNode
-            node={node as LogicFlow.KnowledgeRetrievalNode}
-          />
-        </Case>
         <Case condition={nodeType === "documentExtractor"}>
           <DocumentExtractorNode
             node={node as LogicFlow.DocumentExtractorNode}
@@ -377,6 +293,9 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
             i18n={i18n}
             onUpdateNode={onUpdateNode}
           />
+        </Case>
+        <Case condition={!!getFlowNodeTypeProvider(nodeType)}>
+          <MissingPluginFlowNode nodeType={String(nodeType || "")} />
         </Case>
         <Default>
           <div className={styles.defaultNode}>{node.type}</div>

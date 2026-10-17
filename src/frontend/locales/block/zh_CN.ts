@@ -2498,4 +2498,9 @@ export default {
     "提供该组件的插件未安装或未启用，组件无法展示",
   "block.plugin.loadFailed": "{name}插件已启用，但组件加载失败，无法展示",
   "block.plugin.loadFailed.unnamed": "插件已启用，但组件加载失败，无法展示",
+  "block.flow.node.pluginMissing.title": "插件节点",
+  "block.flow.node.pluginMissing.desc":
+    "该节点由插件「{name}」提供，请先安装并启用该插件",
+  "block.flow.node.pluginMissing.unknownDesc":
+    "该节点由插件提供，请先安装并启用对应插件",
 };
