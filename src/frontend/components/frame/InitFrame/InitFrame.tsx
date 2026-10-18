@@ -188,7 +188,7 @@ const InitFrame = (props: InitFrameProps) => {
                 : successHint,
             );
           } else {
-            globalNotification.success(i18n.text("common.copySuccess"));
+            globalNotification.success(i18n.text("common.copy.success"));
           }
         }
         resolve(ok);
