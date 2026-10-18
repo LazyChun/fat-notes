@@ -1533,8 +1533,16 @@ async def list_active_bespoke_plugins():
         if not isinstance(manifest, dict):
             manifest = {}
         # Backend-only plugin (no frontend entry): entryUrl 留空，
-        # 前端 pluginLoader 据此只启动 backend、跳过 MF 前端加载
-        has_frontend = bool(_safe(manifest.get("entry")))
+        # 前端 pluginLoader 据此只启动 backend、跳过 MF 前端加载。
+        # 远程目录里的 plugin.json 有两种形态：项目原始 plugin.json 用
+        # "entry" 字段，工作区注册表导出的 manifest 用 "main"（无 entry）。
+        # 仅检查 "entry" 会把后者误判为 backend-only，导致已安装的前端
+        # 插件（如 fat-charts）不再加载前端。以 dist/remoteEntry.js 是否
+        # 实际存在为准——这正是 entryUrl 指向的文件。
+        remote_entry_file = os.path.join(
+            _built_remote_dir(pid), "dist", "remoteEntry.js"
+        )
+        has_frontend = os.path.isfile(remote_entry_file)
         entry_rel = (
             f"/extensions/bespokePlugins/remote/{pid}/dist/remoteEntry.js"
             if has_frontend
