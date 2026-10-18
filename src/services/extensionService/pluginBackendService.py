@@ -288,6 +288,34 @@ _processes_lock = threading.RLock()
 # ----------------------- Path Resolution -----------------------
 
 
+def _dev_plugin_json_candidates(dev_path: str) -> List[str]:
+    """devPath 通常指向 dist/（remoteEntry.js 所在），plugin.json 可能在 dist/ 或项目根。"""
+    trimmed = dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
+    return [
+        os.path.join(dev_path, "plugin.json"),
+        os.path.join(os.path.dirname(trimmed), "plugin.json"),
+    ]
+
+
+def _dev_index_entry_matches(item: Dict[str, Any], plugin_id: str, dev_path: str) -> bool:
+    """dev 索引条目与插件 ID 匹配。
+
+    索引条目的 id 可能是 UUID（由前端插件系统生成），真正的插件标识在
+    code 字段或插件项目自身 plugin.json 的 id 里，三者任一命中即视为匹配。
+    """
+    if item.get("id") == plugin_id or item.get("code") == plugin_id:
+        return True
+    for mp in _dev_plugin_json_candidates(dev_path):
+        if os.path.isfile(mp):
+            try:
+                with open(mp, "r", encoding="utf-8") as f:
+                    if json.load(f).get("id") == plugin_id:
+                        return True
+            except Exception:
+                continue
+    return False
+
+
 def _get_plugin_backend_dir(plugin_id: str) -> Optional[str]:
     """Resolve the backend directory for a plugin (local built, remote installed, or dev)."""
     ext_root = configService.get_extension_bespoke_plugins_path()
@@ -300,24 +328,25 @@ def _get_plugin_backend_dir(plugin_id: str) -> Optional[str]:
             with open(src_index_path, "r", encoding="utf-8") as f:
                 src_items = json.load(f)
             for item in src_items:
-                if item.get("id") == plugin_id:
-                    dev_path = item.get("devPath", "")
-                    if item.get("devMode") and dev_path and os.path.isdir(dev_path):
-                        # `dev_path` typically points at the plugin's dist/ folder
-                        # (where remoteEntry.js lives), but `backend/` lives at the
-                        # plugin project root. So look at dev_path AND its parent.
-                        candidates = [
-                            os.path.join(dev_path, "backend"),
-                            os.path.join(
-                                os.path.dirname(
-                                    dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
-                                ),
-                                "backend",
+                dev_path = item.get("devPath", "")
+                if item.get("devMode") and dev_path and os.path.isdir(dev_path):
+                    if not _dev_index_entry_matches(item, plugin_id, dev_path):
+                        continue
+                    # `dev_path` typically points at the plugin's dist/ folder
+                    # (where remoteEntry.js lives), but `backend/` lives at the
+                    # plugin project root. So look at dev_path AND its parent.
+                    candidates = [
+                        os.path.join(dev_path, "backend"),
+                        os.path.join(
+                            os.path.dirname(
+                                dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
                             ),
-                        ]
-                        for backend_dir in candidates:
-                            if os.path.isdir(backend_dir):
-                                return backend_dir
+                            "backend",
+                        ),
+                    ]
+                    for backend_dir in candidates:
+                        if os.path.isdir(backend_dir):
+                            return backend_dir
         except Exception:
             pass
 
@@ -346,20 +375,12 @@ def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
             with open(src_index_path, "r", encoding="utf-8") as f:
                 src_items = json.load(f)
             for item in src_items:
-                if item.get("id") != plugin_id:
-                    continue
                 dev_path = item.get("devPath", "")
                 if not (item.get("devMode") and dev_path and os.path.isdir(dev_path)):
                     continue
-                manifest_candidates = [
-                    os.path.join(dev_path, "plugin.json"),
-                    os.path.join(
-                        os.path.dirname(
-                            dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
-                        ),
-                        "plugin.json",
-                    ),
-                ]
+                if not _dev_index_entry_matches(item, plugin_id, dev_path):
+                    continue
+                manifest_candidates = _dev_plugin_json_candidates(dev_path)
                 for mp in manifest_candidates:
                     if os.path.isfile(mp):
                         try:
