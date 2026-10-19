@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import styles from "./VarConfigModal.less";
 import { Modal, Input, Space } from "antd";
 import { useI18n } from "hooks";
@@ -92,8 +92,8 @@ const VarConfigModal = (props: VarConfigModalProps) => {
       onOk={handleOk}
       onCancel={onCancel}
       width={700}
-      destroyOnClose
-      maskClosable={false}
+      destroyOnHidden
+      mask={{ closable: false }}
       okButtonProps={{ disabled: isObject && validateStatus === "error" }}
     >
       <FatForm style={{ marginTop: 20 }}>

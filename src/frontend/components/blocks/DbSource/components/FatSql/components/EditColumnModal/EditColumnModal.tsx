@@ -195,7 +195,7 @@ const EditColumnModal = (props: EditColumnModalProps) => {
           ? i18n.text("block.dbSource.tableColumn.add")
           : i18n.text("block.dbSource.tableColumn.edit")
       }
-      destroyOnClose
+      destroyOnHidden
       open={open}
       onCancel={() => handleClose()}
       okText={i18n.text("common.ok")}

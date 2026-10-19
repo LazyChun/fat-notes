@@ -150,7 +150,7 @@ const QueryAiGenerateModal = (props: QueryAiGenerateModalProps) => {
       title={i18n.text("query.ai.title")}
       width={640}
       onCancel={onClose}
-      destroyOnClose
+      destroyOnHidden
       footer={
         <div className={styles.footer}>
           <Button size="small" onClick={onClose}>
@@ -183,7 +183,7 @@ const QueryAiGenerateModal = (props: QueryAiGenerateModalProps) => {
         </div>
         <div className={styles.hint}>{i18n.text("query.ai.hint")}</div>
         {needSource ? (
-          <Alert type="warning" showIcon message={i18n.text("query.ai.needSource")} />
+          <Alert type="warning" showIcon title={i18n.text("query.ai.needSource")} />
         ) : null}
         <ModelSelect value={modelId} onChange={setModelId} />
         <Input.TextArea
@@ -192,7 +192,7 @@ const QueryAiGenerateModal = (props: QueryAiGenerateModalProps) => {
           placeholder={i18n.text(`query.ai.placeholder.${mode}`)}
           onChange={(event) => setPrompt(event.target.value)}
         />
-        {error ? <Alert type="error" showIcon message={error} /> : null}
+        {error ? <Alert type="error" showIcon title={error} /> : null}
         {generated ? (
           <div className={styles.preview}>
             {preview.map((line) => (
@@ -207,7 +207,7 @@ const QueryAiGenerateModal = (props: QueryAiGenerateModalProps) => {
                 style={{ marginTop: 8 }}
                 type="warning"
                 showIcon
-                message={warning}
+                title={warning}
               />
             ))}
           </div>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Checkbox, Form, Input, Modal, Select } from "antd";
 import { useI18n } from "hooks";
 import type { ModelItem } from "reducers/settings/aiSlice";
@@ -55,8 +55,8 @@ const AiModelModal = (props: AiModelModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

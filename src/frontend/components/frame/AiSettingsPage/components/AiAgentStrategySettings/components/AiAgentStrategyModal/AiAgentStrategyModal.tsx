@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Form, Input, InputNumber, Modal, Select } from "antd";
 import { useI18n } from "hooks";
 import type { AgentStrategyItem } from "reducers/settings/aiSlice";
@@ -70,8 +70,8 @@ const AiAgentStrategyModal = (props: AiAgentStrategyModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

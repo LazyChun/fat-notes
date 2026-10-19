@@ -297,7 +297,6 @@ const AssetGridItem: React.FC<AssetGridItemProps> = (props) => {
             title={i18n.text("common.asset.detail.view")}
             type="tooltip"
             placement={"right"}
-            showArrow={false}
             arrow={false}
           >
             <Icon

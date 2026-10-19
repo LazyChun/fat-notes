@@ -213,7 +213,7 @@ const QuestionClassificationNodeEdit = () => {
             onReorder={handleReorderConditions}
           />
 
-          <Collapse ghost expandIconPosition="end">
+          <Collapse ghost expandIconPlacement="end">
             <Collapse.Panel header={advancedLabel} key="1">
               <PromptInput
                 label={instructionLabel}

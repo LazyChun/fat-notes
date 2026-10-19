@@ -217,7 +217,7 @@ const AddSkillModal: React.FC<AddSkillModalProps> = (props) => {
       okButtonProps={{ disabled: !selectedId }}
       onOk={confirmPick}
       onCancel={onCancel}
-      destroyOnClose={true}
+      destroyOnHidden={true}
     >
       <Tabs
         activeKey={activeType}

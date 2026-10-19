@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Form, Input, Modal } from "antd";
 import { useI18n } from "hooks";
 import { ColorSelector } from "components";
@@ -53,8 +53,8 @@ const SystemTagModal = (props: SystemTagModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

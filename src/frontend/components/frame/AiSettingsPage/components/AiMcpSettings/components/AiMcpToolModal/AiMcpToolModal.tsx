@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Form,
@@ -287,8 +287,8 @@ const AiMcpToolModal = (props: AiMcpToolModalProps) => {
         }
         onSubmit(base);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
       width={760}
     >
       <Form

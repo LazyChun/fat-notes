@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Form, Input, Modal } from "antd";
 import { useI18n } from "hooks";
 import type { ValidateRuleItem } from "reducers/settings/componentConfSlice";
@@ -104,8 +104,8 @@ const ValidateRuleModal = (props: ValidateRuleModalProps) => {
         onSubmit(payload);
       }}
       width={900}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

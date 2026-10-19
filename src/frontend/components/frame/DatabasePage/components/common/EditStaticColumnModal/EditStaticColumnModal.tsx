@@ -167,7 +167,7 @@ const EditStaticColumnModal = (props: EditStaticColumnModalProps) => {
       title={i18n.text("block.dbSource.tableColumn.edit")}
       open={open}
       onCancel={() => handleClose()}
-      destroyOnClose
+      destroyOnHidden
       okText={i18n.text("common.ok")}
       cancelText={i18n.text("common.cancel")}
       onOk={() => form.submit()}

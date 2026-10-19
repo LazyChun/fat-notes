@@ -110,7 +110,7 @@ const MyWorkFlowCard: React.FC<MyWorkFlowCardProps> = ({
             <Tag
               key={tagId}
               className={styles.tag}
-              bordered={false}
+              variant="filled"
               style={{
                 backgroundColor: bgColor,
                 color: textColor,

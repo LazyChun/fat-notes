@@ -501,7 +501,7 @@ const BlockModal = () => {
         ...(extraProps as unknown as Parameters<
           typeof notificationApi.open
         >[0]),
-        message: titleText,
+        title: titleText,
         description: descriptionNode,
         placement: placement as Parameters<
           typeof notificationApi.open
@@ -594,8 +594,12 @@ const BlockModal = () => {
           icons || undefined,
           modalConf?.closeIcon,
         );
-        const maskClosable =
-          modalConf?.mask === false ? false : modalConf?.maskClosable;
+        const mask: ModalProps["mask"] =
+          modalConf?.mask === false
+            ? false
+            : typeof modalConf?.maskClosable === "boolean"
+              ? { closable: modalConf.maskClosable }
+              : modalConf?.mask;
 
         const footer = (() => {
           if (!footerConf) {
@@ -661,13 +665,12 @@ const BlockModal = () => {
             closable={modalConf?.closable}
             closeIcon={closeIcon}
             keyboard={modalConf?.keyboard}
-            mask={modalConf?.mask}
-            maskClosable={maskClosable}
+            mask={mask}
             footer={footer}
             styles={{
               body: { height: bodyHeight, overflow: "auto" },
             }}
-            destroyOnClose={false}
+            destroyOnHidden={false}
             {...(extraProps || {})}
             open={inst.open}
             onCancel={onCancel}
@@ -791,8 +794,12 @@ const BlockModal = () => {
           icons || undefined,
           drawerConf?.closeIcon,
         );
-        const maskClosable =
-          drawerConf?.mask === false ? false : drawerConf?.maskClosable;
+        const mask: DrawerProps["mask"] =
+          drawerConf?.mask === false
+            ? false
+            : typeof drawerConf?.maskClosable === "boolean"
+              ? { closable: drawerConf.maskClosable }
+              : drawerConf?.mask;
 
         const confSize = drawerConf?.size;
 
@@ -832,11 +839,10 @@ const BlockModal = () => {
           <AntDrawer
             key={id}
             title={title}
-            destroyOnClose={false}
+            destroyOnHidden={false}
             closeIcon={closeIcon}
             keyboard={drawerConf?.keyboard}
-            mask={drawerConf?.mask}
-            maskClosable={maskClosable}
+            mask={mask}
             placement={drawerConf?.placement}
             size={confSize}
             resizable={drawerConf?.resizable}

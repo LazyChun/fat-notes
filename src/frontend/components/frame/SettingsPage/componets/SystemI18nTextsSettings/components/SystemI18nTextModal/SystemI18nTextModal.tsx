@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Form, Input, Modal } from "antd";
 import { useI18n } from "hooks";
 import type { SystemI18nTextItem } from "reducers/settings/systemDataSlice";
@@ -57,8 +57,8 @@ const SystemI18nTextModal = (props: SystemI18nTextModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
       width={640}
     >
       <Form form={form} layout="vertical">

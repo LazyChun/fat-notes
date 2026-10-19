@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Form, Input, Modal, message } from "antd";
 import { useI18n } from "hooks";
 import type { CustomSkillItem } from "../CreateSkillButton/CreateSkillButton";
@@ -50,8 +50,8 @@ const SkillEditModal: React.FC<SkillEditModalProps> = (props) => {
       okText={i18n.text("common.ok")}
       cancelText={i18n.text("common.cancel")}
       confirmLoading={saving}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
       onCancel={() => {
         if (saving) return;
         onCancel();

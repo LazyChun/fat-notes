@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import styles from "./ArrPanel.less";
 import { Button, Modal, ButtonProps, Form } from "antd";
 import { EditOutlined, FileTextOutlined } from "@ant-design/icons";
@@ -170,8 +170,8 @@ const ArrPanel = (props: ArrPanelProps) => {
         onOk={handleOk}
         onCancel={() => setVisible(false)}
         width={700}
-        destroyOnClose
-        maskClosable={false}
+        destroyOnHidden
+        mask={{ closable: false }}
         okButtonProps={{ disabled: validateStatus === "error" }}
       >
         <div className={styles.editorContainer}>

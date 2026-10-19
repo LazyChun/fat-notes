@@ -170,7 +170,7 @@ const MetricItem = (props: MetricItemProps) => {
                   { value: "and", label: filterLogicAndText },
                   { value: "or", label: filterLogicOrText },
                 ]}
-                dropdownMatchSelectWidth={false}
+                popupMatchSelectWidth={false}
               />
             </div>
           )}

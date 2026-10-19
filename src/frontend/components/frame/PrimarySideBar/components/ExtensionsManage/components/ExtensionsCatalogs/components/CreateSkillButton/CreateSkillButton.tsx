@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./CreateSkillButton.less";
 import { Icon, Tip } from "components";
 import { IconType } from "enums";
@@ -129,8 +129,8 @@ const CreateSkillButton: React.FC<CreateSkillButtonProps> = (props) => {
         okText={i18n.text("common.ok")}
         cancelText={i18n.text("common.cancel")}
         confirmLoading={creating}
-        destroyOnClose={true}
-        maskClosable={false}
+        destroyOnHidden={true}
+        mask={{ closable: false }}
         onCancel={() => {
           if (creating) return;
           setOpen(false);

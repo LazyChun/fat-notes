@@ -81,7 +81,7 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
       onOk={handleOk}
       okText={i18n.text("common.ok")}
       cancelText={i18n.text("common.cancel")}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form form={form} layout="vertical" initialValues={{ devMode: false }}>
         <Form.Item

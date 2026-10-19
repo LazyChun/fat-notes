@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Form, Input, Modal, message } from "antd";
 import { IconSelector } from "components";
 import { useI18n } from "hooks";
@@ -42,8 +42,8 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
       title={i18n.text("extensions.catalog.customPlugins.edit.title")}
       okText={i18n.text("common.ok")}
       cancelText={i18n.text("common.cancel")}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
       confirmLoading={saving}
       onCancel={() => {
         if (saving) return;

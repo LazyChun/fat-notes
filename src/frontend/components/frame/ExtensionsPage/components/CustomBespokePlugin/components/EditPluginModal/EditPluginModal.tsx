@@ -85,7 +85,7 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
       onOk={handleOk}
       okText={i18n.text("common.ok")}
       cancelText={i18n.text("common.cancel")}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form form={form} layout="vertical">
         <Form.Item label={i18n.text("bespokePlugin.field.id")}>

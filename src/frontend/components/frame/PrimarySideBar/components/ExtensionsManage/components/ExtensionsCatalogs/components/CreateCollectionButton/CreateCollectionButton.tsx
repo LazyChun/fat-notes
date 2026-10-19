@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import styles from "./CreateCollectionButton.less";
 import { Tip, Icon } from "components";
 import { IconType } from "enums";
@@ -58,8 +58,8 @@ const CreateCollectionButton: React.FC<CreateCollectionButtonProps> = (
         okText={i18n.text("common.ok")}
         cancelText={i18n.text("common.cancel")}
         confirmLoading={creating}
-        destroyOnClose={true}
-        maskClosable={false}
+        destroyOnHidden={true}
+        mask={{ closable: false }}
         onCancel={() => {
           if (creating) return;
           setOpen(false);

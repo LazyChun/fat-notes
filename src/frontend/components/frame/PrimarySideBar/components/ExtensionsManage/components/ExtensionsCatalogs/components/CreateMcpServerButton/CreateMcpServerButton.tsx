@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import styles from "./CreateMcpServerButton.less";
 import { Tip, Icon } from "components";
 import { IconType } from "enums";
@@ -83,8 +83,8 @@ const CreateMcpServerButton: React.FC<CreateMcpServerButtonProps> = (props) => {
         okText={i18n.text("common.ok")}
         cancelText={i18n.text("common.cancel")}
         confirmLoading={creating}
-        destroyOnClose={true}
-        maskClosable={false}
+        destroyOnHidden={true}
+        mask={{ closable: false }}
         onCancel={() => {
           if (creating) return;
           setOpen(false);

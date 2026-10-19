@@ -31,7 +31,7 @@ const ActionsModal = () => {
   return (
     <Modal
       open={!!currentBlock}
-      destroyOnClose
+      destroyOnHidden
       onCancel={handleClose}
       closable={true}
       footer={null}

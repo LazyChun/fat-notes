@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+﻿import React, { useEffect, useMemo } from "react";
 import { Form, Input, Modal, Select, Tag } from "antd";
 import type { CustomTagProps } from "@rc-component/select/lib/BaseSelect";
 import { useI18n } from "hooks";
@@ -97,8 +97,8 @@ const SystemMemberModal = (props: SystemMemberModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

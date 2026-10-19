@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+﻿import React, { useEffect, useMemo } from "react";
 import { Button, Form, Input, InputNumber, Modal, Select, Space } from "antd";
 import { FolderOpenOutlined } from "@ant-design/icons";
 import { useI18n } from "hooks";
@@ -106,8 +106,8 @@ const AiMemoryModal = (props: AiMemoryModalProps) => {
         };
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} style={{ marginTop: 12 }} layout="vertical">
         <Form.Item name="id" hidden={true}>

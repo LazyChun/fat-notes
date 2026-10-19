@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+﻿import React, { useEffect, useMemo } from "react";
 import { Form, Input, Modal, Select } from "antd";
 import { FatJsonEditor } from "components";
 import { useI18n } from "hooks";
@@ -166,8 +166,8 @@ const AiAsrModal = (props: AiAsrModalProps) => {
 
         onSubmit(payload);
       }}
-      destroyOnClose={true}
-      maskClosable={false}
+      destroyOnHidden={true}
+      mask={{ closable: false }}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="id" hidden={true}>

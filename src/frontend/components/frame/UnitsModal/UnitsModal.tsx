@@ -31,7 +31,7 @@ const _UnitsModal = () => {
       title={i18n.text("common.units.manage")}
       open={showModal}
       okButtonProps={{ loading, disabled: !editUnits }}
-      destroyOnClose
+      destroyOnHidden
       closable
       style={{ minWidth: 800 }}
       onCancel={onClose}
