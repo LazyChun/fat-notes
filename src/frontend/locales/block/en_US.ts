@@ -1820,6 +1820,8 @@ export default {
   "block.flow.node.drawingBoard.done": "Done",
   "block.flow.node.drawingBoard.tip":
     "Double-click the canvas node to enter drawing mode, or upload an image here.",
+  "block.flow.node.imageUpload.dropHint": "Click or drag an image here",
+  "block.flow.node.imageUpload.urlPlaceholder": "https://... or data:image/...",
   "block.flow.node.frameStyle.title": "Appearance",
   "block.flow.node.frameStyle.bgColor": "Background Color",
   "block.flow.node.frameStyle.bgImage": "Background Image",

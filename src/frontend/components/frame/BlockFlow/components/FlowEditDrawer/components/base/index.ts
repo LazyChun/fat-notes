@@ -23,6 +23,7 @@ import MouseTextPicker from "./MouseTextPicker/MouseTextPicker";
 import WebElementSelectorPicker from "./WebElementSelectorPicker/WebElementSelectorPicker";
 import ModelSelect from "./ModelSelect/ModelSelect";
 import FrameStyleEdit from "./FrameStyleEdit/FrameStyleEdit";
+import ImageUrlUpload from "./ImageUrlUpload/ImageUrlUpload";
 
 export {
   ActionsAfterDone,
@@ -50,4 +51,5 @@ export {
   WebElementSelectorPicker,
   ModelSelect,
   FrameStyleEdit,
+  ImageUrlUpload,
 };

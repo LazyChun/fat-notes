@@ -1732,6 +1732,8 @@ export default {
   "block.flow.node.drawingBoard.done": "完成",
   "block.flow.node.drawingBoard.tip":
     "可在画布节点上双击进入绘制模式，或在此上传图片。",
+  "block.flow.node.imageUpload.dropHint": "点击或拖拽图片到此处",
+  "block.flow.node.imageUpload.urlPlaceholder": "https://... 或 data:image/...",
   "block.flow.node.frameStyle.title": "外观样式",
   "block.flow.node.frameStyle.bgColor": "背景颜色",
   "block.flow.node.frameStyle.bgImage": "背景图片",

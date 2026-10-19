@@ -8,6 +8,7 @@ import React from "react";
 import { ColorPicker, Switch, InputNumber, Input } from "antd";
 import { useFlowNode, useI18n } from "hooks";
 import { FlowCollapse } from "..";
+import ImageUrlUpload from "../ImageUrlUpload/ImageUrlUpload";
 import styles from "./FrameStyleEdit.less";
 
 interface FrameStyleEditProps<T extends LogicFlow.Node> {
@@ -39,8 +40,8 @@ const FrameStyleEdit = <T extends LogicFlow.Node>(
   };
 
   // 更新背景图 - AgentCode
-  const handleBgImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onUpdateNode({ ...node, bgImage: e.target.value } as T);
+  const handleBgImageChange = (value: string | undefined) => {
+    onUpdateNode({ ...node, bgImage: value || "" } as T);
   };
 
   // 切换阴影开关 - AgentCode
@@ -151,16 +152,13 @@ const FrameStyleEdit = <T extends LogicFlow.Node>(
         </div>
       )}
       {showBgImage && (
-        <div className={styles.row}>
-          <span className={styles.label}>
+        <div className={styles.section}>
+          <div className={styles.sectionTitle}>
             {i18n.text("block.flow.node.frameStyle.bgImage")}
-          </span>
-          <Input
-            size="small"
-            className={styles.flexInput}
-            value={tNode?.bgImage || ""}
+          </div>
+          <ImageUrlUpload
+            value={tNode?.bgImage || undefined}
             onChange={handleBgImageChange}
-            placeholder="https://... 或 data:image/..."
           />
         </div>
       )}
