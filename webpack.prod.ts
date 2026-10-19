@@ -10,11 +10,11 @@ import TerserWebpackPlugin from "terser-webpack-plugin";
 const prodConfig = {
   ...commonConfig,
   mode: "production",
-  plugins: [
-    ...(commonConfig.plugins || [
+  optimization: {
+    minimize: true,
+    minimizer: [
       // Minify JS
       new TerserWebpackPlugin({
-        // Minify JS
         test: /\.js(\?.*)?$/i,
         // Run in parallel with multiple processes
         parallel: true,
@@ -29,8 +29,8 @@ const prodConfig = {
         // Do not extract comments into a separate file
         extractComments: false,
       }),
-    ]),
-  ],
+    ],
+  },
 };
 
 export default prodConfig;

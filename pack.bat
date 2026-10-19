@@ -10,7 +10,7 @@ echo web pack start
 call npm run build
 if %ERRORLEVEL% neq 0 (
      echo web pack fail!!
-     exit /b 0
+     exit /b 1
 )
 echo web pack success
 
@@ -19,25 +19,25 @@ echo update app version
 python ./scripts/pack_version.py
 if %ERRORLEVEL% neq 0 (
      echo update version fail!!
-     exit /b 0
+     exit /b 1
 )
 echo version updated
 
 
-@REM Python packing  
+@REM Python packing
 echo py pack start
-pyinstaller --add-data dist/static/web;./dist/static/web --add-data src/locales;locales --name FatNotes ./src/main.py --clean --noconfirm --exclude-module torch --exclude-module torchvision --exclude-module torchaudio --exclude-module paddle --exclude-module paddleocr --exclude-module opencv-python --exclude-module cv2 --exclude-module onnxruntime --exclude-module scipy --exclude-module matplotlib --exclude-module chromadb
+pyinstaller FatNotes.spec --clean --noconfirm
 if %ERRORLEVEL% neq 0 (
      echo pack fail!!
-     exit /b 0
+     exit /b 1
 )
 echo pack FatNotes success!!
 
 @REM Update program packing
-pyinstaller --onefile --name update ./src/update.py --clean --noconfirm
+pyinstaller update.spec --clean --noconfirm
 if %ERRORLEVEL% neq 0 (
      echo pack update.exe fail!!
-     exit /b 0
+     exit /b 1
 )
 echo pack update.exe success!!
 
@@ -46,7 +46,7 @@ echo add update.exe to FatNotes
 python ./scripts/pack_update.py
 if %ERRORLEVEL% neq 0 (
      echo add update.exe to FatNotes fail!!
-     exit /b 0
+     exit /b 1
 )
 echo update.exe added
 

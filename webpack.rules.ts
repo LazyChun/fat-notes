@@ -39,7 +39,7 @@ export const rules: Required<ModuleOptions>["rules"] = [
 
   {
     test: /\.css$/,
-    use: [MiniCssExtractPlugin.loader, , { loader: "css-loader" }],
+    use: [MiniCssExtractPlugin.loader, "css-loader"],
   },
   {
     test: /\.less$/i,
