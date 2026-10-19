@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./BespokePluginCard.less";
 import classnames from "classnames";
-import { Button, Modal, Space, Switch, Tag, Tooltip, message } from "antd";
+import { Button, Modal, Switch, Tag, Tooltip, message } from "antd";
 import {
   CopyOutlined,
   DeleteOutlined,
@@ -271,7 +271,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
       title={title}
     >
       <div className={styles.cardHeader}>
-        <Space size={8} className={styles.headerLeft}>
+        <div className={styles.headerLeft}>
           <div className={styles.cardIcon}>
             <PluginIcon icon={item.icon} fallbackChar={firstChar} />
           </div>
@@ -289,7 +289,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
               </Tooltip>
             </div>
           </div>
-        </Space>
+        </div>
         <Tooltip title={i18n.text("bespokePlugin.action.drag")}>
           <span
             ref={setActivatorNodeRef}
@@ -379,7 +379,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
         <span className={styles.time}>
           {timeLabel}: {displayTime}
         </span>
-        <Space size={8} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.actions} onClick={(e) => e.stopPropagation()}>
           <Tooltip title={i18n.text("bespokePlugin.column.active")}>
             <Switch
               size="small"
@@ -417,7 +417,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
               onClick={handleDelete}
             />
           </Tooltip>
-        </Space>
+        </div>
       </div>
       <EditPluginModal
         open={editOpen}
