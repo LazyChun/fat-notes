@@ -24,7 +24,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from typing import Any, Deque, Dict, List, Optional
+from typing import Any, Deque, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -297,29 +297,153 @@ def _dev_plugin_json_candidates(dev_path: str) -> List[str]:
     ]
 
 
+def _read_json_object(path: str) -> Optional[Dict[str, Any]]:
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _manifest_identity_matches(data: Optional[Dict[str, Any]], plugin_id: str) -> bool:
+    """Match catalog UUID, plugin.json id, or build code (e.g. fat-browser-use)."""
+    if not data or not plugin_id:
+        return False
+    return (
+        str(data.get("id") or "") == plugin_id
+        or str(data.get("code") or "") == plugin_id
+    )
+
+
 def _dev_index_entry_matches(item: Dict[str, Any], plugin_id: str, dev_path: str) -> bool:
     """dev 索引条目与插件 ID 匹配。
 
     索引条目的 id 可能是 UUID（由前端插件系统生成），真正的插件标识在
     code 字段或插件项目自身 plugin.json 的 id 里，三者任一命中即视为匹配。
     """
-    if item.get("id") == plugin_id or item.get("code") == plugin_id:
+    if _manifest_identity_matches(item, plugin_id):
         return True
     for mp in _dev_plugin_json_candidates(dev_path):
-        if os.path.isfile(mp):
-            try:
-                with open(mp, "r", encoding="utf-8") as f:
-                    if json.load(f).get("id") == plugin_id:
-                        return True
-            except Exception:
-                continue
+        data = _read_json_object(mp)
+        if _manifest_identity_matches(data, plugin_id):
+            return True
     return False
+
+
+def _backend_dir_candidates(plugin_root: str) -> List[str]:
+    return [
+        os.path.join(plugin_root, "dist", "backend"),
+        os.path.join(plugin_root, "backend"),
+    ]
+
+
+def _find_backend_dir(plugin_root: str) -> Optional[str]:
+    for backend_dir in _backend_dir_candidates(plugin_root):
+        if os.path.isdir(backend_dir):
+            return backend_dir
+    return None
+
+
+def _enrich_backend_manifest(
+    manifest: Optional[Dict[str, Any]], plugin_root: str
+) -> Dict[str, Any]:
+    """Ensure backend config exists when dist/backend was packed but registry
+    plugin.json omitted the backend section (common for host build exports)."""
+    data = dict(manifest or {})
+    backend = data.get("backend")
+    if isinstance(backend, dict) and backend.get("enabled"):
+        return data
+    backend_dir = _find_backend_dir(plugin_root)
+    if not backend_dir or not os.path.isfile(os.path.join(backend_dir, "main.py")):
+        return data
+    merged = dict(backend) if isinstance(backend, dict) else {}
+    merged.setdefault("enabled", True)
+    merged.setdefault("entry", "backend/main.py")
+    merged.setdefault("depsStrategy", "vendor")
+    data["backend"] = merged
+    return data
+
+
+def _iter_installed_plugin_roots() -> List[Tuple[str, str]]:
+    """Yield (install_id, plugin_root) for local built and remote installed plugins."""
+    ext_root = configService.get_extension_bespoke_plugins_path()
+    results: List[Tuple[str, str]] = []
+    for kind in ("local", "remote"):
+        base = os.path.join(ext_root, kind)
+        if not os.path.isdir(base):
+            continue
+        try:
+            names = os.listdir(base)
+        except Exception:
+            continue
+        for name in names:
+            root = os.path.join(base, name)
+            if os.path.isdir(root):
+                results.append((name, root))
+    return results
+
+
+def _resolve_installed_plugin(
+    plugin_id: str,
+) -> Optional[Tuple[str, str, Dict[str, Any]]]:
+    """Resolve plugin_id (UUID / code / plugin.json id) to an installed package.
+
+    Returns (install_id, plugin_root, manifest) or None.
+
+    Catalog installs place packages under remote/<UUID>/ while host bridges
+    (pyBackendBridgeService) look up by build code such as fat-browser-use.
+    """
+    if not plugin_id:
+        return None
+
+    # Fast path: folder name equals the requested id
+    ext_root = configService.get_extension_bespoke_plugins_path()
+    for kind in ("local", "remote"):
+        root = os.path.join(ext_root, kind, plugin_id)
+        if os.path.isdir(root):
+            manifest = _read_json_object(os.path.join(root, "plugin.json")) or {}
+            return plugin_id, root, _enrich_backend_manifest(manifest, root)
+
+    # Scan by plugin.json / funcs.json identity (id or code)
+    for install_id, root in _iter_installed_plugin_roots():
+        for rel in ("plugin.json", os.path.join("dist", "plugin.json"), "funcs.json"):
+            data = _read_json_object(os.path.join(root, rel))
+            if not _manifest_identity_matches(data, plugin_id):
+                continue
+            manifest = _read_json_object(os.path.join(root, "plugin.json")) or data or {}
+            return install_id, root, _enrich_backend_manifest(manifest, root)
+    return None
+
+
+def _canonical_plugin_id(plugin_id: str) -> str:
+    """Map logical id/code to the install directory name used as process key."""
+    resolved = _resolve_installed_plugin(plugin_id)
+    if resolved:
+        return resolved[0]
+    return plugin_id
+
+
+def _get_running_process(plugin_id: str) -> Optional["PluginBackendProcess"]:
+    """Find a running backend by install id or any registered alias."""
+    canonical = _canonical_plugin_id(plugin_id)
+    with _processes_lock:
+        for key in (plugin_id, canonical):
+            proc = _processes.get(key)
+            if proc and proc.is_running():
+                return proc
+        for candidate in _processes.values():
+            if not candidate or not candidate.is_running():
+                continue
+            if candidate.plugin_id in {plugin_id, canonical}:
+                return candidate
+    return None
 
 
 def _get_plugin_backend_dir(plugin_id: str) -> Optional[str]:
     """Resolve the backend directory for a plugin (local built, remote installed, or dev)."""
-    ext_root = configService.get_extension_bespoke_plugins_path()
-
     # Check dev mode first (via src index)
     src_root = configService.get_bespoke_plugins_path()
     src_index_path = os.path.join(src_root, "bespokePlugins.json")
@@ -350,23 +474,14 @@ def _get_plugin_backend_dir(plugin_id: str) -> Optional[str]:
         except Exception:
             pass
 
-    # Check local built
-    local_backend = os.path.join(ext_root, "local", plugin_id, "dist", "backend")
-    if os.path.isdir(local_backend):
-        return local_backend
-
-    # Check remote installed
-    remote_backend = os.path.join(ext_root, "remote", plugin_id, "dist", "backend")
-    if os.path.isdir(remote_backend):
-        return remote_backend
-
+    resolved = _resolve_installed_plugin(plugin_id)
+    if resolved:
+        return _find_backend_dir(resolved[1])
     return None
 
 
 def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
     """Read plugin manifest to get backend configuration."""
-    ext_root = configService.get_extension_bespoke_plugins_path()
-
     # Dev mode: read the plugin project's own plugin.json (live)
     src_root = configService.get_bespoke_plugins_path()
     src_index_path = os.path.join(src_root, "bespokePlugins.json")
@@ -382,33 +497,15 @@ def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
                     continue
                 manifest_candidates = _dev_plugin_json_candidates(dev_path)
                 for mp in manifest_candidates:
-                    if os.path.isfile(mp):
-                        try:
-                            with open(mp, "r", encoding="utf-8") as f:
-                                return json.load(f)
-                        except Exception:
-                            continue
+                    data = _read_json_object(mp)
+                    if data is not None:
+                        return data
         except Exception:
             pass
 
-    # Check local
-    manifest_path = os.path.join(ext_root, "local", plugin_id, "plugin.json")
-    if os.path.exists(manifest_path):
-        try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-
-    # Check remote
-    manifest_path = os.path.join(ext_root, "remote", plugin_id, "plugin.json")
-    if os.path.exists(manifest_path):
-        try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-
+    resolved = _resolve_installed_plugin(plugin_id)
+    if resolved:
+        return resolved[2]
     return None
 
 
@@ -1108,11 +1205,19 @@ def _parse_iso_to_local(iso_str: str):
 
 def start_plugin_backend(plugin_id: str) -> bool:
     """Start the backend process for a plugin. Returns True if started successfully."""
-    with _processes_lock:
-        existing = _processes.get(plugin_id)
-        if existing and existing.is_running():
-            return True  # Already running
+    if not plugin_id:
+        return False
 
+    existing = _get_running_process(plugin_id)
+    if existing:
+        # Ensure both the caller's id and the install id point at the same process
+        canonical = _canonical_plugin_id(plugin_id)
+        with _processes_lock:
+            _processes[plugin_id] = existing
+            _processes[canonical] = existing
+        return True
+
+    canonical = _canonical_plugin_id(plugin_id)
     backend_dir = _get_plugin_backend_dir(plugin_id)
     if not backend_dir:
         return False
@@ -1147,7 +1252,8 @@ def start_plugin_backend(plugin_id: str) -> bool:
     if existing_python_path:
         python_path_parts.append(existing_python_path)
     env["PYTHONPATH"] = os.pathsep.join(python_path_parts)
-    env["FAT_NOTES_PLUGIN_ID"] = plugin_id
+    # Prefer install directory id so hostCall / logs stay aligned with the package
+    env["FAT_NOTES_PLUGIN_ID"] = canonical
     env["FAT_NOTES_PLUGIN_HOST_URL"] = f"http://127.0.0.1:{_HOST_API_PORT}"
     # 注入工作区路径，避免插件 backend 在 handler 内再 HTTP 回调拿路径 - AgentCode
     try:
@@ -1181,7 +1287,7 @@ def start_plugin_backend(plugin_id: str) -> bool:
         print(f"[pluginBackend] Failed to start backend for {plugin_id}: {e}", file=sys.stderr)
         return False
 
-    proc = PluginBackendProcess(plugin_id, process, backend_dir)
+    proc = PluginBackendProcess(canonical, process, backend_dir)
 
     # Wait for ready signal
     if not proc.wait_ready(timeout=10):
@@ -1190,10 +1296,12 @@ def start_plugin_backend(plugin_id: str) -> bool:
         return False
 
     with _processes_lock:
-        # Stop old process if any
-        old = _processes.get(plugin_id)
-        if old and old.is_running():
-            old.stop()
+        # Stop old process if any (under either alias)
+        for key in {plugin_id, canonical}:
+            old = _processes.get(key)
+            if old and old is not proc and old.is_running():
+                old.stop()
+        _processes[canonical] = proc
         _processes[plugin_id] = proc
 
     return True
@@ -1201,8 +1309,18 @@ def start_plugin_backend(plugin_id: str) -> bool:
 
 def stop_plugin_backend(plugin_id: str) -> None:
     """Stop the backend process for a plugin."""
+    if not plugin_id:
+        return
+    canonical = _canonical_plugin_id(plugin_id)
     with _processes_lock:
-        proc = _processes.pop(plugin_id, None)
+        keys = [k for k, p in list(_processes.items()) if k in {plugin_id, canonical} or (p and p.plugin_id in {plugin_id, canonical})]
+        proc = None
+        for key in keys:
+            candidate = _processes.pop(key, None)
+            if candidate and proc is None:
+                proc = candidate
+            elif candidate and candidate is not proc:
+                candidate.stop()
     if proc:
         proc.stop()
 
@@ -1217,24 +1335,23 @@ def invoke_plugin_handler(
     the plugin for being already loaded in the frontend), try to (re)start it
     on-demand so callers don't have to juggle the lifecycle manually.
     """
-    with _processes_lock:
-        proc = _processes.get(plugin_id)
+    proc = _get_running_process(plugin_id)
 
     if not proc or not proc.is_running():
-        # Drop the stale entry (if any) so start_plugin_backend does a clean spawn.
+        # Drop stale entries so start_plugin_backend does a clean spawn.
         if proc is not None:
             with _processes_lock:
-                if _processes.get(plugin_id) is proc:
-                    _processes.pop(plugin_id, None)
+                for key, candidate in list(_processes.items()):
+                    if candidate is proc:
+                        _processes.pop(key, None)
         if not start_plugin_backend(plugin_id):
             raise RuntimeError(i18n_t("errors.plugin_backend_is_not_running", detail=plugin_id))
-        with _processes_lock:
-            proc = _processes.get(plugin_id)
+        proc = _get_running_process(plugin_id)
         if not proc or not proc.is_running():
             raise RuntimeError(i18n_t("errors.plugin_backend_is_not_running", detail=plugin_id))
 
     invoke_params = dict(params or {})
-    invoke_params.setdefault("__fatHost", _build_host_context(plugin_id))
+    invoke_params.setdefault("__fatHost", _build_host_context(proc.plugin_id or plugin_id))
     return proc.invoke(handler_name, invoke_params, timeout)
 
 

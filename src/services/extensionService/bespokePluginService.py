@@ -155,6 +155,48 @@ def _read_project_manifest(dev_path: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _plugin_has_backend(manifest: Optional[Dict[str, Any]], plugin_root: str = "") -> bool:
+    """True when plugin.json enables backend, or packaged/project backend entry exists.
+
+    ``plugin_root`` may be the install root, ``.../dist`` (devPath), or either;
+    we also check the parent directory so project-root ``backend/`` is found when
+    ``devPath`` points at ``dist/``.
+    """
+    if isinstance(manifest, dict) and bool((manifest.get("backend") or {}).get("enabled")):
+        return True
+    if not plugin_root:
+        return False
+    roots = [plugin_root]
+    parent = os.path.dirname(plugin_root.rstrip("\\/"))
+    if parent and parent != plugin_root:
+        roots.append(parent)
+    for root in roots:
+        for rel in (
+            os.path.join("dist", "backend", "main.py"),
+            os.path.join("backend", "main.py"),
+        ):
+            if os.path.isfile(os.path.join(root, rel)):
+                return True
+    return False
+
+
+def _merge_backend_into_package_manifest(
+    registry_manifest: Dict[str, Any],
+    project_manifest: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Keep catalog identity fields, but persist project's backend config into the package."""
+    merged = dict(registry_manifest or {})
+    src = project_manifest if isinstance(project_manifest, dict) else {}
+    backend = src.get("backend")
+    if isinstance(backend, dict) and backend:
+        merged["backend"] = backend
+    # Preserve build code so installed packages can be resolved by fat-* code
+    code = _safe(src.get("code")) or _safe(merged.get("code"))
+    if code:
+        merged["code"] = code
+    return merged
+
+
 def _resolve_requirements_path(plugin_root: str, backend_src: str, req_rel: str) -> str:
     """Resolve requirements file path. req_rel is relative to plugin project root
     (e.g. 'backend/requirements.txt'). Fall back to <backend_src>/requirements.txt."""
@@ -1311,12 +1353,6 @@ def _build_bespoke_plugin_sync(input: BuildBespokePluginInput):
     except Exception as e:
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_copy_build_output", detail=e))
 
-    # Also copy the manifest next to dist/
-    try:
-        shutil.copy2(_src_manifest_path(pid), os.path.join(target_local_dir, "plugin.json"))
-    except Exception:
-        pass
-
     # Prefer the plugin project's own plugin.json for backend config so the
     # user's latest backend settings (depsStrategy, enabled, etc.) are honored
     # even if the FatNotes-stored manifest hasn't been re-imported.
@@ -1333,6 +1369,19 @@ def _build_bespoke_plugin_sync(input: BuildBespokePluginInput):
         raise
     except Exception as e:
         build_logs.append(f"[backend] pack failed: {e}")
+
+    # Write a package manifest that keeps the catalog UUID/id, but includes the
+    # project's backend section. Without this, zip install only has the workspace
+    # registry plugin.json (no backend), so hasBackend stays false after install.
+    package_manifest = _merge_backend_into_package_manifest(manifest, pack_manifest)
+    for dest in (
+        os.path.join(target_local_dir, "plugin.json"),
+        os.path.join(target_dist, "plugin.json"),
+    ):
+        try:
+            fileService.write_json(dest, package_manifest)
+        except Exception as e:
+            build_logs.append(f"[backend] write package manifest failed ({dest}): {e}")
 
     now = fTime.now()
     # Prefer the plugin project's own version (plugin.json next to the source)
@@ -1526,7 +1575,7 @@ async def list_active_bespoke_plugins():
                 "mfName": (manifest or {}).get("mfName") or f"plugin_{pid.replace('-', '_')}",
                 "exposeKey": (manifest or {}).get("exposeKey") or "./plugin",
                 "manifest": manifest or {},
-                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+                "hasBackend": _plugin_has_backend(manifest, dev_path),
             }
         )
         included_ids.add(pid)
@@ -1541,8 +1590,9 @@ async def list_active_bespoke_plugins():
             continue
         # manifest may be embedded or stored next to dist
         manifest = it.get("manifest")
+        local_root = _built_local_dir(pid)
         if not isinstance(manifest, dict):
-            manifest_path = os.path.join(_built_local_dir(pid), "plugin.json")
+            manifest_path = os.path.join(local_root, "plugin.json")
             try:
                 manifest = fileService.read_json_to_dict(manifest_path, True)
             except Exception:
@@ -1564,7 +1614,7 @@ async def list_active_bespoke_plugins():
                 "mfName": (manifest or {}).get("mfName") or f"plugin_{pid.replace('-', '_')}",
                 "exposeKey": (manifest or {}).get("exposeKey") or "./plugin",
                 "manifest": manifest or {},
-                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+                "hasBackend": _plugin_has_backend(manifest, local_root),
             }
         )
         included_ids.add(pid)
@@ -1577,7 +1627,8 @@ async def list_active_bespoke_plugins():
         pid = _safe(str(it.get("extensionId") or ""))
         if not pid or pid in included_ids:
             continue
-        manifest_path = os.path.join(_built_remote_dir(pid), "plugin.json")
+        remote_root = _built_remote_dir(pid)
+        manifest_path = os.path.join(remote_root, "plugin.json")
         try:
             manifest = fileService.read_json_to_dict(manifest_path, True)
         except Exception:
@@ -1591,9 +1642,7 @@ async def list_active_bespoke_plugins():
         # 仅检查 "entry" 会把后者误判为 backend-only，导致已安装的前端
         # 插件（如 fat-charts）不再加载前端。以 dist/remoteEntry.js 是否
         # 实际存在为准——这正是 entryUrl 指向的文件。
-        remote_entry_file = os.path.join(
-            _built_remote_dir(pid), "dist", "remoteEntry.js"
-        )
+        remote_entry_file = os.path.join(remote_root, "dist", "remoteEntry.js")
         has_frontend = os.path.isfile(remote_entry_file)
         entry_rel = (
             f"/extensions/bespokePlugins/remote/{pid}/dist/remoteEntry.js"
@@ -1616,7 +1665,7 @@ async def list_active_bespoke_plugins():
                 "mfName": manifest.get("mfName") or f"plugin_{pid.replace('-', '_')}",
                 "exposeKey": manifest.get("exposeKey") or "./plugin",
                 "manifest": manifest,
-                "hasBackend": bool((manifest or {}).get("backend", {}).get("enabled")),
+                "hasBackend": _plugin_has_backend(manifest, remote_root),
             }
         )
 
