@@ -474,8 +474,16 @@ def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
     if isinstance(extra_args, (list, tuple)):
         pip_cmd += [str(a) for a in extra_args if str(a).strip()]
 
+    # pip decodes requirements.txt with the locale codec (GBK on zh-CN
+    # Windows) unless UTF-8 mode is forced; non-ASCII comments in a plugin's
+    # requirements.txt would crash pip with UnicodeDecodeError.
+    pip_env = dict(os.environ)
+    pip_env["PYTHONUTF8"] = "1"
+
     try:
-        result = subprocess.run(pip_cmd, capture_output=True, text=True, timeout=timeout_s)
+        result = subprocess.run(
+            pip_cmd, capture_output=True, text=True, timeout=timeout_s, env=pip_env
+        )
         if result.returncode == 0:
             with open(marker_path, "w") as f:
                 f.write("installed")

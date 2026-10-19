@@ -101,6 +101,18 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
       // Reload the card list before clearing the button spinner, so the
       // built version replaces "未构建" in the same turn as the success toast.
       await onChanged();
+    } catch (err) {
+      // requests.post lets axios rejections (HTTP 4xx/5xx, network errors)
+      // propagate; without this catch the failure would be swallowed silently.
+      const axiosErr = err as {
+        response?: { data?: { detail?: string } };
+        message?: string;
+      };
+      const detail =
+        axiosErr?.response?.data?.detail ||
+        axiosErr?.message ||
+        i18n.text("bespokePlugin.build.failed");
+      message.error(detail);
     } finally {
       setBuilding(false);
     }

@@ -10,6 +10,7 @@ from locales import t as i18n_t
 - 安装索引：      extensions/bespokePlugins/install.json        (由 extensionInstallService 维护)
 """
 
+import asyncio
 import json
 import os
 import re
@@ -218,6 +219,16 @@ def _pack_backend_to_target(
             logs.append("[backend] requirements.txt has no dependencies; skip vendor install")
             return
 
+        # Heavy deps (e.g. playwright ~40MB wheel) can exceed a short timeout on
+        # slow links; honor backend.depsTimeoutSeconds like the runtime install
+        # strategy (pluginBackendService._ensure_deps_installed) does.
+        try:
+            timeout_s = float(backend_conf.get("depsTimeoutSeconds") or 300)
+        except (TypeError, ValueError):
+            timeout_s = 300.0
+        if timeout_s <= 0:
+            timeout_s = 300.0
+
         vendor_dir = os.path.join(target_backend, "vendor")
         os.makedirs(vendor_dir, exist_ok=True)
         python_cmd = shutil.which("python") or shutil.which("python3") or sys.executable or "python"
@@ -228,24 +239,53 @@ def _pack_backend_to_target(
             "--no-compile",
             "--quiet",
         ]
-        logs.append(f"[backend] pip install -> {vendor_dir}")
+        pip_index_url = _safe(backend_conf.get("pipIndexUrl"))
+        if pip_index_url:
+            cmd += ["-i", pip_index_url]
+        extra_args = backend_conf.get("pipExtraArgs")
+        if isinstance(extra_args, (list, tuple)):
+            cmd += [str(a) for a in extra_args if str(a).strip()]
+
+        logs.append(f"[backend] pip install -> {vendor_dir} (timeout {int(timeout_s)}s)")
         creation_flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+        # pip decodes requirements.txt with the locale codec (GBK on zh-CN
+        # Windows) unless UTF-8 mode is forced; non-ASCII comments in a
+        # plugin's requirements.txt would crash pip with UnicodeDecodeError.
+        pip_env = dict(os.environ)
+        pip_env["PYTHONUTF8"] = "1"
+        # Vendor deps are part of the shipped package: a failed/timed-out install
+        # would silently produce a broken zip (empty vendor dir, no runtime
+        # fallback for the vendor strategy), so fail the build loudly instead.
         try:
             result = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
-                timeout=300,
+                timeout=timeout_s,
                 creationflags=creation_flags,
+                env=pip_env,
             )
             if result.returncode != 0:
-                logs.append(f"[backend] pip install failed: {(result.stderr or '').strip()[-800:]}")
-            else:
-                logs.append("[backend] vendor dependencies installed")
+                raise HTTPException(
+                    status_code=500,
+                    detail=i18n_t(
+                        "errors.pip_install_failed",
+                        detail=(result.stderr or "").strip()[-800:],
+                    ),
+                )
+            logs.append("[backend] vendor dependencies installed")
         except subprocess.TimeoutExpired:
-            logs.append("[backend] pip install timeout (300s)")
+            raise HTTPException(
+                status_code=500,
+                detail=i18n_t("errors.pip_install_timed_out", timeout=int(timeout_s)),
+            )
+        except HTTPException:
+            raise
         except Exception as e:
-            logs.append(f"[backend] pip install error: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=i18n_t("errors.pip_install_failed", detail=str(e)),
+            )
     elif deps_strategy == "install":
         if os.path.isfile(req_path):
             try:
@@ -1191,8 +1231,9 @@ async def delete_bespoke_plugin(input: DeleteBespokePluginInput):
     return Resp.ok({"id": pid})
 
 
-@bespokePluginApp.post("/buildBespokePlugin")
-async def build_bespoke_plugin(input: BuildBespokePluginInput):
+def _build_bespoke_plugin_sync(input: BuildBespokePluginInput):
+    """同步构建主体：rmtree/copytree/pip install/zip 全是阻塞操作，
+    在线程池里执行以免冻结事件循环（pip 装 vendor 依赖可达数十秒）。"""
     pid = _safe(input.pluginId)
     if not pid:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
@@ -1286,6 +1327,10 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
     # plugin project root, so `npm run build` alone does not produce dist/backend.)
     try:
         _pack_backend_to_target(dev_path, target_dist, pack_manifest, build_logs)
+    except HTTPException:
+        # Hard failures (e.g. vendor deps install failed/timed out) must abort
+        # the build so a broken package (empty vendor dir) never gets exported.
+        raise
     except Exception as e:
         build_logs.append(f"[backend] pack failed: {e}")
 
@@ -1378,6 +1423,13 @@ async def build_bespoke_plugin(input: BuildBespokePluginInput):
         "logs": "\n".join(build_logs)[-4000:],
         "export": export_info,
     })
+
+
+@bespokePluginApp.post("/buildBespokePlugin")
+async def build_bespoke_plugin(input: BuildBespokePluginInput):
+    # 构建主体为纯同步阻塞 IO（含 pip install vendor 依赖），放到线程池
+    # 执行，避免长时间阻塞事件循环导致整个应用无响应。
+    return await asyncio.to_thread(_build_bespoke_plugin_sync, input)
 
 
 @bespokePluginApp.get("/getBespokePluginBuildStatus/{plugin_id}")
