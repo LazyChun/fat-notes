@@ -11,6 +11,7 @@ import {
   updateExtension,
 } from "reducers/extension/extensionInstallSlice";
 import { loadActiveBespokePlugins } from "reducers/extension/bespokePluginSlice";
+import DepsStatus from "../DepsStatus/DepsStatus";
 
 interface FatHubBespokePluginItem {
   bespokePluginId: string;
@@ -268,6 +269,7 @@ const Install: React.FC<InstallProps> = ({ item }) => {
           </>
         ) : null}
       </Space>
+      <DepsStatus extensionId={extensionId} enabled={isInstalled} />
     </div>
   );
 };

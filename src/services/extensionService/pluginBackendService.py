@@ -511,8 +511,295 @@ def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
 
 # ----------------------- Deps Installation -----------------------
 
+_DEPS_MARKER = ".deps_installed"
+_DEPS_ERROR_MARKER = ".deps_install_error"
+_deps_jobs_lock = threading.Lock()
+# plugin_id -> {"status": "installing"|"failed"|"installed", "error": str}
+_deps_jobs: Dict[str, Dict[str, Any]] = {}
 
-def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
+
+def _deps_marker_path(backend_dir: str) -> str:
+    return os.path.join(backend_dir, _DEPS_MARKER)
+
+
+def _deps_error_path(backend_dir: str) -> str:
+    return os.path.join(backend_dir, _DEPS_ERROR_MARKER)
+
+
+def _write_deps_error(backend_dir: str, message: str) -> None:
+    try:
+        with open(_deps_error_path(backend_dir), "w", encoding="utf-8") as f:
+            f.write(str(message or "").strip() or "pip install failed")
+    except Exception:
+        pass
+
+
+def _clear_deps_error(backend_dir: str) -> None:
+    path = _deps_error_path(backend_dir)
+    try:
+        if os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
+
+
+def _read_deps_error(backend_dir: str) -> str:
+    path = _deps_error_path(backend_dir)
+    if not os.path.exists(path):
+        return ""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return ""
+
+
+def _shell_quote(value: str) -> str:
+    text = str(value or "")
+    if sys.platform == "win32":
+        return '"' + text.replace('"', '\\"') + '"'
+    import shlex
+
+    return shlex.quote(text)
+
+
+def _requirements_has_deps(req_path: str) -> bool:
+    if not os.path.isfile(req_path):
+        return False
+    try:
+        with open(req_path, "r", encoding="utf-8") as f:
+            content = f.read()
+    except Exception:
+        return False
+    return any(
+        line.strip() and not line.strip().startswith("#")
+        for line in content.splitlines()
+    )
+
+
+def _resolve_deps_timeout(backend_conf: Dict[str, Any]) -> float:
+    try:
+        timeout_s = float(backend_conf.get("depsTimeoutSeconds") or 120)
+    except (TypeError, ValueError):
+        timeout_s = 120.0
+    if timeout_s <= 0:
+        timeout_s = 120.0
+    return timeout_s
+
+
+def _build_pip_cmd(
+    backend_dir: str, manifest: Dict[str, Any], *, quiet: bool = True
+) -> List[str]:
+    backend_conf = manifest.get("backend", {}) or {}
+    req_path = os.path.join(backend_dir, "requirements.txt")
+    vendor_dir = os.path.join(backend_dir, "vendor")
+    python_cmd = shutil.which("python") or shutil.which("python3") or "python"
+    pip_cmd = [
+        python_cmd,
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        req_path,
+        "--target",
+        vendor_dir,
+        "--no-compile",
+    ]
+    if quiet:
+        pip_cmd.append("--quiet")
+
+    pip_index_url = str(backend_conf.get("pipIndexUrl") or "").strip()
+    if pip_index_url:
+        pip_cmd += ["-i", pip_index_url]
+
+    extra_args = backend_conf.get("pipExtraArgs")
+    if isinstance(extra_args, (list, tuple)):
+        pip_cmd += [str(a) for a in extra_args if str(a).strip()]
+    return pip_cmd
+
+
+def _build_pip_command_text(backend_dir: str, manifest: Dict[str, Any]) -> str:
+    """Human-copyable pip command (paths quoted for shells)."""
+    cmd = _build_pip_cmd(backend_dir, manifest, quiet=False)
+    if len(cmd) < 8:
+        return ""
+    # Quote file paths (requirements / target); leave flags as-is.
+    quoted: List[str] = []
+    i = 0
+    while i < len(cmd):
+        part = cmd[i]
+        if part in ("-r", "--target", "-i") and i + 1 < len(cmd):
+            quoted.append(part)
+            quoted.append(_shell_quote(cmd[i + 1]))
+            i += 2
+            continue
+        quoted.append(part)
+        i += 1
+    return " ".join(quoted)
+
+
+def _set_deps_job(plugin_id: str, status: str, error: str = "") -> None:
+    with _deps_jobs_lock:
+        _deps_jobs[plugin_id] = {
+            "status": status,
+            "error": str(error or "").strip(),
+            "updatedAt": int(time.time() * 1000),
+        }
+
+
+def _get_deps_job(plugin_id: str) -> Optional[Dict[str, Any]]:
+    with _deps_jobs_lock:
+        job = _deps_jobs.get(plugin_id)
+        return dict(job) if isinstance(job, dict) else None
+
+
+def _clear_deps_job(plugin_id: str) -> None:
+    with _deps_jobs_lock:
+        _deps_jobs.pop(plugin_id, None)
+
+
+def get_plugin_deps_status(plugin_id: str) -> Dict[str, Any]:
+    """Return deps install status for UI (retry / error / pip command)."""
+    pid = (plugin_id or "").strip()
+    backend_dir = _get_plugin_backend_dir(pid) if pid else None
+    manifest = _get_plugin_manifest(pid) if pid else None
+    backend_conf = (manifest or {}).get("backend", {}) or {}
+    deps_strategy = str(backend_conf.get("depsStrategy") or "vendor").strip() or "vendor"
+    backend_enabled = bool(backend_conf.get("enabled"))
+
+    empty = {
+        "pluginId": pid,
+        "backendEnabled": backend_enabled,
+        "depsStrategy": deps_strategy,
+        "applicable": False,
+        "status": "n/a",
+        "error": "",
+        "pipCommand": "",
+        "backendDir": backend_dir or "",
+    }
+    if not pid or not backend_dir or not manifest:
+        return empty
+    if not backend_enabled or deps_strategy != "install":
+        return empty
+
+    req_path = os.path.join(backend_dir, "requirements.txt")
+    if not _requirements_has_deps(req_path):
+        return {
+            **empty,
+            "applicable": False,
+            "status": "installed" if os.path.exists(_deps_marker_path(backend_dir)) else "n/a",
+            "pipCommand": "",
+        }
+
+    pip_command = _build_pip_command_text(backend_dir, manifest)
+    job = _get_deps_job(pid) or _get_deps_job(_canonical_plugin_id(pid))
+    if job and job.get("status") == "installing":
+        return {
+            **empty,
+            "applicable": True,
+            "status": "installing",
+            "error": str(job.get("error") or ""),
+            "pipCommand": pip_command,
+        }
+
+    if os.path.exists(_deps_marker_path(backend_dir)):
+        return {
+            **empty,
+            "applicable": True,
+            "status": "installed",
+            "error": "",
+            "pipCommand": pip_command,
+        }
+
+    error = _read_deps_error(backend_dir)
+    if not error and job and job.get("status") == "failed":
+        error = str(job.get("error") or "")
+
+    if error:
+        return {
+            **empty,
+            "applicable": True,
+            "status": "failed",
+            "error": error,
+            "pipCommand": pip_command,
+        }
+
+    return {
+        **empty,
+        "applicable": True,
+        "status": "pending",
+        "error": "",
+        "pipCommand": pip_command,
+    }
+
+
+def retry_plugin_deps_install(plugin_id: str) -> Dict[str, Any]:
+    """Kick off a background pip install for depsStrategy=install plugins."""
+    pid = (plugin_id or "").strip()
+    if not pid:
+        raise RuntimeError(i18n_t("errors.pluginid_is_required"))
+
+    status = get_plugin_deps_status(pid)
+    if not status.get("applicable"):
+        raise RuntimeError(i18n_t("errors.pip_install_failed", detail="depsStrategy is not install"))
+
+    if status.get("status") == "installing":
+        return status
+
+    backend_dir = _get_plugin_backend_dir(pid)
+    manifest = _get_plugin_manifest(pid) or {}
+    if not backend_dir:
+        raise RuntimeError(i18n_t("errors.failed_to_start_backend_for_plugin_check_that_ba", detail=pid))
+
+    canonical = _canonical_plugin_id(pid)
+    _set_deps_job(pid, "installing")
+    if canonical != pid:
+        _set_deps_job(canonical, "installing")
+
+    # Force a fresh attempt: drop success marker and previous error.
+    marker_path = _deps_marker_path(backend_dir)
+    try:
+        if os.path.exists(marker_path):
+            os.remove(marker_path)
+    except Exception:
+        pass
+    _clear_deps_error(backend_dir)
+
+    def _worker() -> None:
+        try:
+            _ensure_deps_installed(backend_dir, manifest, force=True)
+            _set_deps_job(pid, "installed")
+            if canonical != pid:
+                _set_deps_job(canonical, "installed")
+            # Restart backend so newly installed vendor packages are loaded.
+            try:
+                stop_plugin_backend(pid)
+            except Exception:
+                pass
+            try:
+                start_plugin_backend(pid)
+            except Exception as start_err:
+                print(
+                    f"[pluginBackend] deps installed but restart failed for {pid}: {start_err}",
+                    file=sys.stderr,
+                )
+        except Exception as e:
+            err = str(e)
+            _write_deps_error(backend_dir, err)
+            _set_deps_job(pid, "failed", err)
+            if canonical != pid:
+                _set_deps_job(canonical, "failed", err)
+            print(f"[pluginBackend] retry deps failed for {pid}: {e}", file=sys.stderr)
+
+    threading.Thread(
+        target=_worker, name=f"plugin-deps-retry-{canonical}", daemon=True
+    ).start()
+    return get_plugin_deps_status(pid)
+
+
+def _ensure_deps_installed(
+    backend_dir: str, manifest: Dict[str, Any], *, force: bool = False
+) -> None:
     """For 'install' strategy, install dependencies if not already done.
 
     Manifest options (backend section):
@@ -523,53 +810,32 @@ def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
                             `pip install -i <url>` for weak-network users.
         pipExtraArgs:      optional list of extra pip CLI args.
     """
-    backend_conf = manifest.get("backend", {})
+    backend_conf = manifest.get("backend", {}) or {}
     deps_strategy = backend_conf.get("depsStrategy", "vendor")
 
     if deps_strategy != "install":
         return
 
-    marker_path = os.path.join(backend_dir, ".deps_installed")
-    if os.path.exists(marker_path):
+    marker_path = _deps_marker_path(backend_dir)
+    if not force and os.path.exists(marker_path):
         return
 
     req_path = os.path.join(backend_dir, "requirements.txt")
     if not os.path.exists(req_path):
         return
 
-    # Check if requirements.txt has actual deps
-    with open(req_path, "r", encoding="utf-8") as f:
-        content = f.read()
-    has_deps = any(
-        line.strip() and not line.strip().startswith("#")
-        for line in content.splitlines()
-    )
-    if not has_deps:
+    if not _requirements_has_deps(req_path):
         # No deps to install, mark as done
-        with open(marker_path, "w") as f:
+        with open(marker_path, "w", encoding="utf-8") as f:
             f.write("no-deps")
+        _clear_deps_error(backend_dir)
         return
 
-    try:
-        timeout_s = float(backend_conf.get("depsTimeoutSeconds") or 120)
-    except (TypeError, ValueError):
-        timeout_s = 120.0
-    if timeout_s <= 0:
-        timeout_s = 120.0
-
+    timeout_s = _resolve_deps_timeout(backend_conf)
     vendor_dir = os.path.join(backend_dir, "vendor")
     os.makedirs(vendor_dir, exist_ok=True)
 
-    python_cmd = shutil.which("python") or shutil.which("python3") or "python"
-    pip_cmd = [python_cmd, "-m", "pip", "install", "-r", req_path, "--target", vendor_dir, "--no-compile", "--quiet"]
-
-    pip_index_url = str(backend_conf.get("pipIndexUrl") or "").strip()
-    if pip_index_url:
-        pip_cmd += ["-i", pip_index_url]
-
-    extra_args = backend_conf.get("pipExtraArgs")
-    if isinstance(extra_args, (list, tuple)):
-        pip_cmd += [str(a) for a in extra_args if str(a).strip()]
+    pip_cmd = _build_pip_cmd(backend_dir, manifest, quiet=True)
 
     # pip decodes requirements.txt with the locale codec (GBK on zh-CN
     # Windows) unless UTF-8 mode is forced; non-ASCII comments in a plugin's
@@ -582,14 +848,24 @@ def _ensure_deps_installed(backend_dir: str, manifest: Dict[str, Any]) -> None:
             pip_cmd, capture_output=True, text=True, timeout=timeout_s, env=pip_env
         )
         if result.returncode == 0:
-            with open(marker_path, "w") as f:
+            with open(marker_path, "w", encoding="utf-8") as f:
                 f.write("installed")
+            _clear_deps_error(backend_dir)
         else:
-            raise RuntimeError(i18n_t("errors.pip_install_failed", detail=result.stderr))
+            detail = (result.stderr or result.stdout or "").strip()
+            err = i18n_t("errors.pip_install_failed", detail=detail)
+            _write_deps_error(backend_dir, err)
+            raise RuntimeError(err)
     except subprocess.TimeoutExpired:
-        raise RuntimeError(
-            i18n_t("errors.pip_install_timed_out", timeout=int(timeout_s))
-        )
+        err = i18n_t("errors.pip_install_timed_out", timeout=int(timeout_s))
+        _write_deps_error(backend_dir, err)
+        raise RuntimeError(err)
+    except RuntimeError:
+        raise
+    except Exception as e:
+        err = i18n_t("errors.pip_install_failed", detail=str(e))
+        _write_deps_error(backend_dir, err)
+        raise RuntimeError(err)
 
 
 # ----------------------- Host Helpers -----------------------
@@ -1235,9 +1511,30 @@ def start_plugin_backend(plugin_id: str) -> bool:
         return False
 
     # Ensure deps are installed (for "install" strategy)
+    backend_conf_for_deps = manifest.get("backend", {}) or {}
+    needs_install_job = (
+        str(backend_conf_for_deps.get("depsStrategy") or "").strip() == "install"
+        and not os.path.exists(_deps_marker_path(backend_dir))
+    )
+    if needs_install_job:
+        _set_deps_job(plugin_id, "installing")
+        canonical_for_job = _canonical_plugin_id(plugin_id)
+        if canonical_for_job != plugin_id:
+            _set_deps_job(canonical_for_job, "installing")
     try:
         _ensure_deps_installed(backend_dir, manifest)
+        if needs_install_job:
+            _set_deps_job(plugin_id, "installed")
+            canonical_for_job = _canonical_plugin_id(plugin_id)
+            if canonical_for_job != plugin_id:
+                _set_deps_job(canonical_for_job, "installed")
     except Exception as e:
+        err = str(e)
+        _write_deps_error(backend_dir, err)
+        _set_deps_job(plugin_id, "failed", err)
+        canonical_for_job = _canonical_plugin_id(plugin_id)
+        if canonical_for_job != plugin_id:
+            _set_deps_job(canonical_for_job, "failed", err)
         print(f"[pluginBackend] Failed to install deps for {plugin_id}: {e}", file=sys.stderr)
         # Continue anyway — some handlers might not need the missing deps
 
@@ -1453,6 +1750,27 @@ async def api_status(plugin_id: str):
         "pluginId": plugin_id,
         "handlers": handlers,
     })
+
+
+@pluginBackendApp.get("/depsStatus/{plugin_id}")
+async def api_deps_status(plugin_id: str):
+    """Return pip deps install status for depsStrategy=install plugins."""
+    plugin_id = plugin_id.strip()
+    if not plugin_id:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
+    return Resp.ok(get_plugin_deps_status(plugin_id))
+
+
+@pluginBackendApp.post("/retryDeps")
+def api_retry_deps(input: StartStopInput):
+    """Retry pip deps install in the background (depsStrategy=install)."""
+    plugin_id = input.pluginId.strip()
+    if not plugin_id:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.pluginid_is_required"))
+    try:
+        return Resp.ok(retry_plugin_deps_install(plugin_id))
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @pluginBackendApp.post("/restart")

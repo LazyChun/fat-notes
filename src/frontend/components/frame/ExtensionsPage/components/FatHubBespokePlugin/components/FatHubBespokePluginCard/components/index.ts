@@ -1,3 +1,4 @@
 import Install from "./Install/Install";
+import DepsStatus from "./DepsStatus/DepsStatus";
 
-export { Install };
+export { Install, DepsStatus };

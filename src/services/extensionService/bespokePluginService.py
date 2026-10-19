@@ -110,7 +110,10 @@ def _copy_backend_filtered(src: str, dst: str) -> None:
     """Recursively copy a backend source tree, skipping cache/venv/vendor artifacts."""
     os.makedirs(dst, exist_ok=True)
     for name in os.listdir(src):
-        if name in ("__pycache__", "vendor", ".venv") or name.endswith(".pyc"):
+        if (
+            name in ("__pycache__", "vendor", ".venv", ".deps_installed", ".deps_install_error")
+            or name.endswith(".pyc")
+        ):
             continue
         s = os.path.join(src, name)
         d = os.path.join(dst, name)

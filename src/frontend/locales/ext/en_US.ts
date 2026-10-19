@@ -263,6 +263,20 @@ export default {
     "Disabled successfully",
   "extensions.fatHub.bespokePlugins.active.update.failed":
     "Failed to update active status",
+  "extensions.fatHub.bespokePlugins.deps.failed": "Dependency install failed",
+  "extensions.fatHub.bespokePlugins.deps.installing": "Installing dependencies…",
+  "extensions.fatHub.bespokePlugins.deps.retry": "Retry",
+  "extensions.fatHub.bespokePlugins.deps.retry.started":
+    "Retrying dependency install",
+  "extensions.fatHub.bespokePlugins.deps.retry.success":
+    "Dependencies installed successfully",
+  "extensions.fatHub.bespokePlugins.deps.retry.failed":
+    "Dependency install failed",
+  "extensions.fatHub.bespokePlugins.deps.copyPip": "pip command",
+  "extensions.fatHub.bespokePlugins.deps.copyPip.success":
+    "pip install command copied",
+  "extensions.fatHub.bespokePlugins.deps.copyPip.empty":
+    "No pip command available",
   "extensions.fatHub.mcpTools.search.placeholder":
     "Search MCP Tool name, description or slug",
   "extensions.fatHub.mcpTools.filter.category.all": "All Categories",
