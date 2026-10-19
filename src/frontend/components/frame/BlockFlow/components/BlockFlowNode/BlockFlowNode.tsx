@@ -52,10 +52,8 @@ import {
   PluginFlowNodeRenderer,
   MissingPluginFlowNode,
 } from "../PluginFlowNodeUI";
-import {
-  getFlowNodeTypeProvider,
-  getPluginFlowNodeType,
-} from "@/pluginSdk/registry";
+import { getPluginFlowNodeType } from "@/pluginSdk/registry";
+import { usePluginRegistryVersion } from "hooks";
 import styles from "./BlockFlowNode.less";
 import { Switch, Case, Default } from "react-if";
 
@@ -83,6 +81,8 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
     flowStyle,
     outerPreNodes,
   } = props;
+  // 插件加载/卸载后重渲染，避免缺插件占位与真实节点切换不及时
+  usePluginRegistryVersion();
   const nodeType = node.type.valueOf();
   // 插件贡献的节点类型：由插件 render 组件渲染（优先于宿主内置分支）
   const pluginNodeType = getPluginFlowNodeType(nodeType);
@@ -294,11 +294,9 @@ const BlockFlowNode = (props: BlockFlowNodeProps) => {
             onUpdateNode={onUpdateNode}
           />
         </Case>
-        <Case condition={!!getFlowNodeTypeProvider(nodeType)}>
-          <MissingPluginFlowNode nodeType={String(nodeType || "")} />
-        </Case>
+        {/* 非内置且未注册：一律按缺插件占位（不依赖本机曾装过的 provider 记录） */}
         <Default>
-          <div className={styles.defaultNode}>{node.type}</div>
+          <MissingPluginFlowNode nodeType={String(nodeType || "")} />
         </Default>
       </Switch>
     </div>

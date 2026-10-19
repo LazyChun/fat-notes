@@ -7,10 +7,7 @@ import {
   PluginFlowNodeEditRenderer,
   MissingPluginFlowNodeEdit,
 } from "../PluginFlowNodeUI";
-import {
-  getFlowNodeTypeProvider,
-  getPluginFlowNodeType,
-} from "@/pluginSdk/registry";
+import { getPluginFlowNodeType } from "@/pluginSdk/registry";
 import { usePluginRegistryVersion } from "hooks";
 import {
   WaitNodeEdit,
@@ -74,7 +71,7 @@ import {
   BackdropNodeEdit,
   DrawingBoardNodeEdit,
 } from "./components";
-import { Switch, Case } from "react-if";
+import { Switch, Case, Default } from "react-if";
 import { FlowNodeContext, FlowNodePatch } from "contexts";
 
 interface FlowEditDrawerProps {
@@ -224,15 +221,6 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
               condition={!!getPluginFlowNodeType(String(editNode?.type || ""))}
             >
               <PluginFlowNodeEditRenderer
-                nodeType={String(editNode?.type || "")}
-              />
-            </Case>
-            <Case
-              condition={
-                !!getFlowNodeTypeProvider(String(editNode?.type || ""))
-              }
-            >
-              <MissingPluginFlowNodeEdit
                 nodeType={String(editNode?.type || "")}
               />
             </Case>
@@ -413,6 +401,12 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
             <Case condition={editNode?.type === "drawingBoard"}>
               <DrawingBoardNodeEdit />
             </Case>
+            {/* 非内置且未注册：缺插件占位（不依赖本机曾装过的 provider 记录） */}
+            <Default>
+              <MissingPluginFlowNodeEdit
+                nodeType={String(editNode?.type || "")}
+              />
+            </Default>
           </Switch>
         </Form>
       </FlowNodeContext.Provider>

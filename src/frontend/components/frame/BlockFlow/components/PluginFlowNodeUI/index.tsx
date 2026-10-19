@@ -90,7 +90,7 @@ export const PluginFlowNodeEditRenderer: React.FC<
 export const MissingPluginFlowNode: React.FC<{
   nodeType: string;
   quiet?: boolean;
-}> = ({ nodeType, quiet }) => {
+}> = ({ nodeType }) => {
   const i18n = useI18n();
   const record = getFlowNodeTypeProvider(nodeType);
   const pluginName = record?.pluginName || record?.pluginId || "";
@@ -117,11 +117,6 @@ export const MissingPluginFlowNode: React.FC<{
             })
           : i18n.text("block.flow.node.pluginMissing.unknownDesc")}
       </div>
-      {!quiet && (
-        <div style={{ fontSize: 11, opacity: 0.55, paddingLeft: 20 }}>
-          {nodeType}
-        </div>
-      )}
     </div>
   );
 };
@@ -155,7 +150,6 @@ export const MissingPluginFlowNodeEdit: React.FC<{ nodeType: string }> = ({
             })
           : i18n.text("block.flow.node.pluginMissing.unknownDesc")}
       </div>
-      <div style={{ fontSize: 11, opacity: 0.5 }}>{nodeType}</div>
     </div>
   );
 };
