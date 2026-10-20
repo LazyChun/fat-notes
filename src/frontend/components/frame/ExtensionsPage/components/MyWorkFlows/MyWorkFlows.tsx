@@ -8,6 +8,7 @@ import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onLoadMyWorkFlows } from "reducers/extension/extensionSlice";
 import { MyWorkFlowCard, MyWorkFlowsHeader } from "./components";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const CARD_HEIGHT = 272;
 const MIN_CARD_WIDTH = 300;
@@ -34,12 +35,9 @@ const MyWorkFlows: React.FC = () => {
     }
 
     if (searchText) {
-      const lowerSearch = searchText.toLowerCase();
-      list = list.filter((item) => {
-        const nameMatch = item.name?.toLowerCase().includes(lowerSearch);
-        const descMatch = item.description?.toLowerCase().includes(lowerSearch);
-        return nameMatch || descMatch;
-      });
+      list = list.filter((item) =>
+        matchAnyPinyin([item.name, item.description], searchText),
+      );
     }
 
     return list;

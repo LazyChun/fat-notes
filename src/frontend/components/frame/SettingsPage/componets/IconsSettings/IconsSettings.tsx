@@ -22,6 +22,7 @@ import {
   type IconSourceType,
 } from "reducers/settings/componentConfSlice";
 import { IconModal } from "./components";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const antIconMap = AntIcons as unknown as Record<
   string,
@@ -111,13 +112,11 @@ const IconsSettings = () => {
   };
 
   const filteredIcons = useMemo(() => {
-    const keyword = keywordFilter.trim().toLowerCase();
+    const keyword = keywordFilter.trim();
     return (icons || []).filter((it) => {
       if (typeFilter !== "all" && it.iconType !== typeFilter) return false;
       if (!keyword) return true;
-      const name = String(it.name || "").toLowerCase();
-      const desc = String(it.description || "").toLowerCase();
-      return name.includes(keyword) || desc.includes(keyword);
+      return matchAnyPinyin([it.name, it.description], keyword);
     });
   }, [icons, keywordFilter, typeFilter]);
 

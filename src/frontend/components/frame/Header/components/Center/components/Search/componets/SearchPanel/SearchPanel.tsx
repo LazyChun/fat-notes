@@ -22,6 +22,7 @@ import { useAppDispatch } from "reducers/store";
 import { onNavigate } from "reducers/router/routerSlice";
 import { onActiveMenu, onLayoutShow } from "reducers/frame/frameSlice";
 import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
+import { matchPinyinHit } from "@/utils/pinyinMatch";
 
 interface SearchPanelProps {
   visible: boolean;
@@ -59,7 +60,7 @@ const PLUGIN_ITEMS_PER_PROVIDER_LIMIT = 8;
 /** 插件项总上限 */
 const PLUGIN_ITEMS_TOTAL_LIMIT = 12;
 
-/** 插件搜索项本地匹配评分（对齐后端 _match_text：名称前缀 1.0 / 名称包含 0.9 / 描述·关键词 0.72 / 多词 0.82·0.62；输入模式命中 0.85） */
+/** 插件搜索项本地匹配评分（对齐后端 _match_text：名称前缀 1.0 / 名称包含 0.9 / 描述·关键词 0.72 / 多词 0.82·0.62；输入模式命中 0.85；支持拼音/首字母） */
 const matchPluginSearchItem = (
   item: PluginSearchItemDef,
   query: string,
@@ -68,10 +69,9 @@ const matchPluginSearchItem = (
   if (!q) return null;
   const title = (item.title || "").trim();
   const desc = (item.desc || "").trim();
-  const titleLower = title.toLowerCase();
-  const descLower = desc.toLowerCase();
-  if (titleLower.startsWith(q)) return { field: "name", score: 1.0 };
-  if (titleLower.includes(q)) return { field: "name", score: 0.9 };
+  const titleHit = matchPinyinHit(title, q);
+  if (titleHit === "prefix") return { field: "name", score: 1.0 };
+  if (titleHit === "contains") return { field: "name", score: 0.9 };
   // 输入内容匹配（如计算器算式 1+1）：优先级低于名称、高于描述/关键词
   if (item.inputPattern) {
     try {
@@ -84,17 +84,17 @@ const matchPluginSearchItem = (
       /* 非法正则忽略，继续走文本匹配 */
     }
   }
-  if (descLower.includes(q)) return { field: "desc", score: 0.72 };
-  const keywordHit = (item.keywords || []).some((kw) =>
-    (kw || "").trim().toLowerCase().includes(q),
+  if (matchPinyinHit(desc, q)) return { field: "desc", score: 0.72 };
+  const keywordHit = (item.keywords || []).some(
+    (kw) => matchPinyinHit((kw || "").trim(), q) !== null,
   );
   if (keywordHit) return { field: "keyword", score: 0.72 };
   const tokens = q.split(/\s+/).filter(Boolean);
   if (tokens.length > 1) {
-    if (tokens.every((token) => titleLower.includes(token))) {
+    if (tokens.every((token) => matchPinyinHit(title, token) !== null)) {
       return { field: "name", score: 0.82 };
     }
-    if (tokens.every((token) => descLower.includes(token))) {
+    if (tokens.every((token) => matchPinyinHit(desc, token) !== null)) {
       return { field: "desc", score: 0.62 };
     }
   }

@@ -9,6 +9,7 @@ import { useSafeState } from "ahooks";
 import { isEmpty, trim, uniq } from "lodash";
 import { If, Then, Else, When } from "react-if";
 import { TooltipPlacement } from "antd/es/tooltip";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface TableColsSettingsProps {
   cols: Db.DbColumn[];
@@ -42,10 +43,7 @@ const TableColsSettings = (props: TableColsSettingsProps) => {
   // 浮层是否展开
   const [open, setOpen] = useSafeState(false);
   const filterCols = useMemo(() => {
-    return cols.filter(
-      (col) =>
-        col.name.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0
-    );
+    return cols.filter((col) => matchPinyin(col.name, trim(searchValue)));
   }, [cols, searchValue]);
 
   // 选中列

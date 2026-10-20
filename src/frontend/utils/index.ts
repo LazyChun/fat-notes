@@ -42,6 +42,7 @@ import gridstackDrag from "./gridstackDrag";
 import queryAi from "./queryAi";
 import pageScreenshot from "./pageScreenshot";
 import componentStyle from "./componentStyle";
+import pinyinMatch from "./pinyinMatch";
 
 export {
   basic,
@@ -82,4 +83,5 @@ export {
   queryAi,
   pageScreenshot,
   componentStyle,
+  pinyinMatch,
 };

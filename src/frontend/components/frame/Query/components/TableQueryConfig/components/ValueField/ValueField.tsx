@@ -12,6 +12,7 @@ import { useI18n, useDbs } from "hooks";
 import { Tip, HighLightText } from "components";
 import { useSafeState } from "ahooks";
 import { QueryContext } from "../../../query";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 const ValueField = () => {
   const { query, updateQuery } = useContext(QueryContext);
@@ -32,8 +33,7 @@ const ValueField = () => {
 
   const options = useMemo(() => {
     return dsColumns.filter((c) => {
-      if (c.name.toLowerCase().indexOf(searchValue.toLowerCase()) < 0)
-        return false;
+      if (!matchPinyin(c.name, searchValue)) return false;
       // 对应数据库列的类型
       const dbCol = dbColumns.find((dc) => dc.id === c.dbColumnId);
       if (valueAgg === "none") {

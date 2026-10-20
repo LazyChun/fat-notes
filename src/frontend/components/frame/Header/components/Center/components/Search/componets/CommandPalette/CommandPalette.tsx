@@ -31,6 +31,7 @@ import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { maxWin, restoreWin, onLayoutShow } from "reducers/frame/frameSlice";
 import { onDoAction } from "reducers/frame/actionSlice";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 interface CommandPaletteProps {
   visible: boolean;
@@ -298,12 +299,10 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
   ]);
 
   const filteredCommands = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return commands;
-    return commands.filter(
-      (cmd) =>
-        cmd.title.toLowerCase().includes(q) ||
-        cmd.category.toLowerCase().includes(q),
+    return commands.filter((cmd) =>
+      matchAnyPinyin([cmd.title, cmd.category], q),
     );
   }, [commands, query]);
 

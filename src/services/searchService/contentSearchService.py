@@ -3,12 +3,16 @@ import os
 import re
 import json
 import fnmatch
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from fastapi import APIRouter
 from pydantic import BaseModel
 from d_types import Resp
 from services import configService, fileService
 from services.blocksboardService.blocksboardService import get_book_path
+from services.searchService.pinyinMatch import (
+    find_pinyin_ranges,
+    looks_like_latin_query,
+)
 from utils import block as blockUtils
 from locales import t as i18n_t
 
@@ -88,8 +92,22 @@ def _option_text(options: dict, key: str) -> str:
     return ""
 
 
-def _board_name_results(pattern, board_id: str, board_name: str, widgets: list) -> list:
-    matched_fields = _collect_line_matches(pattern, board_name, "boardName")
+def _board_name_results(
+    pattern,
+    board_id: str,
+    board_name: str,
+    widgets: list,
+    *,
+    pinyin_keyword: Optional[str] = None,
+    match_whole_word: bool = False,
+) -> list:
+    matched_fields = _collect_line_matches(
+        pattern,
+        board_name,
+        "boardName",
+        pinyin_keyword=pinyin_keyword,
+        match_whole_word=match_whole_word,
+    )
     if not matched_fields:
         return []
     first_widget = next((item for item in widgets if isinstance(item, dict)), None)
@@ -105,28 +123,47 @@ def _board_name_results(pattern, board_id: str, board_name: str, widgets: list) 
     }]
 
 
-def _collect_line_matches(pattern, text: str, field_name: str) -> list:
+def _collect_line_matches(
+    pattern,
+    text: str,
+    field_name: str,
+    *,
+    pinyin_keyword: Optional[str] = None,
+    match_whole_word: bool = False,
+) -> list:
     if not text:
         return []
     matched_fields = []
     for i, line in enumerate(text.split("\n")):
         line_matches = list(pattern.finditer(line))
-        if not line_matches:
+        ranges = [{"start": m.start(), "end": m.end()} for m in line_matches]
+        # 正则未命中时，尝试拼音/首字母（仅拉丁查询；正则模式关闭）
+        if not ranges and pinyin_keyword:
+            ranges = [
+                {"start": start, "end": end}
+                for start, end in find_pinyin_ranges(
+                    line,
+                    pinyin_keyword,
+                    whole_word=match_whole_word,
+                )
+            ]
+        if not ranges:
             continue
         matched_fields.append({
             "field": field_name,
             "line": i + 1,
             "text": line,
-            "matches": [{"start": m.start(), "end": m.end()} for m in line_matches],
+            "matches": ranges,
         })
     return matched_fields
 
 @contentSearchApp.post("/content", response_model=Resp)
 async def search_content(input: ContentSearchInput):
-    keyword = input.keyword
-    if not keyword:
+    raw_keyword = input.keyword
+    if not raw_keyword:
         return Resp.ok([])
 
+    keyword = raw_keyword
     if input.matchWholeWord and not input.useRegex:
         # Use regex to match whole words
         keyword = r'\b' + re.escape(keyword) + r'\b'
@@ -143,6 +180,13 @@ async def search_content(input: ContentSearchInput):
     except Exception:
         return Resp.fail(i18n_t("errors.invalid_regular_expression"))
 
+    # 开启正则时不走拼音；拉丁查询才启用拼音/首字母匹配
+    pinyin_keyword = (
+        raw_keyword
+        if (not input.useRegex and looks_like_latin_query(raw_keyword))
+        else None
+    )
+
     try:
         include_pattern = compile_file_filter(input.filesInclude, "包含文件")
         exclude_pattern = compile_file_filter(input.filesExclude, "排除文件")
@@ -156,6 +200,15 @@ async def search_content(input: ContentSearchInput):
         return Resp.ok([])
 
     results = []
+
+    def collect(text: str, field_name: str) -> list:
+        return _collect_line_matches(
+            pattern,
+            text,
+            field_name,
+            pinyin_keyword=pinyin_keyword,
+            match_whole_word=input.matchWholeWord,
+        )
 
     # 遍历所有板文件
     for filename in os.listdir(fat_files_path):
@@ -201,12 +254,12 @@ async def search_content(input: ContentSearchInput):
                     ai_marks_desc = str(_as_dict(w.get("aiMarks")).get("description") or "")
 
                     matched_fields = []
-                    matched_fields.extend(_collect_line_matches(pattern, name, "title"))
-                    matched_fields.extend(_collect_line_matches(pattern, defaultTitle, "defaultTitle"))
-                    matched_fields.extend(_collect_line_matches(pattern, markdown_content, "markdown.content"))
-                    matched_fields.extend(_collect_line_matches(pattern, text_content, "text.content"))
-                    matched_fields.extend(_collect_line_matches(pattern, rich_text_content, "richText.content"))
-                    matched_fields.extend(_collect_line_matches(pattern, ai_marks_desc, "aiMarks.description"))
+                    matched_fields.extend(collect(name, "title"))
+                    matched_fields.extend(collect(defaultTitle, "defaultTitle"))
+                    matched_fields.extend(collect(markdown_content, "markdown.content"))
+                    matched_fields.extend(collect(text_content, "text.content"))
+                    matched_fields.extend(collect(rich_text_content, "richText.content"))
+                    matched_fields.extend(collect(ai_marks_desc, "aiMarks.description"))
 
                     if matched_fields:
                         file_results.append({
@@ -223,7 +276,16 @@ async def search_content(input: ContentSearchInput):
 
             # 页面名本身命中、但页面里没有卡片命中时，仍把这个页面列出来
             if not file_results:
-                file_results.extend(_board_name_results(pattern, board_id, board_name, widgets))
+                file_results.extend(
+                    _board_name_results(
+                        pattern,
+                        board_id,
+                        board_name,
+                        widgets,
+                        pinyin_keyword=pinyin_keyword,
+                        match_whole_word=input.matchWholeWord,
+                    )
+                )
             results.extend(file_results)
                     
         except Exception as e:

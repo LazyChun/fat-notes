@@ -6,6 +6,7 @@ import { requests } from "utils";
 import classNames from "classnames";
 import styles from "./FlowSelectorModal.less";
 import { HighLightText } from "components";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 export interface FlowMeta {
   id: string;
@@ -77,9 +78,7 @@ const FlowSelectorModal = (props: FlowSelectorModalProps) => {
   }, [type, i18n.locale]);
 
   const filteredFlowItems = useMemo(() => {
-    const keyword = String(flowSearchValue || "")
-      .trim()
-      .toLowerCase();
+    const keyword = String(flowSearchValue || "").trim();
     const typeFiltered = flowItems.filter((f) => {
       if (!selectedFlowTypes || selectedFlowTypes.length === 0) return true;
       return selectedFlowTypes.some((selectedType) => {
@@ -110,11 +109,9 @@ const FlowSelectorModal = (props: FlowSelectorModalProps) => {
     if (!keyword) {
       return typeFiltered;
     }
-    return typeFiltered.filter((f) => {
-      const name = String(f.name || "").toLowerCase();
-      const desc = String(f.description || "").toLowerCase();
-      return name.includes(keyword) || desc.includes(keyword);
-    });
+    return typeFiltered.filter((f) =>
+      matchAnyPinyin([f.name, f.description], keyword),
+    );
   }, [flowItems, flowSearchValue, selectedFlowTypes]);
 
   const flowTypeOptions = useMemo(() => {

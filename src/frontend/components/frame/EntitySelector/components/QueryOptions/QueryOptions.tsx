@@ -7,6 +7,7 @@ import styles from "./QueryOptions.less";
 import { Input, Button } from "antd";
 import { OptionsTable, OptionsList } from "./components";
 import { If, Then, Else } from "react-if";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface QueryOptionsProps {
   // 取消输入
@@ -71,11 +72,7 @@ const QueryOptions = (props: QueryOptionsProps) => {
         if (!colValue) {
           return false;
         }
-        return (
-          String(colValue)
-            .toLowerCase()
-            .indexOf(searchText?.trim()?.toLowerCase() || "") >= 0
-        );
+        return matchPinyin(String(colValue), searchText?.trim() || "");
       });
     });
     return lastItems;

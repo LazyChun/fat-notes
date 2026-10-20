@@ -8,6 +8,7 @@ import { BlockType } from "enums";
 import { cloneDeep, get, omit } from "lodash";
 import { ReactNode } from "react";
 import { tree, block } from "utils";
+import { matchPinyin } from "./pinyinMatch";
 
 // 将事件转换为tree结构
 const actionsToTreeNode = (actions: Block.Action[]) => {
@@ -38,9 +39,7 @@ const toTreeData = (
   );
   return tree.filterTreeNode<BlockAction.ActionTreeNode>(titleNodes, (node) => {
     const actionName = get(node, "name") || "";
-    return String(actionName)
-      .toLowerCase()
-      .includes(searchValue?.toLowerCase() || "");
+    return matchPinyin(String(actionName), searchValue || "");
   });
 };
 

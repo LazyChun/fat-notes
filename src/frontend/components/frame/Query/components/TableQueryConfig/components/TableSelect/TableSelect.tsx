@@ -9,6 +9,7 @@ import { useI18n, useDbs } from "hooks";
 import { Tip, HighLightText } from "components";
 import { useSafeState } from "ahooks";
 import { basic } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 import { QueryContext } from "../../../query";
 
 const TableSelect = () => {
@@ -20,9 +21,7 @@ const TableSelect = () => {
 
   const tables = useMemo(() => {
     return (
-      dsItem?.tables?.filter(
-        (t) => t.name.toLowerCase().indexOf(searchValue.toLowerCase()) >= 0,
-      ) || []
+      dsItem?.tables?.filter((t) => matchPinyin(t.name, searchValue)) || []
     );
   }, [$.toKey(dsItem?.tables, searchValue)]);
 

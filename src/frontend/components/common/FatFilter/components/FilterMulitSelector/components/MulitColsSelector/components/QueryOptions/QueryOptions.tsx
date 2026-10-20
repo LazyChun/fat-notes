@@ -7,6 +7,7 @@ import { Input, Button } from "antd";
 import { debounce, isEmpty, uniqBy, get } from "lodash";
 import { useDropdownFetch } from "hooks";
 import { OptionsTable } from "./components";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface QueryOptionsProps {
   item: Filter.Item;
@@ -59,11 +60,7 @@ const QueryOptions = (props: QueryOptionsProps) => {
         if (!colValue) {
           return false;
         }
-        return (
-          String(colValue)
-            .toLowerCase()
-            .indexOf(searchText?.trim()?.toLowerCase() || "") >= 0
-        );
+        return matchPinyin(String(colValue), searchText?.trim() || "");
       });
     });
     return lastItems;

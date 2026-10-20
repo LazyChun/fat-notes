@@ -21,6 +21,7 @@ import {
 import AddBarLayoutDrawer, {
   type AddBarLayoutSubmitValues,
 } from "./components/AddBarLayoutDrawer/AddBarLayoutDrawer";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 // 状态列宽度 - By AICode
 const STATUS_COLUMN_WIDTH = 100;
@@ -118,13 +119,11 @@ const AddBarSettings = () => {
   };
 
   const filteredLayouts = useMemo(() => {
-    const keyword = keywordFilter.trim().toLowerCase();
+    const keyword = keywordFilter.trim();
     if (!keyword) return addBarLayouts || [];
-    return (addBarLayouts || []).filter((item) => {
-      const name = String(item.name || "").toLowerCase();
-      const desc = String(item.description || "").toLowerCase();
-      return name.includes(keyword) || desc.includes(keyword);
-    });
+    return (addBarLayouts || []).filter((item) =>
+      matchAnyPinyin([item.name, item.description], keyword),
+    );
   }, [addBarLayouts, keywordFilter]);
 
   const columns = useMemo(() => {

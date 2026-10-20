@@ -5,6 +5,7 @@ import { book } from "utils";
 import { useAppSelector } from "reducers/store";
 import { LevelTree } from "components";
 import { FilePreviewDrawer, FileTreeItem } from "./components";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface FilesProps {}
 
@@ -16,9 +17,7 @@ const Files = (props: FilesProps) => {
   const [expandedKeys, setExpandedKeys] = useState<Key[]>();
   const [previewBoardId, setPreviewBoardId] = useState("");
   const normalizedSearchValue = useMemo(() => {
-    return String(searchValue || "")
-      .trim()
-      .toLowerCase();
+    return String(searchValue || "").trim();
   }, [searchValue]);
 
   const filteredCatalogs = useMemo(() => {
@@ -28,9 +27,10 @@ const Files = (props: FilesProps) => {
     const filterCatalogs = (items: Book.Catalog[]) => {
       return items.reduce<Book.Catalog[]>((result, item) => {
         const children = filterCatalogs(item.children || []);
-        const matched = String(item.name || "")
-          .toLowerCase()
-          .includes(normalizedSearchValue);
+        const matched = matchPinyin(
+          String(item.name || ""),
+          normalizedSearchValue,
+        );
         if (matched || children.length > 0) {
           result.push({
             ...item,

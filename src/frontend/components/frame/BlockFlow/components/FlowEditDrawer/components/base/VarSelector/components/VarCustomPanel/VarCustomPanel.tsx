@@ -9,6 +9,7 @@ import { IconType } from "enums";
 import { FlowNodeContext, BlockContext } from "contexts";
 import { useAppSelector } from "reducers/store";
 import { ALARM_VAR_TYPE, getAlarmVars } from "../../../alarmVars";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface VarCustomPanelProps {
   onSelectVar: (varRef: LogicFlow.VarRef) => void;
@@ -133,15 +134,12 @@ const VarCustomPanel = (props: VarCustomPanelProps) => {
 
   const filteredTypeList = useMemo(() => {
     if (!searchValue) return typeList;
-    const lowerSearch = searchValue.toLowerCase();
     return typeList.filter((item) => {
       // Match type name
-      if (item.name.toLowerCase().includes(lowerSearch)) return true;
+      if (matchPinyin(item.name, searchValue)) return true;
       // Match variables
       const vars = varsMap.get(item.id) || [];
-      return vars.some((v) =>
-        (v.name || v.id).toLowerCase().includes(lowerSearch),
-      );
+      return vars.some((v) => matchPinyin(v.name || v.id, searchValue));
     });
   }, [typeList, varsMap, searchValue]);
 
@@ -185,7 +183,7 @@ const VarCustomPanel = (props: VarCustomPanelProps) => {
   const currentVars = selectedTypeId ? varsMap.get(selectedTypeId) : [];
   const isCategoryMatch =
     selectedType && searchValue
-      ? selectedType.name.toLowerCase().includes(searchValue.toLowerCase())
+      ? matchPinyin(selectedType.name, searchValue)
       : false;
 
   return (

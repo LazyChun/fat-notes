@@ -5,6 +5,7 @@ import { Input, List } from "antd";
 import { useI18n } from "hooks";
 import { useSafeState } from "ahooks";
 import { time } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 import { RangeItem } from "./components";
 
 interface QuickRangesProps {
@@ -26,9 +27,7 @@ const QuickRanges = (props: QuickRangesProps) => {
   // 依赖 i18n.text：宿主消息异步合并进插件 IntlProvider 后需重算选项文案 - AgentCode
   const timeOptions = useMemo(() => {
     const options = time.relativeTimeOptions(i18n.text);
-    return options.filter(
-      (item) => item.text.toLowerCase().indexOf(searchValue.toLowerCase()) >= 0
-    );
+    return options.filter((item) => matchPinyin(item.text, searchValue));
   }, [i18n.text, searchValue]);
 
   const hanldeSelect = (rTime: string) => {

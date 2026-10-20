@@ -8,6 +8,7 @@ import {
 } from "reducers/settings/componentConfSlice";
 import Icon from "../../icons/Icon";
 import { IconType } from "enums";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const ICON_PREFIX = "[icon]";
 const iconTypeValues = Object.values(IconType) as string[];
@@ -79,8 +80,9 @@ const IconSelector = (props: IconSelectorProps) => {
   }, [didLoadIcons, dispatch, loadingIcons]);
 
   const options = useMemo(() => {
-    const keyword = searchValue.trim().toLowerCase();
-    const normalizedKeyword = keyword.startsWith(ICON_PREFIX)
+    const keyword = searchValue.trim();
+    const lowerKeyword = keyword.toLowerCase();
+    const normalizedKeyword = lowerKeyword.startsWith(ICON_PREFIX)
       ? keyword.slice(ICON_PREFIX.length).trim()
       : keyword;
 
@@ -91,13 +93,9 @@ const IconSelector = (props: IconSelectorProps) => {
       })
       .filter((it) => {
         if (!normalizedKeyword) return true;
-        const name = String(it.name || "").toLowerCase();
-        const desc = String(it.description || "").toLowerCase();
-        const id = String(it.id || "").toLowerCase();
-        return (
-          name.includes(normalizedKeyword) ||
-          desc.includes(normalizedKeyword) ||
-          id.includes(normalizedKeyword)
+        return matchAnyPinyin(
+          [it.name, it.description, it.id],
+          normalizedKeyword,
         );
       })
       .slice(0, 200)

@@ -9,6 +9,7 @@ import { EditOutlined } from "@ant-design/icons";
 
 import { Form } from "antd";
 import { useSafeState } from "ahooks";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface UnitsFormProps {
   searchValue?: string;
@@ -58,9 +59,7 @@ const UnitsForm = (props: UnitsFormProps) => {
       }
       if (
         searchValue &&
-        !units.find(
-          (u) => u.name?.toLowerCase().indexOf(searchValue?.toLowerCase()) >= 0
-        )
+        !units.find((u) => matchPinyin(u.name || "", searchValue))
       ) {
         return false;
       }

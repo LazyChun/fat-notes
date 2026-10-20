@@ -3,6 +3,7 @@ import styles from "./EasyVarInput.less";
 import { InputProps, Mentions, MentionsProps } from "antd";
 import classNames from "classnames";
 import { HighLightText } from "components";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 export interface EasyVarInputProps extends Omit<
   MentionsProps,
@@ -31,9 +32,7 @@ const EasyVarInput = (props: EasyVarInputProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const options = vars
-    .filter((v) =>
-      v.name.toLowerCase().includes((searchText || "").toLowerCase()),
-    )
+    .filter((v) => matchPinyin(v.name, searchText || ""))
     .map((v) => ({
       key: v.id,
       value: v.name,
@@ -117,9 +116,7 @@ const TextArea = (props: VarTextAreaProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const options = vars
-    .filter((v) =>
-      v.name.toLowerCase().includes((searchText || "").toLowerCase()),
-    )
+    .filter((v) => matchPinyin(v.name, searchText || ""))
     .map((v) => ({
       key: v.id,
       value: v.name,

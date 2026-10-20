@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from services import configService
+from services.searchService.pinyinMatch import looks_like_latin_query, pinyin_hit
 from d_types.AssetInput import CategoryInput, AssetListQuery, AssetUpdateInput, CategoryConfig, AssetMeta, AssetDeleteInput, AssetRenameInput, AssetMoveInput, PasteInput, NewFolderInput
 from d_types.Resp import Resp
 from locales import t as i18n_t
@@ -498,58 +499,82 @@ def preview_asset(filePath: str):
     media_type = _guess_file_type(file_path)
     return FileResponse(file_path, media_type=media_type)
 
+def _asset_row_to_item(row) -> dict:
+    item = dict(row)
+    if item.get("tags"):
+        try:
+            item["tags"] = json.loads(item["tags"])
+        except Exception:
+            item["tags"] = []
+    return item
+
+
+def _asset_keyword_hit(item: dict, keyword: str) -> bool:
+    return bool(
+        pinyin_hit(item.get("file_name") or "", keyword)
+        or pinyin_hit(item.get("description") or "", keyword)
+    )
+
+
 @assetApp.post("/list")
 def list_assets(query: AssetListQuery):
     conn = sqlite3.connect(_get_assets_db_path())
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
-    
+
     where_clause = " WHERE 1=1"
     params = []
-    
-    if query.keyword:
+    keyword = (query.keyword or "").strip()
+    # ASCII keyword: skip SQL LIKE (misses Chinese names) and filter with pinyin in Python.
+    use_python_pinyin = bool(keyword) and looks_like_latin_query(keyword)
+
+    if keyword and not use_python_pinyin:
         where_clause += " AND (file_name LIKE ? OR description LIKE ?)"
-        params.extend([f"%{query.keyword}%", f"%{query.keyword}%"])
-        
+        params.extend([f"%{keyword}%", f"%{keyword}%"])
+
     if query.category_id:
         where_clause += " AND category_id = ?"
         params.append(query.category_id)
-        
+
     if getattr(query, "file_type", None):
         type_clauses = []
         for ft in query.file_type:
             type_clauses.append("file_type LIKE ?")
             params.append(f"%{ft}%")
         where_clause += f" AND ({' OR '.join(type_clauses)})"
-        
+
     if query.tags:
         tag_clauses = []
         for t in query.tags:
             tag_clauses.append("tags LIKE ?")
             params.append(f'%"{t}"%')
         where_clause += f" AND ({' AND '.join(tag_clauses)})"
-        
-    sql = "SELECT * FROM asset_index" + where_clause + " ORDER BY created_at DESC LIMIT ? OFFSET ?"
-    list_params = list(params)
-    list_params.extend([query.page_size, (query.page - 1) * query.page_size])
-    
-    cursor.execute(sql, list_params)
-    rows = cursor.fetchall()
-    
-    count_sql = "SELECT COUNT(*) FROM asset_index" + where_clause
-    cursor.execute(count_sql, params)
-    total = cursor.fetchone()[0]
-    
-    result = []
-    for row in rows:
-        item = dict(row)
-        if item.get("tags"):
-            try:
-                item["tags"] = json.loads(item["tags"])
-            except:
-                item["tags"] = []
-        result.append(item)
-        
+
+    if use_python_pinyin:
+        sql = "SELECT * FROM asset_index" + where_clause + " ORDER BY created_at DESC"
+        cursor.execute(sql, params)
+        filtered = [
+            item
+            for item in (_asset_row_to_item(row) for row in cursor.fetchall())
+            if _asset_keyword_hit(item, keyword)
+        ]
+        total = len(filtered)
+        start = max((query.page - 1) * query.page_size, 0)
+        result = filtered[start : start + query.page_size]
+    else:
+        sql = "SELECT * FROM asset_index" + where_clause + " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+        list_params = list(params)
+        list_params.extend([query.page_size, (query.page - 1) * query.page_size])
+
+        cursor.execute(sql, list_params)
+        rows = cursor.fetchall()
+
+        count_sql = "SELECT COUNT(*) FROM asset_index" + where_clause
+        cursor.execute(count_sql, params)
+        total = cursor.fetchone()[0]
+
+        result = [_asset_row_to_item(row) for row in rows]
+
     conn.close()
     return Resp.ok({"list": result, "total": total})
 

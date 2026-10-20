@@ -4,6 +4,7 @@ import { useI18n } from "hooks";
 import styles from "./SkillsEditor.less";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { fetchAiConf } from "reducers/settings/aiSlice";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 export type SkillType = "flow" | "knowledgeBase" | "tool" | "code" | "memory";
 
@@ -175,22 +176,16 @@ const AddSkillModal: React.FC<AddSkillModalProps> = (props) => {
   }, [pickItems, i18n]);
 
   const filteredItems = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
+    const q = searchText.trim();
     return pickItems.filter((it) => {
       if (category !== "all" && !it.categoryKeys.includes(category)) {
         return false;
       }
       if (!q) return true;
-      const hay = [
-        it.id,
-        it.name,
-        it.description || "",
-        ...(it.tags || []),
-        it.meta || "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
+      return matchAnyPinyin(
+        [it.id, it.name, it.description, ...(it.tags || []), it.meta],
+        q,
+      );
     });
   }, [category, pickItems, searchText]);
 

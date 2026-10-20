@@ -4,6 +4,7 @@ import { FatForm, HighLightText } from "components";
 import { useI18n, useDbs, useFuncs } from "hooks";
 import { useAppSelector } from "reducers/store";
 import { useSafeState } from "ahooks";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface DrillDimensionsProps {
   action: Block.Action;
@@ -49,9 +50,7 @@ const DrillDimensions = (props: DrillDimensionsProps) => {
           value: d.id,
         };
       })
-      .filter((o) => {
-        return o.label.toLowerCase().indexOf(searchValue.toLowerCase()) >= 0;
-      });
+      .filter((o) => matchPinyin(o.label, searchValue));
   }, [unusedDimensions, searchValue]);
   return (
     <FatForm.Item label={i18n.text("action.drill.dimensions.title")}>

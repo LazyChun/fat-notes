@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from d_types import ExtensionInput, Resp
 from locales import t as i18n_t
 from services import configService, fileService
+from services.searchService.pinyinMatch import pinyin_hit
 from services.extensionService.extensionInstallService import (
     _read_install_info,
     _upsert_install_info,
@@ -371,8 +372,11 @@ def _candidate_row(item: Dict[str, Any], item_type: str, keyword: str) -> Option
     if not item_id or not name:
         return None
     if keyword:
-        haystack = f"{name}\n{description}\n{item_id}".lower()
-        if keyword.lower() not in haystack:
+        if not (
+            pinyin_hit(name, keyword)
+            or pinyin_hit(description, keyword)
+            or pinyin_hit(item_id, keyword)
+        ):
             return None
     return {
         "id": item_id,

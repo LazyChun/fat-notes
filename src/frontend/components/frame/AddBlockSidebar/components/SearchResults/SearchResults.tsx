@@ -11,6 +11,7 @@ import { useAppSelector } from "reducers/store";
 import { ActiveMenuType } from "enums";
 import { selectAppliedAddBarLayout } from "reducers/settings/componentConfSlice";
 import { selectVisibleAddBarBlocks } from "@/utils/addBarLayout";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface SearchResultsProps {
   searchValue?: string;
@@ -41,9 +42,7 @@ const SearchResults = (props: SearchResultsProps) => {
     );
     return typeItems.filter((type) => {
       const typeName = board.getBlockTypeName(type.type, i18n.text);
-      return (
-        typeName.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0
-      );
+      return matchPinyin(typeName, trim(searchValue));
     });
   }, [appliedLayout, i18n.locale, searchValue, showPlugin]);
   return (

@@ -8,6 +8,7 @@ import { FuncListItem } from "./components";
 import { useAppSelector } from "reducers/store";
 import { selectAppliedAddBarLayout } from "reducers/settings/componentConfSlice";
 import { selectVisibleAddBarFunctions } from "@/utils/addBarLayout";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 interface FuncIndexItem {
   funcId: string;
@@ -57,13 +58,14 @@ const FuncList = (props: FuncListProps) => {
 
   const filteredItems = useMemo(() => {
     const laidOut = selectVisibleAddBarFunctions(items, appliedLayout);
-    const q = trim(searchValue || "").toLowerCase();
+    const q = trim(searchValue || "");
     if (!q) return laidOut;
-    return laidOut.filter((item) => {
-      const name = String(item.funcName || "").toLowerCase();
-      const desc = String(item.description || item.funcDesc || "").toLowerCase();
-      return name.includes(q) || desc.includes(q);
-    });
+    return laidOut.filter((item) =>
+      matchAnyPinyin(
+        [item.funcName, item.description || item.funcDesc],
+        q,
+      ),
+    );
   }, [appliedLayout, items, searchValue]);
 
   if (loading) {

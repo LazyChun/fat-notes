@@ -5,6 +5,7 @@ import * as monaco from "monaco-editor";
 import type { editor } from "monaco-editor";
 import { useI18n } from "hooks";
 import { basic } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 loader.config({ monaco });
 
@@ -112,9 +113,9 @@ const VarInput = (props: VarInputProps) => {
               );
 
               // 模糊匹配过滤变量
-              const searchText = textAfterDollar.toLowerCase();
+              const searchText = textAfterDollar;
               const filteredVars = vars.filter((v) =>
-                v.name.toLowerCase().includes(searchText),
+                matchPinyin(v.name, searchText),
               );
 
               // 生成自动完成建议

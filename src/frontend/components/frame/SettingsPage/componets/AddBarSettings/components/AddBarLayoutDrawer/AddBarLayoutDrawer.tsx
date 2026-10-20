@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Button, Drawer, Form, Input, Spin, Tabs } from "antd";
 import { useI18n } from "hooks";
 import { board, requests } from "utils";
+import { matchAnyPinyin, matchPinyin } from "@/utils/pinyinMatch";
 import { subscribe } from "@/pluginSdk/registry";
 import type { AddBarLayoutItem } from "reducers/settings/componentConfSlice";
 import {
@@ -216,8 +217,8 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
     [draft?.hiddenCategories],
   );
 
-  const componentKeywordText = componentKeyword.trim().toLowerCase();
-  const functionKeywordText = functionKeyword.trim().toLowerCase();
+  const componentKeywordText = componentKeyword.trim();
+  const functionKeywordText = functionKeyword.trim();
 
   const categoryRows = useMemo(() => {
     if (!draft) return [];
@@ -246,7 +247,7 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
         );
         const visible = componentKeywordText
           ? ordered.filter((component) =>
-              component.name.toLowerCase().includes(componentKeywordText),
+              matchPinyin(component.name, componentKeywordText),
             )
           : ordered;
         return {
@@ -276,11 +277,12 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
     if (!draft) return [];
     const ordered = sortBySavedOrder(funcs, draft.functionOrder, (func) => func.funcId);
     const visible = functionKeywordText
-      ? ordered.filter((func) => {
-          const name = String(func.funcName || "").toLowerCase();
-          const desc = String(func.description || func.funcDesc || "").toLowerCase();
-          return name.includes(functionKeywordText) || desc.includes(functionKeywordText);
-        })
+      ? ordered.filter((func) =>
+          matchAnyPinyin(
+            [func.funcName, func.description || func.funcDesc],
+            functionKeywordText,
+          ),
+        )
       : ordered;
     return visible.map((func) => ({
       id: func.funcId,

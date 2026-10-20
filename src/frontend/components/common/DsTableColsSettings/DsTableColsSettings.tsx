@@ -8,6 +8,7 @@ import { If, Then, Else, When } from "react-if";
 import { TooltipPlacement } from "antd/es/tooltip";
 import { isEmpty, trim, uniq } from "lodash";
 import { HighLightText } from "components";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface DsTableColsSettingsProps {
   children?: ReactNode;
@@ -41,7 +42,7 @@ const DsTableColsSettings = (props: DsTableColsSettingsProps) => {
       const text = dsCol
         ? `${col.name}(${dsCol.name})`
         : `${col.name}(${col.name})`;
-      return text.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0;
+      return matchPinyin(text, trim(searchValue));
     });
   }, [cols, searchValue, dsCols]);
 

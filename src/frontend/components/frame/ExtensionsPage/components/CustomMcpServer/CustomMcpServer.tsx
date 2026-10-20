@@ -18,6 +18,7 @@ import { IconType } from "enums";
 import { useAppSelector } from "reducers/store";
 import { useI18n } from "hooks";
 import { basic, time } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 import { McpServerArgsList, type McpServerArgItem } from "./components";
 import McpServerActiveSwitch from "./components/McpServerActiveSwitch/McpServerActiveSwitch";
 import ExportDirField from "../ExportDirField/ExportDirField";
@@ -497,9 +498,7 @@ const CustomMcpServer: React.FC = () => {
             value={command}
             onChange={setCommand}
             filterOption={(inputValue, option) =>
-              String(option?.value || "")
-                .toLowerCase()
-                .includes(String(inputValue || "").toLowerCase())
+              matchPinyin(String(option?.value || ""), String(inputValue || ""))
             }
           />
         </div>

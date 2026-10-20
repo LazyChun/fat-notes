@@ -13,7 +13,8 @@ from services import configService
 from services.searchService.globalSearchService import globalSearchApp
 from services.searchService.contentSearchService import contentSearchApp
 from services.searchService.catalogClient import refresh_extension_catalog
-from services.searchService.extensionFeatureMatch import match_extension_features
+from services.searchService.extensionFeatureMatch import keyword_hit, match_extension_features
+from services.searchService.pinyinMatch import looks_like_latin_query, pinyin_hit
 from utils.extensionCatalog.releaseUrl import urls_for_build_code
 from utils.extensionCatalog.semver import satisfies
 from locales import t as i18n_t
@@ -221,6 +222,20 @@ def _build_empty_query_result(page: int, page_size: int) -> Dict[str, Any]:
     }
 
 
+def _extension_row_keyword_hit(row: Dict[str, Any], keyword: str, has_keywords: bool) -> bool:
+    if pinyin_hit(str(row.get("extension_name") or ""), keyword):
+        return True
+    if pinyin_hit(str(row.get("extension_description") or ""), keyword):
+        return True
+    if pinyin_hit(str(row.get("extension_short_desc") or ""), keyword):
+        return True
+    if pinyin_hit(str(row.get("extension_id") or ""), keyword):
+        return True
+    if has_keywords and keyword_hit(row.get("extension_keywords"), keyword):
+        return True
+    return False
+
+
 def _query_extensions_by_type(
     extension_type: str,
     item_prefix: str,
@@ -247,11 +262,15 @@ def _query_extensions_by_type(
     if not type_text:
         return Resp.fail(i18n_t("errors.extension_type_cannot_be_empty"))
 
+    # Latin/pinyin keywords: SQL LIKE cannot match Chinese names — filter in Python.
+    use_python_pinyin = bool(keyword_text) and looks_like_latin_query(keyword_text)
+
     where_clauses: List[str] = ["extension_type = ?"]
     where_params: List[Any] = [type_text]
 
     keyword_clause_index = -1
-    if keyword_text:
+    like_text = ""
+    if keyword_text and not use_python_pinyin:
         keyword_clause_index = len(where_clauses)
         where_clauses.append(
             "("
@@ -288,7 +307,13 @@ def _query_extensions_by_type(
         cur = conn.cursor()
         column_names = _extension_columns(cur)
         app_version = configService.get_app_version()
-        if keyword_text and keyword_clause_index >= 0 and "extension_keywords" in column_names and _sqlite_json_enabled(cur):
+        if (
+            keyword_text
+            and not use_python_pinyin
+            and keyword_clause_index >= 0
+            and "extension_keywords" in column_names
+            and _sqlite_json_enabled(cur)
+        ):
             clause = where_clauses[keyword_clause_index]
             where_clauses[keyword_clause_index] = (
                 clause[:-1]
@@ -300,10 +325,6 @@ def _query_extensions_by_type(
         if "extension_status" in column_names and not status_text:
             where_clauses.append("coalesce(extension_status, 'published') != 'yanked'")
         where_sql = " where " + " and ".join(where_clauses)
-
-        total_sql = f"select count(1) as total from extension_search_exports{where_sql}"
-        total_row = cur.execute(total_sql, where_params).fetchone()
-        total = int(total_row["total"] if total_row else 0)
 
         optional_select = ""
         if "fallback_download_url" in column_names:
@@ -328,7 +349,13 @@ def _query_extensions_by_type(
             optional_select += ", tags_json"
         if "security_level" in column_names:
             optional_select += ", security_level"
-        query_sql = (
+        if use_python_pinyin:
+            if "extension_short_desc" in column_names:
+                optional_select += ", extension_short_desc"
+            if "extension_keywords" in column_names:
+                optional_select += ", extension_keywords"
+
+        select_sql = (
             "select "
             "extension_id, extension_name, extension_description, extension_icon_url, "
             "extension_category_id, extension_status, extension_created_at, extension_updated_at, "
@@ -338,15 +365,29 @@ def _query_extensions_by_type(
             f"{optional_select} "
             "from extension_search_exports"
             f"{where_sql} "
-            "order by extension_updated_at desc, extension_created_at desc, extension_name asc "
-            "limit ? offset ?"
+            "order by extension_updated_at desc, extension_created_at desc, extension_name asc"
         )
-        query_params = list(where_params)
-        query_params.extend([page_size, offset])
-        rows = cur.execute(query_sql, query_params).fetchall()
+
+        if use_python_pinyin:
+            rows = cur.execute(select_sql, where_params).fetchall()
+            has_keywords = "extension_keywords" in column_names
+            filtered_rows = [
+                row
+                for row in rows
+                if _extension_row_keyword_hit(dict(row), keyword_text, has_keywords)
+            ]
+            total = len(filtered_rows)
+            page_rows = filtered_rows[offset : offset + page_size]
+        else:
+            total_sql = f"select count(1) as total from extension_search_exports{where_sql}"
+            total_row = cur.execute(total_sql, where_params).fetchone()
+            total = int(total_row["total"] if total_row else 0)
+            query_params = list(where_params)
+            query_params.extend([page_size, offset])
+            page_rows = cur.execute(select_sql + " limit ? offset ?", query_params).fetchall()
 
         items = []
-        for row in rows:
+        for row in page_rows:
             item = dict(row)
             engines = str(item.get("engines") or "").strip()
             version_text = str(item.get("version") or "").strip()

@@ -13,6 +13,7 @@ import {
 import ScheduleRuleModal from "../WorkPages/components/PageTabs/components/TabsActions/components/RunAction/components/ScheduleRuleModal/ScheduleRuleModal";
 import { RunningTab, CompletedTab, ScheduleRulesTab } from "./components";
 import styles from "./RunPage.less";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 const RunPage = () => {
   const i18n = useI18n();
@@ -44,9 +45,7 @@ const RunPage = () => {
   const filterByBoardName = (list: RunRecord[]) => {
     if (!boardNameFilter.trim()) return list;
     return list.filter((item) =>
-      item.board_name
-        .toLowerCase()
-        .includes(boardNameFilter.trim().toLowerCase()),
+      matchPinyin(item.board_name, boardNameFilter.trim()),
     );
   };
 
@@ -74,10 +73,7 @@ const RunPage = () => {
   // Filter schedule rules
   const filteredScheduleRules = useMemo(() => {
     return scheduleRules.filter((rule) => {
-      if (
-        scheduleNameFilter &&
-        !rule.name.toLowerCase().includes(scheduleNameFilter.toLowerCase())
-      )
+      if (scheduleNameFilter && !matchPinyin(rule.name, scheduleNameFilter))
         return false;
       if (
         scheduleCronFilter &&

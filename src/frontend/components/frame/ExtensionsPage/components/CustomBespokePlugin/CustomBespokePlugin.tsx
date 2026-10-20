@@ -27,6 +27,7 @@ import {
   CustomBespokePluginHeader,
 } from "./components";
 import type { BespokePluginItem } from "./components/BespokePluginCard/BespokePluginCard";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const applyVisibleOrder = (
   all: BespokePluginItem[],
@@ -64,14 +65,11 @@ const CustomBespokePlugin: React.FC = () => {
   }, [reload]);
 
   const filteredList = useMemo(() => {
-    const kw = searchText.trim().toLowerCase();
+    const kw = searchText.trim();
     if (!kw) return items;
-    return items.filter((it) => {
-      const name = String(it.name || "").toLowerCase();
-      const id = String(it.id || "").toLowerCase();
-      const desc = String(it.description || "").toLowerCase();
-      return name.includes(kw) || id.includes(kw) || desc.includes(kw);
-    });
+    return items.filter((it) =>
+      matchAnyPinyin([it.name, it.id, it.description], kw),
+    );
   }, [items, searchText]);
 
   const handleCreateSuccess = useCallback(() => {

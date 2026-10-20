@@ -7,6 +7,7 @@ import classNames from "classnames";
 import styles from "./AddFuncOperation.less";
 import { QueryContext } from "../../../query";
 import { basic } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 import { useSafeState } from "ahooks";
 import { If, Else, Then } from "react-if";
 
@@ -46,13 +47,13 @@ const AddFuncOperation = () => {
   // 搜索
   const handleSearch = (value: string) => {
     setSearchText(value);
-    const trimValue = value.trim().toLocaleLowerCase();
+    const trimValue = value.trim();
     const searchResult: SearchFunctionItem[] = [];
     FUNC_TYPES.forEach((item) => {
       const { type, children } = item;
       const typeName = i18n.text("block.query.func.type." + type);
       const filterChildren = children;
-      if (typeName.toLocaleLowerCase().indexOf(trimValue) > -1) {
+      if (matchPinyin(typeName, trimValue)) {
         filterChildren?.forEach((child) => {
           const { funcId = "", name = "" } = child;
           searchResult.push({ ...child, type, typeName, funcId, name });
@@ -60,7 +61,7 @@ const AddFuncOperation = () => {
       } else {
         filterChildren?.forEach((child) => {
           const { funcId = "", name = "" } = child;
-          if (name.toLocaleLowerCase().indexOf(trimValue) > -1) {
+          if (matchPinyin(name, trimValue)) {
             searchResult.push({ ...child, type, typeName, funcId, name });
           }
         });

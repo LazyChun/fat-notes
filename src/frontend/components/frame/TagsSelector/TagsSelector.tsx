@@ -3,6 +3,7 @@ import { Button, Divider, Select, Space, Tag, message } from "antd";
 import type { CustomTagProps } from "@rc-component/select/lib/BaseSelect";
 import { PlusOutlined } from "@ant-design/icons";
 import { color } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
@@ -99,9 +100,9 @@ const TagsSelector: React.FC<TagsSelectorProps> = (props) => {
   }, [tags]);
 
   const filteredOptions = useMemo(() => {
-    const keyword = searchValue.trim().toLowerCase();
+    const keyword = searchValue.trim();
     const list = keyword
-      ? tags.filter((t) => (t.name || "").toLowerCase().includes(keyword))
+      ? tags.filter((t) => matchPinyin(t.name || "", keyword))
       : tags;
     return list.map((t) => {
       const labelContent = keyword ? (

@@ -5,6 +5,7 @@ import { HighLightText } from "components";
 import { isEmpty } from "lodash";
 import { NodeTypeItem } from "./components";
 import classNames from "classnames";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface NodesGroupProps {
   searchValue?: string;
@@ -20,22 +21,12 @@ const NodesGroup = (props: NodesGroupProps) => {
   const [matched, categoryName, fTypes] = useMemo(() => {
     let matched = true;
     const categoryName = i18n.text("block.flow.node.category." + category);
+    const q = String(searchValue || "").trim();
     const filterTypes = nodeTypes.filter((t) => {
       const typeName = i18n.text(`block.flow.node.${t.type}.defaultName`);
-      return (
-        typeName.toLowerCase().indexOf(
-          String(searchValue || "")
-            .trim()
-            .toLowerCase()
-        ) >= 0
-      );
+      return matchPinyin(typeName, q);
     });
-    const categoryMatched =
-      categoryName.toLowerCase().indexOf(
-        String(searchValue || "")
-          .trim()
-          .toLowerCase()
-      ) >= 0;
+    const categoryMatched = matchPinyin(categoryName, q);
 
     if (isEmpty(filterTypes) && categoryMatched) {
       return [matched, categoryName, nodeTypes];

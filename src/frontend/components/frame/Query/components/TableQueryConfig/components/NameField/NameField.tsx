@@ -9,6 +9,7 @@ import { useI18n, useDbs } from "hooks";
 import { Tip, HighLightText } from "components";
 import { useSafeState } from "ahooks";
 import { QueryContext } from "../../../query";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 const NameField = () => {
   const { query, updateQuery } = useContext(QueryContext);
@@ -22,9 +23,7 @@ const NameField = () => {
   const [searchValue, setSearchValue] = useSafeState("");
 
   const options = useMemo(() => {
-    return dsColumns.filter(
-      (c) => c.name.toLowerCase().indexOf(searchValue.toLowerCase()) >= 0,
-    );
+    return dsColumns.filter((c) => matchPinyin(c.name, searchValue));
   }, [$.toKey(dsColumns, searchValue)]);
 
   const handleSelect = (colId: string) => {

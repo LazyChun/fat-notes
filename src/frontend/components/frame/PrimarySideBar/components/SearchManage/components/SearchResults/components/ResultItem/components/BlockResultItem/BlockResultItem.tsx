@@ -48,6 +48,8 @@ const BlockResultItem: React.FC<BlockResultItemProps> = ({ result }) => {
   const contentMatch = result.matchedFields?.find(
     (mf) => !nameFields.includes(mf.field),
   );
+  const nameRanges = nameMatch?.matches;
+  const contentRanges = contentMatch?.matches;
 
   const handleClick = () => {
     if (!result.boardId) return;
@@ -82,7 +84,11 @@ const BlockResultItem: React.FC<BlockResultItemProps> = ({ result }) => {
             className={styles.text}
             title={result.widgetName || "Unnamed Card"}
           >
-            <HighLightText searchText={keyword} highLightColor="#1677ff">
+            <HighLightText
+              searchText={keyword}
+              ranges={nameRanges}
+              highLightColor="#1677ff"
+            >
               {result.widgetName || "Unnamed Card"}
             </HighLightText>
           </span>
@@ -103,7 +109,11 @@ const BlockResultItem: React.FC<BlockResultItemProps> = ({ result }) => {
               <LayoutTemplate className={styles.icon} size={20} />
             ))}
           <span className={styles.text} title={contentMatch.text}>
-            <HighLightText searchText={keyword} highLightColor="#1677ff">
+            <HighLightText
+              searchText={keyword}
+              ranges={contentRanges}
+              highLightColor="#1677ff"
+            >
               {contentMatch.text}
             </HighLightText>
           </span>

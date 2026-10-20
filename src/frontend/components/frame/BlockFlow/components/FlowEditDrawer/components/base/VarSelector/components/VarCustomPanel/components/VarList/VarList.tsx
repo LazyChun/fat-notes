@@ -5,6 +5,7 @@ import { DataNode } from "antd/lib/tree";
 import { useSafeState } from "ahooks";
 import { HighLightText, Icon } from "components";
 import { IconType } from "enums";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface VarListProps {
   varList: LogicFlow.OutParam[];
@@ -74,9 +75,7 @@ const VarList = (props: VarListProps) => {
 
     const processNode = (node: any): VarDataNode | null => {
       const title = node.name || node.id || "";
-      const isMatch = searchValue
-        ? title.toLowerCase().includes(searchValue.toLowerCase())
-        : false;
+      const isMatch = searchValue ? matchPinyin(title, searchValue) : false;
 
       let childrenNodes: VarDataNode[] = [];
       if (node.children) {

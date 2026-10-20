@@ -9,6 +9,7 @@ import { head, trim } from "lodash";
 import { If, Then, Else } from "react-if";
 import { useI18n } from "hooks";
 import { useSafeState } from "ahooks";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 // 数据源选择
 const DsSelector = () => {
@@ -30,10 +31,8 @@ const DsSelector = () => {
     }
   }, [query.dbSource, dsItems.length]);
   const showDsItems = useMemo(() => {
-    return dsItems.filter(
-      (dsItem) =>
-        dsItem?.name?.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >=
-        0
+    return dsItems.filter((dsItem) =>
+      matchPinyin(dsItem?.name || "", trim(searchValue)),
     );
   }, [$.toKey(dsItems), searchValue]);
   return (

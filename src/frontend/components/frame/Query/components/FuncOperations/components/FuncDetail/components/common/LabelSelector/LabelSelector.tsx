@@ -6,6 +6,7 @@ import { QueryContext } from "@/components/frame/Query/components/query";
 import { useSafeState } from "ahooks";
 import { trim } from "lodash";
 import { RemoveLabel } from "../";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface LabelSelectorProps {
   dimension: Block.FuncLabel;
@@ -27,7 +28,7 @@ const LabelSelector = (props: LabelSelectorProps) => {
       dsTable?.columns?.filter(
         (c) =>
           c.colType === "dimension" &&
-          c.name.toLowerCase().indexOf(trim(searchValue).toLowerCase()) >= 0
+          matchPinyin(c.name, trim(searchValue)),
       ) || []
     );
   }, [$.toKey(dsTable), searchValue]);

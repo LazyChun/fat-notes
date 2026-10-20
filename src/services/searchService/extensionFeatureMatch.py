@@ -4,6 +4,8 @@ import re
 import sqlite3
 from typing import Any, Dict, List, Optional, Set
 
+from services.searchService.pinyinMatch import normalize_query_key, pinyin_hit
+
 
 def safe_regex_match(pattern: str, query: str) -> bool:
     if not pattern or not query:
@@ -39,11 +41,11 @@ def parse_keywords(raw: Any) -> List[str]:
 
 
 def keyword_hit(raw: Any, query: str) -> bool:
-    needle = str(query or "").strip().lower()
+    needle = normalize_query_key(query)
     if not needle:
         return False
     for item in parse_keywords(raw):
-        if needle in item.lower():
+        if pinyin_hit(item, needle):
             return True
     return False
 

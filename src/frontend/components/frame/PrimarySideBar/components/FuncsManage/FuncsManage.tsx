@@ -10,6 +10,7 @@ import {
   setFuncsListItems,
   setFuncsFilterValue,
 } from "reducers/func/funcSlice";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const FuncsManage = () => {
   const dispatch = useAppDispatch();
@@ -70,13 +71,12 @@ const FuncsManage = () => {
   }, [items]);
 
   const filteredItems = useMemo(() => {
-    const q = trim(filterValue.searchText).toLowerCase();
+    const q = trim(filterValue.searchText);
     const selectedTags = filterValue.tags.map((t) => String(t || "").trim());
 
     return items.filter((it) => {
-      const name = String(it.funcName || "").toLowerCase();
-      const desc = String(it.description || "").toLowerCase();
-      const matchText = !q || name.includes(q) || desc.includes(q);
+      const matchText =
+        !q || matchAnyPinyin([it.funcName, it.description], q);
 
       if (!matchText) return false;
       if (selectedTags.length === 0) return true;

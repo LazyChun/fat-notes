@@ -8,6 +8,7 @@ import { onLoadMyFuncs } from "reducers/extension/extensionSlice";
 import { FixedSizeList as List } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { MyFuncCard, MyFuncsHeader } from "./components";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const CARD_HEIGHT = 272;
 const MIN_CARD_WIDTH = 300;
@@ -37,12 +38,9 @@ const MyFuncs: React.FC = () => {
 
     // 文本搜索过滤 (标题或描述)
     if (searchText) {
-      const lower = searchText.toLowerCase();
-      list = list.filter((item) => {
-        const nameMatch = item.funcName?.toLowerCase().includes(lower);
-        const descMatch = item.description?.toLowerCase().includes(lower);
-        return nameMatch || descMatch;
-      });
+      list = list.filter((item) =>
+        matchAnyPinyin([item.funcName, item.description], searchText),
+      );
     }
 
     return list;

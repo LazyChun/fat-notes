@@ -12,6 +12,7 @@ import { BlockType, FUNC_TYPES } from "enums";
 import boardUtils from "./board";
 import blockUtils from "./block";
 import basic from "./basic";
+import { matchPinyin } from "./pinyinMatch";
 
 // 快捷输入建议项
 export interface QuickInputSuggestion {
@@ -134,12 +135,13 @@ const getBlockTypeOptions = (
     }));
 };
 
-// 模糊匹配（双向包含，兼容"趋势图"匹配"趋势"的场景）
+// 模糊匹配（双向包含，兼容"趋势图"匹配"趋势"的场景；并支持拼音/首字母）
 const fuzzyMatch = (candidate: string, prefix: string) => {
   const c = normalize(candidate);
   const p = normalize(prefix);
   if (!p) return true;
-  return c.includes(p) || p.includes(c);
+  if (c.includes(p) || p.includes(c)) return true;
+  return matchPinyin(candidate, prefix);
 };
 
 // 精确匹配
@@ -262,7 +264,7 @@ const matchDimensionCol = (
   const dims = (dsTable.columns || []).filter((c) => c.colType === "dimension");
   return (
     dims.find((c) => normalize(c.name) === target) ||
-    dims.find((c) => normalize(c.name).includes(target))
+    dims.find((c) => matchPinyin(c.name, text))
   );
 };
 

@@ -14,6 +14,11 @@ from d_types import Resp
 from locales import t as i18n_t
 from services import configService
 from services.searchService.extensionFeatureMatch import keyword_hit, safe_regex_match
+from services.searchService.pinyinMatch import (
+    looks_like_latin_query,
+    normalize_query_key,
+    pinyin_hit,
+)
 
 try:
     from pyripgrep import Grep as RipGrepEngine
@@ -177,24 +182,23 @@ def _match_text(name: str, desc: str, query: str) -> Optional[Dict[str, Any]]:
 
     name_text = _normalize_text(name)
     desc_text = _normalize_text(desc)
-    query_lower = query_text.lower()
-    name_lower = name_text.lower()
-    desc_lower = desc_text.lower()
+    query_lower = normalize_query_key(query_text)
 
-    # 名称前缀 > 名称包含 > 描述包含
-    if name_lower.startswith(query_lower):
+    # 名称前缀 > 名称包含 > 描述包含（含拼音/首字母）
+    name_hit = pinyin_hit(name_text, query_lower)
+    if name_hit == "prefix":
         return {
             "field": "name",
             "ranges": _find_all_ranges(name_text, query_text),
             "score": 1.0,
         }
-    if query_lower in name_lower:
+    if name_hit == "contains":
         return {
             "field": "name",
             "ranges": _find_all_ranges(name_text, query_text),
             "score": 0.9,
         }
-    if query_lower in desc_lower:
+    if pinyin_hit(desc_text, query_lower):
         return {
             "field": "desc",
             "ranges": _find_all_ranges(desc_text, query_text),
@@ -204,9 +208,9 @@ def _match_text(name: str, desc: str, query: str) -> Optional[Dict[str, Any]]:
     # 空格拆词匹配
     tokens = _split_query_tokens(query_text)
     if len(tokens) > 1:
-        if all(token.lower() in name_lower for token in tokens):
+        if all(pinyin_hit(name_text, token) for token in tokens):
             return {"field": "name", "ranges": [], "score": 0.82}
-        if all(token.lower() in desc_lower for token in tokens):
+        if all(pinyin_hit(desc_text, token) for token in tokens):
             return {"field": "desc", "ranges": [], "score": 0.62}
     return None
 
@@ -402,24 +406,31 @@ def _search_extensions(query: str, search_types: List[str], limit: int) -> List[
                 has_json = True
             except Exception:
                 has_json = False
+        # Latin/pinyin queries cannot rely on SQL LIKE of Chinese names — load a
+        # broader candidate set and filter with pinyin_hit / keyword_hit in Python.
+        latin_query = looks_like_latin_query(query)
         for ext_type in ext_types:
-            where_sql = (
-                "extension_type = ? AND ("
-                "extension_name LIKE ? OR extension_description LIKE ? OR "
-                "extension_short_desc LIKE ? OR extension_id LIKE ?"
-            )
-            like_text = f"%{query}%"
-            query_params: List[Any] = [ext_type, like_text, like_text, like_text, like_text]
-            if has_feature_match:
-                where_sql += " OR trim(coalesce(feature_match, '')) != ''"
-            if has_keywords and has_json:
-                where_sql += (
-                    " OR (json_valid(extension_keywords) AND EXISTS ("
-                    "SELECT 1 FROM json_each(extension_keywords) je "
-                    "WHERE CAST(je.value AS TEXT) LIKE ?))"
+            query_params: List[Any] = [ext_type]
+            if latin_query:
+                where_sql = "extension_type = ?"
+            else:
+                where_sql = (
+                    "extension_type = ? AND ("
+                    "extension_name LIKE ? OR extension_description LIKE ? OR "
+                    "extension_short_desc LIKE ? OR extension_id LIKE ?"
                 )
-                query_params.append(like_text)
-            where_sql += ")"
+                like_text = f"%{query}%"
+                query_params.extend([like_text, like_text, like_text, like_text])
+                if has_feature_match:
+                    where_sql += " OR trim(coalesce(feature_match, '')) != ''"
+                if has_keywords and has_json:
+                    where_sql += (
+                        " OR (json_valid(extension_keywords) AND EXISTS ("
+                        "SELECT 1 FROM json_each(extension_keywords) je "
+                        "WHERE CAST(je.value AS TEXT) LIKE ?))"
+                    )
+                    query_params.append(like_text)
+                where_sql += ")"
             if has_status:
                 where_sql += " AND coalesce(extension_status, 'published') != 'yanked'"
             select_cols = [
@@ -441,7 +452,7 @@ def _search_extensions(query: str, search_types: List[str], limit: int) -> List[
                 "ORDER BY extension_updated_at DESC, extension_created_at DESC "
                 "LIMIT ?"
             )
-            query_params.append(min(max(limit * 2, 40), 300))
+            query_params.append(min(max(limit * 2, 40), 2000 if latin_query else 300))
             rows = cursor.execute(sql, query_params).fetchall()
             for row in rows:
                 extension_id = _normalize_text(row["extension_id"])

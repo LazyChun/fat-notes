@@ -22,6 +22,7 @@ import {
   type SystemI18nTextItem,
 } from "reducers/settings/systemDataSlice";
 import { time } from "utils";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 import { SystemI18nTextModal } from "./components";
 import { TagsSelector } from "components";
 
@@ -116,7 +117,7 @@ const SystemI18nTextsSettings = () => {
   }, [tags]);
 
   const filteredItems = useMemo(() => {
-    const textKeyword = textFilter.trim().toLowerCase();
+    const textKeyword = textFilter.trim();
     const selectedPrefixes = new Set(
       (prefixFilter || []).map((prefix) => String(prefix || "").trim()),
     );
@@ -146,11 +147,12 @@ const SystemI18nTextsSettings = () => {
         selectedTags.size === 0
           ? true
           : itemTags.some((tag) => selectedTags.has(tag));
-      const zhText = String(item.text?.zh_CN || "").toLowerCase();
-      const enText = String(item.text?.en_US || "").toLowerCase();
       const textMatched = !textKeyword
         ? true
-        : zhText.includes(textKeyword) || enText.includes(textKeyword);
+        : matchAnyPinyin(
+            [item.text?.zh_CN, item.text?.en_US],
+            textKeyword,
+          );
       return prefixMatched && tagMatched && textMatched;
     });
   }, [i18nTexts, prefixFilter, tagFilter, tags, textFilter]);

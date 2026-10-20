@@ -7,6 +7,7 @@ import { Select } from "antd";
 import { QueryContext } from "@/components/frame/Query/components/query";
 import { trim } from "lodash";
 import { useSafeState } from "ahooks";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 interface FuncSelectProps {
   title: string;
@@ -45,8 +46,8 @@ const FuncSelect = (props: FuncSelectProps) => {
   }, [funcItem?.value]);
 
   const filterOptions = useMemo(() => {
-    return options.filter(
-      (item) => item.label.toLowerCase().indexOf(trim(searchValue)) >= 0
+    return options.filter((item) =>
+      matchPinyin(item.label, trim(searchValue)),
     );
   }, [searchValue, $.toKey(options)]);
 

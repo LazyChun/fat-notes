@@ -8,6 +8,7 @@ import { useDbs } from "hooks";
 import { Tip, HighLightText } from "components";
 import { useSafeState } from "ahooks";
 import { basic } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 const MetricSelect = () => {
   const { query, updateQuery } = useContext(QueryContext);
@@ -20,7 +21,7 @@ const MetricSelect = () => {
       dsItem?.tables?.filter(
         (t) =>
           t.columns?.find((c) => c.colType === "metric") &&
-          t.name.toLowerCase().indexOf(searchValue.toLowerCase()) >= 0
+          matchPinyin(t.name, searchValue),
       ) || []
     );
   }, [$.toKey(dsItem?.tables, searchValue)]);

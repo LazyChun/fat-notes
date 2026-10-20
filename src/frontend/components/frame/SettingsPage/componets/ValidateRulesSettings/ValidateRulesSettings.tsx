@@ -11,6 +11,7 @@ import {
   type ValidateRuleItem,
 } from "reducers/settings/componentConfSlice";
 import { ValidateRuleModal } from "./components";
+import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 const ValidateRulesSettings = () => {
   const i18n = useI18n();
@@ -80,18 +81,11 @@ const ValidateRulesSettings = () => {
   };
 
   const filteredRules = useMemo(() => {
-    const keyword = keywordFilter.trim().toLowerCase();
+    const keyword = keywordFilter.trim();
     if (!keyword) return validateRules || [];
-    return (validateRules || []).filter((it) => {
-      const name = String(it.name || "").toLowerCase();
-      const desc = String(it.description || "").toLowerCase();
-      const err = String(it.errorMessage || "").toLowerCase();
-      return (
-        name.includes(keyword) ||
-        desc.includes(keyword) ||
-        err.includes(keyword)
-      );
-    });
+    return (validateRules || []).filter((it) =>
+      matchAnyPinyin([it.name, it.description, it.errorMessage], keyword),
+    );
   }, [keywordFilter, validateRules]);
 
   const columns = useMemo(() => {

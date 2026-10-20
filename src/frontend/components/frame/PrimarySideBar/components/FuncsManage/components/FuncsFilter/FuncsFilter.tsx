@@ -8,6 +8,7 @@ import { Icon, Tip } from "components";
 import { IconType } from "enums";
 import { When } from "react-if";
 import { useAppSelector } from "reducers/store";
+import { matchPinyin } from "@/utils/pinyinMatch";
 
 export interface FuncsFilterValue {
   searchText: string;
@@ -39,13 +40,9 @@ const FuncsFilter = (props: FuncsFilterProps) => {
   }, [tagOptions, systemTags]);
 
   const filteredTagOptions = useMemo(() => {
-    const q = tagSearchText.trim().toLowerCase();
+    const q = tagSearchText.trim();
     if (!q) return tagsOptions;
-    return tagsOptions.filter((t) =>
-      String(t.label || "")
-        .toLowerCase()
-        .includes(q),
-    );
+    return tagsOptions.filter((t) => matchPinyin(String(t.label || ""), q));
   }, [tagSearchText, tagsOptions]);
 
   const handleRemoveTag = (tag: string) => {
