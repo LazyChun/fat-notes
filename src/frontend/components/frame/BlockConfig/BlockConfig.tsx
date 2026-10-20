@@ -17,6 +17,7 @@ import { Else, If, Then } from "react-if";
 import { BlockType } from "enums";
 import { getBlockType } from "@/pluginSdk/registry";
 import type { BlockDataConfigDef } from "@/pluginSdk/types";
+import { block as blockUtils } from "utils";
 
 // 组件配置
 const BlockConfig = () => {
@@ -38,18 +39,20 @@ const BlockConfig = () => {
   ) => {
     dispatch(onUpdateConfigTime({ relativeTime, startTime, endTime }));
   };
-  // 插件可在 registerBlockType 时用 dataConfig 声明隐藏或自定义下方数据区
+  const blockType = currentBlock?.type;
+  // 插件可在 registerBlockType 时用 dataConfig 声明隐藏或自定义下方数据区；
+  // 原生未用查询的卡片由 needsDataConfigPanel 统一隐藏
   const pluginDataConfig = useMemo(() => {
-    if (!currentBlock?.type) {
+    if (!blockType) {
       return undefined;
     }
-    return getBlockType(currentBlock.type)?.dataConfig;
-  }, [currentBlock?.type]);
-  const hideDataConfig = pluginDataConfig === false;
+    return getBlockType(blockType)?.dataConfig;
+  }, [blockType]);
   const customDataConfig: BlockDataConfigDef | undefined =
     pluginDataConfig && typeof pluginDataConfig === "object"
       ? pluginDataConfig
       : undefined;
+  const showDataConfig = blockUtils.needsDataConfigPanel(blockType);
   return (
     <TimeContext.Provider
       value={{ startTime, endTime, relativeTime, refreshTime, onUpdateTime }}
@@ -65,7 +68,7 @@ const BlockConfig = () => {
                     <Splitter.Panel>
                       <BlockDisplay item={currentBlock} />
                     </Splitter.Panel>
-                    {!hideDataConfig && (
+                    {showDataConfig && (
                       <Splitter.Panel>
                         {customDataConfig?.render ? (
                           customDataConfig.render()
@@ -74,7 +77,7 @@ const BlockConfig = () => {
                             condition={[
                               BlockType.iframe,
                               BlockType.spider,
-                            ].includes(currentBlock?.type as BlockType)}
+                            ].includes(blockType as BlockType)}
                           >
                             <Then>
                               <CustomDataConfig />

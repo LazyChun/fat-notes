@@ -2277,6 +2277,37 @@ const isChartBlock = (blockType: string) => {
   return getBlockType(blockType)?.category === "chart";
 };
 
+// 原生卡片中需要下方「数据/查询」区的类型（图表走 DataConfig；iframe/spider 走 CustomDataConfig）
+const BUILTIN_DATA_CONFIG_TYPES = new Set(
+  [
+    ...BUILTIN_CHART_TYPES,
+    BlockType.iframe,
+    BlockType.spider,
+  ].map((bType) => String(bType)),
+);
+
+/**
+ * 组件配置抽屉是否展示下方数据区。
+ * - 插件：dataConfig === false 隐藏；有 render 自定义则展示；未声明时图表类(category=chart)展示，其余隐藏
+ * - 原生：仅图表与 iframe/spider 展示，其它隐藏
+ */
+const needsDataConfigPanel = (blockType?: string | null) => {
+  if (!blockType) {
+    return false;
+  }
+  const pluginDef = getBlockType(blockType);
+  if (pluginDef) {
+    if (pluginDef.dataConfig === false) {
+      return false;
+    }
+    if (pluginDef.dataConfig && typeof pluginDef.dataConfig === "object") {
+      return true;
+    }
+    return pluginDef.category === "chart";
+  }
+  return BUILTIN_DATA_CONFIG_TYPES.has(blockType);
+};
+
 // 联动入参是否按图表（维度/指标）处理。除类型白名单外，有指标查询的可视化卡片也走同一套
 const isChartRelateTarget = (
   item?: Pick<Block.Item, "type" | "reqParams"> | null,
@@ -2646,6 +2677,7 @@ export default {
   getExpressionMetricName,
   isChartBlock,
   isChartRelateTarget,
+  needsDataConfigPanel,
   isTriggerBlock,
   isFlowBlock,
   isModalBlock,
