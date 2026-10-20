@@ -1,22 +1,61 @@
 .container {
-  min-width: 280px !important;
+  min-width: 240px !important;
+  overflow: hidden;
+  border-radius: 8px !important;
+  // 磨砂加在弹出层自身。底色用很淡的灰，让背后的颜色透出来，而不是铺一层白
+  background: rgba(243, 243, 243, 0.55) !important;
+  backdrop-filter: blur(40px) saturate(1.6);
+  -webkit-backdrop-filter: blur(40px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.14),
+    0 1px 4px rgba(0, 0, 0, 0.06) !important;
+
   :global {
     .ant-dropdown-menu {
-      padding: 4px 0px;
+      padding: 4px;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+
       .ant-dropdown-menu-item {
-        margin-left: 4px;
-        margin-right: 4px;
-        padding: 2px 24px;
-        &:hover {
-          background: rgb(0, 122, 194);
-          color: white;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 4px 10px 4px 12px;
+        min-height: 28px;
+        line-height: 20px;
+        border-radius: 4px;
+        color: #1f1f1f;
+        font-size: 13px;
+        background: transparent;
+
+        .ant-dropdown-menu-title-content {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .ant-dropdown-menu-item-extra {
+          margin-inline-start: auto;
+          padding-inline-start: 24px;
+          color: #6e6e6e;
+          font-size: 12px;
+        }
+
+        &:hover,
+        &.ant-dropdown-menu-item-active {
+          background: rgba(0, 0, 0, 0.06);
+          color: #1f1f1f;
+
           .ant-dropdown-menu-item-extra {
-            color: white;
+            color: #5a5a5a;
           }
         }
       }
+
       .ant-dropdown-menu-item-divider {
-        background: rgba(5, 5, 5, 0.16);
+        margin: 4px 8px;
+        background: rgba(0, 0, 0, 0.1);
       }
     }
   }
