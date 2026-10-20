@@ -219,6 +219,15 @@ export interface BlockRenderProps {
   onShowActions?: (params: BlockActionShowParams) => void;
 }
 
+/**
+ * 组件配置抽屉下方「数据/查询」区域的自定义渲染。
+ * 与 `BlockTypeDef.dataConfig === false`（隐藏）互斥：有 render 时替换宿主默认查询面板。
+ */
+export interface BlockDataConfigDef {
+  /** 渲染于配置抽屉预览区下方，替代默认 DataConfig */
+  render: () => ReactNode;
+}
+
 export interface BlockTypeDef {
   type: string;
   title: string;
@@ -248,6 +257,13 @@ export interface BlockTypeDef {
    * 新建卡片时合并进 commonOptions 的默认值，调用方会深拷贝。
    */
   defaultCommonOptions?: Record<string, unknown>;
+  /**
+   * 组件配置抽屉下方「数据/查询」区域：
+   * - 未设置：使用宿主默认查询配置（iframe/spider 仍走内置 CustomDataConfig）
+   * - false：隐藏该区域（预览区占满左侧）
+   * - { render }：用插件自定义内容替换默认查询配置
+   */
+  dataConfig?: false | BlockDataConfigDef;
   /**
    * 事件编辑器中可选的事件类型。
    * 内置 id：relate 联动、drill 下钻、update 更新、filter 过滤、delete 删除、linkTo 跳转、switchScene 切换场景页面。

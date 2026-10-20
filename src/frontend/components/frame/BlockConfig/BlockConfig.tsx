@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import classNames from "classnames";
 import styles from "./BlockConfig.less";
 import { FullScreenDrawer, ValidForm } from "components";
@@ -15,6 +15,8 @@ import { TimeContext } from "contexts";
 import { onUpdateConfigTime } from "reducers/block/blockEditSlice";
 import { Else, If, Then } from "react-if";
 import { BlockType } from "enums";
+import { getBlockType } from "@/pluginSdk/registry";
+import type { BlockDataConfigDef } from "@/pluginSdk/types";
 
 // 组件配置
 const BlockConfig = () => {
@@ -36,6 +38,18 @@ const BlockConfig = () => {
   ) => {
     dispatch(onUpdateConfigTime({ relativeTime, startTime, endTime }));
   };
+  // 插件可在 registerBlockType 时用 dataConfig 声明隐藏或自定义下方数据区
+  const pluginDataConfig = useMemo(() => {
+    if (!currentBlock?.type) {
+      return undefined;
+    }
+    return getBlockType(currentBlock.type)?.dataConfig;
+  }, [currentBlock?.type]);
+  const hideDataConfig = pluginDataConfig === false;
+  const customDataConfig: BlockDataConfigDef | undefined =
+    pluginDataConfig && typeof pluginDataConfig === "object"
+      ? pluginDataConfig
+      : undefined;
   return (
     <TimeContext.Provider
       value={{ startTime, endTime, relativeTime, refreshTime, onUpdateTime }}
@@ -51,21 +65,27 @@ const BlockConfig = () => {
                     <Splitter.Panel>
                       <BlockDisplay item={currentBlock} />
                     </Splitter.Panel>
-                    <Splitter.Panel>
-                      <If
-                        condition={[
-                          BlockType.iframe,
-                          BlockType.spider,
-                        ].includes(currentBlock?.type as BlockType)}
-                      >
-                        <Then>
-                          <CustomDataConfig />
-                        </Then>
-                        <Else>
-                          <DataConfig />
-                        </Else>
-                      </If>
-                    </Splitter.Panel>
+                    {!hideDataConfig && (
+                      <Splitter.Panel>
+                        {customDataConfig?.render ? (
+                          customDataConfig.render()
+                        ) : (
+                          <If
+                            condition={[
+                              BlockType.iframe,
+                              BlockType.spider,
+                            ].includes(currentBlock?.type as BlockType)}
+                          >
+                            <Then>
+                              <CustomDataConfig />
+                            </Then>
+                            <Else>
+                              <DataConfig />
+                            </Else>
+                          </If>
+                        )}
+                      </Splitter.Panel>
+                    )}
                   </Splitter>
                 </Splitter.Panel>
                 <Splitter.Panel defaultSize={400}>
