@@ -13,6 +13,7 @@ import boardReducer from "./board/boardSlice";
 import dbReducer from "./frame/dbSlice";
 import dbRowsReducer from "./frame/dbRowsSlice";
 import unitReducer from "./frame/unitSlice";
+import aboutReducer from "./frame/aboutSlice";
 import frameActionReducer from "./frame/actionSlice";
 import eventReducer from "./frame/eventSlice";
 import sceneReducer from "./frame/sceneSlice";
@@ -65,6 +66,7 @@ const store = configureStore({
     db: dbReducer,
     dbRows: dbRowsReducer,
     unit: unitReducer,
+    about: aboutReducer,
     frameAction: frameActionReducer,
     eventAction: eventReducer,
     scene: sceneReducer,

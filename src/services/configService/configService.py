@@ -799,19 +799,42 @@ def get_server_url():
         return pro_url or "https://api.fat-notes.com"
 
 
-def get_app_version() -> str:
+def _read_package_info() -> dict:
     current_dir = os.path.dirname(os.path.abspath(__file__))
     package_path = os.path.abspath(os.path.join(current_dir, "../../../package.json"))
     try:
         if os.path.exists(package_path):
             with open(package_path, "r", encoding="utf-8") as handle:
-                package_info = json.load(handle)
-            version = str(package_info.get("appVersion") or "").strip()
-            if version:
-                return version
+                data = json.load(handle)
+            if isinstance(data, dict):
+                return data
     except Exception as exc:
-        print(f"读取应用版本失败: {exc}")
+        print(f"读取 package.json 失败: {exc}")
+    return {}
+
+
+def get_app_version() -> str:
+    package_info = _read_package_info()
+    version = str(package_info.get("appVersion") or "").strip()
+    if version:
+        return version
     return "1.0.0"
+
+
+def get_about_info() -> dict:
+    """关于弹窗所需的应用元信息。"""
+    package_info = _read_package_info()
+    app_version = str(package_info.get("appVersion") or "").strip() or "1.0.0"
+    return {
+        "name": str(package_info.get("name") or "fat-notes").strip() or "fat-notes",
+        "productName": str(package_info.get("productName") or "FatNotes").strip()
+        or "FatNotes",
+        "appVersion": app_version,
+        "version": str(package_info.get("version") or app_version).strip() or app_version,
+        "serverVersion": str(package_info.get("serverVersion") or app_version).strip()
+        or app_version,
+        "description": str(package_info.get("description") or "").strip(),
+    }
 
 
 def get_extension_catalog_config():

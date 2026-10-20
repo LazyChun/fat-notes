@@ -23,6 +23,7 @@ import {
   onActivePanelTab,
   onSetHiddenActivityBarMenus,
 } from "reducers/frame/frameSlice";
+import { onShowAbout } from "reducers/frame/aboutSlice";
 import {
   setActiveCatalogKey,
   setExpandedKeys,
@@ -199,6 +200,10 @@ export const onDoMenuConstAction = createAsyncThunk(
         thunkAPI.dispatch(onActivePanelTab("__output"));
         break;
       }
+      case "menu_const_showAbout":
+      case "menu_const_showHelp":
+        thunkAPI.dispatch(onShowAbout(true));
+        break;
     }
   },
 );

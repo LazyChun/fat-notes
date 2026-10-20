@@ -80,6 +80,7 @@ import EntitySelector from "./frame/EntitySelector/EntitySelector";
 import Query from "./frame/Query/Query";
 import QueriesSelector from "./frame/QueriesSelector/QueriesSelector";
 import UnitsModal from "./frame/UnitsModal/UnitsModal";
+import AboutModal from "./frame/AboutModal/AboutModal";
 import BlockModal from "./frame/BlockModal/BlockModal";
 import UnitSelector from "./frame/UnitSelector/UnitSelector";
 import ActionsModal from "./frame/ActionsModal/ActionsModal";
@@ -177,6 +178,7 @@ export {
   Query,
   QueriesSelector,
   UnitsModal,
+  AboutModal,
   BlockModal,
   UnitSelector,
   ActionsModal,

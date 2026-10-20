@@ -306,7 +306,7 @@ export const frameSlice = createSlice<
             type: "item",
             sortingWeight: 100,
             description: "",
-            action: "menu_const_showHelp",
+            action: "menu_const_showAbout",
           },
           // { name: "", type: "normal", description: "" },
         ],

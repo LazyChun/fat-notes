@@ -6,7 +6,7 @@
  */
 
 import React from "react";
-import { UnitsModal, BlockModal } from "components";
+import { UnitsModal, BlockModal, AboutModal } from "components";
 
 /**
  * 挂载与布局无关、需常驻的全局弹窗 - AgentCode
@@ -16,6 +16,7 @@ const GlobalModals: React.FC = () => {
     <>
       <UnitsModal />
       <BlockModal />
+      <AboutModal />
     </>
   );
 };

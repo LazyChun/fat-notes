@@ -94,6 +94,12 @@ def get_port_info():
     })
 
 
+@systemApp.get("/about")
+def get_about():
+    """关于信息（应用名、版本等）"""
+    return Resp.ok(configService.get_about_info())
+
+
 @systemApp.post("/setServerPort")
 def set_server_port(req: SetServerPortReq):
     """设置后端服务启动端口（-1 表示自动），重启应用后生效"""

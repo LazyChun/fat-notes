@@ -15,6 +15,7 @@ import {
   FileTextOutlined,
   FolderOpenOutlined,
   FolderOutlined,
+  InfoCircleOutlined,
   LayoutOutlined,
   MacCommandOutlined,
   MenuFoldOutlined,
@@ -128,6 +129,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         title: i18n.text("common.header.menu.view.unit"),
         category: categoryGeneral,
         run: menuAction("menu_const_showUnits"),
+      },
+      {
+        id: "showAbout",
+        icon: <InfoCircleOutlined />,
+        title: i18n.text("common.header.menu.about"),
+        category: categoryGeneral,
+        run: menuAction("menu_const_showAbout"),
       },
       // 视图：布局开关按当前状态动态展示"显示/隐藏"
       {
