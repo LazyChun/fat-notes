@@ -233,7 +233,7 @@ const FuncsList = (props: FuncsListProps) => {
               width={width}
               height={height}
               itemCount={items.length}
-              itemSize={64} // 增加 itemSize 给间隔留出空间
+              itemSize={48}
               itemData={data}
             >
               {Row}

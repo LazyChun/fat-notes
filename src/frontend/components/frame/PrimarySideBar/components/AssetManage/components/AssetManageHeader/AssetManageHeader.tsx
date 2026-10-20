@@ -25,7 +25,7 @@ const AssetManageHeader = (props: AssetManageHeaderProps) => {
           >
             <Icon
               button
-              size={16}
+              size={14}
               onClick={() => onCreate()}
               type={IconType.ADD}
             />

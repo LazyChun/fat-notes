@@ -1,12 +1,39 @@
 .container {
-  padding: 6px 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 6px;
+
+  :global {
+    .ant-tree {
+      margin: 0;
+      padding: 0;
+    }
+
+    .ant-tree .ant-tree-treenode {
+      margin-bottom: 0 !important;
+      padding: 0 !important;
+      height: 22px !important;
+      min-height: 22px !important;
+      line-height: 22px !important;
+    }
+
+    .ant-tree .ant-tree-node-content-wrapper {
+      min-height: 22px !important;
+      line-height: 22px !important;
+      padding-block: 0 !important;
+    }
+  }
 }
 
 .item {
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 8px;
+  height: 22px;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 22px;
 }
 
 .itemName {

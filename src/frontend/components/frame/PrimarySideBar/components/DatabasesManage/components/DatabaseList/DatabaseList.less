@@ -1,2 +1,27 @@
 .container {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 8px;
+
+  :global {
+    .ant-tree {
+      margin: 0;
+      padding: 0;
+    }
+
+    .ant-tree .ant-tree-treenode {
+      margin-bottom: 0 !important;
+      padding: 0 !important;
+      height: 22px !important;
+      min-height: 22px !important;
+      line-height: 22px !important;
+    }
+
+    .ant-tree .ant-tree-node-content-wrapper {
+      min-height: 22px !important;
+      line-height: 22px !important;
+      padding-block: 0 !important;
+    }
+  }
 }

@@ -1,15 +1,16 @@
 .container {
   display: flex;
   flex-direction: column;
-  padding: 8px;
-  gap: 8px;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
 .menu {
   display: flex;
   width: 100%;
+  padding: 0 6px 6px;
+  box-sizing: border-box;
   :global {
     .ant-menu {
       width: 100%;
@@ -17,13 +18,14 @@
       background: transparent;
 
       .ant-menu-item {
-        height: 36px;
-        line-height: 36px;
-        margin-bottom: 4px;
-        padding: 0 12px;
-        border-radius: 6px;
-        font-size: 14px;
-        transition: all 0.2s ease;
+        height: 22px;
+        line-height: 22px;
+        width: 100%;
+        margin: 0;
+        margin-inline: 0;
+        padding-inline: 2px 8px !important;
+        border-radius: 2px;
+        font-size: 13px;
 
         &:hover {
           background-color: rgba(22, 119, 255, 0.1);

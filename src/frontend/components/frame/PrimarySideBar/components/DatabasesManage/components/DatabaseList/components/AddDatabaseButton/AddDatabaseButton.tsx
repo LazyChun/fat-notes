@@ -18,9 +18,9 @@ const AddDatabaseButton = () => {
   return (
     <div className={classNames(styles.container)}>
       <Button
-        style={{ borderRadius: 6, width: "100%" }}
-        size={"small"}
-        type={"primary"}
+        block
+        size="small"
+        type="primary"
         onClick={() => handleNew()}
       >
         {i18n.text("db.add")}
