@@ -115,6 +115,7 @@ export default {
   "common.title.placeholder": "Please input title",
   "common.show": "Show",
   "common.header.menu.file": "File",
+  "common.header.menu.file.newFile": "New File",
   "common.header.menu.file.newBook": "New Notebook",
   "common.header.menu.file.openWorkspace": "Open Folder...",
   "common.book.label": "Notebook",

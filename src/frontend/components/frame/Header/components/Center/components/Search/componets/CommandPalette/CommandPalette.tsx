@@ -103,6 +103,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
     return [
       // 通用
       {
+        id: "newFile",
+        icon: <FileTextOutlined />,
+        title: i18n.text("common.header.menu.file.newFile"),
+        category: categoryGeneral,
+        shortcut: "Ctrl+N",
+        run: menuAction("menu_const_newFile"),
+      },
+      {
         id: "newBook",
         icon: <BookOutlined />,
         title: i18n.text("common.header.menu.file.newBook"),

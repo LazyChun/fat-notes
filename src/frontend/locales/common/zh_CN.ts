@@ -182,6 +182,7 @@ export default {
   "common.title.placeholder": "请输入标题",
   "common.show": "显示",
   "common.header.menu.file": "文件",
+  "common.header.menu.file.newFile": "新建文件",
   "common.header.menu.file.newBook": "新建笔记本",
   "common.header.menu.file.openWorkspace": "打开文件夹...",
   "common.book.label": "笔记本",

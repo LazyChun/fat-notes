@@ -102,17 +102,18 @@ const Menus = () => {
     }
   }, [workspace.loaded, dispatch]);
 
-  // 全局菜单快捷键：新建窗口 Ctrl+Shift+N
+  // 全局菜单快捷键：新建文件 Ctrl+N；新建窗口 Ctrl+Shift+N
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "n"
-      ) {
-        event.preventDefault();
-        dispatch(onDoAction({ actionId: "menu_const_newWindow" }));
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "n") {
+        return;
       }
+      event.preventDefault();
+      if (event.shiftKey) {
+        dispatch(onDoAction({ actionId: "menu_const_newWindow" }));
+        return;
+      }
+      dispatch(onDoAction({ actionId: "menu_const_newFile" }));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

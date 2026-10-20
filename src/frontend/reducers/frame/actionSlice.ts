@@ -35,7 +35,7 @@ import {
   setLoading,
 } from "reducers/agent/agentSlice";
 import { onChooseWorkspace } from "reducers/frame/workspaceSlice";
-import { onCreateBook } from "reducers/book/bookSlice";
+import { onCreateBook, onNewPending } from "reducers/book/bookSlice";
 import { ActiveMenuType } from "enums";
 
 export const onDoAction = createAsyncThunk(
@@ -89,10 +89,25 @@ export const onDoMenuConstAction = createAsyncThunk(
         console.error("Failed to ensure activity bar menu visible:", error);
       }
     };
+    const activateFilesManage = async () => {
+      await ensureActivityBarMenuVisible(ActiveMenuType.Files);
+      ensurePrimarySidebarVisible();
+      thunkAPI.dispatch(onActiveMenu(ActiveMenuType.Files));
+    };
     switch (actionId) {
-      case "menu_const_newBook":
-        await thunkAPI.dispatch(onCreateBook());
+      case "menu_const_newFile":
+        // 若不在文件管理器，先跳转再进入新建，保证输入框可见
+        await activateFilesManage();
+        thunkAPI.dispatch(onNewPending(undefined));
         break;
+      case "menu_const_newBook": {
+        const result = await thunkAPI.dispatch(onCreateBook());
+        // 新建成功后跳转到文件管理器，展示新笔记本目录
+        if (onCreateBook.fulfilled.match(result) && result.payload) {
+          await activateFilesManage();
+        }
+        break;
+      }
       case "menu_const_newWindow": {
         try {
           await $.get("/newWindow");
@@ -163,9 +178,7 @@ export const onDoMenuConstAction = createAsyncThunk(
         break;
       }
       case "menu_const_activateFiles":
-        await ensureActivityBarMenuVisible(ActiveMenuType.Files);
-        ensurePrimarySidebarVisible();
-        thunkAPI.dispatch(onActiveMenu(ActiveMenuType.Files));
+        await activateFilesManage();
         break;
       case "menu_const_activateExtension":
         await ensureActivityBarMenuVisible(ActiveMenuType.EXTENSION);
