@@ -93,6 +93,14 @@ export const onDoMenuConstAction = createAsyncThunk(
       case "menu_const_newBook":
         await thunkAPI.dispatch(onCreateBook());
         break;
+      case "menu_const_newWindow": {
+        try {
+          await $.get("/newWindow");
+        } catch (error) {
+          console.error("Failed to open new window:", error);
+        }
+        break;
+      }
       case "menu_const_openWorkspace": {
         // 打开文件夹：弹出系统目录选择框，选择后切换工作区
         try {

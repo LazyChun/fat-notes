@@ -45,6 +45,8 @@ interface Window {
   i18n: I18nFn;
   // Actual backend port (injected into index.html by Python at startup; switches automatically if the port is taken)
   __FAT_SERVER_PORT__?: number;
+  // Current pywebview window uid (injected after window load; used by window control APIs)
+  __FAT_WINDOW_UID__?: string;
 }
 
 /**

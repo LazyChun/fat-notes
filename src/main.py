@@ -26,6 +26,7 @@ import multiprocessing
 import signal
 import sys
 import subprocess
+import threading
 import ctypes
 from ctypes import wintypes
 from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,BaseRequest
@@ -204,6 +205,62 @@ fast_api_process_name = "[fat_note_server]"
 
 # 运行时实际使用的后端端口（start_application 启动时解析，被占用时自动切换；用于注入到前端页面）
 runtime_server_port = configService.DEFAULT_SERVER_PORT
+# 运行时实际使用的 UI 端口（新建窗口时复用同一 UI 服务，避免再起 Bottle）
+runtime_ui_port = configService.DEFAULT_UI_SERVER_PORT
+
+
+_WINDOW_UID_RE = re.compile(r"^(master|child_[0-9a-fA-F]+)$")
+
+
+def _sanitize_window_uid(raw) -> str:
+  uid = str(raw or "").strip()
+  return uid if _WINDOW_UID_RE.match(uid) else "master"
+
+
+def _bind_window_lifecycle(window: Window):
+  """窗口显示后应用原生样式，并兜底注入 window uid。"""
+  uid = _sanitize_window_uid(getattr(window, "uid", None) or "master")
+
+  def on_shown():
+    winNative.apply(window)
+
+  def on_loaded():
+    # HTML 已通过 ?windowUid= 注入；此处再写一次，防止 SPA 重载丢失
+    try:
+      window.evaluate_js(f'window.__FAT_WINDOW_UID__ = "{uid}";')
+    except Exception as e:
+      print(f"[ERROR] inject window uid failed: {e}")
+
+  window.events.shown += on_shown
+  window.events.loaded += on_loaded
+
+
+def create_child_window():
+  """在 GUI 循环已启动后创建新窗口（复用已有 UI HTTP 服务）。"""
+  port = runtime_ui_port or int(os.environ.get("FAT_UI_PORT") or 0)
+  if not port:
+    raise RuntimeError("UI port is not ready")
+  # 先占位拿到 uid，再导航到带 windowUid 的正式地址，确保前端关闭时能命中本窗口
+  window = webview.create_window(
+    "FatNotes",
+    html="<!DOCTYPE html><html><head></head><body></body></html>",
+    width=1220,
+    height=806,
+    min_size=(960, 600),
+    frameless=True,
+    resizable=True,
+    draggable=False,
+    easy_drag=False,
+  )
+  if window is None:
+    return None
+  uid = _sanitize_window_uid(window.uid)
+  _bind_window_lifecycle(window)
+  try:
+    window.load_url(f"http://127.0.0.1:{port}/?windowUid={uid}")
+  except Exception as e:
+    print(f"[ERROR] load child window url failed: {e}")
+  return window
 
 
 # 监听窗口事件
@@ -273,12 +330,22 @@ def start_fast_api(port):
     else:
       uvicorn.run(app,host="127.0.0.1", port= port, loop="asyncio")
 
-# 返回注入了后端端口信息的 index.html（前端通过 window.__FAT_SERVER_PORT__ 读取实际端口）
+# 返回注入了后端端口 / 窗口 uid 的 index.html
 def serve_index_html():
   try:
       with open(os.path.join(absolute_path, 'index.html'), 'r', encoding='utf-8') as f:
           html = f.read()
-      inject_script = f"<script>window.__FAT_SERVER_PORT__ = {runtime_server_port};</script>"
+      window_uid = "master"
+      try:
+          window_uid = _sanitize_window_uid(bRequest.query.get("windowUid"))
+      except Exception:
+          window_uid = "master"
+      inject_script = (
+          "<script>"
+          f"window.__FAT_SERVER_PORT__ = {runtime_server_port};"
+          f'window.__FAT_WINDOW_UID__ = "{window_uid}";'
+          "</script>"
+      )
       if '</head>' in html:
           html = html.replace('</head>', inject_script + '</head>', 1)
       else:
@@ -559,15 +626,56 @@ def extensionStaticFiles(ext_path: str):
         return Resp.fail(i18n_t("errors.forbidden"))
     return static_file(fName, root=subRoot)
 
-# 静态文件路径
-@uiServer.route('/<filename:path>')
-def staticFiles(filename:str):
-  if filename == "index.html":
-      return serve_index_html()
-  pathSplits = filename.split("/")
-  fName = pathSplits.pop()
-  rootPath = absolute_path+"\\"+"\\".join(pathSplits,)
-  return static_file(fName,root= rootPath)
+# 新建窗口（前端菜单 / Ctrl+Shift+N）
+# 注意：必须注册在 `/<filename:path>` 通配静态路由之前，否则会被当成静态文件 404
+@uiServer.route('/newWindow')
+def newWindow():
+  def _create():
+    try:
+      create_child_window()
+    except Exception as e:
+      print(f"[ERROR] newWindow failed: {e}")
+  # pywebview 要求在非 MainThread 创建后续窗口才会立刻显示
+  threading.Thread(target=_create, daemon=True).start()
+  return Resp.ok()
+
+# 关闭当前窗口；若已是最后一个窗口则退出应用
+@uiServer.route('/closeWindow/<windowUid>')
+def closeWindow(windowUid:str):
+  target_uid = _sanitize_window_uid(windowUid)
+
+  def _close():
+    # 只从 webview.windows 取 Window 对象（BrowserView.instances 不能 destroy）
+    win = None
+    for w in list(webview.windows):
+      if getattr(w, "uid", None) == target_uid:
+        win = w
+        break
+    if win is None:
+      print(
+        f"[ERROR] closeWindow: window not found uid={target_uid}, "
+        f"windows={[getattr(w, 'uid', None) for w in webview.windows]}"
+      )
+      return
+    try:
+      # 只剩一个窗口时走完整退出，保证子进程/更新进程一并收尾
+      if len(webview.windows) <= 1:
+        for w in list(webview.windows):
+          try:
+            w.destroy()
+          except Exception:
+            pass
+        if not isDev:
+          updateService.close_update()
+          sys.exit()
+        return
+      win.destroy()
+    except Exception as e:
+      print(f"[ERROR] closeWindow failed: {e}")
+
+  # 与新建窗口一致，放到后台线程执行，避免阻塞 UI/Bottle
+  threading.Thread(target=_close, daemon=True).start()
+  return Resp.ok()
 
 # 关闭应用
 @uiServer.route('/closeApplication')
@@ -582,6 +690,16 @@ def closeApplication():
 @uiServer.route('/restartApplication')
 def restartApplication():
    do_restart_application()
+
+# 静态文件路径（通配路由放最后，避免吞掉上面的 API）
+@uiServer.route('/<filename:path>')
+def staticFiles(filename:str):
+  if filename == "index.html":
+      return serve_index_html()
+  pathSplits = filename.split("/")
+  fName = pathSplits.pop()
+  rootPath = absolute_path+"\\"+"\\".join(pathSplits,)
+  return static_file(fName,root= rootPath)
 
 def do_restart_application():
    global fastApiProcess
@@ -631,7 +749,7 @@ def handleMainExit(fastApiProcess:multiprocessing.Process):
 fastApiProcess = None
 
 def start_application():
-   global runtime_server_port, fastApiProcess
+   global runtime_server_port, runtime_ui_port, fastApiProcess
    if __name__ == "__main__":
      # 防止打包成exe后，程序在多进程下重复启动
      multiprocessing.freeze_support()
@@ -667,6 +785,7 @@ def start_application():
      else:
         ui_port = find_available_port(desired_ui_port + 1)
         print(f"[port] UI服务器端口 {desired_ui_port} 已被占用, 自动使用端口 {ui_port} 启动")
+     runtime_ui_port = ui_port
      # 通过环境变量把实际端口传递给 FastAPI 子进程（供 portInfo 接口读取）
      os.environ["FAT_UI_PORT"] = str(ui_port)
      os.environ["FAT_UI_DESIRED_PORT"] = str(desired_ui_port)
@@ -688,8 +807,7 @@ def start_application():
      # 创建启动窗口 (frameless + winNative 原生边框方案, 拖拽走 WebView2 app-region)
      winNative.prepare()
      window = webview.create_window('FatNotes',url=uiServer, width=1220,height=806, min_size=(960,600), frameless= True, resizable=True, draggable=False,easy_drag=False, http_port=ui_port)
-     # 窗口显示后应用原生窗口样式 (任务栏最小化/Aero Snap/边框resize/拖拽移动)
-     window.events.shown += lambda: winNative.apply(window)
+     _bind_window_lifecycle(window)
 
      if isDev:
        webview.start(reload,window, debug=True)

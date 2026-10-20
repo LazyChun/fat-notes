@@ -18,25 +18,26 @@ import {
   onSetActivePanelId,
 } from "reducers/frame/workSlice";
 import { layout } from "utils";
+import { getWindowUid } from "@/utils/windowUid";
 
 const LAYOUT_CONF_KEYS = layout.getLayoutConfKeys();
 
 export const maxWin = createAsyncThunk("maximize/window", async () => {
-  return await $.get("/maximizeWindow/master");
+  return await $.get(`/maximizeWindow/${getWindowUid()}`);
 });
 
 export const minWin = createAsyncThunk("minimize/window", async () => {
-  return await $.get("/minimizeWindow/master");
+  return await $.get(`/minimizeWindow/${getWindowUid()}`);
 });
 
 export const restoreWin = createAsyncThunk("restore/window", async () => {
-  return await $.get("/restore/master");
+  return await $.get(`/restore/${getWindowUid()}`);
 });
 
 // 同步原生窗口状态（任务栏还原/Aero Snap/双击拖拽区等原生操作后调用）
 export const syncWinStatus = createAsyncThunk("sync/windowState", async () => {
   const resp = await $.get<{ maximized: boolean; minimized: boolean }>(
-    "/windowState/master",
+    `/windowState/${getWindowUid()}`,
   );
   return resp.data;
 });
@@ -160,8 +161,9 @@ export const frameSlice = createSlice<
           {
             name: "common.header.menu.newWindow",
             type: "item",
-            description: "⌘S",
+            description: "Ctrl+Shift+N",
             sortingWeight: 100,
+            action: "menu_const_newWindow",
           },
           { type: "divider", sortingWeight: 90 },
           {

@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "reducers/store";
 import { Menu } from "./componets";
 import { cloneDeep } from "lodash";
 import { onFetchWorkspace } from "reducers/frame/workspaceSlice";
+import { onDoAction } from "reducers/frame/actionSlice";
 
 /**
  * Merge plugin menus with frame menus.
@@ -100,6 +101,22 @@ const Menus = () => {
       dispatch(onFetchWorkspace());
     }
   }, [workspace.loaded, dispatch]);
+
+  // 全局菜单快捷键：新建窗口 Ctrl+Shift+N
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.shiftKey &&
+        event.key.toLowerCase() === "n"
+      ) {
+        event.preventDefault();
+        dispatch(onDoAction({ actionId: "menu_const_newWindow" }));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dispatch]);
 
   // Collect all plugin menus from all active apps
   const allPluginMenus = useMemo(() => {

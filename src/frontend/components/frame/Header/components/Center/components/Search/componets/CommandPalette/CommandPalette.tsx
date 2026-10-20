@@ -117,6 +117,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         run: menuAction("menu_const_openWorkspace"),
       },
       {
+        id: "newWindow",
+        icon: <ExpandOutlined />,
+        title: i18n.text("common.header.menu.newWindow"),
+        category: categoryGeneral,
+        shortcut: "Ctrl+Shift+N",
+        run: menuAction("menu_const_newWindow"),
+      },
+      {
         id: "newChat",
         icon: <MessageOutlined />,
         title: i18n.text("common.header.menu.chat.new"),

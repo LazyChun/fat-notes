@@ -12,6 +12,7 @@ import { useAppSelector, useAppDispatch } from "reducers/store";
 import { IconType, WinStatus } from "enums";
 import { WinButton } from "../";
 import { Icon } from "components";
+import { getWindowUid } from "@/utils/windowUid";
 
 // win按钮
 const WinButtons = () => {
@@ -49,8 +50,10 @@ const WinButtons = () => {
       <WinButton
         isClose={true}
         onClick={() => {
-          dispatch(onSaveLayout()).then(() => {
-            $.get("/closeApplication");
+          const uid = getWindowUid();
+          // 保存失败也要关闭，避免卡在 then 链上关不掉
+          Promise.resolve(dispatch(onSaveLayout())).finally(() => {
+            $.get(`/closeWindow/${uid}`);
           });
         }}
       >
