@@ -14,6 +14,7 @@ import dbReducer from "./frame/dbSlice";
 import dbRowsReducer from "./frame/dbRowsSlice";
 import unitReducer from "./frame/unitSlice";
 import aboutReducer from "./frame/aboutSlice";
+import pageFindReducer from "./frame/findSlice";
 import frameActionReducer from "./frame/actionSlice";
 import eventReducer from "./frame/eventSlice";
 import sceneReducer from "./frame/sceneSlice";
@@ -44,45 +45,48 @@ import blockModalReducer from "./blockModal/blockModalSlice";
 
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
+const rootReducer = {
+  frame: frameReducer,
+  settings: settingsReducer,
+  ai: aiReducer,
+  quickInput: quickInputReducer,
+  systemData: systemDataReducer,
+  componentConf: componentConfReducer,
+  workFrame: workReducer,
+  func: funcReducer,
+  extension: extensionReducer,
+  extensionInstall: extensionInstallReducer,
+  bespokePlugin: bespokePluginReducer,
+  app: appReducer,
+  search: searchReducer,
+  contentSearch: contentSearchReducer,
+  router: routerReducer,
+  book: bookReducer,
+  board: boardReducer,
+  db: dbReducer,
+  dbRows: dbRowsReducer,
+  unit: unitReducer,
+  about: aboutReducer,
+  pageFind: pageFindReducer,
+  frameAction: frameActionReducer,
+  eventAction: eventReducer,
+  scene: sceneReducer,
+  flow: flowReducer,
+  agent: agentReducer,
+  terminal: terminalReducer,
+  output: outputReducer,
+  workspace: workspaceReducer,
+  asset: assetReducer,
+  run: runReducer,
+  ds: dsReducer,
+  block: blockReducer,
+  blockAction: blockActionReducer,
+  blockEdit: blockEditReducer,
+  blockModal: blockModalReducer,
+};
+
 const store = configureStore({
-  reducer: {
-    frame: frameReducer,
-    settings: settingsReducer,
-    ai: aiReducer,
-    quickInput: quickInputReducer,
-    systemData: systemDataReducer,
-    componentConf: componentConfReducer,
-    workFrame: workReducer,
-    func: funcReducer,
-    extension: extensionReducer,
-    extensionInstall: extensionInstallReducer,
-    bespokePlugin: bespokePluginReducer,
-    app: appReducer,
-    search: searchReducer,
-    contentSearch: contentSearchReducer,
-    router: routerReducer,
-    book: bookReducer,
-    board: boardReducer,
-    db: dbReducer,
-    dbRows: dbRowsReducer,
-    unit: unitReducer,
-    about: aboutReducer,
-    frameAction: frameActionReducer,
-    eventAction: eventReducer,
-    scene: sceneReducer,
-    flow: flowReducer,
-    agent: agentReducer,
-    terminal: terminalReducer,
-    output: outputReducer,
-    workspace: workspaceReducer,
-    asset: assetReducer,
-    run: runReducer,
-    ds: dsReducer,
-    block: blockReducer,
-    blockAction: blockActionReducer,
-    blockEdit: blockEditReducer,
-    blockModal: blockModalReducer,
-  },
+  reducer: rootReducer,
   middleware: (getDefaultMiddlewar) =>
     getDefaultMiddlewar({
       // 关闭redux序列化检测
@@ -92,9 +96,10 @@ const store = configureStore({
 
 export default store;
 
-// Infer the `RootState` and `AppDispatch` types from the store itself
-export type RootState = ReturnType<typeof store.getState>;
-// Inferred type: {posts: PostsState, comments: CommentsState, users: UsersState}
+// 从 reducer 映射显式推导，避免循环依赖时 store.getState 推断缺失字段
+export type RootState = {
+  [K in keyof typeof rootReducer]: ReturnType<(typeof rootReducer)[K]>;
+};
 export type AppDispatch = typeof store.dispatch;
 
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

@@ -13,6 +13,7 @@ import {
   ExpandOutlined,
   FileSearchOutlined,
   FileTextOutlined,
+  SearchOutlined,
   FolderOpenOutlined,
   FolderOutlined,
   InfoCircleOutlined,
@@ -138,6 +139,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         title: i18n.text("common.header.menu.chat.new"),
         category: categoryGeneral,
         run: menuAction("menu_const_newChat"),
+      },
+      {
+        id: "find",
+        icon: <SearchOutlined />,
+        title: i18n.text("common.header.menu.find"),
+        category: categoryGeneral,
+        shortcut: "Ctrl+F",
+        run: menuAction("menu_const_find"),
       },
       {
         id: "showUnits",

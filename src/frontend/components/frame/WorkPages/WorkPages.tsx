@@ -1,9 +1,9 @@
 import React from "react";
 import classnames from "classnames";
 import { Splitter } from "antd";
-import { useAppDispatch, useAppSelector } from "reducers/store";
+import { useAppSelector } from "reducers/store";
 import { isEmpty } from "lodash";
-import { EmptyHint, PanelContent } from "./components";
+import { EmptyHint, FindBar, PanelContent } from "./components";
 import styles from "./WorkPages.less";
 import useInitFiles from "./useInitFiles";
 import { BlockConfig, ActionsModal } from "components";
@@ -30,7 +30,12 @@ const WorkPages = () => {
       <ActionsModal />
     </div>
   ) : (
-    <EmptyHint />
+    <div className={classnames(styles.container, styles.emptyWrap)}>
+      <div className={styles.emptyBody} data-file-page="__empty__">
+        <EmptyHint />
+      </div>
+      <FindBar rootSelector='[data-file-page="__empty__"]' />
+    </div>
   );
 };
 

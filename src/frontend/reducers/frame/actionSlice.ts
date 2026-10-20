@@ -24,6 +24,7 @@ import {
   onSetHiddenActivityBarMenus,
 } from "reducers/frame/frameSlice";
 import { onShowAbout } from "reducers/frame/aboutSlice";
+import { onOpenFind } from "reducers/frame/findSlice";
 import {
   setActiveCatalogKey,
   setExpandedKeys,
@@ -225,6 +226,14 @@ export const onDoMenuConstAction = createAsyncThunk(
       case "menu_const_showHelp":
         thunkAPI.dispatch(onShowAbout(true));
         break;
+      case "menu_const_find": {
+        // 打开当前页面查找框；若有选中文本则作为初始关键词（对齐 VS Code）
+        const selected = window.getSelection()?.toString()?.trim() || "";
+        thunkAPI.dispatch(
+          onOpenFind(selected ? { keyword: selected } : undefined),
+        );
+        break;
+      }
     }
   },
 );

@@ -1,0 +1,112 @@
+.container {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 320px;
+  height: 32px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--color-border, #d9d9d9);
+  border-radius: 4px;
+  background: var(--color-bg-container, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text, rgba(0, 0, 0, 0.88));
+  font-size: 13px;
+  line-height: 24px;
+
+  &::placeholder {
+    color: var(--color-text-description, rgba(0, 0, 0, 0.45));
+  }
+}
+
+.counter {
+  flex-shrink: 0;
+  min-width: 40px;
+  padding: 0 4px;
+  color: var(--color-text-secondary, rgba(0, 0, 0, 0.65));
+  font-size: 12px;
+  text-align: right;
+  user-select: none;
+}
+
+.counterEmpty {
+  color: var(--color-error, #ff4d4f);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 1px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text-secondary, rgba(0, 0, 0, 0.65));
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-bg-hover, rgba(0, 0, 0, 0.06));
+    color: var(--color-text, rgba(0, 0, 0, 0.88));
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--color-primary, #1677ff);
+    outline-offset: -1px;
+  }
+}
+
+.checked {
+  color: var(--color-primary, #1677ff);
+  background: ~"color-mix(in srgb, var(--color-primary, #1677ff) 16%, transparent)";
+  border-color: var(--color-primary, #1677ff);
+
+  &:hover:not(:disabled) {
+    color: var(--color-primary, #1677ff);
+    background: ~"color-mix(in srgb, var(--color-primary, #1677ff) 24%, transparent)";
+  }
+}
+
+:global {
+  ::highlight(fat-find-match) {
+    background-color: #ffe566;
+    color: inherit;
+  }
+
+  ::highlight(fat-find-current) {
+    background-color: #ff8c00;
+    color: #000;
+  }
+}

@@ -6,6 +6,11 @@ import { Menu } from "./componets";
 import { cloneDeep } from "lodash";
 import { onFetchWorkspace } from "reducers/frame/workspaceSlice";
 import { onDoAction } from "reducers/frame/actionSlice";
+import {
+  onCloseFind,
+  onFindNext,
+  onFindPrev,
+} from "reducers/frame/findSlice";
 
 /**
  * Merge plugin menus with frame menus.
@@ -93,7 +98,10 @@ const Menus = () => {
   const frameMenus = useAppSelector((state) => state.frame.menus);
   const activeApps = useAppSelector((state) => state.app.activeApps);
   const workspace = useAppSelector((state) => state.workspace);
+  const findVisible = useAppSelector((state) => state.pageFind.visible);
   const dispatch = useAppDispatch();
+  const findVisibleRef = React.useRef(findVisible);
+  findVisibleRef.current = findVisible;
 
   // 加载当前工作区与最近打开列表（用于文件菜单的 Recent 区域）
   useEffect(() => {
@@ -102,10 +110,38 @@ const Menus = () => {
     }
   }, [workspace.loaded, dispatch]);
 
-  // 全局菜单快捷键：新建文件 Ctrl+N；新建窗口 Ctrl+Shift+N
+  // 全局菜单快捷键：新建文件 Ctrl+N；新建窗口 Ctrl+Shift+N；查找 Ctrl+F
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "n") {
+      const key = event.key.toLowerCase();
+      const mod = event.ctrlKey || event.metaKey;
+
+      if (mod && key === "f" && !event.altKey && !event.shiftKey) {
+        // 输入框内仍允许打开页内查找（与 VS Code 一致），阻止浏览器原生查找
+        event.preventDefault();
+        dispatch(onDoAction({ actionId: "menu_const_find" }));
+        return;
+      }
+
+      if (key === "escape") {
+        if (findVisibleRef.current) {
+          event.preventDefault();
+          dispatch(onCloseFind());
+        }
+        return;
+      }
+
+      if (key === "f3" && findVisibleRef.current) {
+        event.preventDefault();
+        if (event.shiftKey) {
+          dispatch(onFindPrev());
+        } else {
+          dispatch(onFindNext());
+        }
+        return;
+      }
+
+      if (!(mod && key === "n")) {
         return;
       }
       event.preventDefault();
