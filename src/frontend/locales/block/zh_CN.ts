@@ -106,7 +106,6 @@ export default {
   "block.flow.node.common.actionsAfterDone": "执行后操作",
   "block.flow.node.common.delayAfterAction": "执行后等待",
   "block.flow.node.common.delayAfterAction.tip": "节点执行完毕后等待指定毫秒数",
-  "block.req.io": "接口",
   "block.menu.action": "事件",
   "block.richText.placeholder": "请输入富文本内容...",
   "block.richText.toolbar.bold": "加粗",

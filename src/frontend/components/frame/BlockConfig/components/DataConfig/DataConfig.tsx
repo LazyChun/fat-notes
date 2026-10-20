@@ -6,11 +6,7 @@ import { useAppSelector, useAppDispatch } from "reducers/store";
 import { onSetEditBlock } from "reducers/block/blockEditSlice";
 import { useI18n } from "hooks";
 import { Space, Tabs } from "antd";
-import {
-  BlockSelector,
-  QueriesOptions,
-  IOPointOptions,
-} from "./components";
+import { BlockSelector, QueriesOptions } from "./components";
 import { cloneDeep } from "lodash";
 
 interface DataConfigProps {}
@@ -68,12 +64,6 @@ const DataConfig = (props: DataConfigProps) => {
                 onUpdateConfig={hanldeUpdateBlock}
               />
             ),
-          },
-          {
-            key: "io",
-            tabKey: "io",
-            label: i18n.text("block.req.io"),
-            children: <IOPointOptions item={currentBlock} />,
           },
         ]}
       ></Tabs>

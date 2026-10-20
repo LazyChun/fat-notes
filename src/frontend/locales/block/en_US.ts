@@ -520,7 +520,6 @@ export default {
   "block.flow.node.common.delayAfterAction": "Delay After Action",
   "block.flow.node.common.delayAfterAction.tip":
     "Wait for the specified milliseconds after the node execution is completed",
-  "block.req.io": "Interface",
   "block.menu.action": "Event",
   "block.display.hideRelateLabel": "Hide",
   "block.display.relateLabel": "Relate Label",
