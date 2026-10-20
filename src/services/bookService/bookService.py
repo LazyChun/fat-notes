@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter,Request
 from pydantic import BaseModel
@@ -11,6 +11,16 @@ from locales import t as i18n_t
 class BookChangeReq(BaseModel):
     name: str = ""
     session: Optional[dict] = None
+
+
+class BookRenameReq(BaseModel):
+    oldName: str = ""
+    newName: str = ""
+
+
+class BookReorderReq(BaseModel):
+    books: List[str] = []
+
 
 bookApp = APIRouter()
 
@@ -53,6 +63,45 @@ def create_opening_book(req: BookChangeReq):
         return Resp.fail("errors.book_name_invalid")
     if error == "exists":
         return Resp.fail("errors.book_already_exists")
+    return Resp.ok(result)
+
+
+# 重命名笔记本
+@bookApp.post("/rename")
+def rename_book(req: BookRenameReq):
+    result, error = configService.rename_opening_book(req.oldName, req.newName)
+    if error == "invalid":
+        return Resp.fail("errors.book_name_invalid")
+    if error == "not_found":
+        return Resp.fail("errors.book_not_found")
+    if error == "exists":
+        return Resp.fail("errors.book_already_exists")
+    if error == "rename_failed":
+        return Resp.fail("errors.book_rename_failed")
+    return Resp.ok(result)
+
+
+# 删除笔记本
+@bookApp.post("/delete")
+def delete_book(req: BookChangeReq):
+    result, error = configService.delete_opening_book(req.name, req.session)
+    if error == "invalid":
+        return Resp.fail("errors.book_name_invalid")
+    if error == "not_found":
+        return Resp.fail("errors.book_not_found")
+    if error == "last_book":
+        return Resp.fail("errors.book_last_cannot_delete")
+    if error == "delete_failed":
+        return Resp.fail("errors.book_delete_failed")
+    return Resp.ok(result)
+
+
+# 笔记本排序
+@bookApp.post("/reorder")
+def reorder_books(req: BookReorderReq):
+    result, error = configService.reorder_workspace_books(req.books)
+    if error:
+        return Resp.fail("errors.book_reorder_failed")
     return Resp.ok(result)
 
 

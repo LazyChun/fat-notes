@@ -33,6 +33,10 @@ en_US:
   book_already_exists: Notebook already exists
   book_name_invalid: Invalid notebook name
   book_not_found: Book not found
+  book_rename_failed: Failed to rename notebook
+  book_delete_failed: Failed to delete notebook
+  book_last_cannot_delete: Keep at least one notebook
+  book_reorder_failed: Failed to reorder notebooks
   browser_driver_not_initialized: Browser driver not initialized
   browser_session_not_found_in_context_please_ensu: Browser session not found in context. Please ensure ScBrowserOpenWebPageNode is executed first.
   browser_session_not_found_please_execute_scbrows: browser session not found. Please execute scBrowserOpenWebPage first.

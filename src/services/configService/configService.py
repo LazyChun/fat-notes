@@ -346,13 +346,21 @@ def _read_workspace_book(folder_path: str) -> str:
     return clean_book_name(data.get("defaultBook"))
 
 
-def _write_workspace_book(folder_path: str, book_name: str):
-    meta_path = _workspace_meta_path(folder_path)
-    data = _read_json_file(meta_path)
+def _read_workspace_meta(folder_path: str):
+    data = _read_json_file(_workspace_meta_path(folder_path))
     if not isinstance(data, dict):
-        data = {}
+        return {}
+    return data
+
+
+def _write_workspace_meta(folder_path: str, data: dict):
+    _write_json_file(_workspace_meta_path(folder_path), data or {})
+
+
+def _write_workspace_book(folder_path: str, book_name: str):
+    data = _read_workspace_meta(folder_path)
     data["defaultBook"] = book_name
-    _write_json_file(meta_path, data)
+    _write_workspace_meta(folder_path, data)
 
 
 def _list_book_dir_names(folder_path: str):
@@ -381,13 +389,136 @@ def _match_book_name(names, wanted: str) -> str:
     return ""
 
 
+def _ordered_book_names(folder_path: str):
+    """按 workspace.json 的 bookOrder 排列；未记录的书追加到末尾。"""
+    names = _list_book_dir_names(folder_path)
+    if not names:
+        return []
+    meta = _read_workspace_meta(folder_path)
+    order = meta.get("bookOrder")
+    if not isinstance(order, list):
+        return sorted(names, key=lambda item: os.path.normcase(item))
+    name_map = {os.path.normcase(n): n for n in names}
+    result = []
+    seen = set()
+    for item in order:
+        key = os.path.normcase(clean_book_name(item) or "")
+        if key and key in name_map and key not in seen:
+            result.append(name_map[key])
+            seen.add(key)
+    for name in sorted(names, key=lambda item: os.path.normcase(item)):
+        key = os.path.normcase(name)
+        if key not in seen:
+            result.append(name)
+            seen.add(key)
+    return result
+
+
+def _save_book_order(folder_path: str, names):
+    clean_names = []
+    seen = set()
+    for item in names or []:
+        name = clean_book_name(item)
+        if not name:
+            continue
+        key = os.path.normcase(name)
+        if key in seen:
+            continue
+        seen.add(key)
+        clean_names.append(name)
+    data = _read_workspace_meta(folder_path)
+    data["bookOrder"] = clean_names
+    _write_workspace_meta(folder_path, data)
+
+
+def _replace_book_name_in_order(folder_path: str, old_name: str, new_name: str):
+    """只改 workspace.json 里的 bookOrder，不依赖磁盘目录（须在 os.rename 之前调用）。"""
+    meta = _read_workspace_meta(folder_path)
+    order = meta.get("bookOrder")
+    old_key = os.path.normcase(old_name)
+    new_key = os.path.normcase(new_name)
+    if isinstance(order, list) and order:
+        replaced = []
+        seen = set()
+        for item in order:
+            name = clean_book_name(item)
+            if not name:
+                continue
+            key = os.path.normcase(name)
+            if key == old_key:
+                name = new_name
+                key = new_key
+            if key in seen:
+                continue
+            seen.add(key)
+            replaced.append(name)
+        if new_key not in seen:
+            replaced.append(new_name)
+        _save_book_order(folder_path, replaced)
+        return
+    # 尚无排序记录时，按当前目录顺序写入，并把旧名换成新名
+    names = _ordered_book_names(folder_path)
+    replaced = [
+        new_name if os.path.normcase(n) == old_key else n for n in names
+    ]
+    if not any(os.path.normcase(n) == new_key for n in replaced):
+        replaced.append(new_name)
+    _save_book_order(folder_path, replaced)
+
+
+def _remove_book_name_from_order(folder_path: str, book_name: str):
+    names = [
+        name
+        for name in _ordered_book_names(folder_path)
+        if os.path.normcase(name) != os.path.normcase(book_name)
+    ]
+    _save_book_order(folder_path, names)
+
+
+def _append_book_name_to_order(folder_path: str, book_name: str):
+    names = _ordered_book_names(folder_path)
+    if _match_book_name(names, book_name):
+        return
+    names.append(book_name)
+    _save_book_order(folder_path, names)
+
+
+def _update_funcs_book_id(old_name: str, new_name: str):
+    """重命名笔记本后，同步功能索引里保存的 bookId。"""
+    try:
+        funcs_root = get_functions_path()
+        funcs_root_str = str(funcs_root or "").strip()
+        if not funcs_root_str:
+            return
+        if funcs_root_str.lower().endswith(".json"):
+            funcs_index_path = funcs_root_str
+        else:
+            funcs_index_path = os.path.join(funcs_root_str, "funcs.json")
+        data = _read_json_file(funcs_index_path)
+        if not isinstance(data, list):
+            return
+        changed = False
+        old_key = os.path.normcase(old_name)
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            book_id = clean_book_name(item.get("bookId"))
+            if book_id and os.path.normcase(book_id) == old_key:
+                item["bookId"] = new_name
+                changed = True
+        if changed:
+            _write_json_file(funcs_index_path, data)
+    except Exception:
+        pass
+
+
 # 工作区里已经存在的默认书籍名；没有则返回空字符串
 def find_existing_book_name(folder_path: str) -> str:
     folder_path = os.path.normpath(folder_path or "")
     meta_name = _read_workspace_book(folder_path)
     if meta_name:
         return meta_name
-    names = _list_book_dir_names(folder_path)
+    names = _ordered_book_names(folder_path)
     if not names:
         return ""
     config_name = clean_book_name(get_common_config().get("currentOpeningBook"))
@@ -399,7 +530,7 @@ def find_existing_book_name(folder_path: str) -> str:
         return legacy
     if len(names) == 1:
         return names[0]
-    return sorted(names, key=lambda item: os.path.normcase(item))[0]
+    return names[0]
 
 
 def resolve_book_name(folder_path: str, book_name: Optional[str] = None) -> str:
@@ -575,7 +706,7 @@ def _set_current_book_name(folder_path: str, book_name: str):
 # 当前工作区里的笔记本列表，以及正在打开的那一本
 def list_workspace_books():
     folder_path = get_last_closed_folder()
-    names = sorted(_list_book_dir_names(folder_path), key=lambda item: os.path.normcase(item))
+    names = _ordered_book_names(folder_path)
     current = _match_book_name(names, find_existing_book_name(folder_path))
     if not current and names:
         current = names[0]
@@ -588,7 +719,7 @@ def switch_opening_book(name: str, session=None):
     target = clean_book_name(name)
     if not target:
         return None, "invalid"
-    names = _list_book_dir_names(folder_path)
+    names = _ordered_book_names(folder_path)
     matched = _match_book_name(names, target)
     if not matched:
         return None, "not_found"
@@ -611,7 +742,7 @@ def create_opening_book(name: str, session=None):
     target = clean_book_name(name)
     if not target:
         return None, "invalid"
-    names = _list_book_dir_names(folder_path)
+    names = _ordered_book_names(folder_path)
     if _match_book_name(names, target):
         return None, "exists"
     current = _match_book_name(names, find_existing_book_name(folder_path))
@@ -619,10 +750,114 @@ def create_opening_book(name: str, session=None):
         _save_book_session(folder_path, current, session)
     ensure_workspace_folders(folder_path)
     _ensure_book_files(folder_path, target)
+    _append_book_name_to_order(folder_path, target)
     _set_current_book_name(folder_path, target)
     listed = list_workspace_books()
     listed["session"] = _empty_book_session()
     return listed, ""
+
+
+# 重命名笔记本（文件夹名即书名）
+def rename_opening_book(old_name: str, new_name: str):
+    folder_path = get_last_closed_folder()
+    source = clean_book_name(old_name)
+    target = clean_book_name(new_name)
+    if not source or not target:
+        return None, "invalid"
+    names = _list_book_dir_names(folder_path)
+    matched = _match_book_name(names, source)
+    if not matched:
+        return None, "not_found"
+    if os.path.normcase(matched) == os.path.normcase(target):
+        return list_workspace_books(), ""
+    if _match_book_name(names, target):
+        return None, "exists"
+    current = _match_book_name(names, find_existing_book_name(folder_path))
+    # 先更新排序记录，再改文件夹名，避免 rename 后旧名从目录消失导致顺序错乱
+    _replace_book_name_in_order(folder_path, matched, target)
+    old_dir = os.path.normpath(os.path.join(folder_path, "books", matched))
+    new_dir = os.path.normpath(os.path.join(folder_path, "books", target))
+    try:
+        os.rename(old_dir, new_dir)
+    except Exception:
+        # 回滚排序记录中的名称
+        _replace_book_name_in_order(folder_path, target, matched)
+        return None, "rename_failed"
+    if current and os.path.normcase(current) == os.path.normcase(matched):
+        _set_current_book_name(folder_path, target)
+    else:
+        if os.path.normcase(_read_workspace_book(folder_path) or "") == os.path.normcase(matched):
+            _write_workspace_book(folder_path, target)
+        config = get_common_config()
+        if os.path.normcase(clean_book_name(config.get("currentOpeningBook")) or "") == os.path.normcase(matched):
+            config["currentOpeningBook"] = target
+            _save_common_config(config)
+    _update_funcs_book_id(matched, target)
+    return list_workspace_books(), ""
+
+
+# 删除笔记本。至少保留一本；删当前书时自动切到下一本。
+def delete_opening_book(name: str, session=None):
+    folder_path = get_last_closed_folder()
+    target = clean_book_name(name)
+    if not target:
+        return None, "invalid"
+    names = _ordered_book_names(folder_path)
+    matched = _match_book_name(names, target)
+    if not matched:
+        return None, "not_found"
+    if len(names) <= 1:
+        return None, "last_book"
+    current = _match_book_name(names, find_existing_book_name(folder_path))
+    deleting_current = bool(
+        current and os.path.normcase(current) == os.path.normcase(matched)
+    )
+    next_book = ""
+    if deleting_current:
+        for item in names:
+            if os.path.normcase(item) != os.path.normcase(matched):
+                next_book = item
+                break
+        if isinstance(session, dict) and current:
+            _save_book_session(folder_path, current, session)
+        if next_book:
+            _set_current_book_name(folder_path, next_book)
+    book_dir = os.path.normpath(os.path.join(folder_path, "books", matched))
+    try:
+        shutil.rmtree(book_dir)
+    except Exception:
+        return None, "delete_failed"
+    _remove_book_name_from_order(folder_path, matched)
+    listed = list_workspace_books()
+    if deleting_current and next_book:
+        listed["session"] = _read_book_session(folder_path, next_book)
+        listed["switched"] = True
+    else:
+        listed["switched"] = False
+    return listed, ""
+
+
+# 保存笔记本排序
+def reorder_workspace_books(names):
+    folder_path = get_last_closed_folder()
+    existing = _list_book_dir_names(folder_path)
+    if not existing:
+        return list_workspace_books(), ""
+    existing_map = {os.path.normcase(n): n for n in existing}
+    ordered = []
+    seen = set()
+    for item in names or []:
+        key = os.path.normcase(clean_book_name(item) or "")
+        if key and key in existing_map and key not in seen:
+            ordered.append(existing_map[key])
+            seen.add(key)
+    for name in sorted(existing, key=lambda item: os.path.normcase(item)):
+        key = os.path.normcase(name)
+        if key not in seen:
+            ordered.append(name)
+            seen.add(key)
+    _save_book_order(folder_path, ordered)
+    return list_workspace_books(), ""
 
 # 获取书籍信息path
 def get_catalogs_conf_path():

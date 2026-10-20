@@ -1,0 +1,88 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.hint {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+
+.item:hover {
+  border-color: #4096ff;
+}
+
+.dragging {
+  opacity: 0.65;
+  border-style: dashed;
+  border-color: #4096ff;
+  background: #e6f7ff;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: grab;
+  color: rgba(0, 0, 0, 0.25);
+  transition: all 0.2s;
+}
+
+.dragHandle:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
+}

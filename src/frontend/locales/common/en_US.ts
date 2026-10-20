@@ -125,6 +125,22 @@ export default {
   "common.book.create.failed": "Failed to create notebook",
   "common.book.switch.failed": "Failed to switch notebook",
   "common.book.name.invalid": "Invalid notebook name",
+  "common.book.manage.title": "Manage Notebooks",
+  "common.book.manage.hint":
+    "Rename, drag to reorder, or delete notebooks. Keep at least one.",
+  "common.book.manage.empty": "No notebooks",
+  "common.book.rename.title": "Rename Notebook",
+  "common.book.rename.hint": "Enter a new notebook name",
+  "common.book.rename.failed": "Failed to rename notebook",
+  "common.book.delete.confirm":
+    "Delete this notebook? This cannot be undone.",
+  "common.book.delete.confirm.current":
+    "This is the current notebook. Another notebook will open after deletion.",
+  "common.book.delete.failed": "Failed to delete notebook",
+  "common.book.delete.last": "Keep at least one notebook",
+  "common.book.reorder.failed": "Failed to reorder notebooks",
+  "common.book.tag.current": "Current",
+  "common.book.action.drag": "Drag to reorder",
   "common.workspace.create.title": "New Workspace",
   "common.workspace.create.bookName": "Default book name",
   "common.workspace.create.bookName.hint":
@@ -139,6 +155,7 @@ export default {
   "common.header.menu.view": "View",
   "common.header.menu.view.unit": "Units",
   "common.header.menu.find": "Find",
+  "common.header.menu.books": "Notebooks",
   "common.find.placeholder": "Find",
   "common.find.prev": "Previous Match (Shift+Enter)",
   "common.find.next": "Next Match (Enter)",

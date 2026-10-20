@@ -81,6 +81,7 @@ import Query from "./frame/Query/Query";
 import QueriesSelector from "./frame/QueriesSelector/QueriesSelector";
 import UnitsModal from "./frame/UnitsModal/UnitsModal";
 import AboutModal from "./frame/AboutModal/AboutModal";
+import BookManageDrawer from "./frame/BookManageDrawer/BookManageDrawer";
 import BlockModal from "./frame/BlockModal/BlockModal";
 import UnitSelector from "./frame/UnitSelector/UnitSelector";
 import ActionsModal from "./frame/ActionsModal/ActionsModal";
@@ -179,6 +180,7 @@ export {
   QueriesSelector,
   UnitsModal,
   AboutModal,
+  BookManageDrawer,
   BlockModal,
   UnitSelector,
   ActionsModal,

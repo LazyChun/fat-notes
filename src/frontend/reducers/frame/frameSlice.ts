@@ -193,8 +193,13 @@ export const frameSlice = createSlice<
             description: "Ctrl+F",
             action: "menu_const_find",
           },
-          // { name: "", type: "normal", description: "" },
-          // { name: "", type: "normal", description: "" },
+          {
+            name: "common.header.menu.books",
+            sortingWeight: 90,
+            type: "item",
+            description: "",
+            action: "menu_const_manageBooks",
+          },
         ],
       },
       {

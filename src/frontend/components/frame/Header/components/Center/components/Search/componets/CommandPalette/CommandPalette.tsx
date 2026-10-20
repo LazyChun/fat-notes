@@ -149,6 +149,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         run: menuAction("menu_const_find"),
       },
       {
+        id: "manageBooks",
+        icon: <BookOutlined />,
+        title: i18n.text("common.header.menu.books"),
+        category: categoryGeneral,
+        run: menuAction("menu_const_manageBooks"),
+      },
+      {
         id: "showUnits",
         icon: <TableOutlined />,
         title: i18n.text("common.header.menu.view.unit"),

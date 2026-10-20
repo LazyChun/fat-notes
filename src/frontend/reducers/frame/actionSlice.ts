@@ -36,7 +36,11 @@ import {
   setLoading,
 } from "reducers/agent/agentSlice";
 import { onChooseWorkspace } from "reducers/frame/workspaceSlice";
-import { onCreateBook, onNewPending } from "reducers/book/bookSlice";
+import {
+  onCreateBook,
+  onNewPending,
+  onShowBookManage,
+} from "reducers/book/bookSlice";
 import { ActiveMenuType } from "enums";
 
 export const onDoAction = createAsyncThunk(
@@ -234,6 +238,9 @@ export const onDoMenuConstAction = createAsyncThunk(
         );
         break;
       }
+      case "menu_const_manageBooks":
+        thunkAPI.dispatch(onShowBookManage(true));
+        break;
     }
   },
 );

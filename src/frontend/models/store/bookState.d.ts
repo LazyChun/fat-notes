@@ -35,5 +35,7 @@ namespace BookState {
     currentBook: string;
     // 正在切换或新建笔记本
     bookSwitching: boolean;
+    // 笔记本管理抽屉
+    showManageDrawer: boolean;
   }
 }

@@ -240,6 +240,12 @@ interface BookChangeResult {
   current: string;
   books: string[];
   session: BookSession;
+  switched?: boolean;
+}
+
+interface BookListResult {
+  current: string;
+  books: string[];
 }
 
 const bookText = (
@@ -440,6 +446,104 @@ export const onCreateBook = createAsyncThunk("/book/create", async (_, thunkAPI)
   }
 });
 
+// 重命名笔记本（弹窗确认放在组件侧，避免 pending 期间抽屉一直 loading）
+export const onRenameBook = createAsyncThunk(
+  "/book/rename",
+  async (
+    params: { oldName: string; newName: string },
+    thunkAPI,
+  ) => {
+    const oldName = (params?.oldName || "").trim();
+    const newName = (params?.newName || "").trim();
+    if (bookChangeLocked || !oldName || !newName) {
+      return null;
+    }
+    if (oldName === newName) {
+      return null;
+    }
+    bookChangeLocked = true;
+    try {
+      const resp = await $.post<BookListResult>("app/book/rename", {
+        oldName,
+        newName,
+      });
+      if (!resp.isOk || !resp.data) {
+        showBookError(
+          "common.book.rename.failed",
+          "重命名笔记本失败",
+          resp.message,
+        );
+        return null;
+      }
+      return resp.data;
+    } finally {
+      bookChangeLocked = false;
+    }
+  },
+);
+
+// 删除笔记本；删当前书时切换到下一本并恢复会话
+export const onDeleteBook = createAsyncThunk(
+  "/book/delete",
+  async (name: string, thunkAPI) => {
+    if (bookChangeLocked || !name) {
+      return null;
+    }
+    const state = thunkAPI.getState() as RootState;
+    if ((state.book.books || []).length <= 1) {
+      showBookError(
+        "common.book.delete.failed",
+        "删除笔记本失败",
+        bookText("common.book.delete.last", "至少保留一本笔记本"),
+      );
+      return null;
+    }
+    bookChangeLocked = true;
+    try {
+      const resp = await $.post<BookChangeResult>("app/book/delete", {
+        name,
+        session: collectBookSession(state),
+      });
+      if (!resp.isOk || !resp.data) {
+        showBookError(
+          "common.book.delete.failed",
+          "删除笔记本失败",
+          resp.message,
+        );
+        return null;
+      }
+      if (resp.data.switched && resp.data.session) {
+        thunkAPI.dispatch({
+          type: "book/onBookListUpdated",
+          payload: resp.data,
+        });
+        await applyBookSession(thunkAPI, resp.data.session);
+      }
+      return resp.data;
+    } finally {
+      bookChangeLocked = false;
+    }
+  },
+);
+
+// 保存笔记本排序
+export const onReorderBooks = createAsyncThunk(
+  "/book/reorder",
+  async (books: string[], thunkAPI) => {
+    const resp = await $.post<BookListResult>("app/book/reorder", { books });
+    if (!resp.isOk || !resp.data) {
+      showBookError(
+        "common.book.reorder.failed",
+        "笔记本排序失败",
+        resp.message,
+      );
+      thunkAPI.dispatch(onFetchBooks());
+      return null;
+    }
+    return resp.data;
+  },
+);
+
 // book状态
 export const bookSlice = createSlice<
   BookState.Value,
@@ -471,6 +575,7 @@ export const bookSlice = createSlice<
     books: [],
     currentBook: "",
     bookSwitching: false,
+    showManageDrawer: false,
   },
   reducers: {
     // 选择目录
@@ -574,6 +679,10 @@ export const bookSlice = createSlice<
       const renameId = action.payload;
       state.renamingCatalog = renameId;
     },
+    // 打开/关闭笔记本管理抽屉
+    onShowBookManage: (state, action) => {
+      state.showManageDrawer = !!action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -674,6 +783,39 @@ export const bookSlice = createSlice<
       })
       .addCase(onCreateBook.rejected, (state) => {
         finishBookSwitching(state);
+      })
+      .addCase(onRenameBook.pending, (state) => {
+        state.bookSwitching = true;
+      })
+      .addCase(onRenameBook.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.books = action.payload.books || [];
+          state.currentBook = action.payload.current || "";
+        }
+        // 不依赖 bookChangeLocked：finally 与 reducer 时序可能导致 loading 卡住
+        state.bookSwitching = false;
+      })
+      .addCase(onRenameBook.rejected, (state) => {
+        state.bookSwitching = false;
+      })
+      .addCase(onDeleteBook.pending, (state) => {
+        state.bookSwitching = true;
+      })
+      .addCase(onDeleteBook.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.books = action.payload.books || [];
+          state.currentBook = action.payload.current || "";
+        }
+        state.bookSwitching = false;
+      })
+      .addCase(onDeleteBook.rejected, (state) => {
+        state.bookSwitching = false;
+      })
+      .addCase(onReorderBooks.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.books = action.payload.books || [];
+          state.currentBook = action.payload.current || state.currentBook;
+        }
       });
   },
 });
@@ -684,6 +826,7 @@ export const {
   onUpdatedFilesDirectoryExpandedKeys,
   onNewPending,
   onRenamePending,
+  onShowBookManage,
 } = bookSlice.actions;
 
 export default bookSlice.reducer;
