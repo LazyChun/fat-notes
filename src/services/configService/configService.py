@@ -61,8 +61,8 @@ default_config = {
     "uiPort": -1,
     # 版本路径
     "versionUrl":"https://fatnotes.oss-cn-shanghai.aliyuncs.com/version/version.json",
-    # 最新zip路径
-    "lastAppZipUrl":"https://fatnotes.oss-cn-shanghai.aliyuncs.com/lastAppZip/FatNotes",
+    # 安装包地址前缀，后面拼接 {version}.exe
+    "lastAppSetupUrl":"https://fatnotes.oss-cn-shanghai.aliyuncs.com/lastAppSetup/FatNotes-Setup-",
     # 当前打开的工作区文件夹
     "lastClosedFolder": DEFAULT_WORKSPACE_FOLDER,
     # 最近打开过的文件夹
@@ -291,12 +291,11 @@ def get_remote_version_url():
     version_url = config.get("versionUrl") or default_config["versionUrl"]
     return version_url+f'?refresh={uuid.uuid4().__str__()}' 
 
-# 获取远程升级包路径
-def get_remote_last_app_zip_url(lastAppVersion:str):
+# 获取远程安装包路径
+def get_remote_last_app_setup_url(lastAppVersion:str):
     config = get_common_config()
-    zip_url = config.get("lastAppZipUrl") or default_config["lastAppZipUrl"]
-    return zip_url + lastAppVersion +'.zip'        
-#get_common_config()
+    setup_url = config.get("lastAppSetupUrl") or default_config["lastAppSetupUrl"]
+    return setup_url + lastAppVersion + '.exe'
 
 # 获取上次关闭的文件路径
 def get_last_closed_folder():
@@ -1048,26 +1047,26 @@ def _read_package_info() -> dict:
     return {}
 
 
+def _package_version(package_info: dict) -> str:
+    version = str(package_info.get("version") or "").strip()
+    return version or "1.0.0"
+
+
 def get_app_version() -> str:
-    package_info = _read_package_info()
-    version = str(package_info.get("appVersion") or "").strip()
-    if version:
-        return version
-    return "1.0.0"
+    return _package_version(_read_package_info())
 
 
 def get_about_info() -> dict:
     """关于弹窗所需的应用元信息。"""
     package_info = _read_package_info()
-    app_version = str(package_info.get("appVersion") or "").strip() or "1.0.0"
+    app_version = _package_version(package_info)
     return {
         "name": str(package_info.get("name") or "fat-notes").strip() or "fat-notes",
         "productName": str(package_info.get("productName") or "FatNotes").strip()
         or "FatNotes",
         "appVersion": app_version,
-        "version": str(package_info.get("version") or app_version).strip() or app_version,
-        "serverVersion": str(package_info.get("serverVersion") or app_version).strip()
-        or app_version,
+        "version": app_version,
+        "serverVersion": app_version,
         "description": str(package_info.get("description") or "").strip(),
     }
 

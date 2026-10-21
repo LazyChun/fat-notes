@@ -1,23 +1,15 @@
-import os
 import json
-# packageJson路径
-package_json_path = os.path.abspath('package.json')
-version = {}  
-# 读取packageJson中的版本信息
-with open(package_json_path, mode="r") as f:
-       package_json =  json.load(f)
-       version["webVersion"] = package_json["version"]
-       version["serverVersion"] = package_json["serverVersion"]
-       version["appVersion"] = package_json["appVersion"]
+import os
 
-versionStr = json.dumps(version)
+package_json_path = os.path.abspath("package.json")
+with open(package_json_path, mode="r", encoding="utf-8") as handle:
+    package_json = json.load(handle)
 
-# 版本文件路径
-version_path = os.path.abspath('dist/static/web/version.json')
-# 写入版本文件
-with open(version_path,mode="w",encoding="utf-8") as f:
-       f.write(versionStr)
+version = str(package_json.get("version") or "").strip()
+if not version:
+    raise SystemExit("package.json 缺少 version")
 
-
-
-  
+version_path = os.path.abspath(os.path.join("dist", "static", "web", "version.json"))
+with open(version_path, mode="w", encoding="utf-8") as handle:
+    json.dump({"version": version}, handle, ensure_ascii=False, indent=4)
+    handle.write("\n")

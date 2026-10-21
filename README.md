@@ -123,7 +123,7 @@ $env:PY_MODE='dev'; python src/main.py
 pack.bat
 ```
 
-一键完成：前端 `npm run build` → 版本号写入（`scripts/pack_version.py`）→ PyInstaller 打包主程序（`FatNotes.spec`）→ 打包并合入更新器 `update.exe`（`update.spec`）。
+一键完成：前端 `npm run build` → 版本号写入（`scripts/pack_version.py`）→ PyInstaller 打包主程序（`FatNotes.spec`）→ Inno Setup 6 打出安装包 `dist/FatNotes-Setup-<appVersion>.exe`（`installer/FatNotes.iss`）。打包机需安装 [Inno Setup 6](https://jrsoftware.org/isdl.php)。
 
 ## 目录结构
 
@@ -131,7 +131,6 @@ pack.bat
 fat-notes/
 ├── src/
 │   ├── main.py               # 应用入口：pywebview 窗口 + FastAPI + Bottle UI 服务
-│   ├── update.py             # 更新逻辑
 │   ├── engine/               # BlockFlowEngine 流程执行引擎
 │   ├── services/             # Python 后端服务（40+）
 │   ├── frontend/             # React 前端
@@ -142,11 +141,11 @@ fat-notes/
 │   ├── locales/              # 后端 i18n
 │   └── utils/
 ├── extensions/               # 运行时扩展目录（bespokePlugins / collections / queries）
+├── installer/                # Inno Setup 安装脚本（FatNotes.iss）
 ├── scripts/                  # 打包辅助脚本
 ├── docs/                     # 文档（打包、Python 安装、插件设计）
 ├── webpack.*.ts              # webpack 配置（common / dev watch / prod）
 ├── FatNotes.spec             # PyInstaller 主程序打包配置
-├── update.spec               # 更新器打包配置
 ├── pack.bat                  # 一键打包脚本
 └── requirements.txt
 ```

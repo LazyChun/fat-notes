@@ -639,6 +639,18 @@ def newWindow():
   threading.Thread(target=_create, daemon=True).start()
   return Resp.ok()
 
+def _exit_for_installer():
+  """安装包已拉起。结束子进程后立刻退出，让安装程序替换文件。"""
+  global fastApiProcess
+  if fastApiProcess is not None:
+      try:
+          fastApiProcess.terminate()
+          fastApiProcess.join(timeout=5)
+      except Exception:
+          pass
+      fastApiProcess = None
+  os._exit(0)
+
 # 关闭当前窗口；若已是最后一个窗口则退出应用
 @uiServer.route('/closeWindow/<windowUid>')
 def closeWindow(windowUid:str):
@@ -666,7 +678,8 @@ def closeWindow(windowUid:str):
           except Exception:
             pass
         if not isDev:
-          updateService.close_update()
+          if updateService.close_update(False):
+            _exit_for_installer()
           sys.exit()
         return
       win.destroy()
@@ -683,7 +696,8 @@ def closeApplication():
    for win in webview.windows:
        win.destroy()
    if not isDev:
-    updateService.close_update()
+    if updateService.close_update(False):
+      _exit_for_installer()
     sys.exit()
 
 # 重启应用（切换工作区等需要全量重载的场景使用）
@@ -718,7 +732,9 @@ def do_restart_application():
        fastApiProcess = None
    if not isDev:
        try:
-           updateService.close_update()
+           # 有已下载的安装包时静默覆盖并重新打开，不再和 execv 抢文件
+           if updateService.close_update(True):
+               _exit_for_installer()
        except Exception:
            pass
    # 替换当前进程映像重启应用；打包(frozen)场景 sys.executable 即exe自身
@@ -753,15 +769,10 @@ def start_application():
    if __name__ == "__main__":
      # 防止打包成exe后，程序在多进程下重复启动
      multiprocessing.freeze_support()
-     updated = sys.argv[1] if len(sys.argv)>1 else None
-     if updated != "success":
-          print("updated==================AGGGG",updated,sys.argv)
-          # 启动更新
-          updateNow = updateService.open_update()
-          print("updateNow==================AGGGG",updateNow)
-          # 如果需要立刻更新，则不再往下执行
-          if updateNow:
-            return
+     # 已下载的新版本在拉起界面前静默安装，装完由安装包重新打开
+     if updateService.open_update():
+          print("已启动安装包，退出当前进程")
+          sys.exit(0)
 
 
      # 解析后端服务端口：配置为 -1 表示自动（使用默认端口）；端口被占用时自动切换可用端口

@@ -2,8 +2,6 @@
   "name": "fat-notes",
   "productName": "fat-notes",
   "version": "1.0.0",
-  "serverVersion": "1.0.0",
-  "appVersion": "1.0.0",
   "description": "My FatNotes application description",
   "scripts": {
     "start": "npm run dev",
