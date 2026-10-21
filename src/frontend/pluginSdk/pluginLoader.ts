@@ -242,9 +242,21 @@ function listWebpackChunkKeys(): string[] {
   return out;
 }
 
+const HOST_CHUNK_SNAPSHOT_KEY = "__fatNotesHostWebpackChunkKeys";
+
 /** Snapshot host's own webpackChunk* globals so we never touch them. */
 function snapshotHostWebpackChunkKeys(): void {
-  for (const k of listWebpackChunkKeys()) HOST_WEBPACK_CHUNK_KEYS.add(k);
+  const g = self as unknown as Record<string, unknown>;
+  const saved = g[HOST_CHUNK_SNAPSHOT_KEY];
+  if (Array.isArray(saved)) {
+    for (const key of saved) {
+      if (typeof key === "string") HOST_WEBPACK_CHUNK_KEYS.add(key);
+    }
+    return;
+  }
+  const keys = listWebpackChunkKeys();
+  for (const key of keys) HOST_WEBPACK_CHUNK_KEYS.add(key);
+  g[HOST_CHUNK_SNAPSHOT_KEY] = keys;
 }
 
 /**
@@ -275,6 +287,36 @@ function clearPluginChunkKeys(pluginId: string): void {
     }
   }
   pluginWebpackChunkKeys.delete(pluginId);
+}
+
+/**
+ * Drop webpackChunk* globals that no loaded plugin owns.
+ * A failed load installs the queue before we can record it. The next
+ * remoteEntry then replays that queue and keeps the broken module factory.
+ */
+function clearUnownedChunkKeys(): void {
+  const g = self as unknown as Record<string, unknown>;
+  const owned = new Set<string>();
+  for (const keys of pluginWebpackChunkKeys.values()) {
+    for (const key of keys) owned.add(key);
+  }
+  for (const key of listWebpackChunkKeys()) {
+    if (HOST_WEBPACK_CHUNK_KEYS.has(key) || owned.has(key)) continue;
+    try {
+      delete g[key];
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+let sweptOrphanChunks = false;
+
+/** One sweep per page, before any plugin script runs, so in-flight queues stay put. */
+function sweepOrphanChunkKeysOnce(): void {
+  if (sweptOrphanChunks) return;
+  sweptOrphanChunks = true;
+  clearUnownedChunkKeys();
 }
 
 /**
@@ -444,6 +486,10 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
   }
 
   const p = (async () => {
+    // A failed load can leave webpackChunk* installed but untracked.
+    // Sweep those once before the first plugin script of this page runs.
+    sweepOrphanChunkKeysOnce();
+
     // Start backend process before activating frontend (if enabled)
     if (plugin.hasBackend) {
       await startBackend(plugin.id);
@@ -499,13 +545,17 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
       { force: true },
     );
 
-    const raw = await resolveExposed(
-      uniqueName,
-      plugin.exposeKey || "./plugin",
-    );
-    // Remember which webpackChunk* globals this plugin just installed so we
-    // can delete them on the next reload.
-    captureNewChunkKeys(plugin.id);
+    let raw: unknown;
+    try {
+      raw = await resolveExposed(
+        uniqueName,
+        plugin.exposeKey || "./plugin",
+      );
+    } finally {
+      // Record the queue even when the expose module throws, so the next
+      // reload can delete it instead of replaying the failed factory.
+      captureNewChunkKeys(plugin.id);
+    }
     const mod = normalizeModule(raw);
     const manifest = plugin.manifest || {};
     const manifestName =
