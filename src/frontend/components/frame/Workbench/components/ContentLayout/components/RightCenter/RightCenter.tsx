@@ -65,7 +65,7 @@ const RightCenter = (props: RightCenterProps) => {
         </Splitter.Panel>
       ) : null}
 
-      <Splitter.Panel style={{ flex: 1 }}>
+      <Splitter.Panel>
         <Splitter
           orientation="vertical"
           onResize={(values) => {
