@@ -146,6 +146,10 @@ export const onCreateFile = createAsyncThunk(
           "app/layout/saveLayout",
           pick(newFrame, layout.getLayoutConfKeys()),
         );
+        // 与非空面板分支保持一致：先落盘选中项，避免 onLoadCatalogs 读回旧值
+        await thunkAPI.dispatch(
+          onSaveCatalogsConf({ activeCatalog: newBoardId }),
+        );
         thunkAPI.dispatch(onInitSplitPanels(newPanels));
         // 新建文件后，重新加载数据目录
         thunkAPI.dispatch(onLoadCatalogs({ noLoading: true }));
