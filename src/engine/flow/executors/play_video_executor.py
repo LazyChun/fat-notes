@@ -24,6 +24,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
     _cached_ffprobe_path: Optional[str] = None
     _ffplay_help_cache: Dict[str, str] = {}
     _ansi_escape_re = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+    _window_title = "FatNotes Video"
 
     @property
     def node_type(self) -> str:
@@ -104,6 +105,37 @@ class PlayVideoExecutor(BaseNodeExecutor):
         return default
 
     @staticmethod
+    def _no_console_kwargs() -> Dict[str, Any]:
+        # 打包后的主程序是 windowed（console=False）。此时再启动 ffplay / ffprobe
+        # 这类控制台程序，不带 CREATE_NO_WINDOW 会弹出黑色控制台；控制台关闭事件
+        # 还可能打断后端进程，前端表现为 TypeError: network error。
+        if os.name != "nt":
+            return {}
+        flags = int(getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
+        flags |= int(getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
+        return {"creationflags": flags}
+
+    @staticmethod
+    def _field(obj: object, key: str, default: Any = None) -> Any:
+        if obj is None:
+            return default
+        if isinstance(obj, dict):
+            return obj[key] if key in obj else default
+        extra = getattr(obj, "__pydantic_extra__", None)
+        if isinstance(extra, dict) and key in extra and extra[key] is not None:
+            return extra[key]
+        sentinel = object()
+        value = getattr(obj, key, sentinel)
+        if value is sentinel or value is None:
+            return default
+        return value
+
+    def _opt(self, inputs: Dict[str, Any], node: object, key: str, default: Any) -> Any:
+        if isinstance(inputs, dict) and inputs.get(key) is not None:
+            return inputs.get(key)
+        return self._field(node, key, default)
+
+    @staticmethod
     def _build_atempo_chain(speed: float) -> str:
         s = float(speed)
         if s <= 0:
@@ -120,34 +152,62 @@ class PlayVideoExecutor(BaseNodeExecutor):
 
         return ",".join([f"atempo={p:.6g}" for p in parts])
 
-    @classmethod
-    def _get_ffplay_help_text(cls, ffplay_path: str) -> str:
-        cached = cls._ffplay_help_cache.get(ffplay_path)
+    async def _run_exec(
+        self,
+        args: List[str],
+        *,
+        env: Optional[Dict[str, str]] = None,
+        timeout: Optional[float] = None,
+    ) -> tuple[int, bytes, bytes]:
+        # 必须走事件循环自己的子进程接口。在 Windows Proactor 循环里直接 Popen
+        # 占用管道，会把已经连上的 SSE 请求复位，前端就是 TypeError: network error。
+        proc = await asyncio.create_subprocess_exec(
+            *[str(a) for a in args],
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            stdin=asyncio.subprocess.DEVNULL,
+            env=env,
+            **self._no_console_kwargs(),
+        )
+        try:
+            if timeout is None:
+                stdout, stderr = await proc.communicate()
+            else:
+                stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout)
+        except TimeoutError:
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+            try:
+                await proc.communicate()
+            except Exception:
+                pass
+            raise
+        return int(proc.returncode or 0), stdout or b"", stderr or b""
+
+    async def _get_ffplay_help_text(self, ffplay_path: str) -> str:
+        cached = self._ffplay_help_cache.get(ffplay_path)
         if cached is not None:
             return cached
         try:
-            proc = subprocess.run(
-                [ffplay_path, "-h"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-            text = f"{proc.stdout or ''}\n{proc.stderr or ''}"
+            _code, stdout, stderr = await self._run_exec([ffplay_path, "-h"], timeout=8)
+            text = stdout.decode("utf-8", "replace") + "\n" + stderr.decode("utf-8", "replace")
         except Exception:
             text = ""
-        cls._ffplay_help_cache[ffplay_path] = text
+        self._ffplay_help_cache[ffplay_path] = text
         return text
 
-    @classmethod
-    def _ffplay_supports_option(cls, ffplay_path: str, option: str) -> bool:
+    async def _ffplay_supports_option(self, ffplay_path: str, option: str) -> bool:
         if not ffplay_path:
             return False
-        help_text = cls._get_ffplay_help_text(ffplay_path).lower()
+        help_text = (await self._get_ffplay_help_text(ffplay_path)).lower()
         opt = (option or "").strip().lower()
         if not opt:
             return False
+        # 探测失败时仍保留窗口标题 / 无边框等配置，避免打包环境下选项被静默丢掉。
+        if not help_text.strip():
+            return True
         if not opt.startswith("-"):
             opt = "-" + opt
         return opt in help_text
@@ -353,31 +413,23 @@ class PlayVideoExecutor(BaseNodeExecutor):
         if not ffprobe:
             return None
 
-        def _run() -> subprocess.CompletedProcess[str]:
-            return subprocess.run(
-                [
-                    ffprobe,
-                    "-v",
-                    "quiet",
-                    "-select_streams",
-                    "v:0",
-                    "-show_entries",
-                    "stream=codec_tag_string",
-                    "-of",
-                    "default=nw=1:nk=1",
-                    video_path,
-                ],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-
-        proc = await asyncio.to_thread(_run)
-        if proc.returncode != 0:
+        _code, stdout, _stderr = await self._run_exec(
+            [
+                ffprobe,
+                "-v",
+                "quiet",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=codec_tag_string",
+                "-of",
+                "default=nw=1:nk=1",
+                video_path,
+            ]
+        )
+        if _code != 0:
             return None
-        tag = (proc.stdout or "").strip()
+        tag = stdout.decode("utf-8", "replace").strip()
         return tag or None
 
     async def _detect_video_duration_seconds(self, video_path: str) -> Optional[float]:
@@ -385,29 +437,21 @@ class PlayVideoExecutor(BaseNodeExecutor):
         if not ffprobe:
             return None
 
-        def _run() -> subprocess.CompletedProcess[str]:
-            return subprocess.run(
-                [
-                    ffprobe,
-                    "-v",
-                    "error",
-                    "-show_entries",
-                    "format=duration",
-                    "-of",
-                    "default=nw=1:nk=1",
-                    video_path,
-                ],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-
-        proc = await asyncio.to_thread(_run)
-        if proc.returncode != 0:
+        _code, stdout, _stderr = await self._run_exec(
+            [
+                ffprobe,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=nw=1:nk=1",
+                video_path,
+            ]
+        )
+        if _code != 0:
             return None
-        raw = (proc.stdout or "").strip()
+        raw = stdout.decode("utf-8", "replace").strip()
         if not raw:
             return None
         try:
@@ -452,7 +496,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                         if hide_header and "vlc" in base:
                             args.append("--no-video-title-show")
                         args.append(video_path)
-                        subprocess.Popen(args, close_fds=True)  # noqa: S603
+                        subprocess.Popen(args, close_fds=True, **PlayVideoExecutor._no_console_kwargs())  # noqa: S603
                     await asyncio.to_thread(_run_player)
                     return
 
@@ -483,6 +527,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                         encoding="utf-8",
                         errors="replace",
                         check=False,
+                        **PlayVideoExecutor._no_console_kwargs(),
                     )
                 await asyncio.to_thread(_run_ps)
                 return
@@ -499,6 +544,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                         encoding="utf-8",
                         errors="replace",
                         check=False,
+                        **PlayVideoExecutor._no_console_kwargs(),
                     )
                 await asyncio.to_thread(_run_cmd)
                 return
@@ -549,7 +595,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                 args.append(video_path)
 
                 def _spawn() -> subprocess.Popen:
-                    return subprocess.Popen(args, close_fds=True)  # noqa: S603
+                    return subprocess.Popen(args, close_fds=True, **self._no_console_kwargs())  # noqa: S603
 
                 proc = await asyncio.to_thread(_spawn)
                 if duration_s is None:
@@ -584,6 +630,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                     encoding="utf-8",
                     errors="replace",
                     check=False,
+                    **self._no_console_kwargs(),
                 )
 
             ps_proc = await asyncio.to_thread(_run_ps_start)
@@ -616,6 +663,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
                 encoding="utf-8",
                 errors="replace",
                 check=False,
+                **self._no_console_kwargs(),
             )
 
         await asyncio.to_thread(_taskkill)
@@ -684,8 +732,16 @@ class PlayVideoExecutor(BaseNodeExecutor):
 
         ok: List[bool] = [False]
 
-        root = tk.Tk()
-        root.withdraw()
+        try:
+            if getattr(sys, "frozen", False):
+                base = getattr(sys, "_MEIPASS", "") or ""
+                if base:
+                    os.environ.setdefault("TCL_LIBRARY", os.path.join(base, "tcl"))
+                    os.environ.setdefault("TK_LIBRARY", os.path.join(base, "tk"))
+            root = tk.Tk()
+            root.withdraw()
+        except Exception:
+            return False
 
         def _tick() -> None:
             hwnd = _find_hwnd()
@@ -720,7 +776,7 @@ class PlayVideoExecutor(BaseNodeExecutor):
         started_at = time.perf_counter()
         inputs = self.prepare_inputs(node, context)
 
-        video_path_raw = getattr(node, "videoPath", None)
+        video_path_raw = self._field(node, "videoPath", None)
         if isinstance(video_path_raw, str):
             resolved = context.resolve_value(video_path_raw)
             if resolved is not None:
@@ -754,19 +810,14 @@ class PlayVideoExecutor(BaseNodeExecutor):
             except Exception as e:
                 raise RuntimeError(i18n_t("errors.failed_to_open_browser_for", detail=ext, extra=e)) from e
 
-        volume = self._clamp_int(inputs.get("volume", getattr(node, "volume", 50)), 0, 100, 50)
-        play_speed = self._clamp_float(
-            inputs.get("playSpeed", getattr(node, "playSpeed", 1.0)),
-            0.1,
-            5.0,
-            1.0,
-        )
-        auto_close = self._coerce_bool(inputs.get("autoClose", getattr(node, "autoClose", True)), True)
-        is_mute = self._coerce_bool(inputs.get("isMute", getattr(node, "isMute", False)), False)
-        loop_count = self._clamp_int(inputs.get("loopCount", getattr(node, "loopCount", 1)), 1, 9999, 1)
-        screen_type = str(getattr(node, "screenType", "window") or "window")
-        hide_header = self._coerce_bool(inputs.get("hideHeader", getattr(node, "hideHeader", False)), False)
-        window_opacity = self._clamp_int(inputs.get("windowOpacity", getattr(node, "windowOpacity", 100)), 0, 100, 100)
+        volume = self._clamp_int(self._opt(inputs, node, "volume", 50), 0, 100, 50)
+        play_speed = self._clamp_float(self._opt(inputs, node, "playSpeed", 1.0), 0.1, 5.0, 1.0)
+        auto_close = self._coerce_bool(self._opt(inputs, node, "autoClose", True), True)
+        is_mute = self._coerce_bool(self._opt(inputs, node, "isMute", False), False)
+        loop_count = self._clamp_int(self._opt(inputs, node, "loopCount", 1), 1, 9999, 1)
+        screen_type = str(self._field(node, "screenType", "window") or "window")
+        hide_header = self._coerce_bool(self._opt(inputs, node, "hideHeader", False), False)
+        window_opacity = self._clamp_int(self._opt(inputs, node, "windowOpacity", 100), 0, 100, 100)
 
         ffplay = await asyncio.to_thread(self._find_ffplay)
         if not ffplay:
@@ -791,23 +842,23 @@ class PlayVideoExecutor(BaseNodeExecutor):
                     i18n_t("errors.ffplay_was_not_found_install_ffmpeg_and_add_it_t", detail=msg)
                 ) from e
 
-        region = getattr(node, "region", None)
-        window_position = getattr(node, "windowPosition", None)
+        region = self._field(node, "region", None)
+        window_position = self._field(node, "windowPosition", None)
 
         env = os.environ.copy()
 
         if screen_type == "custom" and region is not None:
-            x = getattr(region, "x", None)
-            y = getattr(region, "y", None)
-            w = getattr(region, "w", None)
-            h = getattr(region, "h", None)
+            x = self._field(region, "x", None)
+            y = self._field(region, "y", None)
+            w = self._field(region, "w", None)
+            h = self._field(region, "h", None)
             if x is not None and y is not None:
                 env["SDL_VIDEO_WINDOW_POS"] = f"{int(x)},{int(y)}"
             if w is not None and h is not None:
                 env["FN_FFPLAY_WIN_SIZE"] = f"{int(w)},{int(h)}"
         elif screen_type == "window" and window_position is not None:
-            x = getattr(window_position, "x", None)
-            y = getattr(window_position, "y", None)
+            x = self._field(window_position, "x", None)
+            y = self._field(window_position, "y", None)
             if x is not None and y is not None:
                 env["SDL_VIDEO_WINDOW_POS"] = f"{int(x)},{int(y)}"
 
@@ -832,18 +883,18 @@ class PlayVideoExecutor(BaseNodeExecutor):
         if screen_type == "full":
             base_cmd.append("-fs")
 
-        supports_window_title = await asyncio.to_thread(self._ffplay_supports_option, ffplay, "-window_title")
+        supports_window_title = await self._ffplay_supports_option(ffplay, "-window_title")
         if supports_window_title:
-            base_cmd.extend(["-window_title", "FatNotes Video"])
+            base_cmd.extend(["-window_title", self._window_title])
 
         if hide_header:
-            supports_noborder = await asyncio.to_thread(self._ffplay_supports_option, ffplay, "-noborder")
+            supports_noborder = await self._ffplay_supports_option(ffplay, "-noborder")
             if supports_noborder:
                 base_cmd.append("-noborder")
             else:
                 pre_logs.append("ffplay does not support -noborder; ignored hideHeader")
 
-            supports_always_on_top = await asyncio.to_thread(self._ffplay_supports_option, ffplay, "-alwaysontop")
+            supports_always_on_top = await self._ffplay_supports_option(ffplay, "-alwaysontop")
             if supports_always_on_top:
                 base_cmd.append("-alwaysontop")
 
@@ -907,25 +958,27 @@ class PlayVideoExecutor(BaseNodeExecutor):
         for i in range(loop_count):
             loop_start = time.perf_counter()
             try:
-                proc = subprocess.Popen(  # noqa: S603
-                    base_cmd,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.PIPE,
+                proc = await asyncio.create_subprocess_exec(
+                    *[str(a) for a in base_cmd],
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.PIPE,
+                    stdin=asyncio.subprocess.DEVNULL,
                     env=env,
-                    stdin=subprocess.DEVNULL,
+                    **self._no_console_kwargs(),
                 )
 
                 opacity_task: Optional[asyncio.Task[bool]] = None
-                if window_opacity != 100:
+                if window_opacity != 100 and proc.pid:
                     opacity_task = asyncio.create_task(
-                        asyncio.to_thread(self._try_set_process_window_opacity_with_tkinter, int(proc.pid), int(window_opacity)),
+                        asyncio.to_thread(
+                            self._try_set_process_window_opacity_with_tkinter,
+                            int(proc.pid),
+                            int(window_opacity),
+                        ),
                     )
 
-                def _communicate() -> tuple[bytes, bytes]:
-                    out, err = proc.communicate()
-                    return out or b"", err or b""
-
-                _, err_bytes = await asyncio.to_thread(_communicate)
+                _stdout, err_bytes = await proc.communicate()
+                err_bytes = err_bytes or b""
 
                 opacity_ok: Optional[bool] = None
                 if opacity_task is not None:

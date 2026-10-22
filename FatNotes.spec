@@ -22,7 +22,12 @@ a = Analysis(
         # 窗口 / 任务栏图标（winNative 从 _internal 里加载）
         ('src/assets/app-icon.ico', 'src/assets'),
     ],
-    hiddenimports=[],
+    # 视频播放节点用 tkinter 设置窗口透明度。显式引入后，PyInstaller 才会执行
+    # hook-_tkinter，把 init.tcl / tk.tcl 以及 tcl86t.dll、tk86t.dll 打进安装包。
+    hiddenimports=[
+        'tkinter',
+        '_tkinter',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -58,6 +63,7 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=True,
-    upx_exclude=[],
+    # UPX 压缩 Tcl/Tk 动态库后，打包程序里 tkinter 会无法初始化。
+    upx_exclude=['tcl86t.dll', 'tk86t.dll', '_tkinter.pyd'],
     name='FatNotes',
 )

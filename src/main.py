@@ -815,6 +815,13 @@ def start_application():
      # print("Waiting for FastAPI server to start...")
      # wait_for_server(actual_port)
 
+     # 播放视频时画面会挡住主窗口。WebView2 默认把被挡住的页面当成不可见并中止
+     # 正在进行的 fetch，流程测试的 SSE 就会报 TypeError: network error。开发和安装后都关掉这个行为。
+     _occlusion = "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows"
+     _browser_args = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+     if "CalculateNativeWinOcclusion" not in _browser_args:
+         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (_browser_args + " " + _occlusion).strip()
+
      # 创建启动窗口 (frameless + winNative 原生边框方案, 拖拽走 WebView2 app-region)
      winNative.prepare()
      window = webview.create_window('FatNotes',url=uiServer, width=1220,height=806, min_size=(960,600), frameless= True, resizable=True, draggable=False,easy_drag=False, http_port=ui_port)
