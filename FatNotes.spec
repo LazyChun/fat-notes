@@ -19,6 +19,8 @@ a = Analysis(
         ('dist/static/web', 'dist/static/web'),
         # 多语言文件
         ('src/locales', 'locales'),
+        # 窗口 / 任务栏图标（winNative 从 _internal 里加载）
+        ('src/assets/app-icon.ico', 'src/assets'),
     ],
     hiddenimports=[],
     hookspath=[],
@@ -39,9 +41,12 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    console=True,
+    # 不要压缩引导程序本身。UPX 会改写 exe 资源，资源管理器里的图标会丢成 PyInstaller 默认图标。
+    upx=False,
+    # 安装后的主程序是窗口程序。console=True 会先弹出黑色控制台，异常时窗口一闪就关。
+    console=False,
     disable_windowed_traceback=False,
+    icon='src/assets/app-icon.ico',
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,

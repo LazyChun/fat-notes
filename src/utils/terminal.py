@@ -7,12 +7,16 @@
 # The function is also exposed as a source-code string (``TERMINAL_EXEC_CODE``)
 # so that it can be embedded into built-in MCP tools of ``pyFunc`` type, which
 # execute the code via ``exec()`` in an isolated namespace.
+#
+# The source string is the definition itself. Do not switch this back to
+# ``inspect.getsource``: a PyInstaller build has no .py on disk, so that call
+# raises ``OSError: could not get source code`` while importing and the exe exits.
 
-import inspect
-
-
+# Annotations are intentionally omitted so this source can be executed via
+# ``exec()`` inside an isolated namespace without ``Any`` / ``Dict`` predefined.
+TERMINAL_EXEC_CODE = """\
 def execTerminalCmd(params):
-    """Execute a shell command in the local console.
+    \"\"\"Execute a shell command in the local console.
 
     Parameters (dict):
         command: str   the shell command to run (required)
@@ -20,11 +24,7 @@ def execTerminalCmd(params):
         timeout: float timeout in seconds (default 60)
 
     Returns a dict with: success, command, cwd, stdout, stderr, exitCode, error?
-
-    Note: annotations are intentionally omitted so that this function's source
-    (obtained via ``inspect.getsource``) can be executed via ``exec()`` inside
-    an isolated namespace without needing ``Any`` / ``Dict`` to be pre-defined.
-    """
+    \"\"\"
     import subprocess
     p = params if isinstance(params, dict) else {}
     cmd = p.get("command")
@@ -82,7 +82,6 @@ def execTerminalCmd(params):
             "exitCode": -1,
             "error": str(e),
         }
+"""
 
-
-# Source code of ``execTerminalCmd``, used by the built-in MCP ``pyFunc`` tool.
-TERMINAL_EXEC_CODE: str = inspect.getsource(execTerminalCmd)
+exec(TERMINAL_EXEC_CODE)
