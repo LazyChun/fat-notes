@@ -47,6 +47,11 @@ if "%APP_VERSION%"=="" (
      echo version missing in package.json
      exit /b 1
 )
+python -c "import pathlib,sys; sys.exit(0 if pathlib.Path(r'installer\FatNotes.iss').read_bytes().startswith(b'\xef\xbb\xbf') else 1)"
+if %ERRORLEVEL% neq 0 (
+     echo installer\FatNotes.iss must be UTF-8 with BOM, otherwise Chinese setup text is garbled
+     exit /b 1
+)
 "%ISCC%" /DAppVersion=%APP_VERSION% installer\FatNotes.iss
 if %ERRORLEVEL% neq 0 (
      echo pack setup fail!!

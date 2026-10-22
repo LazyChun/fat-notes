@@ -1,4 +1,5 @@
-; FatNotes 安装包
+﻿; FatNotes 安装包
+; 本文件必须保存为 UTF-8 with BOM。无 BOM 时 Inno Setup 6.2 按系统 ANSI（中文 Windows 为 GBK）解析，安装界面里的中文会乱码。
 ; 用户双击：安装界面
 ; 程序拉起：FatNotes-Setup-x.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="<安装目录>" /PID=<主进程号>
 ; 退出时更新且不要重新打开：再加 /NORELAUNCH=1
@@ -29,6 +30,8 @@ PrivilegesRequired=lowest
 CloseApplications=yes
 RestartApplications=no
 UninstallDisplayIcon={app}\FatNotes.exe
+; 安装包 exe 在资源管理器里显示的图标
+SetupIconFile=..\src\assets\app-icon.ico
 WizardStyle=modern
 
 [Languages]
