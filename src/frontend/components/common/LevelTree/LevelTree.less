@@ -15,6 +15,11 @@
         }
         .ant-tree-node-content-wrapper {
           width: 0;
+          // antd 默认 transition: all，文字颜色会晚于行背景才变白
+          transition: background-color 0.2s, border-color 0.2s, outline-color 0.2s !important;
+          &::before {
+            transition: none !important;
+          }
         }
         .ant-tree-switcher {
           width: 22px;
@@ -23,6 +28,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
+          transition: background-color 0.2s !important;
           &:hover {
             &::before {
               background: transparent;
