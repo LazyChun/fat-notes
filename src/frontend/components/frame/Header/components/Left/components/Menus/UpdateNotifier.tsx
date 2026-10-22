@@ -30,7 +30,7 @@ const errorDescription = (
 };
 
 // 对齐 VS Code：检查、下载、可重启时用同一条通知往下接
-const UpdateNotifier = () => {
+const UpdateNotifier = (): React.ReactElement | null => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const update = useAppSelector((state) => state.appUpdate);
