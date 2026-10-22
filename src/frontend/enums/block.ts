@@ -416,19 +416,19 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
   },
   [BlockType.etlDag]: {
     w: 24,
-    h: 48,
+    h: 64,
     minW: 8,
     minH: 4,
   },
   [BlockType.screenTask]: {
     w: 24,
-    h: 48,
+    h: 64,
     minW: 8,
     minH: 4,
   },
   [BlockType.think]: {
     w: 24,
-    h: 24,
+    h: 64,
     minW: 8,
     minH: 4,
   },

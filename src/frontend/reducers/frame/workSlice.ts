@@ -102,6 +102,53 @@ export const onCloseTab = createAsyncThunk(
   },
 );
 
+// 关闭已删除文件对应的页签，当前页被关掉时改选剩余页签
+export const onCloseBoards = createAsyncThunk(
+  "layout/work/closeBoards",
+  async (boardIds: string[], thunkAPI) => {
+    const removed = new Set(boardIds.filter(Boolean));
+    const { frame, workFrame } = thunkAPI.getState() as RootState;
+    const panels = cloneDeep(workFrame.splitPanels);
+    const closedTabIds: string[] = [];
+    let changed = false;
+    panels.forEach((panel) => {
+      const kept = panel.tabs.filter((tab) => !removed.has(tab.boardId));
+      if (kept.length === panel.tabs.length) {
+        return;
+      }
+      changed = true;
+      panel.tabs.forEach((tab) => {
+        if (removed.has(tab.boardId)) {
+          closedTabIds.push(tab.id);
+        }
+      });
+      const activeKept = kept.some((tab) => tab.id === panel.activeTabId);
+      panel.tabs = kept;
+      if (!activeKept) {
+        panel.activeTabId = isEmpty(kept) ? "" : kept[kept.length - 1].id;
+      }
+    });
+    if (!changed) {
+      return closedTabIds;
+    }
+    thunkAPI.dispatch(onInitSplitPanels(panels));
+    const newFrame = {
+      ...frame,
+      splitPanels: panels,
+      activePanelId: workFrame.activePanelId,
+    };
+    try {
+      await $.post(
+        "app/layout/saveLayout",
+        pick(newFrame, layout.getLayoutConfKeys()),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+    return closedTabIds;
+  },
+);
+
 // 重新排序页签
 export const onReorderTab = createAsyncThunk(
   "layout/work/reorderTab",

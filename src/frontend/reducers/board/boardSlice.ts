@@ -199,6 +199,36 @@ export const boardSlice = createSlice<
       state.dirtyBoardIds = [];
       state.loadingId = "";
     },
+    // 文件已删除，丢掉对应面板缓存和编辑态
+    onForgetBoards: (state, action) => {
+      const boardIds: string[] = action.payload?.boardIds || [];
+      const tabIds: string[] = action.payload?.tabIds || [];
+      if (!boardIds.length && !tabIds.length) {
+        return;
+      }
+      const boardIdSet = new Set(boardIds);
+      const tabIdSet = new Set(tabIds);
+      state.boards = state.boards.filter((item) => !boardIdSet.has(item.id));
+      boardIds.forEach((id) => {
+        delete state.connectionsMap[id];
+        delete state.savedBoardSnapshots[id];
+      });
+      state.dirtyBoardIds = state.dirtyBoardIds.filter(
+        (id) => !boardIdSet.has(id),
+      );
+      if (tabIds.length) {
+        state.inEditTabs = state.inEditTabs.filter((id) => !tabIdSet.has(id));
+      }
+      if (boardIdSet.has(state.loadingId)) {
+        state.loadingId = "";
+      }
+      if (
+        state.draggingBlockId &&
+        boardIds.some((id) => state.draggingBlockId?.startsWith(`${id}_`))
+      ) {
+        state.draggingBlockId = undefined;
+      }
+    },
     // 更新连线信息
     onUpdateConnections: (state, action) => {
       const {
@@ -454,6 +484,7 @@ export const boardSlice = createSlice<
 
 export const {
   onClearBoards,
+  onForgetBoards,
   onUpdateBlock,
   onUpdateBoard,
   onUpdateBlocks,

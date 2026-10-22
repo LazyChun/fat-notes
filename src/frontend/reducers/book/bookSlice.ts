@@ -16,8 +16,16 @@ import { book, basic, layout } from "utils";
 
 import { RootState } from "reducers/store";
 import { cloneDeep, get, head, isEmpty, pick } from "lodash";
-import { onInitSplitPanels, onSetActivePanelId } from "reducers/frame/workSlice";
-import { onClearBoards, onRenameBoard } from "reducers/board/boardSlice";
+import {
+  onCloseBoards,
+  onInitSplitPanels,
+  onSetActivePanelId,
+} from "reducers/frame/workSlice";
+import {
+  onClearBoards,
+  onForgetBoards,
+  onRenameBoard,
+} from "reducers/board/boardSlice";
 
 // 加载目录和目录配置
 export const onLoadCatalogs = createAsyncThunk(
@@ -210,17 +218,52 @@ export const onCloneFile = createAsyncThunk(
   },
 );
 
-// 删除文件
+// 删除文件。当前打开的页面一并关掉，避免页签和目录还停在已删除项上
 export const onDeleteFile = createAsyncThunk(
   "/book/deleteFile",
   async (params: { id: string }, thunkAPI) => {
+    const prevState = thunkAPI.getState() as RootState;
+    const prevInfos = prevState.book.pageInfos;
     const resp = await $.post<Book.PageInfo[]>("app/board/deleteBoard", {
       id: params.id,
     });
-    if (resp.isOk) {
-      return resp.data;
+    if (!resp.isOk || !Array.isArray(resp.data)) {
+      return prevInfos;
     }
-    return [];
+    const nextInfos = resp.data;
+    const remainIds = new Set(nextInfos.map((item) => item.id));
+    const removedIds = prevInfos
+      .map((item) => item.id)
+      .filter((id) => id && id !== "new" && !remainIds.has(id));
+    let closedTabIds: string[] = [];
+    if (removedIds.length) {
+      try {
+        closedTabIds = await thunkAPI
+          .dispatch(onCloseBoards(removedIds))
+          .unwrap();
+      } catch (error) {
+        console.error(error);
+      }
+      thunkAPI.dispatch(
+        onForgetBoards({ boardIds: removedIds, tabIds: closedTabIds || [] }),
+      );
+    }
+    const prevActive = prevState.book.activeCatalog;
+    if (prevActive && !remainIds.has(prevActive)) {
+      const { workFrame } = thunkAPI.getState() as RootState;
+      const panel =
+        workFrame.splitPanels.find(
+          (item) => item.id === workFrame.activePanelId,
+        ) || head(workFrame.splitPanels);
+      const activeTab = panel?.tabs.find((tab) => tab.id === panel.activeTabId);
+      const nextActive =
+        activeTab?.boardId && remainIds.has(activeTab.boardId)
+          ? activeTab.boardId
+          : "";
+      thunkAPI.dispatch(onSelectCatalog(nextActive));
+      await thunkAPI.dispatch(onSaveCatalogsConf({ activeCatalog: nextActive }));
+    }
+    return nextInfos;
   },
 );
 
@@ -736,8 +779,15 @@ export const bookSlice = createSlice<
         state.confChanged = !saveSuccess;
       })
       .addCase(onDeleteFile.fulfilled, (state, action) => {
-        state.pageInfos = action.payload;
-        state.catalogs = book.pageInfosToCatalogs(state.pageInfos);
+        const pageInfos = action.payload || [];
+        state.pageInfos = pageInfos;
+        state.catalogs = book.pageInfosToCatalogs(pageInfos);
+        if (
+          state.activeCatalog &&
+          !pageInfos.some((item) => item.id === state.activeCatalog)
+        ) {
+          state.activeCatalog = "";
+        }
       })
       .addCase(onCreateFile.fulfilled, (state, action) => {
         const createdId = action.payload.createdId;

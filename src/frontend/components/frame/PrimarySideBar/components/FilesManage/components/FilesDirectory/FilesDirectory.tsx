@@ -72,10 +72,23 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
   }, [activeCatalog, parentIdMap]);
 
   useEffect(() => {
-    if (!activeBoardId || activeBoardId === "new") return;
+    const catalogMissing =
+      !!activeCatalog &&
+      activeCatalog !== "new" &&
+      !parentIdMap.has(activeCatalog);
+    const activeBoardInTree =
+      !!activeBoardId &&
+      activeBoardId !== "new" &&
+      parentIdMap.has(activeBoardId);
 
-    // 当前页不在文件目录里时（插件页、已删除文件）不要写成选中项
-    if (activeCatalog !== activeBoardId && parentIdMap.has(activeBoardId)) {
+    // 已删除文件不要继续当作选中项；当前页还在目录里时改选当前页
+    if (!activeBoardInTree) {
+      if (catalogMissing) {
+        dispatch(onSelectCatalog(""));
+      }
+      return;
+    }
+    if (catalogMissing || activeCatalog !== activeBoardId) {
       dispatch(onSelectCatalog(activeBoardId));
     }
 
