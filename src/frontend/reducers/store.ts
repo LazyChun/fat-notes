@@ -14,6 +14,7 @@ import dbReducer from "./frame/dbSlice";
 import dbRowsReducer from "./frame/dbRowsSlice";
 import unitReducer from "./frame/unitSlice";
 import aboutReducer from "./frame/aboutSlice";
+import appUpdateReducer from "./frame/updateSlice";
 import pageFindReducer from "./frame/findSlice";
 import frameActionReducer from "./frame/actionSlice";
 import eventReducer from "./frame/eventSlice";
@@ -67,6 +68,7 @@ const rootReducer = {
   dbRows: dbRowsReducer,
   unit: unitReducer,
   about: aboutReducer,
+  appUpdate: appUpdateReducer,
   pageFind: pageFindReducer,
   frameAction: frameActionReducer,
   eventAction: eventReducer,

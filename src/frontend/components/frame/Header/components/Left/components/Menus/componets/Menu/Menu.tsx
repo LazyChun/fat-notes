@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "reducers/store";
 import { Dropdown } from "antd";
 import { onActiveHeaderMenu } from "reducers/frame/frameSlice";
 import { onDoAction } from "reducers/frame/actionSlice";
+import { describeUpdateMenu } from "reducers/frame/updateSlice";
 
 interface MenuProps {
   menu: FrameState.Menu;
@@ -19,6 +20,7 @@ const Menu = (props: MenuProps) => {
     (state) => state.frame.activeHeaderMenuId,
   );
   const dispatch = useAppDispatch();
+  const appUpdate = useAppSelector((state) => state.appUpdate);
   const opened = useMemo(() => {
     return menu.id === activeHeaderMenuId;
   }, [activeHeaderMenuId]);
@@ -53,12 +55,20 @@ const Menu = (props: MenuProps) => {
             if (menuItem.type === "divider") {
               return { key: itemKey, type: "divider" };
             }
+            const updateMenu =
+              menuItem.action === "menu_const_checkUpdate"
+                ? describeUpdateMenu(appUpdate)
+                : null;
             return {
               key: itemKey,
               type: "item",
-              label: getMenuItemLabel(menuItem),
-              extra: menuItem.description,
+              disabled: updateMenu?.disabled,
+              label: updateMenu
+                ? i18n.text(updateMenu.labelKey)
+                : getMenuItemLabel(menuItem),
+              extra: updateMenu?.extra || menuItem.description,
               onClick: () => {
+                if (updateMenu?.disabled) return;
                 handleDoAction(menuItem.action, menuItem.params);
               },
             };

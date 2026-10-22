@@ -26,6 +26,7 @@ import {
   PlayCircleOutlined,
   RobotOutlined,
   ShrinkOutlined,
+  SyncOutlined,
   TableOutlined,
   ToolOutlined,
 } from "@ant-design/icons";
@@ -33,6 +34,7 @@ import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { maxWin, restoreWin, onLayoutShow } from "reducers/frame/frameSlice";
 import { onDoAction } from "reducers/frame/actionSlice";
+import { describeUpdateMenu } from "reducers/frame/updateSlice";
 import { matchAnyPinyin } from "@/utils/pinyinMatch";
 
 interface CommandPaletteProps {
@@ -88,6 +90,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
   const layoutShowStatusBar = useAppSelector(
     (state) => state.frame.layoutShowStatusBar,
   );
+  const appUpdate = useAppSelector((state) => state.appUpdate);
 
   const commands = React.useMemo<CommandItem[]>(() => {
     const categoryGeneral = i18n.text("common.commandPalette.category.general");
@@ -161,6 +164,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         title: i18n.text("common.header.menu.view.unit"),
         category: categoryGeneral,
         run: menuAction("menu_const_showUnits"),
+      },
+      {
+        id: "checkUpdate",
+        icon: <SyncOutlined />,
+        title: i18n.text(describeUpdateMenu(appUpdate).labelKey),
+        category: categoryGeneral,
+        run: menuAction("menu_const_checkUpdate"),
       },
       {
         id: "showAbout",
@@ -336,6 +346,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
     layoutShowPanelSidebar,
     layoutShowActivityBar,
     layoutShowStatusBar,
+    appUpdate,
   ]);
 
   const filteredCommands = React.useMemo(() => {

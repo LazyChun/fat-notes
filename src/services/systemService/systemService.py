@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService
+from services.updateService import get_update_status, start_manual_check
 from locales import t as i18n_t
 
 # 系统级 API
@@ -98,6 +99,18 @@ def get_port_info():
 def get_about():
     """关于信息（应用名、版本等）"""
     return Resp.ok(configService.get_about_info())
+
+
+@systemApp.get("/update/status")
+def get_app_update_status():
+    """安装包更新状态：idle / checking / downloading / ready / uptodate / error"""
+    return Resp.ok(get_update_status())
+
+
+@systemApp.post("/update/check")
+def check_app_update():
+    """手动检查更新。有新版本时后台下载安装包，装好后等重启。"""
+    return Resp.ok(start_manual_check())
 
 
 @systemApp.post("/setServerPort")

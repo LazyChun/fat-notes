@@ -797,6 +797,73 @@ def retry_plugin_deps_install(plugin_id: str) -> Dict[str, Any]:
     return get_plugin_deps_status(pid)
 
 
+def _frozen_runtime_roots() -> List[str]:
+    """打包进程自己的目录。不能传给系统 Python，否则会加载宿主的 DLL。"""
+    roots: List[str] = []
+    meipass = os.environ.get("_MEIPASS2") or getattr(sys, "_MEIPASS", None)
+    if meipass:
+        roots.append(str(meipass))
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        roots.append(exe_dir)
+        roots.append(os.path.join(exe_dir, "_internal"))
+    unique: List[str] = []
+    seen = set()
+    for root in roots:
+        key = os.path.normcase(os.path.normpath(root))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        unique.append(root)
+    return unique
+
+
+def _path_is_under(path: str, root: str) -> bool:
+    path_n = os.path.normcase(os.path.normpath(path))
+    root_n = os.path.normcase(os.path.normpath(root))
+    return path_n == root_n or path_n.startswith(root_n + os.sep)
+
+
+def _strip_frozen_path_entries(value: str, roots: List[str]) -> str:
+    if not value or not roots:
+        return value
+    kept: List[str] = []
+    for part in value.split(os.pathsep):
+        text = part.strip()
+        if not text:
+            continue
+        if any(_path_is_under(text, root) for root in roots):
+            continue
+        kept.append(text)
+    return os.pathsep.join(kept)
+
+
+def _prepare_plugin_python_env(env: Dict[str, str]) -> Dict[str, str]:
+    """给插件子进程准备一个干净的系统 Python 环境。
+
+    安装包是无控制台的 PyInstaller 程序，子进程会继承 `_MEIPASS2`、`_PYI_*`
+    以及指向 `_internal` 的 PATH。系统 Python 因此可能加载宿主 DLL。
+    另外中文 Windows 的管道默认用 GBK，宿主却按 UTF-8 读。响应里一旦有中文，
+    读线程会因 UnicodeDecodeError 退出，调用方一直等到超时，接口返回 504。
+    开发环境由调试器注入了 PYTHONIOENCODING=UTF-8，所以同样的插件是正常的。
+    """
+    prepared = dict(env)
+    roots = _frozen_runtime_roots()
+    for key in list(prepared):
+        if key in {"_MEIPASS2", "PYTHONHOME"} or key.startswith("_PYI_"):
+            prepared.pop(key, None)
+    if roots:
+        prepared["PATH"] = _strip_frozen_path_entries(prepared.get("PATH", ""), roots)
+        if prepared.get("PYTHONPATH"):
+            prepared["PYTHONPATH"] = _strip_frozen_path_entries(
+                prepared.get("PYTHONPATH", ""), roots
+            )
+    prepared["PYTHONUTF8"] = "1"
+    prepared["PYTHONIOENCODING"] = "utf-8"
+    prepared["PYTHONUNBUFFERED"] = "1"
+    return prepared
+
+
 def _ensure_deps_installed(
     backend_dir: str, manifest: Dict[str, Any], *, force: bool = False
 ) -> None:
@@ -840,8 +907,7 @@ def _ensure_deps_installed(
     # pip decodes requirements.txt with the locale codec (GBK on zh-CN
     # Windows) unless UTF-8 mode is forced; non-ASCII comments in a plugin's
     # requirements.txt would crash pip with UnicodeDecodeError.
-    pip_env = dict(os.environ)
-    pip_env["PYTHONUTF8"] = "1"
+    pip_env = _prepare_plugin_python_env(dict(os.environ))
 
     try:
         result = subprocess.run(
@@ -1549,6 +1615,7 @@ def start_plugin_backend(plugin_id: str) -> bool:
     if existing_python_path:
         python_path_parts.append(existing_python_path)
     env["PYTHONPATH"] = os.pathsep.join(python_path_parts)
+    env = _prepare_plugin_python_env(env)
     # Prefer install directory id so hostCall / logs stay aligned with the package
     env["FAT_NOTES_PLUGIN_ID"] = canonical
     env["FAT_NOTES_PLUGIN_HOST_URL"] = f"http://127.0.0.1:{_HOST_API_PORT}"
@@ -1568,13 +1635,15 @@ def start_plugin_backend(plugin_id: str) -> bool:
         creation_flags = 0x08000000  # CREATE_NO_WINDOW
 
     try:
+        # -X utf8 / -u 与环境变量双保险：旧插件运行时没有重配 stdio 时也走 UTF-8。
         process = subprocess.Popen(
-            [python_cmd, entry_path],
+            [python_cmd, "-X", "utf8", "-u", entry_path],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
+            errors="replace",
             bufsize=1,
             cwd=backend_dir,
             env=env,

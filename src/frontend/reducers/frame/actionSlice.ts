@@ -24,6 +24,10 @@ import {
   onSetHiddenActivityBarMenus,
 } from "reducers/frame/frameSlice";
 import { onShowAbout } from "reducers/frame/aboutSlice";
+import {
+  checkForUpdates,
+  restartToApplyUpdate,
+} from "reducers/frame/updateSlice";
 import { onOpenFind } from "reducers/frame/findSlice";
 import {
   setActiveCatalogKey,
@@ -224,6 +228,18 @@ export const onDoMenuConstAction = createAsyncThunk(
         }
         // Activate the output tab in the panel
         thunkAPI.dispatch(onActivePanelTab("__output"));
+        break;
+      }
+      case "menu_const_checkUpdate": {
+        const update = getState().appUpdate;
+        if (update.state === "checking" || update.state === "downloading") {
+          break;
+        }
+        if (update.state === "ready" && update.canInstall) {
+          thunkAPI.dispatch(restartToApplyUpdate());
+          break;
+        }
+        thunkAPI.dispatch(checkForUpdates());
         break;
       }
       case "menu_const_showAbout":

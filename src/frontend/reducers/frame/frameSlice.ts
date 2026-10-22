@@ -317,13 +317,19 @@ export const frameSlice = createSlice<
         sortingWeight: 70,
         items: [
           {
+            name: "common.header.menu.checkUpdate",
+            type: "item",
+            sortingWeight: 120,
+            action: "menu_const_checkUpdate",
+          },
+          { type: "divider", sortingWeight: 110 },
+          {
             name: "common.header.menu.about",
             type: "item",
             sortingWeight: 100,
             description: "",
             action: "menu_const_showAbout",
           },
-          // { name: "", type: "normal", description: "" },
         ],
       },
     ],
