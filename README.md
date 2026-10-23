@@ -169,4 +169,4 @@ npx fat-notes-extension-cli create my-plugin
 
 ## License
 
-[MIT](./LICENSE) © lazychun
+[AGPLv3](./LICENSE) © lazychun

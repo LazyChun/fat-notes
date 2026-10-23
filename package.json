@@ -1,7 +1,7 @@
 {
   "name": "fat-notes",
   "productName": "fat-notes",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "My FatNotes application description",
   "scripts": {
     "start": "npm run dev",
@@ -46,7 +46,7 @@
     "name": "lazychun",
     "email": "1299362885@qq.com"
   },
-  "license": "MIT",
+  "license": "AGPLv3",
   "dependencies": {
     "@ant-design/icons": "^5.5.1",
     "@antv/x6": "^3.1.0",
