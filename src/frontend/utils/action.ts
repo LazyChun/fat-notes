@@ -71,9 +71,11 @@ const getActionIdsByBlockType = (type: string) => {
   if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("update");
   }
-  // 有过滤的卡片。通用过滤器把过滤项送到其他卡片；折线图保留原有过滤事件
+  // 有过滤的卡片。通用过滤器把过滤项送到其他卡片；时间过滤器只把时间送给选中的卡片；折线图保留原有过滤事件
   if (
-    [BlockType.line, BlockType.filter].find((item) => item.valueOf() === type)
+    [BlockType.line, BlockType.filter, BlockType.timeFilter].find(
+      (item) => item.valueOf() === type,
+    )
   ) {
     ids.push("filter");
   }
@@ -124,6 +126,9 @@ const getTriggerBlockOutDimensions = (
   if (blockType === BlockType.filter) {
     const fields = blockItem?.options?.filter?.fields || [];
     return fields.map((field) => field.id).concat(["triggerDate"]);
+  }
+  if (blockType === BlockType.timeFilter) {
+    return ["triggerDate"];
   }
   if (block.isTriggerBlock(blockType)) {
     const dims: string[] = [];

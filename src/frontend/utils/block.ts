@@ -19,6 +19,13 @@ import { CSSProperties } from "react";
 import { chars, basic, filter as filterUtils, expression } from "utils";
 import fatStyle from "./fatStyle";
 import componentStyle from "./componentStyle";
+import timeUtil from "./time";
+
+// 时间过滤器连线使用的维度。只表示“把查询时间交给目标卡片”，不生成数据过滤条件
+const TIME_FILTER_DIMENSION = "[time]";
+const TIME_QUERY_START = "__timeStart__";
+const TIME_QUERY_END = "__timeEnd__";
+const TIME_QUERY_RELATIVE = "__timeRelative__";
 
 /**
  * 创建空的子组件容器 - AgentCode
@@ -367,6 +374,12 @@ const makeEventFilters = (
     item.pipeLines?.forEach((line) => {
       const lineIn = line?.in;
       const lineOut = line?.out;
+      if (
+        lineOut?.dimension === TIME_FILTER_DIMENSION ||
+        lineIn?.dimension === TIME_FILTER_DIMENSION
+      ) {
+        return;
+      }
       if (lineIn?.queryId === queryId) {
         const params = item?.params;
         let value: string = String(params.mValue);
@@ -438,6 +451,12 @@ const makeEventFuncs = (
     item?.pipeLines?.forEach((line) => {
       const lineIn = line?.in;
       const lineOut = line?.out;
+      if (
+        lineOut?.dimension === TIME_FILTER_DIMENSION ||
+        lineIn?.dimension === TIME_FILTER_DIMENSION
+      ) {
+        return;
+      }
       if (lineIn?.queryId === queryId && lineIn?.dimension === "[value]") {
         const params = item?.params;
         let value: string = String(params.mValue);
@@ -1553,6 +1572,21 @@ const getDefaultBlockConf = (
       false,
     );
   }
+  if (type === BlockType.timeFilter) {
+    return makeDefaultBlockConf(
+      {
+        timeFilter: {
+          relativeTime: "-1h",
+        },
+      },
+      {
+        bgColor: "#ffffff",
+        padding: { all: 8 },
+        hideRelateLabel: true,
+      },
+      false,
+    );
+  }
 
   // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
   const pluginType = getBlockType(type);
@@ -2322,13 +2356,14 @@ const BUILTIN_DATA_CONFIG_TYPES = new Set(
     BlockType.iframe,
     BlockType.spider,
     BlockType.filter,
+    BlockType.timeFilter,
   ].map((bType) => String(bType)),
 );
 
 /**
  * 组件配置抽屉是否展示下方数据区。
  * - 插件：dataConfig === false 隐藏；有 render 自定义则展示；未声明时图表类(category=chart)展示，其余隐藏
- * - 原生：图表、iframe/spider、通用过滤器展示，其它隐藏
+ * - 原生：图表、iframe/spider、通用过滤器、时间过滤器展示，其它隐藏
  */
 const needsDataConfigPanel = (blockType?: string | null) => {
   if (!blockType) {
@@ -2390,6 +2425,7 @@ const isTriggerBlock = (blockType: string) => {
     BlockType.autoComplete,
     BlockType.rate,
     BlockType.filter,
+    BlockType.timeFilter,
   ]
     .map((wType) => wType.valueOf())
     .includes(blockType);
@@ -2420,6 +2456,99 @@ const isPluginBlock = (blockType: string) => {
   ]
     .map((wType) => wType.valueOf())
     .includes(blockType);
+};
+
+// 时间过滤器是否已经通过过滤事件连到这张卡片
+const blockTargetsByTimeFilter = (source: Block.Item, targetId: string) => {
+  if (source?.type !== BlockType.timeFilter || !targetId) {
+    return false;
+  }
+  const linkIds = new Set(
+    (source.actions || [])
+      .filter(
+        (action) =>
+          action.enable !== false &&
+          action.actionId === "filter" &&
+          !action.validError,
+      )
+      .flatMap((action) => action.relate?.linkLineIds || []),
+  );
+  if (!linkIds.size) {
+    return false;
+  }
+  return (source.lines || []).some(
+    (line) =>
+      !!line.linkLineId &&
+      linkIds.has(line.linkLineId) &&
+      line.in?.blockId === targetId,
+  );
+};
+
+// 目标卡片的查询时间。连上时间过滤器后不再使用全局时间
+const resolveTimeFilterQuery = (
+  blocks: Block.Item[] | undefined,
+  targetId: string,
+  events?: EventAction.EventItem[],
+): { startTime: string; endTime: string; relativeTime: string } | null => {
+  const source = (blocks || [])
+    .filter((item) => blockTargetsByTimeFilter(item, targetId))
+    .slice(-1)[0];
+  if (!source) {
+    return null;
+  }
+  const event = (events || [])
+    .slice()
+    .reverse()
+    .find(
+      (item) =>
+        item.type === "filter" &&
+        item.fromBlockId === source.id &&
+        item.toBlockId === targetId,
+    );
+  const eventRelative = String(event?.params?.relativeTime || "");
+  const eventStart = String(event?.params?.startTime || "");
+  const eventEnd = String(event?.params?.endTime || "");
+  if (eventRelative) {
+    const range = timeUtil.parseShortcutValue(eventRelative);
+    if (range) {
+      return {
+        startTime: range[0],
+        endTime: range[1],
+        relativeTime: eventRelative,
+      };
+    }
+  }
+  if (eventStart && eventEnd) {
+    return { startTime: eventStart, endTime: eventEnd, relativeTime: "" };
+  }
+  const conf = source.options?.timeFilter;
+  const relative = String(conf?.relativeTime || "");
+  if (relative) {
+    const range = timeUtil.parseShortcutValue(relative);
+    if (range) {
+      return {
+        startTime: range[0],
+        endTime: range[1],
+        relativeTime: relative,
+      };
+    }
+  }
+  if (conf?.startTime && conf?.endTime) {
+    return {
+      startTime: conf.startTime,
+      endTime: conf.endTime,
+      relativeTime: "",
+    };
+  }
+  const fallback = timeUtil.parseShortcutValue("-1h");
+  if (!fallback) {
+    return null;
+  }
+  return {
+    startTime: fallback[0],
+    endTime: fallback[1],
+    relativeTime: "-1h",
+  };
 };
 
 const cloneBlocksForImport = (
@@ -2720,6 +2849,11 @@ export default {
   needsDataConfigPanel,
   isTriggerBlock,
   isFlowBlock,
+  TIME_FILTER_DIMENSION,
+  TIME_QUERY_START,
+  TIME_QUERY_END,
+  TIME_QUERY_RELATIVE,
+  resolveTimeFilterQuery,
   isModalBlock,
   isPluginBlock,
   cloneBlocksForImport,

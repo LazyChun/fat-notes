@@ -36,7 +36,7 @@ import type {
 } from "@/pluginSdk/types";
 import { isEqual } from "lodash";
 import { TimeContext } from "contexts";
-import { useDbs } from "hooks";
+import { useBlockQueryTime, useDbs } from "hooks";
 import { useAppSelector } from "reducers/store";
 import { block } from "utils";
 import BlockFrame from "../../blocks/BlockFrame/BlockFrame";
@@ -342,8 +342,8 @@ const PluginBlockBody: React.FC<PluginBlockBodyProps> = (props) => {
 const BlockTypeSlot: React.FC<BlockTypeSlotProps> = (props) => {
   const { className, type, config, item, inConfig } = props;
   const v = useRegistryVersion();
-  // 画布级时间上下文 — 图表类插件卡片依赖它发起数据查询
-  const time = React.useContext(TimeContext);
+  // 被时间过滤器连上时，这里已经换成过滤器时间
+  const time = useBlockQueryTime(item);
   const def: BlockTypeDef | undefined = useMemo(
     () => getBlockType(type),
     [v, type],

@@ -48,7 +48,8 @@ const ActionOptions = (props: ActionOptionsProps) => {
         <Case
           condition={
             action.actionId === "filter" &&
-            currentBlock?.type === BlockType.filter
+            (currentBlock?.type === BlockType.filter ||
+              currentBlock?.type === BlockType.timeFilter)
           }
         >
           <RelateAction action={action} onUpdateValue={handleUpdateValue} />
@@ -56,7 +57,8 @@ const ActionOptions = (props: ActionOptionsProps) => {
         <Case
           condition={
             action.actionId === "filter" &&
-            currentBlock?.type !== BlockType.filter
+            currentBlock?.type !== BlockType.filter &&
+            currentBlock?.type !== BlockType.timeFilter
           }
         >
           <FilterAction action={action} />

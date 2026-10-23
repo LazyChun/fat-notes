@@ -55,6 +55,7 @@ import {
   Cascader,
   ButtonWidget,
   Filter,
+  TimeFilter,
 } from "../";
 import { BlockType } from "enums";
 import { BlockContext } from "contexts";
@@ -256,6 +257,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.filter}>
           <Filter item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.timeFilter}>
+          <TimeFilter item={viewItem} inConfig={inConfig} />
         </Case>
         {/* 后续组件 */}
         <Case condition={itemType === BlockType.topo}></Case>

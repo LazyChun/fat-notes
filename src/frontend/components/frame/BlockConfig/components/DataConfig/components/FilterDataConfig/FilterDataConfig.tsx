@@ -148,13 +148,15 @@ const ValueSelect = (props: {
       popupMatchSelectWidth={false}
       value={multiple ? selected : value || undefined}
       options={choices.map((item) => ({ value: item, label: item }))}
-      onChange={(next) =>
-        onChange(
-          multiple
-            ? (next || []).join(filterUtil.valuesSplit())
-            : next || "",
-        )
-      }
+      onChange={(next) => {
+        const picked = next as string | string[] | null | undefined;
+        if (multiple) {
+          const list = Array.isArray(picked) ? picked : [];
+          onChange(list.join(filterUtil.valuesSplit()));
+          return;
+        }
+        onChange(typeof picked === "string" ? picked : "");
+      }}
     />
   );
 };

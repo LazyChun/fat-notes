@@ -30,7 +30,21 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
     (tDimValues?: Record<string, string>): Action.ActionData => {
       const dimValues = tDimValues || props.dimValues || {};
       let dimensions: Query.FieldDimension[] = [];
-      if (item.type === BlockType.filter) {
+      const queryStart = dimValues?.[block.TIME_QUERY_START] || startTime;
+      const queryEnd = dimValues?.[block.TIME_QUERY_END] || endTime;
+      const queryRelative = dimValues?.[block.TIME_QUERY_RELATIVE];
+      if (item.type === BlockType.timeFilter) {
+        dimensions = [
+          {
+            dsColId: "triggerDate",
+            name: "triggerDate",
+            value: dimValues?.triggerDate || "",
+            dsItemId: "",
+            dsTableId: "",
+            dbColName: "",
+          },
+        ];
+      } else if (item.type === BlockType.filter) {
         const fields = item.options?.filter?.fields || [];
         dimensions = fields.map((field) => ({
           dsColId: field.id,
@@ -83,10 +97,12 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
       }
 
       return {
-        startTime,
-        endTime,
-        startTimestamp: startTime,
-        endTimestamp: endTime,
+        startTime: queryStart,
+        endTime: queryEnd,
+        startTimestamp: queryStart,
+        endTimestamp: queryEnd,
+        relativeTime: queryRelative,
+        timeSource: item.type === BlockType.timeFilter ? "timeFilter" : undefined,
         serieId: item.id,
         mValue: 0,
         dValue: undefined,
@@ -188,7 +204,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
 
       const actions = getExecutableActions(trigger);
       if (actions.length === 0) return;
-      if (execLoading) return;
+      if (execLoading && item.type !== BlockType.timeFilter) return;
 
       e?.stopPropagation?.();
       e?.preventDefault?.();

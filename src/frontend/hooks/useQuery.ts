@@ -6,8 +6,9 @@
  */
 import { useSafeState } from "ahooks";
 import { useContext, useRef } from "react";
-import { TimeContext, BlockFrameContext } from "contexts";
+import { BlockFrameContext } from "contexts";
 import { useExecute } from "hooks";
+import useBlockQueryTime from "./useBlockQueryTime";
 import useDbs from "./useDbs";
 import { block } from "utils";
 import { isEmpty, isEqual } from "lodash";
@@ -56,7 +57,7 @@ const useQuery = (props: UseQueryProps) => {
   const [loading, setLoading] = useSafeState(queryable);
   // 查询的结果是否为空
   const [empty, setEmpty] = useSafeState(true);
-  const { startTime, endTime, refreshTime } = useContext(TimeContext);
+  const { startTime, endTime, refreshTime } = useBlockQueryTime(bConfig);
   const { setLoading: setFLoading } = useContext(BlockFrameContext);
   const [queryResult, setQueryResult] = useSafeState<Query.BlockDataResp>();
   const [mergeFrames, setMergeFrames] = useSafeState<Query.FrameData[]>([]);
@@ -204,7 +205,7 @@ const useQuery = (props: UseQueryProps) => {
         qryData();
       }
     },
-    [refreshTime, eItems, blockRefreshKey, queryable],
+    [refreshTime, startTime, endTime, eItems, blockRefreshKey, queryable],
     loadImmediately,
   );
 

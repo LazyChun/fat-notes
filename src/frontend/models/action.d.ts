@@ -11,6 +11,10 @@ namespace Action {
   export interface ActionData {
     startTime: string;
     endTime: string;
+    // 时间过滤器带上的相对时间。有值时目标卡片按它重算查询范围
+    relativeTime?: string;
+    // timeFilter 表示这次事件用过滤器时间覆盖全局时间
+    timeSource?: string;
     // 点时间范围
     startTimestamp: string;
     endTimestamp: string;

@@ -23,7 +23,8 @@ const isFormLikeBlock = (type?: string) => {
     type === BlockType.cascader ||
     type === BlockType.rate ||
     type === BlockType.button ||
-    type === BlockType.filter
+    type === BlockType.filter ||
+    type === BlockType.timeFilter
   );
 };
 

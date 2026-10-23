@@ -86,6 +86,8 @@ namespace BlockOptions {
     select?: Select;
     // 通用过滤器
     filter?: FilterCard;
+    // 时间过滤器
+    timeFilter?: TimeFilter;
     // 多选下拉框
     mulitSelect?: MulitSelect;
     // 表单容器
@@ -1406,6 +1408,17 @@ namespace BlockOptions {
     placeholder?: string;
     defaultValue?: string;
     options?: FilterFieldOption[];
+  }
+
+  // 时间过滤器保存的默认时间。relativeTime 有值时查询按相对时间重算
+  export interface TimeFilter {
+    relativeTime?: string;
+    startTime?: string;
+    endTime?: string;
+    // 是否在时间选择器旁显示自动刷新
+    showAutoRefresh?: boolean;
+    // 是否在时间选择器旁显示手动刷新按钮
+    showManualRefresh?: boolean;
   }
 
   export interface FilterCard {

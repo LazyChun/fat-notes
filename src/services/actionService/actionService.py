@@ -66,6 +66,7 @@ TRIGGER_TYPES = [
     (WidgetType.RATE,"onChange"),
     (WidgetType.RATE,"onHoverChange"),
     (WidgetType.FILTER,"onChange"),
+    (WidgetType.TIME_FILTER,"onChange"),
     (WidgetType.THINK,"output")
 ]
 
@@ -349,6 +350,10 @@ def filter_lines(lines:List[Dict],outWidget:Dict,board:Dict):
         inWidgetId = blockUtils.get_line_block_id(line, "in")
         inWidget = widgets_map.get(inWidgetId)
         if inWidget:
+            # 时间过滤器只把查询时间交给目标卡片，连线上没有维度映射
+            if str((outWidget or {}).get("type") or "") == WidgetType.TIME_FILTER.value:
+                newLines.append(line)
+                continue
             outDim = _get_nested_dict_value(line,"out","dimension")
             inDim = _get_nested_dict_value(line,"in","dimension")
             if blockUtils.is_block_dimension(outWidget,outDim,True) and blockUtils.is_block_dimension(inWidget,inDim,True):

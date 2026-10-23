@@ -42,7 +42,7 @@ const loadDistinctValues = (query: DistinctQuery) => {
       }
       return list;
     })
-    .catch(() => [])
+    .catch((): string[] => [])
     .finally(() => {
       inflight.delete(key);
     });

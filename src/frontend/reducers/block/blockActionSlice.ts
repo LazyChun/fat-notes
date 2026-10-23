@@ -111,9 +111,14 @@ export const onAddAction = createAsyncThunk(
       enable: true,
       type: "custom",
       actionId:
-        blockAction.currentBlock?.type === BlockType.filter
+        blockAction.currentBlock?.type === BlockType.filter ||
+        blockAction.currentBlock?.type === BlockType.timeFilter
           ? "filter"
           : "linkTo",
+      trigger:
+        blockAction.currentBlock?.type === BlockType.timeFilter
+          ? "onChange"
+          : undefined,
       name: newActionName,
       link: {
         type: "menu",

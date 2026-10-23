@@ -52,6 +52,7 @@ import AutoCompleteWidget from "./AutoComplete/AutoComplete";
 import Cascader from "./Cascader/Cascader";
 import ButtonWidget from "./Button/Button";
 import Filter from "./Filter/Filter";
+import TimeFilter from "./TimeFilter/TimeFilter";
 import Block from "./Block/Block";
 
 export {
@@ -110,4 +111,5 @@ export {
   Cascader,
   ButtonWidget,
   Filter,
+  TimeFilter,
 };

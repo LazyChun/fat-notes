@@ -165,6 +165,8 @@ def get_block_dimensions(block: dict):
 def is_block_dimension(block: dict, dsColId: str, hasValue: bool = False):
     if hasValue and dsColId == "[value]":
         return True
+    if (block or {}).get("type") == WidgetType.TIME_FILTER.value:
+        return dsColId in ("[time]", "triggerDate")
     if (block or {}).get("type") == WidgetType.FILTER.value:
         if dsColId == "triggerDate":
             return True

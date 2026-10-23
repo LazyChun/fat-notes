@@ -12,6 +12,7 @@ import {
 } from "reducers/block/blockActionSlice";
 import { head } from "lodash";
 import { basic, line } from "utils";
+import { BlockType } from "enums";
 
 interface BlockSelectorProps {
   lineOptions: Action.LinkLineOption[];
@@ -139,6 +140,7 @@ const BlockSelector = (props: BlockSelectorProps) => {
       }
     }
 
+    const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
     const nextLines = currentLines.map((item) => {
       if (item.actionId !== action.id) return item;
       if (item.linkLineId !== prevLinkLineId) return item;
@@ -151,10 +153,14 @@ const BlockSelector = (props: BlockSelectorProps) => {
       return {
         ...item,
         linkLineId: nextLinkLineId,
+        out: isTimeFilter
+          ? { ...item.out, dimension: "[time]" }
+          : item.out,
         in: {
           ...item.in,
           blockId: nextOption.blockId,
-          queryId: nextQueryId,
+          queryId: isTimeFilter ? "" : nextQueryId,
+          dimension: isTimeFilter ? "[time]" : item.in?.dimension,
         },
       };
     });

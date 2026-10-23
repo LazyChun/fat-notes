@@ -102,7 +102,13 @@ const ArrowLine = (props: ArrowLineProps) => {
   return (
     <div className={styles.container}>
       <div className={styles.line}></div>
-      <When condition={currentBlock?.type !== BlockType.filter && isChartTarget && !filterField}>
+      <When
+        condition={
+          currentBlock?.type !== BlockType.filter &&
+          currentBlock?.type !== BlockType.timeFilter &&
+          isChartTarget
+        }
+      >
         <Select
           size={"small"}
           onSelect={(v) => handleSelect(v)}

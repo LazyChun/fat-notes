@@ -3,6 +3,7 @@ import styles from "./RelateBlockItem.less";
 import { BlockSelector, RelatePipeline } from "./components";
 import { useAppSelector } from "reducers/store";
 import { useFuncs } from "hooks";
+import { BlockType } from "enums";
 
 interface RelateBlockItemProps {
   lineOption: Action.LinkLineOption;
@@ -21,6 +22,7 @@ const RelateBlockItem = (props: RelateBlockItemProps) => {
     (state) => state.blockAction.currentBlock
   );
   const queries = currentBlock.reqParams.queries;
+  const timeFilter = currentBlock?.type === BlockType.timeFilter;
   const { dimensions } = useFuncs({ queries });
   const pipelines = currentBlock.lines || [];
   const lines = useMemo(() => {
@@ -39,20 +41,22 @@ const RelateBlockItem = (props: RelateBlockItemProps) => {
           lineOption={lineOption}
           onUpdateRelate={onUpdateRelate}
         />
-        <div className={styles.pipelines}>
-          {lines.map((item, index) => {
-            return (
-              <RelatePipeline
-                key={item.id + index}
-                pipeline={item}
-                isSingle={lines?.length === 1}
-                dimensions={dimensions}
-                isLastOne={index === lines.length - 1}
-                lineOption={lineOption}
-              />
-            );
-          })}
-        </div>
+        {timeFilter ? null : (
+          <div className={styles.pipelines}>
+            {lines.map((item, index) => {
+              return (
+                <RelatePipeline
+                  key={item.id + index}
+                  pipeline={item}
+                  isSingle={lines?.length === 1}
+                  dimensions={dimensions}
+                  isLastOne={index === lines.length - 1}
+                  lineOption={lineOption}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
