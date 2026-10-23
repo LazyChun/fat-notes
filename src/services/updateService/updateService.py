@@ -6,7 +6,7 @@ import subprocess
 import threading
 from utils import version as versionUtils
 from services import configService
-from services.fileService import read_json_to_dict, web_path, fileMd5, download_open_file, unzip, write_json
+from services.fileService import read_json_to_dict, fileMd5, download_open_file, unzip, write_json
 
 SETUP_PREFIX = "FatNotes-Setup-"
 # 脱离父进程作业，避免主程序退出时把安装包一起杀掉
@@ -36,16 +36,7 @@ def _file_md5(path: str):
 
 
 def _current_app_version() -> str:
-    # 安装包里的版本写在 dist/static/web/version.json。开发环境没有这份文件，
-    # 和关于窗口一样回退到 package.json。
-    try:
-        version = read_json_to_dict(web_path("version.json"))
-        current = str(version.get("version") or "").strip()
-        if current:
-            return current
-    except Exception as e:
-        if not isDev:
-            print("读取安装包版本失败：", e)
+    # 和关于窗口同一来源：安装包读 version.json，开发环境回退 package.json。
     try:
         return configService.get_app_version()
     except Exception as e:

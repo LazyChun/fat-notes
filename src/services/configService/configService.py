@@ -1052,14 +1052,32 @@ def _package_version(package_info: dict) -> str:
     return version or "1.0.0"
 
 
+def _installed_app_version() -> str:
+    """安装包版本写在 dist/static/web/version.json。开发环境没有这份文件。"""
+    try:
+        from services.fileService.fileService import read_json_to_dict, web_path
+
+        version = read_json_to_dict(web_path("version.json"))
+        return str(version.get("version") or "").strip()
+    except Exception as exc:
+        if os.getenv("PY_MODE") != "dev":
+            print(f"读取安装包版本失败: {exc}")
+        return ""
+
+
 def get_app_version() -> str:
+    # 打包后 package.json 不在安装目录里，只能读 pack_version.py 写入的 version.json。
+    # 开发环境没有这份文件，再回退到仓库根目录的 package.json。
+    installed = _installed_app_version()
+    if installed:
+        return installed
     return _package_version(_read_package_info())
 
 
 def get_about_info() -> dict:
     """关于弹窗所需的应用元信息。"""
     package_info = _read_package_info()
-    app_version = _package_version(package_info)
+    app_version = get_app_version()
     return {
         "name": str(package_info.get("name") or "fat-notes").strip() or "fat-notes",
         "productName": str(package_info.get("productName") or "FatNotes").strip()
