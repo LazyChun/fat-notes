@@ -4,6 +4,7 @@ import styles from "./BlockFrame.less";
 import classNames from "classnames";
 import { ErrorBoundary } from "react-error-boundary";
 import { block } from "utils";
+import { BlockType } from "enums";
 import { BlockFrameContext, BlockContext } from "contexts";
 import { useSafeState } from "ahooks";
 import { When } from "react-if";
@@ -45,7 +46,8 @@ const BlockFrame = (props: BlockFrameProps) => {
     $.toKey((item.options as { base?: unknown } | undefined)?.base),
     showTitle,
   ]);
-  const hideRelateLabel = item.commonOptions?.hideRelateLabel;
+  const hideRelateLabel =
+    item.type === BlockType.filter || item.commonOptions?.hideRelateLabel;
   // 是否是布局组件
   const layoutWidget = useMemo(() => {
     return block.isLayoutBlock(item.type);

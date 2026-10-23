@@ -22,7 +22,8 @@ const isFormLikeBlock = (type?: string) => {
     type === BlockType.colorPicker ||
     type === BlockType.cascader ||
     type === BlockType.rate ||
-    type === BlockType.button
+    type === BlockType.button ||
+    type === BlockType.filter
   );
 };
 

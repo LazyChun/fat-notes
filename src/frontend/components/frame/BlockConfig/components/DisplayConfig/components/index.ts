@@ -44,6 +44,7 @@ import CascaderDisplay from "./CascaderDisplay/CascaderDisplay";
 import RateDisplay from "./RateDisplay/RateDisplay";
 import QrcodeDisplay from "./QrcodeDisplay/QrcodeDisplay";
 import ButtonDisplay from "./ButtonDisplay/ButtonDisplay";
+import FilterDisplay from "./FilterDisplay/FilterDisplay";
 
 export {
   SearchOptions,
@@ -92,4 +93,5 @@ export {
   RateDisplay,
   QrcodeDisplay,
   ButtonDisplay,
+  FilterDisplay,
 };

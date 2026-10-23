@@ -165,6 +165,11 @@ def get_block_dimensions(block: dict):
 def is_block_dimension(block: dict, dsColId: str, hasValue: bool = False):
     if hasValue and dsColId == "[value]":
         return True
+    if (block or {}).get("type") == WidgetType.FILTER.value:
+        if dsColId == "triggerDate":
+            return True
+        fields = ((block.get("options") or {}).get("filter") or {}).get("fields") or []
+        return any(isinstance(field, dict) and field.get("id") == dsColId for field in fields)
     dims = get_block_dimensions(block)
     dim = arr.find(dims, lambda d: d.get("dsColumnId") == dsColId)
     return dim is not None

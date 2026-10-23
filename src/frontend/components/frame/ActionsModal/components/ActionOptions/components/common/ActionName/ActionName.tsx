@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "reducers/store";
 import { useSafeState } from "ahooks";
 import { Input, Space, Select, Switch } from "antd";
 import { Icon, Tip } from "components";
-import { IconType } from "enums";
+import { BlockType, IconType } from "enums";
 import { onEditActionName } from "reducers/block/blockActionSlice";
 import { useI18n } from "hooks";
 import { action as aUtils } from "utils";
@@ -56,6 +56,13 @@ const ActionName = (props: ActionNameProps) => {
     const builtin = aUtils.getActionIdsByBlockType(currentBlock.type);
     const registered = getBlockType(currentBlock.type)?.actionIds || [];
     const ids = Array.from(new Set([...builtin, ...registered]));
+    if (
+      currentBlock?.type === BlockType.filter &&
+      action?.actionId === "relate" &&
+      !ids.includes("relate")
+    ) {
+      ids.unshift("relate");
+    }
     return ids.filter((id) => {
       // 如果已经有下钻事件，过滤掉下钻选项
       if (

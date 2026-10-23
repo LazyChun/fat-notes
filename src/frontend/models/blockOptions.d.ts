@@ -84,6 +84,8 @@ namespace BlockOptions {
     slider?: Slider;
     // 下拉框
     select?: Select;
+    // 通用过滤器
+    filter?: FilterCard;
     // 多选下拉框
     mulitSelect?: MulitSelect;
     // 表单容器
@@ -1370,6 +1372,55 @@ namespace BlockOptions {
   export interface BlockRel {
     // 组件id
     id: string;
+  }
+
+  export type FilterFieldKind = "dimension" | "metric" | "custom";
+
+  export type FilterControl = "text" | "number" | "select" | "multiSelect";
+
+  export type FilterApplyMode = "instant" | "manual";
+
+  export interface FilterFieldOption {
+    label: string;
+    value: string;
+  }
+
+  // 通用过滤器上的一个过滤项。id 作为联动出参，关联到其他卡片的维度或指标
+  export interface FilterField {
+    id: string;
+    // 来源数据源列，勾选维度或指标时写入。自定义过滤项没有这一项
+    dsColumnId?: string;
+    // 自定义过滤项。维度和指标列的选项来自列值，自定义项自己配置值
+    custom?: boolean;
+    // 自定义过滤项的 key，联动时仍用 id，key 用来识别这项
+    key?: string;
+    kind: FilterFieldKind;
+    name: string;
+    // 卡片上展示的名称，为空时用列名
+    alias?: string;
+    // 当前生效的操作符，需落在 operators 里
+    operator?: Filter.OperatorType;
+    // 允许切换的操作符。多于一个时，卡片上的符号可切换
+    operators?: Filter.OperatorType[];
+    control?: FilterControl;
+    placeholder?: string;
+    defaultValue?: string;
+    options?: FilterFieldOption[];
+  }
+
+  export interface FilterCard {
+    // 过滤项来源
+    dsSourceId?: string;
+    dsTableId?: string;
+    fields?: FilterField[];
+    // 卡片上是否显示「维度」「指标」「自定义」标签，默认显示
+    showDimensionLabel?: boolean;
+    showMetricLabel?: boolean;
+    showCustomLabel?: boolean;
+    // instant-改值立即联动  manual-点击应用后联动
+    applyMode?: FilterApplyMode;
+    // 卡片上是否显示清空按钮，默认显示
+    showClear?: boolean;
   }
 
   // 分组组件

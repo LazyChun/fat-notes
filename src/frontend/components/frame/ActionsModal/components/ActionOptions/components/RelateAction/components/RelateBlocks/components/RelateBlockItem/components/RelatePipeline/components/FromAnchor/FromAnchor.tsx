@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import classNames from "classnames";
 import styles from "./FromAnchor.less";
 import { Select } from "antd";
 import { useI18n, useDbs } from "hooks";
@@ -54,9 +55,16 @@ const FromAnchor = (props: FromAnchorProps) => {
   };
   // 选项是否包含值
   const valueInOptions = useMemo(() => {
+    if (currentBlock?.type === BlockType.filter) {
+      const fieldIds = (currentBlock.options?.filter?.fields || []).map(
+        (field) => field.id,
+      );
+      return fieldIds.concat(["triggerDate"]).includes(pipeline?.out?.dimension);
+    }
     if (currentBlock?.type && block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(
         currentBlock?.type,
+        currentBlock,
       );
       const options = block.isModalBlock(toBlock?.type || "")
         ? Array.from(new Set(outDimensions.concat(["[open]", "[close]"])))
@@ -100,9 +108,33 @@ const FromAnchor = (props: FromAnchorProps) => {
         </>
       );
     }
+    if (currentBlock?.type === BlockType.filter) {
+      const fields = currentBlock.options?.filter?.fields || [];
+      return (
+        <>
+          {fields.map((field) => (
+            <Select.Option key={field.id} value={field.id}>
+              {`${i18n.text(
+                field.kind === "metric"
+                  ? "block.filter.kind.metric"
+                  : field.kind === "custom"
+                    ? "block.filter.kind.custom"
+                    : "block.filter.kind.dimension",
+              )} · ${field.alias || field.name || field.key || field.id}`}
+            </Select.Option>
+          ))}
+          <Select.Option value={"triggerDate"}>
+            {i18n.text("action.relate.out.dimension.triggerDate", {
+              blockType: blockType,
+            })}
+          </Select.Option>
+        </>
+      );
+    }
     if (block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(
         currentBlock?.type,
+        currentBlock,
       );
       const options = block.isModalBlock(toBlock?.type || "")
         ? Array.from(new Set(outDimensions.concat(["[open]", "[close]"])))
@@ -123,7 +155,7 @@ const FromAnchor = (props: FromAnchorProps) => {
       ));
     }
     return null;
-  }, [currentBlock?.type, dimensions, flowOutParams, toBlock?.type]);
+  }, [currentBlock, dimensions, flowOutParams, toBlock?.type, blockType, i18n]);
 
   return (
     <div className={styles.container}>
@@ -132,7 +164,9 @@ const FromAnchor = (props: FromAnchorProps) => {
         placeholder={i18n.text("action.relate.line.out.placeholder")}
         onSelect={(v) => hanldeSelect(v)}
         value={pipeline?.out?.dimension}
-        className={styles.selector}
+        className={classNames(styles.selector, {
+          [styles.selectorWide]: currentBlock?.type === BlockType.filter,
+        })}
         size={"small"}
         labelRender={
           valueInOptions

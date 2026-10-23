@@ -45,7 +45,7 @@ const toTreeData = (
 
 const getActionIdsByBlockType = (type: string) => {
   let ids: string[] = [];
-  // 有联动的卡片。折线图对应 fat-notes 的趋势图
+  // 有联动的卡片。折线图对应 fat-notes 的趋势图。通用过滤器走过滤事件，不走联动
   if (
     [
       BlockType.line,
@@ -71,8 +71,10 @@ const getActionIdsByBlockType = (type: string) => {
   if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("update");
   }
-  // 有过滤的卡片
-  if ([BlockType.line].find((item) => item.valueOf() === type)) {
+  // 有过滤的卡片。通用过滤器把过滤项送到其他卡片；折线图保留原有过滤事件
+  if (
+    [BlockType.line, BlockType.filter].find((item) => item.valueOf() === type)
+  ) {
     ids.push("filter");
   }
   // 有删除数据的卡片
@@ -115,7 +117,14 @@ const hasChildrenEnable = (actionId: string, actions: Block.Action[]) => {
 };
 
 // 获取触发类卡片联动输出维度
-const getTriggerBlockOutDimensions = (blockType: string): string[] => {
+const getTriggerBlockOutDimensions = (
+  blockType: string,
+  blockItem?: Pick<Block.Item, "options">,
+): string[] => {
+  if (blockType === BlockType.filter) {
+    const fields = blockItem?.options?.filter?.fields || [];
+    return fields.map((field) => field.id).concat(["triggerDate"]);
+  }
   if (block.isTriggerBlock(blockType)) {
     const dims: string[] = [];
     if (blockType === BlockType.button) {

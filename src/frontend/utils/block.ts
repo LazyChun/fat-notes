@@ -255,6 +255,18 @@ const toFilterKeyword = (
   return resolveFilterKeyword?.(query, dsColId) || dsColId;
 };
 
+const hasEventFilterValue = (value?: string) => String(value ?? "").trim() !== "";
+
+const eventOutDimension = (
+  params: Action.ActionData | undefined,
+  outDimension?: string,
+) => {
+  if (!outDimension || outDimension === "[value]") {
+    return undefined;
+  }
+  return params?.dimensions?.find((d) => d?.dsColId === outDimension);
+};
+
 // 过滤掉reqParams中不符合规范的参数
 const makeQueryRepParams = (
   repParams: Block.ReqParams,
@@ -264,7 +276,9 @@ const makeQueryRepParams = (
   const cloneOne = cloneDeep(repParams);
 
   // 关联事件
-  const rItems = eventItems.filter((e) => e.type === "relate");
+  const rItems = eventItems.filter(
+    (e) => e.type === "relate" || e.type === "filter",
+  );
   // 下钻事件
   const dItems = eventItems.filter((e) => e.type === "drill");
 
@@ -363,6 +377,11 @@ const makeEventFilters = (
           value = dimension?.value ?? "";
         }
         if (lineIn?.dimension !== "[value]") {
+          const dimension = eventOutDimension(params, lineOut?.dimension);
+          usedActionIds.push(line.actionId);
+          if (!hasEventFilterValue(value)) {
+            return;
+          }
           const newFilter: Block.Filter = {
             id: line?.actionId + "relate_" + basic.uuid(),
             keyword: toFilterKeyword(
@@ -370,10 +389,9 @@ const makeEventFilters = (
               lineIn?.dimension,
               resolveFilterKeyword,
             ),
-            operator: lineIn?.operator,
+            operator: dimension?.operator || lineIn?.operator,
             value,
           };
-          usedActionIds.push(line.actionId);
           rFilters.push(newFilter);
         }
       }
@@ -423,20 +441,23 @@ const makeEventFuncs = (
       if (lineIn?.queryId === queryId && lineIn?.dimension === "[value]") {
         const params = item?.params;
         let value: string = String(params.mValue);
+        const dimension = eventOutDimension(params, lineOut?.dimension);
         if (lineOut?.dimension !== "[value]") {
-          const dimension = params.dimensions?.find(
-            (d) => d?.dsColId === lineOut?.dimension,
-          );
           value = dimension?.value ?? "";
+        }
+        usedActionIds.push(line.actionId);
+        if (!hasEventFilterValue(value)) {
+          return;
         }
         const newFunc: Block.DataFunction = {
           id: line?.actionId + "relate_" + basic.uuid(),
-          funcId: filterUtils.getFuncIdByOperator(lineIn.operator),
+          funcId: filterUtils.getFuncIdByOperator(
+            dimension?.operator || lineIn.operator,
+          ),
           type: "binary",
           value,
         };
         rFuncs.push(newFunc);
-        usedActionIds.push(line.actionId);
       }
     }),
   );
@@ -1516,6 +1537,23 @@ const getDefaultBlockConf = (
     );
   }
 
+  if (type === BlockType.filter) {
+    return makeDefaultBlockConf(
+      {
+        filter: {
+          applyMode: "instant",
+          fields: [],
+        },
+      },
+      {
+        bgColor: "#ffffff",
+        padding: { all: 8 },
+        hideRelateLabel: true,
+      },
+      false,
+    );
+  }
+
   // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
   const pluginType = getBlockType(type);
   return makeDefaultBlockConf(
@@ -2283,13 +2321,14 @@ const BUILTIN_DATA_CONFIG_TYPES = new Set(
     ...BUILTIN_CHART_TYPES,
     BlockType.iframe,
     BlockType.spider,
+    BlockType.filter,
   ].map((bType) => String(bType)),
 );
 
 /**
  * 组件配置抽屉是否展示下方数据区。
  * - 插件：dataConfig === false 隐藏；有 render 自定义则展示；未声明时图表类(category=chart)展示，其余隐藏
- * - 原生：仅图表与 iframe/spider 展示，其它隐藏
+ * - 原生：图表、iframe/spider、通用过滤器展示，其它隐藏
  */
 const needsDataConfigPanel = (blockType?: string | null) => {
   if (!blockType) {
@@ -2350,6 +2389,7 @@ const isTriggerBlock = (blockType: string) => {
     BlockType.cascader,
     BlockType.autoComplete,
     BlockType.rate,
+    BlockType.filter,
   ]
     .map((wType) => wType.valueOf())
     .includes(blockType);

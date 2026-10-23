@@ -41,7 +41,7 @@ const BlockDelete = (props: BlockDeleteProps) => {
     if (
       !otherActions.find(
         (item) =>
-          item.actionId === "relate" &&
+          (item.actionId === "relate" || item.actionId === "filter") &&
           item.relate?.linkLineIds?.includes(lineOption.linkLineId)
       )
     ) {

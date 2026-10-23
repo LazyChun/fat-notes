@@ -42,7 +42,8 @@ const EventTags = (props: EventTagsProps) => {
     bConfig.type === BlockType.rate ||
     bConfig.type === BlockType.button;
   const hideRelateLabel =
-    bConfig.commonOptions?.hideRelateLabel ?? isFormLikeWidget;
+    bConfig.type === BlockType.filter ||
+    (bConfig.commonOptions?.hideRelateLabel ?? isFormLikeWidget);
   const hideEventTags = bConfig.commonOptions?.hideEventTags || [];
   const hideTrigger = hideEventTags.includes("trigger");
   const hideReceive = hideEventTags.includes("receive");

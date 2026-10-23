@@ -3,6 +3,7 @@ import styles from "./ArrowLine.less";
 import { Select } from "antd";
 import { Tip } from "components";
 import { filter, block } from "utils";
+import { BlockType } from "enums";
 import { useDbs, useI18n } from "hooks";
 import { useAppSelector } from "reducers/store";
 import { When } from "react-if";
@@ -101,7 +102,7 @@ const ArrowLine = (props: ArrowLineProps) => {
   return (
     <div className={styles.container}>
       <div className={styles.line}></div>
-      <When condition={isChartTarget}>
+      <When condition={currentBlock?.type !== BlockType.filter && isChartTarget && !filterField}>
         <Select
           size={"small"}
           onSelect={(v) => handleSelect(v)}

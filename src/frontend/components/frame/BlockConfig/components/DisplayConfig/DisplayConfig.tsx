@@ -48,6 +48,7 @@ import {
   RateDisplay,
   QrcodeDisplay,
   ButtonDisplay,
+  FilterDisplay,
 } from "./components";
 import { Switch, Case } from "react-if";
 import { useAppSelector } from "reducers/store";
@@ -229,6 +230,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.button}>
           <ButtonDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.filter}>
+          <FilterDisplay />
         </Case>
       </Switch>
       {pluginDisplayConfigs.map((item: BlockDisplayConfigDef) => (

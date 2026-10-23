@@ -13,6 +13,7 @@ import {
 import { cloneDeep, head } from "lodash";
 import { RootState } from "reducers/store";
 import { action as actionUtils, basic, tree, chars } from "utils";
+import { BlockType } from "enums";
 
 // 加载触发方式
 export const onLoadTriggers = createAsyncThunk(
@@ -109,7 +110,10 @@ export const onAddAction = createAsyncThunk(
       parentId: params?.parentId,
       enable: true,
       type: "custom",
-      actionId: "linkTo",
+      actionId:
+        blockAction.currentBlock?.type === BlockType.filter
+          ? "filter"
+          : "linkTo",
       name: newActionName,
       link: {
         type: "menu",

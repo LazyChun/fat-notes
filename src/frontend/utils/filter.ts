@@ -111,10 +111,13 @@ const getFuncIdByOperator = (type: string) => {
   }
 };
 
+const getOperatorTypes = () => OPERATOR_TYPES;
+
 export default {
   getSignByType,
   valuesSplit,
   getRangeNumbers,
   getDefaultOperators,
   getFuncIdByOperator,
+  getOperatorTypes,
 };

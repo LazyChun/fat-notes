@@ -285,10 +285,10 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
   },
   [BlockType.filter]: {
     w: 24,
-    h: 6,
-    minW: 6,
+    h: 8,
+    minW: 8,
     minH: 6,
-    maxH: 6,
+    maxH: 16,
   },
   [BlockType.timeFilter]: {
     w: 8,

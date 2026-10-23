@@ -65,6 +65,7 @@ TRIGGER_TYPES = [
     (WidgetType.SCORE,"onHoverChange"),
     (WidgetType.RATE,"onChange"),
     (WidgetType.RATE,"onHoverChange"),
+    (WidgetType.FILTER,"onChange"),
     (WidgetType.THINK,"output")
 ]
 
@@ -117,6 +118,12 @@ def _is_widget_rendered(widget_id: str, rendered_ids: Optional[List[str]]) -> bo
     if not rendered_ids:
         return False
     return widget_id in rendered_ids
+
+def _is_link_action(action_id:str) -> bool:
+    return action_id in ("relate", "filter")
+
+def _event_item_type(action_id:str) -> str:
+    return "filter" if action_id == "filter" else "relate"
 
 def _relate_link_line_ids(action: Action.Item) -> set:
     relate = getattr(action, "relate", None)
@@ -230,7 +237,7 @@ def _cleanup_action_jobs()->None:
 @actionApp.post("/executeAction",response_model=Resp)
 async def execute_action(executeInput:ActionInput.Execute):
     action = executeInput.action
-    if not (action.actionId in ["relate","update","delete"]):
+    if not (action.actionId in ["relate","filter","update","delete"]):
         return Resp.fail(i18n_t("errors.invalid_event_type"))
     # 装载job
     job = Action.Job(id=id.new(), clientId=executeInput.clientId, status="pending")
@@ -310,7 +317,7 @@ async def run_task(taskId:str,jobId:str):
     lines = widget.get("lines") or []
     actionLines = arr.filter(lines,lambda l:l.get("actionId") == task.action.id)
     # 只保留当前事件仍关联的连接。取消关联后管道可能还留在卡片上，不能继续生效
-    if task.action.actionId == "relate":
+    if _is_link_action(task.action.actionId):
         allowed_link_line_ids = _relate_link_line_ids(task.action)
         actionLines = arr.filter(
             actionLines, lambda l: l.get("linkLineId") in allowed_link_line_ids
@@ -393,7 +400,7 @@ def is_front_task(task:Action.UnitTask,triggerBoardId:str,actionLines):
         return False
     # 优化：使用set查找，O(1)复杂度
     if (
-        action.actionId == "relate"
+        _is_link_action(action.actionId)
         and action.trigger in TRIGGER_TYPE_SET
         and triggerBoardId == task.boardId
         and _all_targets_rendered(actionLines, getattr(task, "renderedBlockIds", None))
@@ -405,7 +412,7 @@ async def run_backend_task(job: Action.Job, task: Action.UnitTask, board: Dict[s
     action = task.action
     if not action:
         return
-    if action.actionId != "relate":
+    if not _is_link_action(action.actionId):
         return
 
     rendered_ids: Optional[List[str]] = getattr(task, "renderedBlockIds", None)
@@ -420,6 +427,7 @@ async def run_backend_task(job: Action.Job, task: Action.UnitTask, board: Dict[s
                 toBlockId=to_widget_id,
                 actionId=action.id,
             )
+            msg_item.type = _event_item_type(action.actionId)
             msg_item.pipeLines = group_values
             msg_item.params = task.params or {}
             front_msg = Action.FrontMessage(type="blockEvent")
@@ -465,7 +473,7 @@ async def run_backend_task(job: Action.Job, task: Action.UnitTask, board: Dict[s
                 continue
             if a.get("validError"):
                 continue
-            if a.get("actionId") not in ["relate", "update", "delete"]:
+            if a.get("actionId") not in ["relate", "filter", "update", "delete"]:
                 continue
             if a.get("trigger"):
                 if a.get("trigger") != "output":
@@ -499,6 +507,7 @@ async def run_front_task(task:Action.UnitTask,actionLines):
             if not blockId:
                 continue
             msgItem = Action.FrontMessageItem(boardId=task.boardId,fromBlockId=task.blockId,toBlockId=blockId,actionId=task.action.id)
+            msgItem.type = _event_item_type(task.action.actionId)
             msgItem.pipeLines = groupValues
             msgItem.params = task.params or {}
             messageItems.append(msgItem)

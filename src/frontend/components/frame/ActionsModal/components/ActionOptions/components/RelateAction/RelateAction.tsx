@@ -29,7 +29,13 @@ const RelateAction = (props: RelateActionProps) => {
         action={action}
         onUpdateTrigger={(t) => onUpdateValue("trigger", t)}
       />
-      <UsableDimensions title={i18n.text("action.relate.params.title")} />
+      <UsableDimensions
+        title={i18n.text(
+          action.actionId === "filter"
+            ? "action.filter.params.title"
+            : "action.relate.params.title",
+        )}
+      />
       <RelateBlocks action={action} onUpdateRelate={handleUpdateRelate} />
     </div>
   );

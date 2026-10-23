@@ -472,6 +472,82 @@ def query_select_options(options:DbInput.DbSelectOptions):
    result = result.model_dump()
    return Resp.ok(result)
 
+def _quote_ident(name:str, db_type:str):
+   if not name or any(ch in name for ch in ('`', '"', "'", ';', '\\', '\n', '\r', '\x00')):
+      return ""
+   if db_type in ("postgresql", "timescaledb"):
+      return '"' + name + '"'
+   return "`" + name + "`"
+
+def _cell_text(value):
+   if value is None:
+      return None
+   if isinstance(value, (bytes, bytearray)):
+      text = value.decode("utf-8", "replace").strip()
+   else:
+      text = str(value).strip()
+   if not text:
+      return None
+   if len(text) > 200:
+      text = text[:200]
+   return text
+
+def _query_distinct_rows(db_item, sql):
+   db_type = db_item.get("dbType")
+   if db_type == "fatsql":
+      conn = sqlite3.connect(get_sqlite3_path(db_item["sqlite3Id"]))
+      try:
+         cur = conn.cursor()
+         cur.execute(sql)
+         return cur.fetchall()
+      finally:
+         conn.close()
+   conn = get_pool_connection(db_item["id"])
+   try:
+      with conn.cursor() as cursor:
+         cursor.execute(sql)
+         return cursor.fetchall()
+   finally:
+      try:
+         conn.close()
+      except Exception:
+         pass
+
+# 查询某一列去重后的值，供过滤器下拉使用
+@dbApp.post("/queryDistinctValues",response_model=Resp)
+def query_distinct_values(query:DbInput.DbDistinctQuery):
+   items = get_database_items()
+   db_item = arr.find(items, lambda item:item["id"] == query.dbId)
+   if not db_item:
+      return Resp.fail()
+   db_table = arr.find(db_item.get("tables") or [], lambda t:t["id"] == query.dbTableId)
+   if not db_table:
+      return Resp.fail()
+   column = arr.find(db_table.get("columns") or [], lambda c:c.get("name") == query.column)
+   if not column:
+      return Resp.fail()
+   db_type = db_item.get("dbType") or ""
+   quoted_table = _quote_ident(db_table.get("tableName") or "", db_type)
+   quoted_col = _quote_ident(column.get("name") or "", db_type)
+   if not quoted_table or not quoted_col:
+      return Resp.fail()
+   sql = f"SELECT DISTINCT {quoted_col} AS v FROM {quoted_table} WHERE {quoted_col} IS NOT NULL LIMIT 500"
+   try:
+      rows = _query_distinct_rows(db_item, sql)
+   except Exception as exc:
+      print(f"distinct query failed: {exc}")
+      return Resp.ok([])
+   values = []
+   seen = set()
+   for row in rows or []:
+      raw = row.get("v") if isinstance(row, dict) else row[0]
+      text = _cell_text(raw)
+      if text is None or text in seen:
+         continue
+      seen.add(text)
+      values.append(text)
+   return Resp.ok(values)
+
 # 数据库下拉反选接口
 @dbApp.post("/displayItems",response_model=Resp)
 def query_display_items(display:DbInput.DbDisplayFilter):

@@ -1,5 +1,6 @@
 import { useCallback, useContext } from "react";
 import { action, block } from "utils";
+import { BlockType } from "enums";
 import { useSafeState } from "ahooks";
 import { ActionExecContext, MsgContext, TimeContext } from "contexts";
 import { keysIn } from "lodash";
@@ -29,9 +30,32 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
     (tDimValues?: Record<string, string>): Action.ActionData => {
       const dimValues = tDimValues || props.dimValues || {};
       let dimensions: Query.FieldDimension[] = [];
-      if (block.isTriggerBlock(item.type)) {
+      if (item.type === BlockType.filter) {
+        const fields = item.options?.filter?.fields || [];
+        dimensions = fields.map((field) => ({
+          dsColId: field.id,
+          name: field.alias || field.name || field.key || field.id,
+          value: dimValues?.[field.id] || "",
+          operator:
+            dimValues?.[`__operator__${field.id}`] ||
+            field.operator ||
+            field.operators?.[0] ||
+            "equal",
+          dsItemId: "",
+          dsTableId: "",
+          dbColName: "",
+        }));
+        dimensions.push({
+          dsColId: "triggerDate",
+          name: "triggerDate",
+          value: dimValues?.triggerDate || "",
+          dsItemId: "",
+          dsTableId: "",
+          dbColName: "",
+        });
+      } else if (block.isTriggerBlock(item.type)) {
         dimensions = action
-          .getTriggerBlockOutDimensions(item.type)
+          .getTriggerBlockOutDimensions(item.type, item)
           .map((dim) => {
             const value = dimValues?.[dim] || "";
             return {
@@ -71,7 +95,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
         dimensions,
       };
     },
-    [endTime, item.id, startTime, dimValues],
+    [endTime, item, startTime, dimValues],
   );
 
   const getExecutableActions = useCallback(
@@ -82,7 +106,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
         if (!a.enable || a.validError) return false;
         if (a.actionId === "drill") return false;
         if (
-          !["relate", "update", "delete", "linkTo", "switchScene"].includes(
+          !["relate", "filter", "update", "delete", "linkTo", "switchScene"].includes(
             a.actionId,
           )
         ) {

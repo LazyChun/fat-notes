@@ -9,6 +9,7 @@ import {
   DataConfig,
   CustomDataConfig,
 } from "./components";
+import FilterDataConfig from "./components/DataConfig/components/FilterDataConfig/FilterDataConfig";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { Splitter } from "antd";
 import { TimeContext } from "contexts";
@@ -73,17 +74,24 @@ const BlockConfig = () => {
                         {customDataConfig?.render ? (
                           customDataConfig.render()
                         ) : (
-                          <If
-                            condition={[
-                              BlockType.iframe,
-                              BlockType.spider,
-                            ].includes(blockType as BlockType)}
-                          >
+                          <If condition={blockType === BlockType.filter}>
                             <Then>
-                              <CustomDataConfig />
+                              <FilterDataConfig />
                             </Then>
                             <Else>
-                              <DataConfig />
+                              <If
+                                condition={[
+                                  BlockType.iframe,
+                                  BlockType.spider,
+                                ].includes(blockType as BlockType)}
+                              >
+                                <Then>
+                                  <CustomDataConfig />
+                                </Then>
+                                <Else>
+                                  <DataConfig />
+                                </Else>
+                              </If>
                             </Else>
                           </If>
                         )}

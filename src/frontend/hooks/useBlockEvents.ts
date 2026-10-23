@@ -9,6 +9,22 @@ interface UseBlockEventsProps {
   bConfig: Block.Item;
 }
 
+const eventLineValue = (
+  item: EventAction.EventItem,
+  outDimension?: string,
+) => {
+  if (!outDimension) {
+    return "";
+  }
+  if (outDimension === "[value]") {
+    return String(item?.params?.dValue ?? item?.params?.mValue ?? "").trim();
+  }
+  const dimension = item?.params?.dimensions?.find(
+    (d) => d.dsColId === outDimension,
+  );
+  return String(dimension?.value ?? "").trim();
+};
+
 // 组件事件hooks
 const useBlockEvents = (props: UseBlockEventsProps) => {
   const { bConfig } = props;
@@ -29,10 +45,14 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
 
   const [toEItems, fromEItems, drillEItems] = useMemo(() => {
     const to = eItems.filter(
-      (e) => e.toBlockId === bConfig.id && e.type === "relate",
+      (e) =>
+        e.toBlockId === bConfig.id &&
+        (e.type === "relate" || e.type === "filter"),
     );
     const from = eItems.filter(
-      (e) => e.fromBlockId === bConfig.id && e.type === "relate",
+      (e) =>
+        e.fromBlockId === bConfig.id &&
+        (e.type === "relate" || e.type === "filter"),
     );
     const drill = eItems.filter(
       (e) => e.fromBlockId === bConfig.id && e.type === "drill",
@@ -48,6 +68,9 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
         .map((line) => {
           const inConfig = line.in;
           const outConfig = line.out;
+          if (!eventLineValue(item, outConfig?.dimension)) {
+            return "";
+          }
           const query = queries.find((q) => q.id === inConfig.queryId);
           let name = "";
           if (inConfig) {
@@ -61,7 +84,14 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
                 name = name + inConfig.dimension;
               }
             }
-            name = name + filterUtils.getSignByType(inConfig.operator);
+            const outDimension = item?.params?.dimensions?.find(
+              (d) => d.dsColId === outConfig.dimension,
+            );
+            name =
+              name +
+              filterUtils.getSignByType(
+                outDimension?.operator || inConfig.operator,
+              );
           }
           if (outConfig.dimension === "[value]") {
             name = name + item?.params?.dValue;
@@ -73,12 +103,13 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
           }
           return name;
         })
+        .filter((name) => !!name)
         .join(",");
       return {
         id: item.id,
         name: displayText,
       };
-    });
+    }).filter((tag) => !!tag.name);
     const fromEItemsGorup = groupBy(fromEItems, (item) => item.actionId);
     const fTags = keysIn(fromEItemsGorup).map((actionId) => {
       const fromGroup = fromEItemsGorup[actionId] || [];
@@ -88,18 +119,30 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
           .map((line) => {
             const inConfig = line.in;
             const outConfig = line.out;
-            let name = "";
-            if (inConfig && outConfig) {
-              if (outConfig.dimension === "[value]") {
-                name = name + i18n.text("action.relate.line.metricValue");
-              } else {
-                const dimension = item?.params?.dimensions?.find(
-                  (d) => d.dsColId === outConfig.dimension,
-                );
-                name = name + dimension?.name;
-              }
-              name = name + filterUtils.getSignByType(inConfig.operator);
+            if (
+              !inConfig ||
+              !outConfig ||
+              !eventLineValue(item, outConfig.dimension)
+            ) {
+              return "";
             }
+            let name = "";
+            if (outConfig.dimension === "[value]") {
+              name = name + i18n.text("action.relate.line.metricValue");
+            } else {
+              const dimension = item?.params?.dimensions?.find(
+                (d) => d.dsColId === outConfig.dimension,
+              );
+              name = name + dimension?.name;
+            }
+            const outDimension = item?.params?.dimensions?.find(
+              (d) => d.dsColId === outConfig.dimension,
+            );
+            name =
+              name +
+              filterUtils.getSignByType(
+                outDimension?.operator || inConfig.operator,
+              );
             if (outConfig.dimension === "[value]") {
               name = name + item?.params?.dValue;
             } else {
@@ -110,18 +153,19 @@ const useBlockEvents = (props: UseBlockEventsProps) => {
             }
             return name;
           })
+          .filter((name) => !!name)
           .join(",");
         return {
           id: item.id,
           name: displayText,
         };
-      });
+      }).filter((tag) => !!tag.name);
       return {
         id: actionId + "_fromTag",
         name: uniq(toTags.map((t) => t.name)).join(", "),
         toEIds: toTags.map((t) => t.id),
       };
-    });
+    }).filter((tag) => !!tag.name);
     return [tTags, fTags];
   }, [toEItems, fromEItems, drillEItems]);
 

@@ -71,6 +71,7 @@ export default {
   "action.drill.dimensions.placeholder": "请选择钻取维度",
   "action.empty": "暂无事件",
   "action.relate.params.title": "联动参数",
+  "action.filter.params.title": "过滤参数",
   "action.relate.linkLine.title": "连接组件",
   "action.relate.linkLine.add": "添加组件",
   "action.relate.linkLines.empty.hint": "无可连接组件",

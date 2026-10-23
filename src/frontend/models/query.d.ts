@@ -29,6 +29,8 @@ namespace Query {
     name: string;
     // 维度值
     value?: string;
+    // 过滤操作符。通用过滤器出参会带上，查询时优先于连线上的操作符
+    operator?: string;
     // 数据源id
     dsItemId: string;
     // 数据表id

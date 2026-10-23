@@ -141,6 +141,14 @@ class DbSelectOptions(BaseModel):
      # 过滤的列
      cols:List[str]
 
+class DbDistinctQuery(BaseModel):
+     # 数据库id
+     dbId:str
+     # 表ID
+     dbTableId:str
+     # 列名，必须是该表已有列
+     column:str
+
 class DbDisplayFilter(BaseModel):
      # 表ID
      dbTableId:str

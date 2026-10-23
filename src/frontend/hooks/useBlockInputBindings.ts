@@ -42,7 +42,7 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       return (
         item.boardId === boardIdFinal &&
         item.toBlockId === bConfig.id &&
-        item.type === "relate"
+        (item.type === "relate" || item.type === "filter")
       );
     });
   }, [actionsStorage, boardIdFinal, bConfig.id]);

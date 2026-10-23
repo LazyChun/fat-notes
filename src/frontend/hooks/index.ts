@@ -33,6 +33,7 @@ import useBlockInputBindings from "./useBlockInputBindings";
 import useAppLayout from "./useAppLayout";
 import useWorkbench from "./useWorkbench";
 import usePluginRegistryVersion from "./usePluginRegistryVersion";
+import useDistinctValues from "./useDistinctValues";
 
 export {
   useInit,
@@ -64,4 +65,5 @@ export {
   useAppLayout,
   useWorkbench,
   usePluginRegistryVersion,
+  useDistinctValues,
 };

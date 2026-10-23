@@ -143,7 +143,9 @@ const FunctionRender = (props: FunctionRenderProps) => {
   const relateEventItems = useAppSelector(
     (state) =>
       state.eventAction.actionsStorage?.[item.boardId]?.filter(
-        (e) => e.boardId === item.boardId && e.type === "relate",
+        (e) =>
+          e.boardId === item.boardId &&
+          (e.type === "relate" || e.type === "filter"),
       ) || [],
     isEqual,
   );

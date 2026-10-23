@@ -54,6 +54,7 @@ import {
   AutoCompleteWidget,
   Cascader,
   ButtonWidget,
+  Filter,
 } from "../";
 import { BlockType } from "enums";
 import { BlockContext } from "contexts";
@@ -252,6 +253,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.button}>
           <ButtonWidget item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.filter}>
+          <Filter item={viewItem} inConfig={inConfig} />
         </Case>
         {/* 后续组件 */}
         <Case condition={itemType === BlockType.topo}></Case>

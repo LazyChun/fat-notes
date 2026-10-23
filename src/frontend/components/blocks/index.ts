@@ -51,6 +51,7 @@ import CheckboxWidget from "./Checkbox/Checkbox";
 import AutoCompleteWidget from "./AutoComplete/AutoComplete";
 import Cascader from "./Cascader/Cascader";
 import ButtonWidget from "./Button/Button";
+import Filter from "./Filter/Filter";
 import Block from "./Block/Block";
 
 export {
@@ -108,4 +109,5 @@ export {
   AutoCompleteWidget,
   Cascader,
   ButtonWidget,
+  Filter,
 };

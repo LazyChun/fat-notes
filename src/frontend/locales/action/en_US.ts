@@ -71,6 +71,7 @@ export default {
   "action.drill.dimensions.placeholder": "Select drill-down dimensions",
   "action.empty": "No events",
   "action.relate.params.title": "Linkage parameters",
+  "action.filter.params.title": "Filter parameters",
   "action.relate.linkLine.title": "Link blocks",
   "action.relate.linkLine.add": "Add block",
   "action.relate.linkLines.empty.hint": "No linkable blocks",
