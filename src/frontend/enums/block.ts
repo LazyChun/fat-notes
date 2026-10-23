@@ -290,6 +290,20 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minH: 6,
     maxH: 6,
   },
+  [BlockType.timeFilter]: {
+    w: 8,
+    h: 6,
+    minW: 6,
+    minH: 6,
+    maxH: 6,
+  },
+  [BlockType.variable]: {
+    w: 8,
+    h: 6,
+    minW: 6,
+    minH: 6,
+    maxH: 6,
+  },
   [BlockType.add]: {
     w: 6,
     h: 16,
