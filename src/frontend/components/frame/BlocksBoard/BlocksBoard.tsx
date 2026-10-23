@@ -28,6 +28,7 @@ import {
 import { clearRouteParams } from "reducers/router/routerSlice";
 import { useBoardDetail } from "hooks";
 import { board as boardUtils, block, gridstackDrag } from "utils";
+import { setBoardCanvasTime } from "@/utils/boardCanvasTime";
 import classNames from "classnames";
 import { Block as FBlock } from "components";
 import { flatMap, isEqual, last } from "lodash";
@@ -86,6 +87,21 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   const timeContext = useContext(TimeContext);
   const timeContextRef = useRef(timeContext);
   timeContextRef.current = timeContext;
+  useEffect(() => {
+    if (!boardId) {
+      return;
+    }
+    setBoardCanvasTime(boardId, {
+      startTime: timeContext.startTime || "",
+      endTime: timeContext.endTime || "",
+      relativeTime: timeContext.relativeTime || "",
+    });
+  }, [
+    boardId,
+    timeContext.startTime,
+    timeContext.endTime,
+    timeContext.relativeTime,
+  ]);
   // 标记：位置变更来自 GridStack 拖拽/缩放，不需要反向同步
   const skipPositionSync = useRef(false);
   // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）

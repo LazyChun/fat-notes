@@ -695,6 +695,47 @@ const getGroupGridMinH = (item: Block.Item) => {
   return getBlockMinH(BlockType.group);
 };
 
+type OccupiedRect = { x: number; y: number; w: number; h: number };
+
+const rectsOverlap = (a: OccupiedRect, b: OccupiedRect) => {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+};
+
+// 在当前仪表盘栅格里找第一块能放下的空位，放不下则接到现有内容下方 - AgentCode
+const findOpenLayout = (
+  blocks: Array<{ layout?: { x?: number; y?: number; w?: number; h?: number } }>,
+  w: number,
+  h: number,
+  cols = 24,
+): { x: number; y: number } => {
+  const columns = Math.max(1, cols);
+  const width = Math.min(Math.max(1, Math.round(w) || 1), columns);
+  const height = Math.max(1, Math.round(h) || 1);
+  const occupied: OccupiedRect[] = [];
+  blocks.forEach((item) => {
+    const layout = item.layout;
+    if (!layout) {
+      return;
+    }
+    occupied.push({
+      x: Math.max(0, layout.x ?? 0),
+      y: Math.max(0, layout.y ?? 0),
+      w: Math.max(1, layout.w ?? 1),
+      h: Math.max(1, layout.h ?? 1),
+    });
+  });
+  const bottom = occupied.reduce((max, rect) => Math.max(max, rect.y + rect.h), 0);
+  for (let y = 0; y <= bottom; y++) {
+    for (let x = 0; x <= columns - width; x++) {
+      const next = { x, y, w: width, h: height };
+      if (!occupied.some((rect) => rectsOverlap(next, rect))) {
+        return { x, y };
+      }
+    }
+  }
+  return { x: 0, y: bottom };
+};
+
 export default {
   getUsedBoardIds,
   chunkBoards,
@@ -711,4 +752,5 @@ export default {
   getBlockH,
   getGroupGridMinH,
   isResizableBlock,
+  findOpenLayout,
 };

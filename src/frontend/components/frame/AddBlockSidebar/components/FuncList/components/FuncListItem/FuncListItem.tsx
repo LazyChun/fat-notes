@@ -13,6 +13,7 @@ import { Tooltip } from "antd";
 import { board } from "utils";
 import { getServerBase } from "@/utils/serverInfo";
 import { GridStack } from "gridstack";
+import { usePaletteBlockClick } from "../../../../usePaletteBlockClick";
 
 interface FuncIndexItem {
   funcId: string;
@@ -30,6 +31,11 @@ const FuncListItem = (props: FuncListItemProps) => {
   const { item } = props;
   const [imgError, setImgError] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const paletteClick = usePaletteBlockClick({
+    type: BlockType.functionRender,
+    subType: item.funcId,
+    name: item.funcName,
+  });
 
   const iconUrl = useMemo(() => {
     const funcId = encodeURIComponent(String(item.funcId || ""));
@@ -62,6 +68,9 @@ const FuncListItem = (props: FuncListItemProps) => {
     <div
       ref={ref}
       className={classNames(styles.container)}
+      onPointerDown={paletteClick.onPointerDown}
+      onPointerMove={paletteClick.onPointerMove}
+      onPointerUp={paletteClick.onPointerUp}
       {...({
         "gs-w": board.getBlockW(BlockType.functionRender),
         "gs-h": board.getBlockH(BlockType.functionRender),

@@ -5,6 +5,7 @@ import { Icon } from "components";
 import { board } from "utils";
 import { When } from "react-if";
 import { GridStack } from "gridstack";
+import { usePaletteBlockClick } from "../../../../usePaletteBlockClick";
 
 interface BlockMenuItemProps {
   menuItem: Block.BlockTypeItem;
@@ -15,6 +16,11 @@ interface BlockMenuItemProps {
 const BlockMenuItem = (props: BlockMenuItemProps) => {
   const { menuItem, containerWidth } = props;
   const ref = useRef<HTMLDivElement>(null);
+  const paletteClick = usePaletteBlockClick({
+    type: menuItem.type,
+    subType: menuItem.id,
+    name: menuItem.name,
+  });
 
   useEffect(() => {
     const el = ref.current;
@@ -39,6 +45,9 @@ const BlockMenuItem = (props: BlockMenuItemProps) => {
     <div
       ref={ref}
       className={classNames(styles.container, "block-menu-item")}
+      onPointerDown={paletteClick.onPointerDown}
+      onPointerMove={paletteClick.onPointerMove}
+      onPointerUp={paletteClick.onPointerUp}
       {...({
         "gs-w": board.getBlockW(menuItem.type),
         "gs-h": board.getBlockH(menuItem.type),

@@ -7,6 +7,7 @@ import { useI18n } from "hooks";
 import { When } from "react-if";
 import { board } from "utils";
 import { GridStack } from "gridstack";
+import { usePaletteBlockClick } from "../../../../usePaletteBlockClick";
 
 interface SearchResultItemProps {
   menuItem: Block.BlockTypeItem;
@@ -18,6 +19,11 @@ const SearchResultItem = (props: SearchResultItemProps) => {
   const { menuItem, searchValue } = props;
   const i18n = useI18n();
   const ref = useRef<HTMLDivElement>(null);
+  const paletteClick = usePaletteBlockClick({
+    type: menuItem.type,
+    subType: menuItem.id,
+    name: menuItem.name,
+  });
 
   useEffect(() => {
     const el = ref.current;
@@ -39,6 +45,9 @@ const SearchResultItem = (props: SearchResultItemProps) => {
     <div
       ref={ref}
       className={classNames(styles.container)}
+      onPointerDown={paletteClick.onPointerDown}
+      onPointerMove={paletteClick.onPointerMove}
+      onPointerUp={paletteClick.onPointerUp}
       {...({
         "gs-w": board.getBlockW(menuItem.type),
         "gs-h": board.getBlockH(menuItem.type),

@@ -13,7 +13,7 @@ import BlocksBox from "../../blocks/BlocksBox/BlocksBox";
 import BlockConfig from "../../frame/BlockConfig/BlockConfig";
 import { block as blockUtils, board as boardUtils } from "utils";
 import { useAppSelector, useAppDispatch } from "reducers/store";
-import { onShowAdd } from "reducers/block/blockEditSlice";
+import { onSetAddBlockContext, onShowAdd } from "reducers/block/blockEditSlice";
 import {
   onAcceptBoardSnapshot,
   onUpsertBoard,
@@ -245,6 +245,12 @@ const PluginBlockBox: React.FC<PluginBlockBoxProps> = (props) => {
   }, [boardId, wrapId, isDev]);
 
   const handleAddClick = () => {
+    dispatch(
+      onSetAddBlockContext({
+        boardId,
+        tabId: "",
+      }),
+    );
     dispatch(onShowAdd(true));
   };
 

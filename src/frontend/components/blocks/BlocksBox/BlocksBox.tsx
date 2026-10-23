@@ -3,6 +3,7 @@ import { GridStack, GridStackNode } from "gridstack";
 import "gridstack/dist/gridstack.min.css";
 import { ActionExecContext, BlockContext, TimeContext } from "contexts";
 import { board as boardUtils, block, gridstackDrag } from "utils";
+import { setBoardCanvasTime } from "@/utils/boardCanvasTime";
 import classNames from "classnames";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { Block as CBlock } from "components";
@@ -100,6 +101,28 @@ const BlocksBox = (props: BlocksBoxProps) => {
   const timeContext = useContext(TimeContext);
   const timeContextRef = useRef(timeContext);
   timeContextRef.current = timeContext;
+  useEffect(() => {
+    if (
+      inConfig ||
+      !boardId ||
+      (!timeContext.relativeTime &&
+        !timeContext.startTime &&
+        !timeContext.endTime)
+    ) {
+      return;
+    }
+    setBoardCanvasTime(boardId, {
+      startTime: timeContext.startTime || "",
+      endTime: timeContext.endTime || "",
+      relativeTime: timeContext.relativeTime || "",
+    });
+  }, [
+    boardId,
+    inConfig,
+    timeContext.startTime,
+    timeContext.endTime,
+    timeContext.relativeTime,
+  ]);
   const skipPositionSync = useRef(false);
   // 标记：被 GridStack 跨网格拖走的 block ID（React 需要跳过这些 block 的 GridStack 移除操作）
   const gridRemovedIdsRef = useRef<Set<string>>(new Set());
