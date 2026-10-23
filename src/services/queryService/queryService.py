@@ -66,6 +66,18 @@ async def generate_by_ai(input: GenerateQueryInput):
     return await generate_query_by_ai(input)
 
 
+def data_query_ready(query: QueryInput.Query) -> bool:
+    """指标查询需要数据源和指标，数据表查询需要数据源和数据表。"""
+    if query.type != "query":
+        return False
+    mode = query.queryMode or "metric"
+    if mode not in ("metric", "table"):
+        return True
+    data_config = query.dataConfig
+    ds_table_id = data_config.dsTableId if data_config else None
+    return bool(query.dbSource) and bool(ds_table_id)
+
+
 def run_query_data(input: QueryInput.FilterParams) -> List[dict]:
     """同步执行数据查询并返回与 `/getData` HTTP 接口一致的结构。
 
@@ -87,7 +99,11 @@ def run_query_data(input: QueryInput.FilterParams) -> List[dict]:
     results:List[Data.QueryData] = []
     # 查询项查询
     for query in queries:
+        if query.type == "query" and not data_query_ready(query):
+            continue
         dsItem = arr.find(sources,lambda s:s.get("id") == query.dbSource )
+        if not dsItem:
+            continue
         dbItem = arr.find(dbItems,lambda d:d.get("id") == dsItem.get("dbId"))
         if dsItem and dbItem:
            result = queryOne(input, query, dsItem, dbItem)
@@ -283,6 +299,8 @@ def createMathExpressionFrames(mathFormula:str, queryItem:QueryInput.Query, resu
     clacLines:List[List[str]] = []
     for vIndex, var in enumerate(vars):
         varResult:Data.QueryData = arr.find(results, lambda r:r.queryRefId == var)
+        if not varResult:
+            return frames
         vFrames:List[Data.FrameData] = arr.filter(varResult.frames, lambda frame:frame.type == "normal")
         newClacLines:List[List[str]] = []
         if vIndex == 0:
@@ -371,12 +389,16 @@ def createConditionExpressionFrames(input:QueryInput.FilterParams,queryItem:Quer
         for cItem in conditionItems:
             queryId = cItem.queryId
             query:QueryInput.Query = arr.find(queries, lambda q:q.id == queryId)
+            if not query:
+                continue
             allUsedQueryNames.append(query.refId)
     allUsedQueryNames = arr.uniq(allUsedQueryNames)
     times:List[str] = []
 
     for queryName in allUsedQueryNames:
         varResult:Data.QueryData = arr.find(results, lambda r:r.queryRefId == queryName)
+        if not varResult:
+            continue
         vFrames = varResult.frames
         for vFrame in vFrames:
             vFrameTimes = vFrame.values[0]

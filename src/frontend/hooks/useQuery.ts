@@ -12,6 +12,26 @@ import useDbs from "./useDbs";
 import { block } from "utils";
 import { isEmpty, isEqual } from "lodash";
 import { useAppSelector } from "reducers/store";
+
+// 指标查询要有数据源和指标，数据表查询要有数据源和数据表，否则查不到数据
+const isDataQueryReady = (query: Block.Query) => {
+  const mode = query.queryMode || "metric";
+  if (mode !== "metric" && mode !== "table") {
+    return true;
+  }
+  return !!query.dbSource && !!query.dataConfig?.dsTableId;
+};
+
+const hasQueryableRequest = (reqParams?: Block.ReqParams) => {
+  const queries = reqParams?.queries || [];
+  const shown = queries.filter((item) => item.show !== false);
+  const dataQueries = shown.filter((item) => item.type === "query");
+  if (dataQueries.length > 0) {
+    return dataQueries.some(isDataQueryReady);
+  }
+  return shown.some((item) => item.type === "expression");
+};
+
 interface UseQueryProps {
   bConfig: Block.Item;
   // 初始化立即加载
@@ -31,16 +51,18 @@ const useQuery = (props: UseQueryProps) => {
     mergeFramesType = "mergeByTime",
     timeToNum = true,
   } = props;
-  const [loading, setLoading] = useSafeState(true);
+  const reqParams = bConfig.reqParams;
+  const queryable = hasQueryableRequest(reqParams);
+  const [loading, setLoading] = useSafeState(queryable);
   // 查询的结果是否为空
   const [empty, setEmpty] = useSafeState(true);
   const { startTime, endTime, refreshTime } = useContext(TimeContext);
   const { setLoading: setFLoading } = useContext(BlockFrameContext);
   const [queryResult, setQueryResult] = useSafeState<Query.BlockDataResp>();
   const [mergeFrames, setMergeFrames] = useSafeState<Query.FrameData[]>([]);
-  const reqParams = bConfig.reqParams;
   const { getDbColByDsColIdAndQuery } = useDbs();
   const reqSeq = useRef(0);
+  const inflightKeyRef = useRef("");
   const eItems = useAppSelector(
     (state) =>
       state.eventAction.actionsStorage?.[bConfig.boardId]?.filter((item) => {
@@ -55,8 +77,36 @@ const useQuery = (props: UseQueryProps) => {
     (state) => state.blockEdit.blockRefreshKeys?.[bConfig.id],
   );
 
+  const clearQueryData = () => {
+    reqSeq.current += 1;
+    inflightKeyRef.current = "";
+    setLoading(false);
+    setFLoading?.(false);
+    setEmpty(true);
+    if (queryResult) {
+      setQueryResult(undefined);
+    }
+    if (mergeFrames.length) {
+      setMergeFrames([]);
+    }
+  };
+
   const qryData = async () => {
+    if (!queryable) {
+      clearQueryData();
+      return;
+    }
     if (!(startTime && endTime)) {
+      return;
+    }
+    const requestKey = $.toKey(
+      reqParams,
+      startTime,
+      endTime,
+      refreshTime,
+      eItems,
+    );
+    if (inflightKeyRef.current === requestKey) {
       return;
     }
     // #region debug-point D:query-start
@@ -75,6 +125,7 @@ const useQuery = (props: UseQueryProps) => {
     }).catch(() => {});
     // #endregion
     const seq = ++reqSeq.current;
+    inflightKeyRef.current = requestKey;
     setLoading(true);
     setFLoading?.(true);
     const resp = await $.post<Query.BlockDataResp>("app/query/getData", {
@@ -86,6 +137,9 @@ const useQuery = (props: UseQueryProps) => {
     });
     if (seq !== reqSeq.current) {
       return;
+    }
+    if (inflightKeyRef.current === requestKey) {
+      inflightKeyRef.current = "";
     }
     if (resp.isOk) {
       const results = resp.data;
@@ -150,7 +204,7 @@ const useQuery = (props: UseQueryProps) => {
         qryData();
       }
     },
-    [refreshTime, eItems, blockRefreshKey],
+    [refreshTime, eItems, blockRefreshKey, queryable],
     loadImmediately,
   );
 
