@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./FilesTitle.less";
 import classNames from "classnames";
 import { Dropdown } from "antd";
-import { SwapOutlined } from "@ant-design/icons";
+import { CheckOutlined, PlusOutlined, SwapOutlined } from "@ant-design/icons";
 import { Icon, Tip } from "components";
 import { IconType } from "enums";
 import { useI18n } from "hooks";
@@ -15,6 +15,15 @@ import {
 } from "reducers/book/bookSlice";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 
+const renderMenuLabel = (text: string, mark?: React.ReactNode) => (
+  <span className={styles.itemLabel}>
+    <span className={styles.mark}>{mark}</span>
+    <span className={styles.itemText} title={text}>
+      {text}
+    </span>
+  </span>
+);
+
 const FilesTitle = () => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
@@ -22,6 +31,7 @@ const FilesTitle = () => {
   const currentBook = useAppSelector((state) => state.book.currentBook);
   const bookSwitching = useAppSelector((state) => state.book.bookSwitching);
   const bookLabel = currentBook || i18n.text("common.book.label");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     dispatch(onFetchBooks());
@@ -54,12 +64,19 @@ const FilesTitle = () => {
     <div className={classNames(styles.container)}>
       <Dropdown
         trigger={["click"]}
+        placement="bottomLeft"
+        classNames={{ root: styles.overlay }}
+        onOpenChange={setMenuOpen}
         menu={{
+          selectable: true,
+          selectedKeys: currentBook ? [currentBook] : [],
           items: [
             ...books.map((name) => ({
               key: name,
-              label: name,
-              extra: name === currentBook ? "✓" : "",
+              label: renderMenuLabel(
+                name,
+                name === currentBook ? <CheckOutlined /> : null,
+              ),
               disabled: bookSwitching,
               onClick: () => handleSwitch(name),
             })),
@@ -68,7 +85,10 @@ const FilesTitle = () => {
               : []),
             {
               key: "new-book",
-              label: i18n.text("common.header.menu.file.newBook"),
+              label: renderMenuLabel(
+                i18n.text("common.header.menu.file.newBook"),
+                <PlusOutlined />,
+              ),
               disabled: bookSwitching,
               onClick: () => handleCreate(),
             },
@@ -76,14 +96,18 @@ const FilesTitle = () => {
         }}
       >
         <div
-          className={styles.bookTrigger}
+          className={classNames(styles.bookTrigger, {
+            [styles.opened]: menuOpen,
+          })}
           title={bookLabel}
           onClick={stopHeaderToggle}
           onMouseDown={stopHeaderToggle}
         >
-          <span className={styles.bookName}>{bookLabel}</span>
-          <span className={classNames(styles.switchIcon, "filesButton")}>
-            <SwapOutlined />
+          <span className={styles.bookChip}>
+            <span className={styles.bookName}>{bookLabel}</span>
+            <span className={classNames(styles.switchIcon, "filesButton")}>
+              <SwapOutlined />
+            </span>
           </span>
         </div>
       </Dropdown>
