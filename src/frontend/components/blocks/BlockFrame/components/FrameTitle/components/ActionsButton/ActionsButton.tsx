@@ -1,4 +1,4 @@
-import React, { useMemo, useContext } from "react";
+import React, { useEffect, useMemo, useContext, useState } from "react";
 import classNames from "classnames";
 import styles from "./ActionsButton.less";
 import { Icon } from "components";
@@ -13,7 +13,8 @@ import {
 import { onShow, onLoadTriggers } from "reducers/block/blockActionSlice";
 import { onDeleteBlock, onCloneBlock } from "reducers/block/blockSlice";
 import { TimeContext } from "contexts";
-import { block } from "utils";
+import { action as aUtils, block } from "utils";
+import { subscribe } from "@/pluginSdk/registry";
 interface ActionsButtonProps {
   // 组件数据
   item: Block.Item;
@@ -28,6 +29,15 @@ const ActionsButton = (props: ActionsButtonProps) => {
   const isLayout = useMemo(() => {
     return block.isLayoutBlock(item.type);
   }, [item.type]);
+  const [registryVersion, setRegistryVersion] = useState(0);
+  useEffect(() => {
+    const disposable = subscribe(() => setRegistryVersion((v) => v + 1));
+    return () => disposable.dispose();
+  }, []);
+  // 没有可配置事件的卡片（功能卡片，以及文本、图片等同类卡片）不显示事件菜单。插件卡片注册了 actionIds 时仍显示
+  const showActionMenu = useMemo(() => {
+    return aUtils.supportsActions(item.type);
+  }, [item.type, registryVersion]);
   // 删除卡片
   const handleRemove = async () => {
     const contentKey = isLayout
@@ -67,15 +77,19 @@ const ActionsButton = (props: ActionsButtonProps) => {
           dispatch(onCloneBlock(item));
         },
       },
-      {
-        key: "rel",
-        label: i18n.text("block.menu.action"),
-        icon: <Icon type={IconType.ACTION} />,
-        extra: "e",
-        onClick: () => {
-          hanldeEditAction();
-        },
-      },
+      ...(showActionMenu
+        ? [
+            {
+              key: "rel",
+              label: i18n.text("block.menu.action"),
+              icon: <Icon type={IconType.ACTION} />,
+              extra: "e",
+              onClick: () => {
+                hanldeEditAction();
+              },
+            },
+          ]
+        : []),
       { type: "divider" },
       {
         key: "delete",
@@ -88,7 +102,14 @@ const ActionsButton = (props: ActionsButtonProps) => {
       },
     ];
     return menuItems;
-  }, [$.toKey(item), i18n.locale, relativeTime, startTime, endTime]);
+  }, [
+    $.toKey(item),
+    i18n.locale,
+    relativeTime,
+    startTime,
+    endTime,
+    showActionMenu,
+  ]);
   return (
     <div
       onMouseDown={(e) => {

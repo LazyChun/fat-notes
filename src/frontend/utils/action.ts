@@ -9,6 +9,7 @@ import { cloneDeep, get, omit } from "lodash";
 import { ReactNode } from "react";
 import { tree, block } from "utils";
 import { matchPinyin } from "./pinyinMatch";
+import { getBlockType } from "@/pluginSdk/registry";
 
 // 将事件转换为tree结构
 const actionsToTreeNode = (actions: Block.Action[]) => {
@@ -104,6 +105,19 @@ const getActionIdsByBlockType = (type: string) => {
   return ids;
 };
 
+// 卡片能不能配置事件。内置类型看事件类型列表，插件卡片看注册的 actionIds。
+// 功能卡片等没有可配置事件的类型，卡片菜单不显示「事件」
+const supportsActions = (type?: string) => {
+  if (!type) {
+    return false;
+  }
+  if (getActionIdsByBlockType(type).length > 0) {
+    return true;
+  }
+  const actionIds = getBlockType(type)?.actionIds;
+  return !!actionIds && actionIds.length > 0;
+};
+
 // 判断有没有子事件能使用
 const hasChildrenEnable = (actionId: string, actions: Block.Action[]) => {
   const children = actions.filter((a) => a.parentId === actionId) || [];
@@ -194,6 +208,7 @@ export default {
   treeNodeToActions,
   toTreeData,
   getActionIdsByBlockType,
+  supportsActions,
   hasChildrenEnable,
   getTriggerBlockOutDimensions,
 };
