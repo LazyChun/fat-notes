@@ -1190,8 +1190,18 @@ namespace BlockOptions {
   export interface BlockPanel {
     box: ItemsBox;
   }
+  /** 功能卡片输入框的全局搜索正则。命中后可从全局搜索打开功能并填入该输入框 */
+  export interface FunctionSearchMatch {
+    id: string;
+    /** 输入框组件 id */
+    blockId: string;
+    /** 搜索正则，匹配的是全局搜索框里的整段文本 */
+    pattern: string;
+  }
+
   export interface FunctionPanel extends BlockPanel {
     logoPath?: string;
+    searchMatches?: FunctionSearchMatch[];
   }
 
   // 主面板配置

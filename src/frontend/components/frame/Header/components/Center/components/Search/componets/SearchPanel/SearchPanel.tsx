@@ -18,11 +18,13 @@ import {
   subscribe,
 } from "@/pluginSdk/registry";
 import type { PluginSearchItemDef } from "@/pluginSdk/types";
-import { useAppDispatch } from "reducers/store";
+import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onNavigate } from "reducers/router/routerSlice";
 import { onActiveMenu, onLayoutShow } from "reducers/frame/frameSlice";
 import { setActiveCatalogKey } from "reducers/extension/extensionSlice";
 import { matchPinyinHit } from "@/utils/pinyinMatch";
+import { requestBlockInputFill } from "@/utils/blockInputFill";
+import { matchLoadedFunctionInputs } from "@/utils/functionSearchMatch";
 
 interface SearchPanelProps {
   visible: boolean;
@@ -141,6 +143,7 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
   const { visible, onClose, onOpenCommandPalette } = props;
   const i18n = useI18n();
   const dispatch = useAppDispatch();
+  const boards = useAppSelector((state) => state.board.boards);
   const inputRef = React.useRef<InputRef>(null);
   const requestIdRef = React.useRef(0);
   const [query, setQuery] = React.useState("");
@@ -217,7 +220,17 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         const pathMatch = filePath
           .replace(/\\/g, "/")
           .match(/\/fatFiles\/([^/]+)\.json$/i);
-        const fileId = metaFileId || (pathMatch ? pathMatch[1] : "");
+        const fileId =
+          metaFileId ||
+          String(actionPayload.fileId || "") ||
+          String(actionPayload.boardId || "") ||
+          (pathMatch ? pathMatch[1] : "");
+        const fillBlockId = String(actionPayload.blockId || "");
+        const fillValue =
+          String(actionPayload.fillValue || "") || query.trim();
+        if (fillBlockId && fillValue) {
+          requestBlockInputFill(fillBlockId, fillValue);
+        }
         if (fileId) {
           const params: Record<string, unknown> = { nonce: Date.now() };
           const lineNo = item.meta?.lineNo;
@@ -314,9 +327,38 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
           ? resp.data.items
           : []
         : [];
+      // 已打开的页面以内存中的规则为准，避免未保存的配置被磁盘旧结果盖住
+      const loadedBoardIds = new Set(
+        boards
+          .filter((board) => (board.blocks || []).length > 0)
+          .map((board) => board.id),
+      );
+      const backendKept = backendItems.filter((item) => {
+        const boardId = String(item.action?.payload?.boardId || "");
+        const blockId = String(item.action?.payload?.blockId || "");
+        if (blockId && boardId && loadedBoardIds.has(boardId)) return false;
+        return true;
+      });
+      const functionItems: GlobalSearchItem[] = matchLoadedFunctionInputs(
+        boards,
+        key,
+      ).map((hit) => ({
+        id: hit.id,
+        type: "feature",
+        name: hit.name,
+        desc: hit.desc,
+        icon: "",
+        action: { kind: "open_file", payload: hit.payload },
+        match: {
+          field: "input",
+          ranges: [] as Array<[number, number]>,
+          score: hit.score,
+        },
+        meta: { fileId: hit.payload.fileId, inputMatch: true },
+      }));
       // 后端结果与插件注册项合并：按 match.score 稳定降序（同分后端项在前）
       const pluginItems = matchPluginItems(key);
-      const merged = [...backendItems, ...pluginItems].sort(
+      const merged = [...backendKept, ...functionItems, ...pluginItems].sort(
         (a, b) => (b.match?.score ?? 0) - (a.match?.score ?? 0),
       );
       setStatus("result");
@@ -327,7 +369,7 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [query, registryVersion, visible]);
+  }, [boards, query, registryVersion, visible]);
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {

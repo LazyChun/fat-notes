@@ -1,9 +1,14 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
 import styles from "./Input.less";
 import { BlockFrame } from "../";
-import { Icon, FatForm, BlockForm } from "components";
-import { Input as AntInput, InputNumber, Space } from "antd";
+import { Icon, FatForm } from "components";
+import { Form, Input as AntInput, InputNumber, Space } from "antd";
+import { BlockFormContext } from "contexts";
+import {
+  getPendingBlockInputFill,
+  subscribeBlockInputFill,
+} from "@/utils/blockInputFill";
 import { IconType } from "enums";
 import { fatStyle, time } from "utils";
 import { isEmpty } from "lodash";
@@ -446,36 +451,75 @@ const Input = (props: InputProps) => {
     return Array.from(new Set(normalized));
   }, [inputProperty?.validateTrigger]);
 
+  const parentForm = useContext(BlockFormContext)?.form;
+  const [ownForm] = Form.useForm();
+  const form = parentForm || ownForm;
+  const appliedFillNonceRef = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (inConfig) return;
+    const applyFill = (req: { blockId: string; value: string; nonce: number } | null) => {
+      if (!req || req.blockId !== item.id) return;
+      if (appliedFillNonceRef.current === req.nonce) return;
+      appliedFillNonceRef.current = req.nonce;
+      const raw = String(req.value ?? "");
+      const next =
+        inputType === "number" &&
+        raw.trim() !== "" &&
+        Number.isFinite(Number(raw))
+          ? Number(raw)
+          : raw;
+      form.setFieldsValue({ [formItemName]: next });
+      rootRef.current?.scrollIntoView({ block: "center", inline: "nearest" });
+      void handleTrigger("onChange", undefined, {
+        varName,
+        value: toDimValue(next),
+        triggerDate: dayjs().format(time.TIME_FORMAT),
+      });
+    };
+    applyFill(getPendingBlockInputFill(item.id));
+    return subscribeBlockInputFill(applyFill);
+  }, [form, formItemName, handleTrigger, inConfig, inputType, item.id, varName]);
+
+  const formFields = (
+    <FatForm.Item
+      name={formItemName}
+      label={inputProperty?.formItemLabel}
+      initialValue={formItemInitialValue}
+      validateFirst={true}
+      rules={formItemRules}
+      validateTrigger={validateTrigger}
+    >
+      <InputRender
+        inputType={inputType}
+        size={size}
+        style={style}
+        inputProperty={inputProperty}
+        commonProps={commonProps}
+        prefix={prefix}
+        suffix={suffix}
+        onTrigger={(trigger: string, nextValue: unknown) => {
+          handleTrigger(trigger, undefined, {
+            varName,
+            value: toDimValue(nextValue),
+            triggerDate: dayjs().format(time.TIME_FORMAT),
+          });
+        }}
+      />
+    </FatForm.Item>
+  );
+
   return (
     <BlockFrame item={item} inConfig={inConfig}>
-      <div className={classNames(styles.container)}>
-        <BlockForm>
-          <FatForm.Item
-            name={formItemName}
-            label={inputProperty?.formItemLabel}
-            initialValue={formItemInitialValue}
-            validateFirst={true}
-            rules={formItemRules}
-            validateTrigger={validateTrigger}
-          >
-            <InputRender
-              inputType={inputType}
-              size={size}
-              style={style}
-              inputProperty={inputProperty}
-              commonProps={commonProps}
-              prefix={prefix}
-              suffix={suffix}
-              onTrigger={(trigger: string, nextValue: unknown) => {
-                handleTrigger(trigger, undefined, {
-                  varName,
-                  value: toDimValue(nextValue),
-                  triggerDate: dayjs().format(time.TIME_FORMAT),
-                });
-              }}
-            />
-          </FatForm.Item>
-        </BlockForm>
+      <div ref={rootRef} className={classNames(styles.container)}>
+        {parentForm ? (
+          formFields
+        ) : (
+          <Form form={ownForm} style={{ width: "100%" }}>
+            {formFields}
+          </Form>
+        )}
       </div>
     </BlockFrame>
   );

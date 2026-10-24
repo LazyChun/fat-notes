@@ -706,6 +706,229 @@ def _search_file_names_by_page_infos(query: str, limit: int) -> List[Dict[str, A
     return results
 
 
+_FUNC_MATCH_CACHE: Dict[str, Tuple[int, List[Dict[str, str]]]] = {}
+
+
+def _layout_boxes(block: Dict[str, Any]) -> List[Dict[str, Any]]:
+    options = block.get("options") if isinstance(block.get("options"), dict) else {}
+    block_type = _normalize_text(block.get("type"))
+    boxes: List[Any] = []
+    if block_type == "tabs":
+        boxes = (options.get("tabs") or {}).get("boxs") or []
+    elif block_type == "scene":
+        boxes = (options.get("scene") or {}).get("boxs") or []
+    elif block_type == "splitter":
+        panels = (options.get("splitter") or {}).get("panels") or []
+        boxes = [panel.get("box") for panel in panels if isinstance(panel, dict)]
+    elif block_type == "message":
+        boxes = [(options.get("message") or {}).get("contentItemsBox")]
+    elif block_type == "notification":
+        boxes = [(options.get("notification") or {}).get("descriptionItemsBox")]
+    else:
+        conf = options.get(block_type) or {}
+        if isinstance(conf, dict):
+            boxes = [conf.get("box")]
+    return [box for box in boxes if isinstance(box, dict)]
+
+
+def _box_child_ids(box: Dict[str, Any]) -> List[str]:
+    ids: List[str] = []
+    for item in box.get("blocks") or []:
+        if isinstance(item, dict) and item.get("id"):
+            ids.append(_normalize_text(item.get("id")))
+    return [item_id for item_id in ids if item_id]
+
+
+def _collect_input_blocks(
+    blocks_by_id: Dict[str, Dict[str, Any]], root_ids: List[str]
+) -> List[Dict[str, Any]]:
+    found: List[Dict[str, Any]] = []
+    stack = list(root_ids)
+    seen = set()
+    while stack:
+        block_id = stack.pop()
+        if not block_id or block_id in seen:
+            continue
+        seen.add(block_id)
+        block = blocks_by_id.get(block_id)
+        if not isinstance(block, dict):
+            continue
+        if _normalize_text(block.get("type")) == "input":
+            found.append(block)
+        for box in _layout_boxes(block):
+            stack.extend(_box_child_ids(box))
+    return found
+
+
+def _display_block_name(raw: Any, fallback: str) -> str:
+    text = _normalize_text(raw)
+    if not text or text.startswith("block."):
+        return fallback
+    return text
+
+
+def _input_block_label(block: Dict[str, Any], index: int) -> str:
+    title = _display_block_name(block.get("title"), "")
+    if title:
+        return title
+    options = block.get("options") if isinstance(block.get("options"), dict) else {}
+    input_conf = options.get("input") if isinstance(options.get("input"), dict) else {}
+    for key in ("formItemLabel", "placeholder", "varName"):
+        text = _normalize_text(input_conf.get(key))
+        if text:
+            return text
+    return f"输入框 {index + 1}"
+
+
+def _parse_board_func_rules(path: str, board_id: str) -> List[Dict[str, str]]:
+    with open(path, "r", encoding="utf-8") as fp:
+        text = fp.read()
+    if "searchMatches" not in text:
+        return []
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        return []
+    blocks = data.get("blocks")
+    if not isinstance(blocks, list):
+        return []
+    blocks_by_id: Dict[str, Dict[str, Any]] = {}
+    for block in blocks:
+        if isinstance(block, dict) and block.get("id"):
+            blocks_by_id[_normalize_text(block.get("id"))] = block
+    rules: List[Dict[str, str]] = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        if _normalize_text(block.get("type")) != "functionPanel":
+            continue
+        func_id = _normalize_text(block.get("id"))
+        if not func_id:
+            continue
+        options = block.get("options") if isinstance(block.get("options"), dict) else {}
+        panel = options.get("functionPanel") if isinstance(options.get("functionPanel"), dict) else {}
+        raw_rules = panel.get("searchMatches")
+        if not isinstance(raw_rules, list) or not raw_rules:
+            continue
+        root_ids: List[str] = []
+        for box in _layout_boxes(block):
+            root_ids.extend(_box_child_ids(box))
+        inputs = _collect_input_blocks(blocks_by_id, root_ids)
+        input_labels = {
+            _normalize_text(item.get("id")): _input_block_label(item, index)
+            for index, item in enumerate(inputs)
+            if _normalize_text(item.get("id"))
+        }
+        func_name = _display_block_name(block.get("title"), "") or _display_block_name(
+            block.get("defaultTitle"), ""
+        )
+        for rule in raw_rules:
+            if not isinstance(rule, dict):
+                continue
+            block_id = _normalize_text(rule.get("blockId"))
+            pattern = _normalize_text(rule.get("pattern"))
+            if not block_id or not pattern or block_id not in input_labels:
+                continue
+            rules.append(
+                {
+                    "boardId": board_id,
+                    "funcId": func_id,
+                    "funcName": func_name,
+                    "blockId": block_id,
+                    "inputLabel": input_labels[block_id],
+                    "pattern": pattern,
+                }
+            )
+    return rules
+
+
+def _load_board_func_rules(path: str, board_id: str) -> List[Dict[str, str]]:
+    try:
+        mtime_ns = os.stat(path).st_mtime_ns
+    except OSError:
+        return []
+    cached = _FUNC_MATCH_CACHE.get(path)
+    if cached and cached[0] == mtime_ns:
+        return cached[1]
+    try:
+        rules = _parse_board_func_rules(path, board_id)
+    except Exception:
+        return []
+    _FUNC_MATCH_CACHE[path] = (mtime_ns, rules)
+    return rules
+
+
+def _search_function_inputs(query: str, limit: int) -> List[Dict[str, Any]]:
+    """当前笔记本里，功能卡片为输入框配置的搜索正则。"""
+    query_text = _normalize_text(query)
+    if not query_text:
+        return []
+    book_path = _normalize_text(configService.get_current_opening_book())
+    if not book_path:
+        return []
+    files_dir = os.path.normpath(os.path.join(book_path, "fatFiles"))
+    if not os.path.isdir(files_dir):
+        return []
+
+    page_names: Dict[str, str] = {}
+    for info in _load_current_book_page_infos():
+        file_id = _normalize_text(info.get("id"))
+        file_name = _normalize_text(info.get("name"))
+        if file_id and file_name:
+            page_names[file_id] = file_name
+
+    results: List[Dict[str, Any]] = []
+    seen = set()
+    safe_limit = max(int(limit or 0), 1)
+    try:
+        file_names = os.listdir(files_dir)
+    except OSError:
+        return []
+    for file_name in file_names:
+        if not file_name.lower().endswith(".json"):
+            continue
+        board_id = os.path.splitext(file_name)[0]
+        if not board_id:
+            continue
+        file_path = os.path.normpath(os.path.join(files_dir, file_name))
+        if not os.path.isfile(file_path):
+            continue
+        for rule in _load_board_func_rules(file_path, board_id):
+            dedupe_key = f"{rule['boardId']}:{rule['funcId']}:{rule['blockId']}"
+            if dedupe_key in seen:
+                continue
+            if not safe_regex_match(rule["pattern"], query_text):
+                continue
+            seen.add(dedupe_key)
+            func_name = rule["funcName"] or page_names.get(board_id) or board_id
+            input_label = rule["inputLabel"]
+            desc = f"{input_label} · {query_text}" if input_label else query_text
+            results.append(
+                _to_search_item(
+                    item_id=f"func-input:{board_id}:{rule['funcId']}:{rule['blockId']}",
+                    search_type="feature",
+                    name=func_name,
+                    desc=desc,
+                    icon="",
+                    match={"field": "input", "ranges": [], "score": 0.85},
+                    action={
+                        "kind": "open_file",
+                        "payload": {
+                            "filePath": file_path,
+                            "fileId": board_id,
+                            "boardId": board_id,
+                            "funcId": rule["funcId"],
+                            "blockId": rule["blockId"],
+                            "fillValue": query_text,
+                        },
+                    },
+                    meta={"fileId": board_id, "inputMatch": True},
+                )
+            )
+            if len(results) >= safe_limit:
+                return results
+    return results
+
+
 def _search_files(query: str, limit: int) -> List[Dict[str, Any]]:
     book_path = configService.get_current_opening_book()
     results: List[Dict[str, Any]] = []
@@ -780,6 +1003,10 @@ def _query_recent_items(limit: int) -> List[Dict[str, Any]]:
                 action_kind = "open_server"
             elif selected_type == "plugin":
                 action_kind = "open_plugin_item"
+            if payload.get("blockId") and (
+                payload.get("fileId") or payload.get("boardId") or payload.get("filePath")
+            ):
+                action_kind = "open_file"
             results.append(
                 {
                     "id": selected_id,
@@ -827,6 +1054,12 @@ def query_global_search(input: GlobalSearchQueryInput):
             merged_items.extend(_search_extensions(query, extension_related_types, safe_limit))
         except Exception as e:
             print(f"[global_search] extension 聚合检索异常: {e}")
+
+    if "feature" in search_types:
+        try:
+            merged_items.extend(_search_function_inputs(query, safe_limit))
+        except Exception as e:
+            print(f"[global_search] 功能输入匹配检索异常: {e}")
 
     merged_items = _apply_rank_score(merged_items, with_recent_boost=with_recent_boost)
     merged_items = _dedupe_items(merged_items)

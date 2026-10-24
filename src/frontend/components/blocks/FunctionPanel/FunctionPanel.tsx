@@ -4,7 +4,7 @@ import classNames from "classnames";
 import { BlockFrame, BlocksBox } from "../";
 import { onUpdateBlock } from "reducers/board/boardSlice";
 import { useAppDispatch } from "reducers/store";
-import { BuildBtn } from "./components";
+import { BuildBtn, SearchMatchBtn } from "./components";
 import { block } from "utils";
 import ExportDirField from "../../frame/ExtensionsPage/components/ExportDirField/ExportDirField";
 
@@ -37,7 +37,10 @@ const FunctionPanel = (props: FunctionPanelProps) => {
               extensionType="func"
               extensionId={item.id}
             />
-            <BuildBtn item={item} />
+            <div className={styles.actionRow}>
+              <SearchMatchBtn item={item} />
+              <BuildBtn item={item} />
+            </div>
           </div>
         )}
         <div className={classNames(styles.widgetsWrap)}>
