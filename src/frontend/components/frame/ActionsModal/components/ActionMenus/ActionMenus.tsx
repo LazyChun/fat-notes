@@ -85,6 +85,7 @@ const ActionMenus = (props: ActionMenusProps) => {
                   <ActionItem
                     action={node}
                     searchValue={searchValue}
+                    selected={node.id === selectedKey}
                     onDeleteAction={handleDelete}
                     onAddAction={handleAdd}
                   />

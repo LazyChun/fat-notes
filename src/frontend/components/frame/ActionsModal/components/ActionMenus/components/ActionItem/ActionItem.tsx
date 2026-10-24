@@ -12,13 +12,16 @@ interface ActionItemProps {
   onAddAction: (parentId: string) => void;
   // 过滤值
   searchValue?: string;
+  selected?: boolean;
 }
 
 const ActionItem = (props: ActionItemProps) => {
-  const { action, onDeleteAction, onAddAction, searchValue } = props;
+  const { action, onDeleteAction, onAddAction, searchValue, selected } = props;
   const i18n = useI18n();
   return (
-    <div className={classNames(styles.container)}>
+    <div
+      className={classNames(styles.container, { [styles.selected]: selected })}
+    >
       <Space size={2}>
         <EllipsisText title={action.name}>
           <HighLightText searchText={searchValue}>{action.name}</HighLightText>
@@ -28,6 +31,7 @@ const ActionItem = (props: ActionItemProps) => {
         <Tip text={i18n.text("action.children.add.hint")}>
           <Icon
             className={classNames(styles.icon)}
+            buttonClass={styles.iconBtn}
             size={14}
             button
             onClick={(e) => {
@@ -41,6 +45,7 @@ const ActionItem = (props: ActionItemProps) => {
         <Tip text={i18n.text("action.delete.hint")}>
           <Icon
             className={classNames(styles.icon)}
+            buttonClass={styles.iconBtn}
             size={14}
             onClick={(e) => {
               e.stopPropagation();
