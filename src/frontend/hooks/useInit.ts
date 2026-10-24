@@ -82,6 +82,20 @@ const formatConsoleValue = (v: unknown): string => {
 const formatConsoleArgs = (args: unknown[]): string =>
   args.map(formatConsoleValue).join(" ");
 
+// Routine plugin activate/deactivate traces (style sweep, "plugin loaded",
+// dev refresh). They stay in DevTools for Module Federation debugging, but
+// each reload emits several lines and they crowd out the Application channel.
+const PLUGIN_LIFECYCLE_LOG =
+  /^\[fatNotes\] (?:injected (?:styles|scripts) swept |plugin loaded:|backend-only plugin loaded:|refreshBespokePlugin start:|refreshBespokePlugin got entryUrl:|dev plugin \S+ version changed:)/;
+
+const omitPluginLifecycleLog = (
+  level: OutputLogLevel,
+  message: string,
+): boolean => {
+  if (level === "warning" || level === "error") return false;
+  return PLUGIN_LIFECYCLE_LOG.test(message);
+};
+
 const patchConsoleOnce = (sink: ConsolePatchSink): void => {
   _consoleSink = sink;
   if (_consolePatched || typeof window === "undefined") return;
@@ -137,6 +151,7 @@ const useInit = (options?: { enabled?: boolean }) => {
     // Install the console interceptor before dispatching any work so host
     // startup logs are captured too.
     patchConsoleOnce((level, source, message) => {
+      if (omitPluginLifecycleLog(level, message)) return;
       // Defer Redux updates so console.warn/error during React render
       // (e.g. antd deprecation warnings) do not trigger
       // "Cannot update a component while rendering a different component".

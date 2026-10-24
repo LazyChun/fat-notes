@@ -5,7 +5,8 @@
  * Log sources
  *   • Host / plugin frontend  — captured via the global `console` patch
  *     installed in `useInit.patchConsoleOnce` and appended to the built-in
- *     "Application" channel.
+ *     "Application" channel. Routine plugin load/unload traces are left in
+ *     DevTools only so they do not flood this channel.
  *   • Plugin backend         — emitted by Python subprocess reader threads
  *     in `pluginBackendService._emit_log` and pushed over the /app/msg
  *     WebSocket as a `pluginLog` message.
