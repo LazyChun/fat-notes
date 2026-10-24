@@ -9,7 +9,8 @@ import { useDistinctValues, useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { setBoardVariables } from "reducers/board/boardVariableSlice";
-import { boardVariable, filter as filterUtil } from "utils";
+import { resolveVariableDimensionQuery } from "@/utils/boardVariable";
+import { filter as filterUtil } from "utils";
 
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -58,6 +59,36 @@ const toStoredDefault = (item: BlockOptions.VariableItem, runtime: string) => {
     return splitValues(runtime).join(",");
   }
   return runtime;
+};
+
+const carouselSeconds = (interval?: number) => {
+  const seconds = Number(interval);
+  if (!Number.isFinite(seconds) || seconds < 1) {
+    return 5;
+  }
+  return Math.round(seconds);
+};
+
+const nextCarouselValue = (
+  current: string,
+  options: { value: string }[],
+) => {
+  const values: string[] = [];
+  const seen = new Set<string>();
+  options.forEach((option) => {
+    const value = String(option.value ?? "");
+    if (!value.trim() || seen.has(value)) {
+      return;
+    }
+    seen.add(value);
+    values.push(value);
+  });
+  if (values.length === 0) {
+    return "";
+  }
+  const index = values.indexOf(current);
+  const next = values[(index + 1) % values.length];
+  return next === current ? "" : next;
 };
 
 const Variable = (props: VariableProps) => {
@@ -184,6 +215,30 @@ const Variable = (props: VariableProps) => {
     publishTimerRef.current = window.setTimeout(() => publishValues(next), 300);
   };
 
+  const publishName = (variableId: string, runtime: string) => {
+    if (inConfigRef.current || !item.boardId) {
+      return;
+    }
+    const variable = itemsRef.current.find((current) => current.id === variableId);
+    const name = String(variable?.name || "").trim();
+    if (!variable || !NAME_RE.test(name)) {
+      return;
+    }
+    dispatch(
+      setBoardVariables({
+        boardId: item.boardId,
+        values: { [name]: runtime },
+      }),
+    );
+  };
+
+  const rotate = (variableId: string, runtime: string) => {
+    const next = { ...valuesRef.current, [variableId]: runtime };
+    valuesRef.current = next;
+    setValues(next);
+    publishName(variableId, runtime);
+  };
+
   const handleClear = () => {
     const next: Record<string, string> = {};
     items.forEach((variable) => {
@@ -231,6 +286,7 @@ const Variable = (props: VariableProps) => {
                 variable={variable}
                 value={values[variable.id] || ""}
                 onCommit={commit}
+                onRotate={rotate}
               />
             ))}
             {applyMode === "manual" || conf?.showClear !== false ? (
@@ -262,6 +318,7 @@ interface VariableFieldProps {
   variable: BlockOptions.VariableItem;
   value: string;
   onCommit: (variableId: string, value: string) => void;
+  onRotate: (variableId: string, value: string) => void;
 }
 
 const choiceControl = (control?: BlockOptions.VariableControl) => {
@@ -269,13 +326,13 @@ const choiceControl = (control?: BlockOptions.VariableControl) => {
 };
 
 const VariableField = (props: VariableFieldProps) => {
-  const { variable, value, onCommit } = props;
+  const { variable, value, onCommit, onRotate } = props;
   const dsItems = useAppSelector((state) => state.ds.sources);
   const dbItems = useAppSelector((state) => state.db.items);
   const dimension = choiceControl(variable.control) && variable.optionSource === "dimension";
   const { values, loading } = useDistinctValues(
     dimension
-      ? boardVariable.resolveVariableDimensionQuery(variable, dsItems, dbItems)
+      ? resolveVariableDimensionQuery(variable, dsItems, dbItems)
       : undefined,
   );
   const options = dimension
@@ -294,6 +351,7 @@ const VariableField = (props: VariableFieldProps) => {
       options={options}
       loading={dimension && loading}
       onCommit={onCommit}
+      onRotate={onRotate}
     />
   );
 };
@@ -304,10 +362,57 @@ interface VariableControlProps {
   options: { label?: string; value: string }[];
   loading?: boolean;
   onCommit: (variableId: string, value: string) => void;
+  onRotate: (variableId: string, value: string) => void;
 }
 
 const VariableControl = (props: VariableControlProps) => {
-  const { variable, value, options, loading, onCommit } = props;
+  const { variable, value, options, loading, onCommit, onRotate } = props;
+  const optionsRef = useRef(options);
+  const valueRef = useRef(value);
+  const onRotateRef = useRef(onRotate);
+  const timerRef = useRef<number | undefined>(undefined);
+  optionsRef.current = options;
+  valueRef.current = value;
+  onRotateRef.current = onRotate;
+  const hasChoices = options.some((option) =>
+    String(option.value || "").trim(),
+  );
+  const carouselOn =
+    variable.control === "select" && variable.carousel === true;
+  const intervalMs = carouselSeconds(variable.carouselInterval) * 1000;
+
+  const restartTimer = () => {
+    window.clearInterval(timerRef.current);
+    timerRef.current = undefined;
+    const ready = optionsRef.current.some((option) =>
+      String(option.value || "").trim(),
+    );
+    if (!carouselOn || !ready) {
+      return;
+    }
+    timerRef.current = window.setInterval(() => {
+      const next = nextCarouselValue(valueRef.current, optionsRef.current);
+      if (!next) {
+        return;
+      }
+      onRotateRef.current(variable.id, next);
+    }, intervalMs);
+  };
+  const restartTimerRef = useRef(restartTimer);
+  restartTimerRef.current = restartTimer;
+
+  useEffect(() => {
+    restartTimerRef.current();
+    return () => window.clearInterval(timerRef.current);
+  }, [carouselOn, hasChoices, intervalMs, variable.id]);
+
+  const commitValue = (next: string) => {
+    onCommit(variable.id, next);
+    if (carouselOn) {
+      valueRef.current = next;
+      restartTimerRef.current();
+    }
+  };
   const i18n = useI18n();
   const control = variable.control || "text";
   const placeholder =
@@ -336,7 +441,7 @@ const VariableControl = (props: VariableControlProps) => {
           options={options}
           separator={filterUtil.valuesSplit()}
           value={value}
-          onChange={(next) => onCommit(variable.id, next)}
+          onChange={commitValue}
         />
       );
     }
@@ -350,7 +455,7 @@ const VariableControl = (props: VariableControlProps) => {
           placeholder={placeholder}
           options={options}
           value={value}
-          onChange={(next) => onCommit(variable.id, next)}
+          onChange={commitValue}
         />
       );
     }

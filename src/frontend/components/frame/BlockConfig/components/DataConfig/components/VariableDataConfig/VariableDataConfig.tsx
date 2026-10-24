@@ -5,7 +5,8 @@ import { useSafeState } from "ahooks";
 import { useDbs, useDistinctValues, useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
-import { basic, boardVariable } from "utils";
+import { resolveVariableDimensionQuery } from "@/utils/boardVariable";
+import { basic } from "utils";
 import { matchPinyin } from "@/utils/pinyinMatch";
 import { DbIcon, HighLightText, Tip } from "components";
 import OptionSelect from "@/components/blocks/Variable/OptionSelect";
@@ -491,7 +492,7 @@ const VariableRow = (props: VariableRowProps) => {
   const dimension = choice && item.optionSource === "dimension";
   const { values: dimensionValues, loading } = useDistinctValues(
     dimension
-      ? boardVariable.resolveVariableDimensionQuery(item, dsItems, dbItems)
+      ? resolveVariableDimensionQuery(item, dsItems, dbItems)
       : undefined,
   );
   const options = item.options || [];
@@ -617,7 +618,50 @@ const VariableRow = (props: VariableRowProps) => {
                 onChange={(checked) => onChange({ allowCustom: checked })}
               />
             </label>
-            <label className={styles.optionSource}>
+            {control === "select" ? (
+              <>
+                <label className={styles.showName}>
+                  {i18n.text("block.variable.config.carousel")}
+                  <Switch
+                    size="small"
+                    checked={item.carousel === true}
+                    onChange={(checked) =>
+                      onChange({
+                        carousel: checked,
+                        carouselInterval:
+                          item.carouselInterval && item.carouselInterval >= 1
+                            ? item.carouselInterval
+                            : 5,
+                      })
+                    }
+                  />
+                </label>
+                {item.carousel ? (
+                  <label className={styles.carouselInterval}>
+                    {i18n.text("block.variable.config.carouselInterval")}
+                    <InputNumber
+                      size="small"
+                      min={1}
+                      precision={0}
+                      style={{ width: 72 }}
+                      value={item.carouselInterval || 5}
+                      onChange={(next) =>
+                        onChange({
+                          carouselInterval:
+                            next != null && next >= 1 ? Math.round(next) : 5,
+                        })
+                      }
+                    />
+                    <span>
+                      {i18n.text(
+                        "block.variable.config.carouselInterval.unit",
+                      )}
+                    </span>
+                  </label>
+                ) : null}
+              </>
+            ) : null}
+            <div className={styles.optionSource}>
               {i18n.text("block.variable.config.options.source")}
               <Segmented
                 size="small"
@@ -642,7 +686,7 @@ const VariableRow = (props: VariableRowProps) => {
                   })
                 }
               />
-            </label>
+            </div>
             {dimension ? (
               <DimensionPickers item={item} onChange={onChange} />
             ) : (

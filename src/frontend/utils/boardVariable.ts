@@ -70,7 +70,7 @@ const toMentionVars = (values: Record<string, string>): LogicFlow.VarItem[] => {
 };
 
 // 维度值选项对应的去重查询。列名用数据库列，和通用过滤器一致
-const resolveVariableDimensionQuery = (
+export function resolveVariableDimensionQuery(
   item: {
     optionSource?: string;
     dsSourceId?: string;
@@ -79,7 +79,7 @@ const resolveVariableDimensionQuery = (
   },
   dsItems?: Db.DbSourceItem[],
   dbItems?: Db.DbItem[],
-) => {
+) {
   if (item.optionSource !== "dimension") {
     return undefined;
   }
@@ -93,11 +93,10 @@ const resolveVariableDimensionQuery = (
     return undefined;
   }
   return { dbId: dbItem.id, dbTableId: dbTable.id, column: column.name };
-};
+}
 
 export {
   replaceBoardVariables,
   collectBoardVariableValues,
   toMentionVars,
-  resolveVariableDimensionQuery,
 };

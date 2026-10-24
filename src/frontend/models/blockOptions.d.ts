@@ -1442,6 +1442,10 @@ namespace BlockOptions {
     dsSourceId?: string;
     dsTableId?: string;
     dsColumnId?: string;
+    // 单选时按间隔轮播选项值。默认关闭
+    carousel?: boolean;
+    // 轮播间隔，单位秒。开启轮播后生效，默认 5
+    carouselInterval?: number;
   }
 
   // 变量卡片。改值后通过过滤事件把值送到关联卡片的查询里
