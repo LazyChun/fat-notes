@@ -6,7 +6,6 @@ import { useAppSelector } from "reducers/store";
 import { Tip } from "components";
 import { block } from "utils";
 import { When } from "react-if";
-import { EllipsisText } from "components";
 
 interface ToAnchorProps {
   pipeline: Block.Pipeline;
@@ -92,9 +91,8 @@ const ToAnchor = (props: ToAnchorProps) => {
   }, [pipeline]);
 
   const canCustomInDimension = useMemo(() => {
-    if (isChartTarget || isFlowTarget) return false;
-    return pipeline?.out?.dimension === "value";
-  }, [pipeline?.out?.dimension, isChartTarget, isFlowTarget]);
+    return !isChartTarget && !isFlowTarget;
+  }, [isChartTarget, isFlowTarget]);
 
   // Flow 的入参是变量名。旧数据可能还指着别的卡片，或维度仍是 [value]
   useEffect(() => {
@@ -127,14 +125,33 @@ const ToAnchor = (props: ToAnchorProps) => {
   useEffect(() => {
     if (!canCustomInDimension) return;
     const current = String(pipeline?.in?.dimension || "").trim();
-    const fallback = String(pipeline?.out?.dimension || "").trim();
-    if ((!current || current === "[value]") && fallback) {
-      onUpdateLine({
-        ...pipeline,
-        in: { ...pipeline?.in, dimension: fallback },
-      });
+    const targetId = block.resolveRelateTargetId(
+      fallbackBlockId,
+      pipeline?.in?.blockId,
+    );
+    const blockMismatch =
+      Boolean(targetId) && pipeline?.in?.blockId !== targetId;
+    if (current !== "[value]" && !blockMismatch) return;
+    const nextLine: Block.Pipeline = {
+      ...pipeline,
+      in: {
+        ...pipeline?.in,
+        blockId: targetId || pipeline?.in?.blockId,
+        dimension: current === "[value]" || !current ? "value" : current,
+      },
+    };
+    if (onCommitLine) {
+      onCommitLine(nextLine);
+      return;
     }
-  }, [canCustomInDimension, onUpdateLine, pipeline]);
+    onUpdateLine(nextLine);
+  }, [
+    canCustomInDimension,
+    fallbackBlockId,
+    onCommitLine,
+    onUpdateLine,
+    pipeline,
+  ]);
 
   // 更新连接对象
   const handleChange = (v: string[]) => {
@@ -211,25 +228,30 @@ const ToAnchor = (props: ToAnchorProps) => {
         ></Cascader>
       </When>
       <When condition={!isFlowTarget && !isChartTarget}>
-        <div className={canCustomInDimension ? undefined : styles.textSelector}>
-          <When condition={canCustomInDimension}>
-            <Input
-              size="small"
-              className={styles.textSelector}
-              value={pipeline?.in?.dimension || pipeline?.out?.dimension || ""}
-              onChange={(e) => handleVarKeyChange(e.target.value)}
-            />
-          </When>
-          <When condition={!canCustomInDimension}>
-            <EllipsisText>
-              <span style={{ color: "#1890ff" }}>
-                {i18n.text("action.relate.in.dimension.var", {
-                  varKey: pipeline.in?.dimension || "--",
-                })}
-              </span>
-            </EllipsisText>
-          </When>
-        </div>
+        <Input
+          size="small"
+          className={styles.textSelector}
+          value={
+            pipeline?.in?.dimension === "[value]"
+              ? "value"
+              : pipeline?.in?.dimension || ""
+          }
+          onChange={(e) => handleVarKeyChange(e.target.value)}
+          onBlur={(e) => {
+            const name = e.target.value.trim() || "value";
+            onCommitLine?.({
+              ...pipeline,
+              in: {
+                ...pipeline?.in,
+                blockId: block.resolveRelateTargetId(
+                  fallbackBlockId,
+                  pipeline?.in?.blockId,
+                ),
+                dimension: name,
+              },
+            });
+          }}
+        />
       </When>
     </div>
   );

@@ -17,6 +17,14 @@ interface UseBlockInputBindingsProps {
   bConfig: Block.Item;
 }
 
+// 文本等卡片的入参变量名。[value] 是占位，实际变量名用 value
+const relateInVarName = (dimension?: string) => {
+  const name = String(dimension || "").trim();
+  if (!name || name === "[value]") return "value";
+  if (name.startsWith("[") && name.endsWith("]")) return "";
+  return name;
+};
+
 export interface BlockInputVar {
   id: string;
   name: string;
@@ -75,7 +83,9 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
 
       allBlocks.forEach((w) => {
         w.lines?.forEach((line) => {
-          if (line.in.blockId === bConfig.id) {
+          const link = w.linkLines?.find((item) => item.id === line.linkLineId);
+          const targetId = link?.toId || line.in.blockId;
+          if (targetId === bConfig.id) {
             const sourceId = line.out.blockId;
             const sourceBlock = allBlocks.find((sw) => sw.id === sourceId);
             if (sourceBlock) {
@@ -92,7 +102,9 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       sourceBlocks.forEach((w) => {
         const lines = blockPipelines.get(w.id) || [];
         lines.forEach((line) => {
-          const varName = line?.in?.dimension || line?.out?.dimension;
+          const varName =
+            relateInVarName(line?.in?.dimension) ||
+            relateInVarName(line?.out?.dimension);
           if (varName && !varsSet.has(varName)) {
             varsSet.add(varName);
             vars.push({ id: varName, name: varName });
@@ -138,7 +150,9 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
         item.pipeLines?.forEach((line) => {
           const lineOut = line?.out;
           const lineIn = line?.in;
-          const varKey = lineIn?.dimension || lineOut?.dimension;
+          const varKey =
+            relateInVarName(lineIn?.dimension) ||
+            relateInVarName(lineOut?.dimension);
 
           if (!lineOut || !varKey) return;
 

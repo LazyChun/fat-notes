@@ -58,10 +58,14 @@ const Think = (props: ThinkProps) => {
     return dispatch(onSaveBoard({ id: boardId }));
   };
 
-  // 触发更新事件
-  const handleUpdateOutputs = (outputs: Record<string, any>) => {
+  // 流程跑完后，把结束节点输出变量交给联动事件
+  const handleUpdateOutputs = (outputs: Record<string, unknown>) => {
     if (item.lines?.find((line) => line.out.blockId === item.id)) {
-      handleTrigger("output", undefined, outputs);
+      handleTrigger(
+        "output",
+        undefined,
+        block.pickFlowEndOutputDimensions(item, outputs),
+      );
     }
   };
 

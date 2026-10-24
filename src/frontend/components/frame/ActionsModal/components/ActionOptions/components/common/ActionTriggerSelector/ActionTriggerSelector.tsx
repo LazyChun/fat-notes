@@ -5,6 +5,7 @@ import { FatForm } from "components";
 import { Select } from "antd";
 import { useAppSelector } from "reducers/store";
 import { head } from "lodash";
+import { action as aUtils } from "utils";
 import { getBlockType, subscribe } from "@/pluginSdk/registry";
 
 interface ActionTriggerSelectorProps {
@@ -47,11 +48,23 @@ const ActionTriggerSelector = (props: ActionTriggerSelectorProps) => {
     });
     return merged;
   }, [currentBlock?.type, allTriggers, registryVersion]);
+  const allowedActionIds = useMemo(() => {
+    const builtin = aUtils.getActionIdsByBlockType(currentBlock?.type || "");
+    const registered = getBlockType(currentBlock?.type)?.actionIds || [];
+    return new Set([...builtin, ...registered]);
+  }, [currentBlock?.type, registryVersion]);
   useEffect(() => {
-    if (action && !action.trigger && head(triggers)) {
-      onUpdateTrigger(head(triggers)?.trigger);
+    if (!action || action.trigger || !head(triggers)) return;
+    // 事件类型还没落到这张卡片支持的类型上时，先别写触发方式，避免用旧事件把类型改回去
+    if (
+      action.actionId &&
+      allowedActionIds.size > 0 &&
+      !allowedActionIds.has(action.actionId)
+    ) {
+      return;
     }
-  }, [action, triggers]);
+    onUpdateTrigger(head(triggers)?.trigger);
+  }, [action, triggers, allowedActionIds]);
   return (
     <FatForm.Item label={i18n.text("action.trigger.title")}>
       <Select

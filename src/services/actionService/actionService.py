@@ -68,7 +68,9 @@ TRIGGER_TYPES = [
     (WidgetType.FILTER,"onChange"),
     (WidgetType.TIME_FILTER,"onChange"),
     (WidgetType.VARIABLE,"onChange"),
-    (WidgetType.THINK,"output")
+    (WidgetType.THINK,"output"),
+    (WidgetType.ETL_DAG,"output"),
+    (WidgetType.SCREEN_TASK,"output"),
 ]
 
 # 优化查找性能
@@ -189,6 +191,30 @@ def _build_flow_inputs_from_action_lines(params: Dict[str, Any], pipe_lines: Lis
             value = dims_map.get(out_dim)
         result[key] = value
     return result
+
+def _end_output_names(flow_dict: Optional[Dict[str, Any]]) -> List[str]:
+    if not isinstance(flow_dict, dict):
+        return []
+    names: List[str] = []
+    for node in flow_dict.get("nodes") or []:
+        if not isinstance(node, dict) or node.get("type") != "end":
+            continue
+        for param in node.get("inParams") or []:
+            if not isinstance(param, dict):
+                continue
+            name = str(param.get("name") or "").strip()
+            if name and name not in names:
+                names.append(name)
+    return names
+
+def _pick_end_outputs(flow_dict: Optional[Dict[str, Any]], outputs: Dict[str, Any]) -> Dict[str, Any]:
+    names = _end_output_names(flow_dict)
+    if not names:
+        return {}
+    picked: Dict[str, Any] = {}
+    for name in names:
+        picked[name] = (outputs or {}).get(name, "")
+    return picked
 
 def _build_params_from_flow_outputs(base_params: Dict[str, Any], widget_id: str, outputs: Dict[str, Any]) -> Dict[str, Any]:
     new_params: Dict[str, Any] = dict(base_params or {})
@@ -353,13 +379,40 @@ async def run_task(taskId:str,jobId:str):
     task.status = "finished"
 
 # 过滤掉已删除维度的连接
+def _line_target_id(line: Dict, widget: Dict) -> str:
+    """连接组件下拉看的是 linkLine.toId。管道 in.blockId 可能还指着旧卡片。"""
+    link_id = str((line or {}).get("linkLineId") or "")
+    if link_id:
+        for link in (widget or {}).get("linkLines") or []:
+            if not isinstance(link, dict):
+                continue
+            if str(link.get("id") or "") != link_id:
+                continue
+            to_id = str(link.get("toId") or "").strip()
+            if to_id:
+                return to_id
+    return str(blockUtils.get_line_block_id(line, "in") or "")
+
+def _align_line_target(line: Dict, widget: Dict) -> Dict:
+    target_id = _line_target_id(line, widget)
+    if not target_id or not isinstance(line, dict):
+        return line
+    node = line.get("in")
+    if not isinstance(node, dict) or node.get("blockId") == target_id:
+        return line
+    aligned = dict(line)
+    aligned["in"] = dict(node)
+    aligned["in"]["blockId"] = target_id
+    return aligned
+
 def filter_lines(lines:List[Dict],outWidget:Dict,board:Dict):
     newLines = []
     # 优化查找性能，建立id映射
     widgets = blockUtils.get_blocks(board)
     widgets_map = {w.get("id"): w for w in widgets}
 
-    for line in lines:
+    for raw_line in lines:
+        line = _align_line_target(raw_line, outWidget)
         inWidgetId = blockUtils.get_line_block_id(line, "in")
         inWidget = widgets_map.get(inWidgetId)
         if inWidget:
@@ -474,7 +527,8 @@ async def run_backend_task(job: Action.Job, task: Action.UnitTask, board: Dict[s
             logger.exception("run flow widget failed: %s", str(e))
             continue
 
-        outputs = getattr(result, "outputs", None) or {}
+        raw_outputs = getattr(result, "outputs", None) or {}
+        outputs = _pick_end_outputs(flow_dict, raw_outputs)
         has_out_lines = False
         for line in (to_widget.get("lines") or []):
             if blockUtils.get_line_block_id(line, "out") == to_widget_id:

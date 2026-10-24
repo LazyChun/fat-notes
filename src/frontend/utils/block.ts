@@ -2467,6 +2467,76 @@ const isFlowBlock = (blockType: string) => {
     .includes(blockType);
 };
 
+// 取出 Flow 卡片上的流程配置
+const getBlockFlow = (
+  blockItem?: Pick<Block.Item, "type" | "options">,
+): LogicFlow.Flow | undefined => {
+  if (!blockItem?.type || !isFlowBlock(blockItem.type)) return undefined;
+  if (blockItem.type === BlockType.etlDag) {
+    return blockItem.options?.etlDag?.etlFlow;
+  }
+  if (blockItem.type === BlockType.screenTask) {
+    return blockItem.options?.screenTask?.screenFlow;
+  }
+  if (blockItem.type === BlockType.think) {
+    return blockItem.options?.think?.thinkFlow;
+  }
+  return undefined;
+};
+
+// 结束节点的输出变量。结束节点用 inParams 声明对外输出
+const getFlowEndOutParams = (
+  blockItem?: Pick<Block.Item, "type" | "options">,
+): LogicFlow.InParam[] => {
+  const flow = getBlockFlow(blockItem);
+  const endNode = flow?.nodes?.find((node) => node.type === "end");
+  return (endNode?.inParams || []).filter((param) => {
+    return !!String(param?.name || "").trim();
+  });
+};
+
+// 只保留结束节点声明过的输出变量，作为联动出参
+const pickFlowEndOutputDimensions = (
+  blockItem: Pick<Block.Item, "type" | "options">,
+  outputs?: Record<string, unknown>,
+) => {
+  const named = toFlowOutputDimensions(outputs);
+  const dims: Record<string, string> = {};
+  getFlowEndOutParams(blockItem).forEach((param) => {
+    const name = String(param.name || "").trim();
+    if (!name) return;
+    dims[name] = named[name] ?? "";
+  });
+  return dims;
+};
+
+// 把结束节点运行结果收成联动出参。值统一成字符串，对象按 JSON 传出
+const toFlowOutputDimensions = (outputs?: Record<string, unknown>) => {
+  const dims: Record<string, string> = {};
+  Object.entries(outputs || {}).forEach(([key, value]) => {
+    const name = String(key || "").trim();
+    if (!name) return;
+    if (value === undefined || value === null) {
+      dims[name] = "";
+      return;
+    }
+    if (typeof value === "string") {
+      dims[name] = value;
+      return;
+    }
+    if (typeof value === "number" || typeof value === "boolean") {
+      dims[name] = String(value);
+      return;
+    }
+    try {
+      dims[name] = JSON.stringify(value);
+    } catch {
+      dims[name] = String(value);
+    }
+  });
+  return dims;
+};
+
 // 图表维度占位，不能当作联动变量名
 const isCustomFlowRelateVarName = (name?: string) => {
   const text = String(name || "").trim();
@@ -2964,6 +3034,10 @@ export default {
   isTriggerBlock,
   resolveRelateTargetId,
   isFlowBlock,
+  getBlockFlow,
+  getFlowEndOutParams,
+  pickFlowEndOutputDimensions,
+  toFlowOutputDimensions,
   isCustomFlowRelateVarName,
   suggestFlowRelateVarName,
   buildFlowRelateInputs,

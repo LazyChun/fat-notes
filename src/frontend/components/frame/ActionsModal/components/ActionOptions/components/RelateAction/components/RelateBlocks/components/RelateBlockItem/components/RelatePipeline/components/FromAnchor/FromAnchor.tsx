@@ -7,7 +7,6 @@ import { useAppSelector } from "reducers/store";
 import { Tip } from "components";
 import { block, action, board } from "utils";
 import { BlockType } from "enums";
-import { get } from "lodash";
 
 interface FromAnchorProps {
   pipeline: Block.Pipeline;
@@ -33,20 +32,7 @@ const FromAnchor = (props: FromAnchorProps) => {
   }, [currentBoard, pipeline]);
 
   const flowOutParams = useMemo(() => {
-    if (!block.isFlowBlock(currentBlock?.type)) return [];
-    let flowConf: LogicFlow.Flow | undefined;
-    if (currentBlock.type === BlockType.etlDag) {
-      flowConf = get(currentBlock, "options.etlDag.etlFlow");
-    } else if (currentBlock.type === BlockType.screenTask) {
-      flowConf = get(currentBlock, "options.screenTask.screenFlow");
-    } else if (currentBlock.type === BlockType.think) {
-      flowConf = get(currentBlock, "options.think.thinkFlow");
-    }
-    if (flowConf) {
-      const endNode = flowConf.nodes?.find((n) => n.type === "end");
-      return endNode?.inParams || [];
-    }
-    return [];
+    return block.getFlowEndOutParams(currentBlock);
   }, [currentBlock]);
 
   // 选择出参维度

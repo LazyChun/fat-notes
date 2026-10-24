@@ -23,6 +23,9 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
   const { getDsColByDsColumnId } = useDbs();
   const i18n = useI18n();
   const blockTypeName = board.getBlockTypeName(currentBlock?.type, i18n.text);
+  const flowOutParams = block.isFlowBlock(currentBlock?.type)
+    ? block.getFlowEndOutParams(currentBlock)
+    : [];
   const labelOf = (dim: string) => {
     if (dim === "triggerDate") {
       return i18n.text("action.relate.out.dimension.triggerDate", {
@@ -58,27 +61,43 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
   return (
     <FatForm.Item label={title} className={styles.container}>
       <div className={styles.content}>
-        <If condition={block.isTriggerBlock(currentBlock.type)}>
+        <If condition={block.isFlowBlock(currentBlock.type)}>
           <Then>
-            {action
-              .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
-              .map((d) => (
-                <DimensionLabel key={d} text={labelOf(d)} />
-              ))}
-          </Then>
-          <Else>
-            <If condition={!isEmpty(dimensions)}>
+            <If condition={!!flowOutParams.length}>
               <Then>
-                {dimensions.map((d) => {
-                  const query = queries.find((q) => q.id === d.queryId);
-                  const dsCol = getDsColByDsColumnId(query, d.dsColumnId);
-                  return (
-                    <DimensionLabel key={d.id} text={dsCol?.name || "--"} />
-                  );
-                })}
+                {flowOutParams.map((param) => (
+                  <DimensionLabel key={param.id} text={param.name || "--"} />
+                ))}
               </Then>
               <Else>
                 <div>--</div>
+              </Else>
+            </If>
+          </Then>
+          <Else>
+            <If condition={block.isTriggerBlock(currentBlock.type)}>
+              <Then>
+                {action
+                  .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+                  .map((d) => (
+                    <DimensionLabel key={d} text={labelOf(d)} />
+                  ))}
+              </Then>
+              <Else>
+                <If condition={!isEmpty(dimensions)}>
+                  <Then>
+                    {dimensions.map((d) => {
+                      const query = queries.find((q) => q.id === d.queryId);
+                      const dsCol = getDsColByDsColumnId(query, d.dsColumnId);
+                      return (
+                        <DimensionLabel key={d.id} text={dsCol?.name || "--"} />
+                      );
+                    })}
+                  </Then>
+                  <Else>
+                    <div>--</div>
+                  </Else>
+                </If>
               </Else>
             </If>
           </Else>

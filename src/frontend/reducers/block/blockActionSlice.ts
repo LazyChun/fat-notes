@@ -13,7 +13,7 @@ import {
 import { cloneDeep, head } from "lodash";
 import { RootState } from "reducers/store";
 import { onUpdateBlock } from "reducers/board/boardSlice";
-import { action as actionUtils, basic, tree, chars } from "utils";
+import { action as actionUtils, basic, tree, chars, block } from "utils";
 import { BlockType } from "enums";
 
 // 加载触发方式
@@ -106,20 +106,25 @@ export const onAddAction = createAsyncThunk(
       actions.map((item) => item.name),
       params.namePrefix,
     );
+    const blockType = blockAction.currentBlock?.type || "";
+    const flowBlock = block.isFlowBlock(blockType);
     const newAction: Block.Action = {
       id: basic.uuid(),
       parentId: params?.parentId,
       enable: true,
       type: "custom",
       actionId:
-        blockAction.currentBlock?.type === BlockType.filter ||
-        blockAction.currentBlock?.type === BlockType.timeFilter
+        blockType === BlockType.filter || blockType === BlockType.timeFilter
           ? "filter"
-          : "linkTo",
+          : flowBlock
+            ? "relate"
+            : "linkTo",
       trigger:
-        blockAction.currentBlock?.type === BlockType.timeFilter
+        blockType === BlockType.timeFilter
           ? "onChange"
-          : undefined,
+          : flowBlock
+            ? "output"
+            : undefined,
       name: newActionName,
       link: {
         type: "menu",

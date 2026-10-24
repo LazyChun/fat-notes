@@ -144,6 +144,10 @@ const BlockSelector = (props: BlockSelectorProps) => {
     const targetIsFlow = block.isFlowBlock(
       nextOption.blockType || targetBlock?.type || "",
     );
+    const targetIsChart = block.isChartRelateTarget(
+      targetBlock,
+      nextOption.blockType,
+    );
     const nextLines = currentLines.map((item) => {
       if (item.actionId !== action.id) return item;
       if (item.linkLineId !== prevLinkLineId) return item;
@@ -152,11 +156,16 @@ const BlockSelector = (props: BlockSelectorProps) => {
         item.in?.queryId && targetQueryIdSet.has(item.in.queryId)
           ? item.in.queryId
           : defaultTargetQuery?.id || "none";
+      const currentIn = item.in?.dimension;
       const nextDimension = isTimeFilter
         ? "[time]"
-        : targetIsFlow && !block.isCustomFlowRelateVarName(item.in?.dimension)
+        : targetIsFlow && !block.isCustomFlowRelateVarName(currentIn)
           ? block.suggestFlowRelateVarName(item.out?.dimension)
-          : item.in?.dimension;
+          : !targetIsFlow &&
+              !targetIsChart &&
+              !block.isCustomFlowRelateVarName(currentIn)
+            ? "value"
+            : currentIn;
 
       return {
         ...item,

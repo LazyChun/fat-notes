@@ -8,7 +8,7 @@ import {
   onEditLinkLines,
 } from "reducers/block/blockActionSlice";
 import { basic, line, block, action as actionUtils } from "utils";
-import { get, head } from "lodash";
+import { head } from "lodash";
 import { BlockType } from "enums";
 
 interface AddRelateBlockProps {
@@ -48,16 +48,7 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
       );
     }
     if (block.isFlowBlock(currentBlock.type)) {
-      let flowConf: LogicFlow.Flow | undefined;
-      if (currentBlock.type === BlockType.etlDag) {
-        flowConf = get(currentBlock, "options.etlDag.etlFlow");
-      } else if (currentBlock.type === BlockType.screenTask) {
-        flowConf = get(currentBlock, "options.screenTask.screenFlow");
-      } else if (currentBlock.type === BlockType.think) {
-        flowConf = get(currentBlock, "options.think.thinkFlow");
-      }
-      const endNode = flowConf?.nodes?.find((n) => n.type === "end");
-      const firstParam = head(endNode?.inParams || []);
+      const firstParam = head(block.getFlowEndOutParams(currentBlock));
       return firstParam?.name || "[value]";
     }
     return "[value]";
@@ -80,6 +71,7 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
     const defaultTQuery = head(tQueries);
     const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
     const targetIsFlow = block.isFlowBlock(targetBlock?.type || "");
+    const targetIsChart = block.isChartRelateTarget(targetBlock);
     const outDimension = isTimeFilter
       ? block.TIME_FILTER_DIMENSION
       : defaultOutDimension;
@@ -102,7 +94,9 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
           ? block.TIME_FILTER_DIMENSION
           : targetIsFlow
             ? block.suggestFlowRelateVarName(outDimension)
-            : "[value]",
+            : targetIsChart
+              ? "[value]"
+              : "value",
         operator: "equal",
       },
     };

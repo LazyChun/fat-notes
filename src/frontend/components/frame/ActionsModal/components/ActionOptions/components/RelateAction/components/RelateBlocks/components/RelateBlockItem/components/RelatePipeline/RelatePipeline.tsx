@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import styles from "./RelatePipeline.less";
 import { FromAnchor, ToAnchor, ArrowLine, LineOperations } from "./components";
 import { useAppSelector, useAppDispatch } from "reducers/store";
@@ -21,29 +21,51 @@ const RelatePipeline = (props: RelatePipelineProps) => {
   const dispatch = useAppDispatch();
   const lines = currentBlock?.lines || [];
   const [line, setLine] = useSafeState<Block.Pipeline>(pipeline);
+  // 连接组件改了之后，本地管道还指着旧卡片时，跟着选中的目标走
+  const targetBlockId = lineOption?.blockId || "";
+  useEffect(() => {
+    if (!targetBlockId || line?.in?.blockId === targetBlockId) return;
+    setLine({
+      ...line,
+      linkLineId: pipeline.linkLineId,
+      in: { ...line.in, blockId: targetBlockId },
+    });
+  }, [targetBlockId, pipeline.linkLineId]);
+  const withSelectedTarget = useCallback(
+    (next: Block.Pipeline) => {
+      if (!targetBlockId || next.in?.blockId === targetBlockId) return next;
+      return {
+        ...next,
+        in: { ...next.in, blockId: targetBlockId },
+      };
+    },
+    [targetBlockId],
+  );
   const commitLine = useCallback(
     (next: Block.Pipeline) => {
-      setLine(next);
+      const saved = withSelectedTarget(next);
+      setLine(saved);
       dispatch(
         onEditLines({
           lines: lines.map((item) => {
-            if (item.id === next.id) {
-              return { ...next };
+            if (item.id === saved.id) {
+              return { ...saved };
             }
             return item;
           }),
         }),
       );
     },
-    [dispatch, lines, setLine],
+    [dispatch, lines, setLine, withSelectedTarget],
   );
   const handleEditPipeline = () => {
-    if (line && $.toKey(line) !== $.toKey(pipeline))
+    const saved = withSelectedTarget(line);
+    if (saved && $.toKey(saved) !== $.toKey(pipeline))
       dispatch(
         onEditLines({
           lines: lines.map((item) => {
-            if (item.id === line.id) {
-              return { ...line };
+            if (item.id === saved.id) {
+              return { ...saved };
             }
             return item;
           }),

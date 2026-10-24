@@ -7,8 +7,7 @@ import { When } from "react-if";
 import { useI18n } from "hooks";
 import { onEditLines } from "reducers/block/blockActionSlice";
 import { basic, block, action as actionUtils } from "utils";
-import { get, head } from "lodash";
-import { BlockType } from "enums";
+import { head } from "lodash";
 
 interface LineOperationsProps {
   pipeline: Block.Pipeline;
@@ -55,16 +54,7 @@ const LineOperations = (props: LineOperationsProps) => {
       );
     }
     if (block.isFlowBlock(currentBlock.type)) {
-      let flowConf: LogicFlow.Flow | undefined;
-      if (currentBlock.type === BlockType.etlDag) {
-        flowConf = get(currentBlock, "options.etlDag.etlFlow");
-      } else if (currentBlock.type === BlockType.screenTask) {
-        flowConf = get(currentBlock, "options.screenTask.screenFlow");
-      } else if (currentBlock.type === BlockType.think) {
-        flowConf = get(currentBlock, "options.think.thinkFlow");
-      }
-      const endNode = flowConf?.nodes?.find((n) => n.type === "end");
-      const firstParam = head(endNode?.inParams || []);
+      const firstParam = head(block.getFlowEndOutParams(currentBlock));
       return firstParam?.name || "[value]";
     }
     return "[value]";
@@ -97,7 +87,7 @@ const LineOperations = (props: LineOperationsProps) => {
                 fallbackBlockType || toBlock?.type,
               )
             ? "[value]"
-            : defaultOutDimension,
+            : "value",
         operator: "equal",
       },
     };

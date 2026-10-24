@@ -7,7 +7,7 @@ import { Icon, Tip } from "components";
 import { BlockType, IconType } from "enums";
 import { onEditActionName } from "reducers/block/blockActionSlice";
 import { useI18n } from "hooks";
-import { action as aUtils } from "utils";
+import { action as aUtils, block } from "utils";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { getBlockType, subscribe } from "@/pluginSdk/registry";
 
@@ -78,6 +78,16 @@ const ActionName = (props: ActionNameProps) => {
       return true;
     });
   }, [currentBlock.type, currentBlock.actions, action, registryVersion]);
+  // Flow 卡片以前新建事件会落成跳转，但跳转不在可选列表里。打开时改成联动
+  useEffect(() => {
+    if (!block.isFlowBlock(currentBlock?.type)) return;
+    if (!action?.id || !actionIds.length) return;
+    if (actionIds.includes(action.actionId)) return;
+    onUpdateActionParams({
+      actionId: actionIds[0],
+      trigger: action.trigger || "output",
+    });
+  }, [action?.id, action?.actionId, action?.trigger, actionIds, currentBlock?.type]);
   // 切换事件类型
   const handleSelect = (actionId: string) => {
     onUpdateActionParams({ actionId });

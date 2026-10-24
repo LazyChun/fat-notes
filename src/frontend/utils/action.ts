@@ -58,8 +58,8 @@ const getActionIdsByBlockType = (type: string) => {
       BlockType.switch,
       BlockType.slider,
       BlockType.rate,
-      BlockType.think,
-    ].find((item) => item.valueOf() === type)
+    ].find((item) => item.valueOf() === type) ||
+    block.isFlowBlock(type)
   ) {
     ids.push("relate");
   }
