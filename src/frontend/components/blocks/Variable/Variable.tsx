@@ -5,11 +5,11 @@ import { useSafeState } from "ahooks";
 import styles from "./Variable.less";
 import OptionSelect from "./OptionSelect";
 import { BlockFrame } from "../";
-import { useI18n } from "hooks";
+import { useDistinctValues, useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { setBoardVariables } from "reducers/board/boardVariableSlice";
-import { filter as filterUtil } from "utils";
+import { boardVariable, filter as filterUtil } from "utils";
 
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -226,7 +226,7 @@ const Variable = (props: VariableProps) => {
         ) : (
           <div className={styles.bar}>
             {items.map((variable) => (
-              <VariableControl
+              <VariableField
                 key={variable.id}
                 variable={variable}
                 value={values[variable.id] || ""}
@@ -258,14 +258,56 @@ const Variable = (props: VariableProps) => {
   );
 };
 
-interface VariableControlProps {
+interface VariableFieldProps {
   variable: BlockOptions.VariableItem;
   value: string;
   onCommit: (variableId: string, value: string) => void;
 }
 
-const VariableControl = (props: VariableControlProps) => {
+const choiceControl = (control?: BlockOptions.VariableControl) => {
+  return control === "select" || control === "multiSelect";
+};
+
+const VariableField = (props: VariableFieldProps) => {
   const { variable, value, onCommit } = props;
+  const dsItems = useAppSelector((state) => state.ds.sources);
+  const dbItems = useAppSelector((state) => state.db.items);
+  const dimension = choiceControl(variable.control) && variable.optionSource === "dimension";
+  const { values, loading } = useDistinctValues(
+    dimension
+      ? boardVariable.resolveVariableDimensionQuery(variable, dsItems, dbItems)
+      : undefined,
+  );
+  const options = dimension
+    ? values
+        .map((item) => String(item ?? "").trim())
+        .filter((item) => item !== "")
+        .map((item) => ({ label: item, value: item }))
+    : (variable.options || []).map((option) => ({
+        label: option.label,
+        value: option.value,
+      }));
+  return (
+    <VariableControl
+      variable={variable}
+      value={value}
+      options={options}
+      loading={dimension && loading}
+      onCommit={onCommit}
+    />
+  );
+};
+
+interface VariableControlProps {
+  variable: BlockOptions.VariableItem;
+  value: string;
+  options: { label?: string; value: string }[];
+  loading?: boolean;
+  onCommit: (variableId: string, value: string) => void;
+}
+
+const VariableControl = (props: VariableControlProps) => {
+  const { variable, value, options, loading, onCommit } = props;
   const i18n = useI18n();
   const control = variable.control || "text";
   const placeholder =
@@ -275,10 +317,6 @@ const VariableControl = (props: VariableControlProps) => {
         ? "block.filter.value.select"
         : "block.variable.value.placeholder",
     );
-  const options = (variable.options || []).map((option) => ({
-    label: option.label,
-    value: option.value,
-  }));
   const name = variable.name || "value";
   const label = String(variable.label || "").trim();
 
@@ -292,6 +330,7 @@ const VariableControl = (props: VariableControlProps) => {
           className={styles.control}
           multiple={control === "multiSelect"}
           allowCustom={allowCustom}
+          loading={loading}
           placeholder={placeholder}
           options={options}
           separator={filterUtil.valuesSplit()}
@@ -306,6 +345,7 @@ const VariableControl = (props: VariableControlProps) => {
         <OptionSelect
           className={styles.control}
           allowCustom={allowCustom}
+          loading={loading}
           placeholder={placeholder}
           options={options}
           value={value}

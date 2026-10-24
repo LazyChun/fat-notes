@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { Button, Input, InputNumber, Segmented, Select, Switch } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { useI18n } from "hooks";
+import { useSafeState } from "ahooks";
+import { useDbs, useDistinctValues, useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
-import { basic } from "utils";
+import { basic, boardVariable } from "utils";
+import { matchPinyin } from "@/utils/pinyinMatch";
+import { DbIcon, HighLightText, Tip } from "components";
 import OptionSelect from "@/components/blocks/Variable/OptionSelect";
 import styles from "./VariableDataConfig.less";
 
@@ -342,6 +345,132 @@ const OptionsEditor = (props: OptionsEditorProps) => {
   );
 };
 
+const dimensionColumns = (table?: Db.DbsTable) => {
+  return (table?.columns || []).filter((col) => col.colType !== "metric");
+};
+
+const DimensionPickers = (props: {
+  item: BlockOptions.VariableItem;
+  onChange: (patch: Partial<BlockOptions.VariableItem>) => void;
+}) => {
+  const { item, onChange } = props;
+  const i18n = useI18n();
+  const { dsItems, getDbItemByDsItemId } = useDbs();
+  const [sourceSearch, setSourceSearch] = useSafeState("");
+  const [tableSearch, setTableSearch] = useSafeState("");
+  const dsItem = dsItems?.find((source) => source.id === item.dsSourceId);
+  const tables = dsItem?.tables || [];
+  const dsTable = tables.find((table) => table.id === item.dsTableId);
+  const columns = dimensionColumns(dsTable);
+  const showSources = (dsItems || []).filter((source) =>
+    matchPinyin(source?.name || "", sourceSearch.trim()),
+  );
+  const showTables = tables.filter((table) =>
+    matchPinyin(table?.name || "", tableSearch.trim()),
+  );
+
+  const handleSource = (sourceId: string) => {
+    const source = dsItems?.find((current) => current.id === sourceId);
+    const nextTables = source?.tables || [];
+    const table = nextTables.length === 1 ? nextTables[0] : undefined;
+    const nextColumns = dimensionColumns(table);
+    onChange({
+      dsSourceId: sourceId,
+      dsTableId: table?.id || "",
+      dsColumnId: nextColumns.length === 1 ? nextColumns[0].id : "",
+    });
+    setSourceSearch("");
+    setTableSearch("");
+  };
+
+  const handleTable = (tableId: string) => {
+    const table = tables.find((current) => current.id === tableId);
+    const nextColumns = dimensionColumns(table);
+    onChange({
+      dsTableId: tableId,
+      dsColumnId: nextColumns.length === 1 ? nextColumns[0].id : "",
+    });
+    setTableSearch("");
+  };
+
+  return (
+    <div className={styles.dimensionPickers}>
+      <Select
+        size="small"
+        style={{ width: 200 }}
+        showSearch
+        filterOption={false}
+        searchValue={sourceSearch}
+        onSearch={setSourceSearch}
+        placeholder={i18n.text("block.query.ds.placeholder")}
+        value={dsItem ? item.dsSourceId : undefined}
+        onChange={handleSource}
+      >
+        {showSources.map((source) => {
+          const sourceDb = getDbItemByDsItemId(source.id);
+          return (
+            <Select.Option key={source.id} value={source.id}>
+              <span className={styles.selectItem}>
+                <DbIcon dbType={sourceDb?.dbType} size={16} />
+                <Tip text={source.name}>
+                  <HighLightText searchText={sourceSearch}>
+                    {source.name}
+                  </HighLightText>
+                </Tip>
+              </span>
+            </Select.Option>
+          );
+        })}
+      </Select>
+      <Select
+        size="small"
+        style={{ width: 200 }}
+        showSearch
+        filterOption={false}
+        disabled={!dsItem}
+        searchValue={tableSearch}
+        onSearch={setTableSearch}
+        placeholder={i18n.text("block.query.table.dsTable.placeholder")}
+        value={dsTable ? item.dsTableId : undefined}
+        onChange={handleTable}
+      >
+        {showTables.map((table) => (
+          <Select.Option key={table.id} value={table.id}>
+            <Tip text={table.name}>
+              <HighLightText searchText={tableSearch}>{table.name}</HighLightText>
+            </Tip>
+          </Select.Option>
+        ))}
+      </Select>
+      <Select
+        size="small"
+        style={{ width: 160 }}
+        showSearch
+        allowClear
+        disabled={!dsTable}
+        placeholder={i18n.text(
+          "block.variable.config.options.dimension.placeholder",
+        )}
+        value={
+          columns.some((col) => col.id === item.dsColumnId)
+            ? item.dsColumnId
+            : undefined
+        }
+        options={columns.map((col) => ({ value: col.id, label: col.name }))}
+        filterOption={(input, option) =>
+          matchPinyin(String(option?.label ?? ""), String(input || ""))
+        }
+        onChange={(value) => onChange({ dsColumnId: value || "" })}
+      />
+      {dsTable && columns.length === 0 ? (
+        <span className={styles.empty}>
+          {i18n.text("block.variable.config.options.dimension.empty")}
+        </span>
+      ) : null}
+    </div>
+  );
+};
+
 interface VariableRowProps {
   item: BlockOptions.VariableItem;
   invalid: boolean;
@@ -354,9 +483,23 @@ interface VariableRowProps {
 const VariableRow = (props: VariableRowProps) => {
   const { item, invalid, duplicate, onChange, onBlurName, onDelete } = props;
   const i18n = useI18n();
+  const dsItems = useAppSelector((state) => state.ds.sources);
+  const dbItems = useAppSelector((state) => state.db.items);
   const control = item.control || "text";
   const choice = control === "select" || control === "multiSelect";
+  const dimension = choice && item.optionSource === "dimension";
+  const { values: dimensionValues, loading } = useDistinctValues(
+    dimension
+      ? boardVariable.resolveVariableDimensionQuery(item, dsItems, dbItems)
+      : undefined,
+  );
   const options = item.options || [];
+  const choiceOptions = dimension
+    ? dimensionValues
+        .map((value) => String(value ?? "").trim())
+        .filter((value) => value !== "")
+        .map((value) => ({ label: value, value }))
+    : options;
 
   const renderDefault = () => {
     if (control === "multiSelect" || control === "select") {
@@ -364,9 +507,10 @@ const VariableRow = (props: VariableRowProps) => {
         <OptionSelect
           multiple={control === "multiSelect"}
           allowCustom={item.allowCustom !== false}
+          loading={dimension && loading}
           style={{ width: control === "multiSelect" ? 220 : 160 }}
           placeholder={i18n.text("block.variable.config.defaultValue")}
-          options={options}
+          options={choiceOptions}
           separator=","
           value={item.defaultValue || ""}
           onChange={(next) => onChange({ defaultValue: next })}
@@ -463,10 +607,40 @@ const VariableRow = (props: VariableRowProps) => {
               onChange={(checked) => onChange({ allowCustom: checked })}
             />
           </label>
-          <OptionsEditor
-            options={options}
-            onChange={(next) => onChange({ options: next })}
-          />
+          <label className={styles.optionSource}>
+            {i18n.text("block.variable.config.options.source")}
+            <Segmented
+              size="small"
+              value={dimension ? "dimension" : "custom"}
+              options={[
+                {
+                  label: i18n.text(
+                    "block.variable.config.options.source.custom",
+                  ),
+                  value: "custom",
+                },
+                {
+                  label: i18n.text(
+                    "block.variable.config.options.source.dimension",
+                  ),
+                  value: "dimension",
+                },
+              ]}
+              onChange={(next) =>
+                onChange({
+                  optionSource: next as BlockOptions.VariableOptionSource,
+                })
+              }
+            />
+          </label>
+          {dimension ? (
+            <DimensionPickers item={item} onChange={onChange} />
+          ) : (
+            <OptionsEditor
+              options={options}
+              onChange={(next) => onChange({ options: next })}
+            />
+          )}
         </div>
       ) : null}
     </div>

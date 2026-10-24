@@ -10,6 +10,7 @@ export interface OptionSelectChoice {
 interface OptionSelectProps {
   multiple?: boolean;
   allowCustom?: boolean;
+  loading?: boolean;
   value?: string;
   options?: OptionSelectChoice[];
   placeholder?: string;
@@ -71,6 +72,7 @@ const OptionSelect = (props: OptionSelectProps) => {
   const {
     multiple,
     allowCustom,
+    loading,
     value,
     options,
     placeholder,
@@ -96,6 +98,7 @@ const OptionSelect = (props: OptionSelectProps) => {
       mode={multiple ? (allowCustom ? "tags" : "multiple") : undefined}
       allowClear
       showSearch
+      loading={loading}
       maxTagCount={multiple ? "responsive" : undefined}
       placeholder={placeholder}
       popupMatchSelectWidth={false}

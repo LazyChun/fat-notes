@@ -1414,6 +1414,9 @@ namespace BlockOptions {
 
   export type VariableControl = "text" | "number" | "select" | "multiSelect";
 
+  // custom-手写选项  dimension-数据源维度列的去重值
+  export type VariableOptionSource = "custom" | "dimension";
+
   export interface VariableOption {
     id?: string;
     label: string;
@@ -1432,6 +1435,11 @@ namespace BlockOptions {
     options?: VariableOption[];
     // 选项之外仍可输入值。默认允许
     allowCustom?: boolean;
+    // 单选、多选的选项来源。默认手写
+    optionSource?: VariableOptionSource;
+    dsSourceId?: string;
+    dsTableId?: string;
+    dsColumnId?: string;
   }
 
   // 变量卡片。改值后通过过滤事件把值送到关联卡片的查询里

@@ -69,4 +69,35 @@ const toMentionVars = (values: Record<string, string>): LogicFlow.VarItem[] => {
   }));
 };
 
-export { replaceBoardVariables, collectBoardVariableValues, toMentionVars };
+// 维度值选项对应的去重查询。列名用数据库列，和通用过滤器一致
+const resolveVariableDimensionQuery = (
+  item: {
+    optionSource?: string;
+    dsSourceId?: string;
+    dsTableId?: string;
+    dsColumnId?: string;
+  },
+  dsItems?: Db.DbSourceItem[],
+  dbItems?: Db.DbItem[],
+) => {
+  if (item.optionSource !== "dimension") {
+    return undefined;
+  }
+  const dsItem = dsItems?.find((source) => source.id === item.dsSourceId);
+  const dsTable = dsItem?.tables?.find((table) => table.id === item.dsTableId);
+  const dsCol = dsTable?.columns?.find((col) => col.id === item.dsColumnId);
+  const dbItem = dbItems?.find((db) => db.id === dsItem?.dbId);
+  const dbTable = dbItem?.tables?.find((table) => table.id === dsTable?.dbTableId);
+  const column = dbTable?.columns?.find((col) => col.id === dsCol?.dbColumnId);
+  if (!dbItem?.id || !dbTable?.id || !column?.name) {
+    return undefined;
+  }
+  return { dbId: dbItem.id, dbTableId: dbTable.id, column: column.name };
+};
+
+export {
+  replaceBoardVariables,
+  collectBoardVariableValues,
+  toMentionVars,
+  resolveVariableDimensionQuery,
+};
