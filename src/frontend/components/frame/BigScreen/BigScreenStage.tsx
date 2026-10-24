@@ -7,8 +7,19 @@ import { useAppDispatch, useAppSelector } from "reducers/store";
 import { syncWinStatus } from "reducers/frame/frameSlice";
 import { exitBigScreen, setBigScreenIndex } from "reducers/settings/settingsSlice";
 import { getWindowUid } from "@/utils/windowUid";
+import { WinStatus } from "enums";
 import { selectActiveBoardId } from "./activeBoard";
 import styles from "./BigScreenStage.less";
+
+// 铺满屏幕的接口在界面进程上。开发时这个进程不热更新，旧进程会 404，这时退回已有的最大化接口
+const requestWindow = async (path: string) => {
+  try {
+    await $.get(path);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 // 大屏：当前仪表或轮播铺满窗口，按 Esc 退出
 const BigScreenStage = () => {
@@ -25,6 +36,9 @@ const BigScreenStage = () => {
   const pageInfos = useAppSelector((state) => state.book.pageInfos);
   const catalogsLoading = useAppSelector((state) => state.book.catalogsLoading);
   const activeBoardId = useAppSelector(selectActiveBoardId);
+  const winStatus = useAppSelector((state) => state.frame.winStatus);
+  const winStatusRef = useRef(winStatus);
+  winStatusRef.current = winStatus;
   const { startTime, endTime, relativeTime, refreshTime, onUpdateTime } =
     useTime({});
   const [hintOn, setHintOn] = useState(true);
@@ -84,31 +98,32 @@ const BigScreenStage = () => {
 
   useEffect(() => {
     let cancelled = false;
+    let usedFallback = false;
     const uid = getWindowUid();
+    const wasMaximized = winStatusRef.current === WinStatus.Max;
     const enter = async () => {
-      try {
-        await $.get(`/enterBigScreen/${uid}`);
-      } catch (error) {
-        console.error(error);
-      }
+      const entered = await requestWindow(`/enterBigScreen/${uid}`);
       if (cancelled) {
-        try {
-          await $.get(`/exitBigScreen/${uid}`);
-        } catch (error) {
-          console.error(error);
+        await requestWindow(`/exitBigScreen/${uid}`);
+        return;
+      }
+      if (!entered) {
+        usedFallback = true;
+        if (!wasMaximized) {
+          await requestWindow(`/maximizeWindow/${uid}`);
         }
       }
     };
     enter();
     return () => {
       cancelled = true;
-      $.get(`/exitBigScreen/${uid}`)
-        .catch((error) => {
-          console.error(error);
-        })
-        .finally(() => {
-          dispatch(syncWinStatus());
-        });
+      void (async () => {
+        const exited = await requestWindow(`/exitBigScreen/${uid}`);
+        if (!exited && usedFallback && !wasMaximized) {
+          await requestWindow(`/restore/${uid}`);
+        }
+        dispatch(syncWinStatus());
+      })();
     };
   }, [dispatch]);
 
