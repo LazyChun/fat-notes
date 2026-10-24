@@ -12,6 +12,7 @@ import {
 } from "@reduxjs/toolkit";
 import { cloneDeep, head } from "lodash";
 import { RootState } from "reducers/store";
+import { onUpdateBlock } from "reducers/board/boardSlice";
 import { action as actionUtils, basic, tree, chars } from "utils";
 import { BlockType } from "enums";
 
@@ -226,7 +227,8 @@ export const onEditLines = createAsyncThunk(
       lines: params.lines,
     });
     if (resp.isOk) {
-      const newBlock = resp.data;
+      const newBlock = { ...resp.data, boardId: currentBlock.boardId };
+      thunkAPI.dispatch(onUpdateBlock(newBlock));
       return { newBlock };
     } else {
       // 失败则重置

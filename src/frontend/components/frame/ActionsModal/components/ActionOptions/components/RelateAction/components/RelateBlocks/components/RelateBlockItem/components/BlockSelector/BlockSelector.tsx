@@ -11,7 +11,7 @@ import {
   onEditLinkLines,
 } from "reducers/block/blockActionSlice";
 import { head } from "lodash";
-import { basic, line } from "utils";
+import { basic, line, block } from "utils";
 import { BlockType } from "enums";
 
 interface BlockSelectorProps {
@@ -141,6 +141,9 @@ const BlockSelector = (props: BlockSelectorProps) => {
     }
 
     const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
+    const targetIsFlow = block.isFlowBlock(
+      nextOption.blockType || targetBlock?.type || "",
+    );
     const nextLines = currentLines.map((item) => {
       if (item.actionId !== action.id) return item;
       if (item.linkLineId !== prevLinkLineId) return item;
@@ -149,6 +152,11 @@ const BlockSelector = (props: BlockSelectorProps) => {
         item.in?.queryId && targetQueryIdSet.has(item.in.queryId)
           ? item.in.queryId
           : defaultTargetQuery?.id || "none";
+      const nextDimension = isTimeFilter
+        ? "[time]"
+        : targetIsFlow && !block.isCustomFlowRelateVarName(item.in?.dimension)
+          ? block.suggestFlowRelateVarName(item.out?.dimension)
+          : item.in?.dimension;
 
       return {
         ...item,
@@ -160,7 +168,7 @@ const BlockSelector = (props: BlockSelectorProps) => {
           ...item.in,
           blockId: nextOption.blockId,
           queryId: isTimeFilter ? "" : nextQueryId,
-          dimension: isTimeFilter ? "[time]" : item.in?.dimension,
+          dimension: nextDimension,
         },
       };
     });

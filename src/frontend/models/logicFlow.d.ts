@@ -32,7 +32,7 @@ namespace LogicFlow {
   export interface VarRef {
     // 引用参数id
     paramId: string;
-    // 变量类型 page-本页 system-系统 flow-流程节点 varGroup-变量分组 expression-表达式变量 alarm-告警变量
+    // 变量类型 page-本页 system-系统 flow-流程节点 varGroup-变量分组 expression-表达式变量 alarm-告警变量 linkage-联动变量
     varType: string;
     // 引用节点id
     nodeId?: string;

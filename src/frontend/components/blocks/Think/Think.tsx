@@ -8,6 +8,7 @@ import { useAppDispatch } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { useI18n, useBlockEvents, useTriggerBlockActions } from "hooks";
 import { BlockContext } from "contexts";
+import { block } from "utils";
 
 interface ThinkProps {
   item: Block.Item;
@@ -19,42 +20,13 @@ const Think = (props: ThinkProps) => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const { boardId } = useContext(BlockContext);
-  const { toEItems, fromEItems } = useBlockEvents({ bConfig: item });
+  const { toEItems } = useBlockEvents({ bConfig: item });
   const { handleTrigger } = useTriggerBlockActions({
     blockItem: item,
     inConfig,
   });
   const inputs = useMemo(() => {
-    const result: Record<string, any> = {};
-    if (!toEItems || toEItems.length === 0) return undefined;
-
-    toEItems.forEach((item) => {
-      const params = item?.params;
-      if (!params) return;
-
-      item.pipeLines?.forEach((line) => {
-        const lineIn = line?.in;
-        const lineOut = line?.out;
-
-        if (!lineIn || !lineOut) return;
-
-        let value: any;
-
-        if (lineOut.dimension === "[value]") {
-          value = params.mValue;
-        } else {
-          const dimension = params.dimensions?.find(
-            (d) => d.dsColId === lineOut.dimension,
-          );
-          value = dimension?.value;
-        }
-
-        if (lineIn.dimension) {
-          result[lineIn.dimension] = value;
-        }
-      });
-    });
-    return Object.keys(result).length > 0 ? result : undefined;
+    return block.buildFlowRelateInputs(toEItems);
   }, [toEItems]);
 
   const think = item.options?.think;

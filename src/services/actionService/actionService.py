@@ -149,6 +149,17 @@ def _all_targets_rendered(action_lines: List[Dict[str, Any]], rendered_ids: Opti
         return True
     return all(t in rendered_ids for t in targets)
 
+def _flow_relate_var_name(in_dim: str, out_dim: str) -> str:
+    text = (in_dim or "").strip()
+    if text and text != "none" and not (text.startswith("[") and text.endswith("]")):
+        return text
+    raw = (out_dim or "").strip()
+    if raw == "[value]":
+        return "value"
+    if raw and raw != "none" and not (raw.startswith("[") and raw.endswith("]")):
+        return raw
+    return "value"
+
 def _build_flow_inputs_from_action_lines(params: Dict[str, Any], pipe_lines: List[Dict[str, Any]]) -> Dict[str, Any]:
     result: Dict[str, Any] = {}
     dims = (params or {}).get("dimensions") or []
@@ -169,13 +180,14 @@ def _build_flow_inputs_from_action_lines(params: Dict[str, Any], pipe_lines: Lis
             continue
         in_dim = str(line_in.get("dimension") or "").strip()
         out_dim = str(line_out.get("dimension") or "").strip()
-        if not in_dim:
+        key = _flow_relate_var_name(in_dim, out_dim)
+        if not key:
             continue
         if out_dim == "[value]":
             value = m_value
         else:
             value = dims_map.get(out_dim)
-        result[in_dim] = value
+        result[key] = value
     return result
 
 def _build_params_from_flow_outputs(base_params: Dict[str, Any], widget_id: str, outputs: Dict[str, Any]) -> Dict[str, Any]:

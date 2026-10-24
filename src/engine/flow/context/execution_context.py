@@ -254,7 +254,7 @@ class ExecutionContext:
         
         VarRef structure:
         - paramId: str - The parameter ID to get
-        - varType: str - Type: "page", "system", "flow", "varGroup", "expression", "alarm"
+        - varType: str - Type: "page", "system", "flow", "varGroup", "expression", "alarm", "linkage"
         - nodeId: Optional[str] - The node ID to get output from
         """
         if var_ref is None:
@@ -286,6 +286,14 @@ class ExecutionContext:
             # 告警变量：由调用方（如 fat-monitor 触发行为）通过 flow inputs
             # 传入，初始化时挂在 FLOW 作用域下；取不到时回退到全作用域查找
             val = self.variables.get(param_id, Scope.FLOW)
+            if val is None:
+                val = self.variables.get(param_id)
+            return val
+        elif var_type == "linkage":
+            # 联动变量：事件联动写入 flow inputs，初始化时挂在 FLOW 作用域
+            val = self.variables.get(param_id, Scope.FLOW)
+            if val is None and isinstance(self.inputs, dict):
+                val = self.inputs.get(param_id)
             if val is None:
                 val = self.variables.get(param_id)
             return val

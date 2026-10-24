@@ -1,12 +1,10 @@
-import React, { useMemo, useContext } from "react";
+import React, { useMemo } from "react";
 import styles from "./VarRefButton.less";
 import { Button, ButtonProps, Space } from "antd";
 import { FlowIcon } from "../../../";
 import { Icon, Tip } from "components";
 import { IconType } from "enums";
 import { omit } from "lodash";
-import { BlockContext } from "contexts";
-import { useAppSelector } from "reducers/store";
 import { useI18n } from "hooks";
 import { ALARM_VAR_TYPE, getAlarmVarName } from "../../../alarmVars";
 
@@ -19,8 +17,6 @@ interface VarRefButtonProps extends ButtonProps {
 
 const VarRefButton = (props: VarRefButtonProps) => {
   const { varRef, onClick, preNodes, onClear } = props;
-  const { boardId } = useContext(BlockContext);
-  const boards = useAppSelector((state) => state.board.boards);
   const i18n = useI18n();
 
   const [selectedNode, outParam] = useMemo(() => {
@@ -39,31 +35,22 @@ const VarRefButton = (props: VarRefButtonProps) => {
     }
 
     if (varRef.varType === "linkage") {
-      const currentBoard = boards?.find((b) => b.id === boardId);
-      const allBlocks = currentBoard?.blocks || [];
-      const sourceBlock = allBlocks.find((w) => w.id === varRef.nodeId);
-      if (sourceBlock) {
-        // Construct a pseudo-node for display
-        const pseudoNode = {
-          id: sourceBlock.id,
-          name:
-            sourceBlock.title ||
-            sourceBlock.defaultTitle ||
-            i18n.text("common.var.type.linkage"),
-          type: "linkage",
-        };
-        const pseudoParam = {
-          id: varRef.paramId,
-          name: varRef.paramId, // In linkage, paramId is the dimension name
-        };
-        return [pseudoNode, pseudoParam];
-      }
+      const pseudoNode = {
+        id: "linkage",
+        name: i18n.text("common.var.type.linkage"),
+        type: "linkage",
+      };
+      const pseudoParam = {
+        id: varRef.paramId,
+        name: varRef.paramId,
+      };
+      return [pseudoNode, pseudoParam];
     }
 
     const sNode = preNodes.find((item) => item.id === varRef.nodeId);
     const outParam = sNode?.outParams?.find((p) => p.id === varRef.paramId);
     return [sNode, outParam];
-  }, [varRef, preNodes, boards, boardId, i18n.locale]);
+  }, [varRef, preNodes, i18n.locale]);
 
   const tipTxt = useMemo(() => {
     return (selectedNode?.name || "--") + "-" + (outParam?.name || "--");

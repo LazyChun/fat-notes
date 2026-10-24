@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import classNames from "classnames";
 import styles from "./EtlDag.less";
 import { BlockFrame } from "../";
@@ -6,9 +6,10 @@ import { BlockFlow, ChartEmpty } from "components";
 import { onUpdateBlock } from "reducers/board/boardSlice";
 import { useAppDispatch } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
-import { useI18n } from "hooks";
+import { useI18n, useBlockEvents } from "hooks";
 import { onSaveBoard } from "reducers/board/boardSlice";
 import { BlockContext } from "contexts";
+import { block } from "utils";
 
 interface EtlDagProps {
   item: Block.Item;
@@ -46,6 +47,10 @@ const EtlDag = (props: EtlDagProps) => {
   };
 
   const { boardId } = useContext(BlockContext);
+  const { toEItems } = useBlockEvents({ bConfig: item });
+  const inputs = useMemo(() => {
+    return block.buildFlowRelateInputs(toEItems);
+  }, [toEItems]);
 
   const handleSaveBoard = async () => {
     return dispatch(onSaveBoard({ id: boardId }));
@@ -78,6 +83,8 @@ const EtlDag = (props: EtlDagProps) => {
             flowToolbar={etlDag?.toolbar}
             flowStyle={etlDag?.flowStyle}
             onUpdateFlow={handleUpdateFlow}
+            inputs={inputs}
+            autoRun={true}
           />
         </ChartEmpty>
       </div>

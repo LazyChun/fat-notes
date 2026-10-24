@@ -79,6 +79,10 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
     const tQueries = targetBlock?.reqParams?.queries || [];
     const defaultTQuery = head(tQueries);
     const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
+    const targetIsFlow = block.isFlowBlock(targetBlock?.type || "");
+    const outDimension = isTimeFilter
+      ? block.TIME_FILTER_DIMENSION
+      : defaultOutDimension;
     const newPipeline: Block.Pipeline = {
       id: basic.uuid(),
       actionId: action.id,
@@ -88,15 +92,17 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
       out: {
         id: basic.uuid(),
         blockId: currentBlock.id,
-        dimension: isTimeFilter
-          ? block.TIME_FILTER_DIMENSION
-          : defaultOutDimension,
+        dimension: outDimension,
       },
       in: {
         id: basic.uuid(),
         blockId: noUsedOption.blockId,
         queryId: isTimeFilter ? "" : defaultTQuery?.id || "none",
-        dimension: isTimeFilter ? block.TIME_FILTER_DIMENSION : "[value]",
+        dimension: isTimeFilter
+          ? block.TIME_FILTER_DIMENSION
+          : targetIsFlow
+            ? block.suggestFlowRelateVarName(outDimension)
+            : "[value]",
         operator: "equal",
       },
     };

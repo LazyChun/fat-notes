@@ -2452,11 +2452,73 @@ const isChartRelateTarget = (
   return !NON_CHART_RELATE_TYPES.has(type);
 };
 
+// 连接组件下拉选中的是 linkLine 目标。pipeline.in.blockId 可能还指向旧卡片
+const resolveRelateTargetId = (
+  fallbackBlockId?: string,
+  pipelineBlockId?: string,
+) => {
+  return fallbackBlockId || pipelineBlockId || "";
+};
+
 // 是否是flow卡片
 const isFlowBlock = (blockType: string) => {
   return [BlockType.think, BlockType.screenTask, BlockType.etlDag]
     .map((wType) => wType.valueOf())
     .includes(blockType);
+};
+
+// 图表维度占位，不能当作联动变量名
+const isCustomFlowRelateVarName = (name?: string) => {
+  const text = String(name || "").trim();
+  if (!text || text === "none") return false;
+  if (text.startsWith("[") && text.endsWith("]")) return false;
+  return true;
+};
+
+// 联动到 Flow 时，用出参键生成默认可编辑的变量名
+const suggestFlowRelateVarName = (outDimension?: string) => {
+  const raw = String(outDimension || "").trim();
+  if (raw === "[value]") return "value";
+  if (isCustomFlowRelateVarName(raw)) return raw;
+  return "value";
+};
+
+// 把打到 Flow 卡片上的联动线收成开始节点可引用的输入
+const buildFlowRelateInputs = (
+  events?: Array<{
+    params?: {
+      mValue?: unknown;
+      dimensions?: Array<{ dsColId?: string; value?: unknown }>;
+    };
+    pipeLines?: Block.Pipeline[];
+  }>,
+) => {
+  const result: Record<string, unknown> = {};
+  (events || []).forEach((item) => {
+    const params = item?.params;
+    if (!params) return;
+    item.pipeLines?.forEach((line) => {
+      const lineIn = line?.in;
+      const lineOut = line?.out;
+      if (!lineIn || !lineOut) return;
+      let value: unknown;
+      if (lineOut.dimension === "[value]") {
+        value = params.mValue;
+      } else {
+        const dimension = params.dimensions?.find(
+          (d) => d.dsColId === lineOut.dimension,
+        );
+        value = dimension?.value;
+      }
+      const storedName = String(lineIn.dimension || "").trim();
+      const key = isCustomFlowRelateVarName(storedName)
+        ? storedName
+        : suggestFlowRelateVarName(lineOut.dimension);
+      if (!key) return;
+      result[key] = value;
+    });
+  });
+  return Object.keys(result).length > 0 ? result : undefined;
 };
 
 // 是否是触发类卡片
@@ -2900,7 +2962,11 @@ export default {
   isChartRelateTarget,
   needsDataConfigPanel,
   isTriggerBlock,
+  resolveRelateTargetId,
   isFlowBlock,
+  isCustomFlowRelateVarName,
+  suggestFlowRelateVarName,
+  buildFlowRelateInputs,
   TIME_FILTER_DIMENSION,
   TIME_QUERY_START,
   TIME_QUERY_END,

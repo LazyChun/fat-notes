@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import styles from "./RelatePipeline.less";
 import { FromAnchor, ToAnchor, ArrowLine, LineOperations } from "./components";
 import { useAppSelector, useAppDispatch } from "reducers/store";
@@ -21,6 +21,22 @@ const RelatePipeline = (props: RelatePipelineProps) => {
   const dispatch = useAppDispatch();
   const lines = currentBlock?.lines || [];
   const [line, setLine] = useSafeState<Block.Pipeline>(pipeline);
+  const commitLine = useCallback(
+    (next: Block.Pipeline) => {
+      setLine(next);
+      dispatch(
+        onEditLines({
+          lines: lines.map((item) => {
+            if (item.id === next.id) {
+              return { ...next };
+            }
+            return item;
+          }),
+        }),
+      );
+    },
+    [dispatch, lines, setLine],
+  );
   const handleEditPipeline = () => {
     if (line && $.toKey(line) !== $.toKey(pipeline))
       dispatch(
@@ -51,6 +67,7 @@ const RelatePipeline = (props: RelatePipelineProps) => {
       <ToAnchor
         pipeline={line}
         onUpdateLine={setLine}
+        onCommitLine={commitLine}
         fallbackBlockId={lineOption?.blockId}
         fallbackBlockType={lineOption?.blockType}
       />

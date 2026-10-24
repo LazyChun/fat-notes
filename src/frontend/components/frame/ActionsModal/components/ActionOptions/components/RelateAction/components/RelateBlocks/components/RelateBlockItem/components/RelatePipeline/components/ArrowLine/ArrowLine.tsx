@@ -31,12 +31,18 @@ const ArrowLine = (props: ArrowLineProps) => {
   }, [boards, currentBlock]);
   // 目标组件
   const toBlock = useMemo(() => {
-    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    const targetId = block.resolveRelateTargetId(
+      fallbackBlockId,
+      pipeline?.in?.blockId,
+    );
     return currentBoard?.blocks?.find((w) => w.id === targetId);
-  }, [currentBoard, pipeline, fallbackBlockId]);
+  }, [currentBoard, pipeline?.in?.blockId, fallbackBlockId]);
   const isChartTarget = useMemo(() => {
     return block.isChartRelateTarget(toBlock, fallbackBlockType || toBlock?.type);
   }, [toBlock, fallbackBlockType]);
+  const isFlowTarget = useMemo(() => {
+    return block.isFlowBlock(toBlock?.type || fallbackBlockType || "");
+  }, [toBlock?.type, fallbackBlockType]);
   const { getDbColByDsColIdAndQuery } = useDbs();
 
   // 输出源数据类型
@@ -107,7 +113,8 @@ const ArrowLine = (props: ArrowLineProps) => {
           currentBlock?.type !== BlockType.filter &&
           currentBlock?.type !== BlockType.timeFilter &&
           currentBlock?.type !== BlockType.variable &&
-          isChartTarget
+          isChartTarget &&
+          !isFlowTarget
         }
       >
         <Select

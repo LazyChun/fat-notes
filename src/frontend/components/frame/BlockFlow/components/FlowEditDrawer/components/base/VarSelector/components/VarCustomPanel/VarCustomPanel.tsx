@@ -10,6 +10,7 @@ import { FlowNodeContext, BlockContext } from "contexts";
 import { useAppSelector } from "reducers/store";
 import { ALARM_VAR_TYPE, getAlarmVars } from "../../../alarmVars";
 import { matchPinyin } from "@/utils/pinyinMatch";
+import { block } from "utils";
 
 interface VarCustomPanelProps {
   onSelectVar: (varRef: LogicFlow.VarRef) => void;
@@ -53,6 +54,40 @@ const VarCustomPanel = (props: VarCustomPanelProps) => {
     });
     vMap.set("flow", []);
 
+    // 联动变量。其他卡片连到当前 Flow 时填写的变量名
+    const linkageVars: LogicFlow.OutParam[] = [];
+    if (currentBlock && boardId) {
+      const currentBoard = boards?.find((b) => b.id === boardId);
+      const seen = new Set<string>();
+      (currentBoard?.blocks || []).forEach((w) => {
+        w.lines?.forEach((line) => {
+          const link = (w.linkLines || []).find(
+            (item) => item.id === line.linkLineId,
+          );
+          const targetId = link?.toId || line.in?.blockId;
+          if (targetId !== currentBlock.id) return;
+          const storedName = String(line.in?.dimension || "").trim();
+          const name = block.isCustomFlowRelateVarName(storedName)
+            ? storedName
+            : block.suggestFlowRelateVarName(line.out?.dimension);
+          if (!name || seen.has(name)) return;
+          seen.add(name);
+          linkageVars.push({
+            id: name,
+            name,
+            dataType: "string",
+          });
+        });
+      });
+    }
+    types.push({
+      id: "linkage",
+      name: i18n.text("common.var.type.linkage"),
+      type: "linkage",
+      icon: <Icon size={14} type={IconType.CIRCUIT_BOARD} />,
+    });
+    vMap.set("linkage", linkageVars);
+
     // Alarm（仅告警流程）
     if (isAlarmFlow) {
       types.push({
@@ -62,52 +97,6 @@ const VarCustomPanel = (props: VarCustomPanelProps) => {
         icon: <Icon size={14} type={IconType.BELL} />,
       });
       vMap.set(ALARM_VAR_TYPE, getAlarmVars(i18n));
-    }
-
-    // Linkage Variables
-    if (currentBlock && boardId) {
-      const currentBoard = boards?.find((b) => b.id === boardId);
-      const allBlocks = currentBoard?.blocks || [];
-      const sourceBlocks = new Map<string, Block.Item>();
-      const blockPipelines = new Map<string, Block.Pipeline[]>();
-
-      allBlocks.forEach((w) => {
-        w.lines?.forEach((line) => {
-          if (line.in.blockId === currentBlock.id) {
-            const sourceId = line.out.blockId;
-            const sourceBlock = allBlocks.find((sw) => sw.id === sourceId);
-            if (sourceBlock) {
-              sourceBlocks.set(sourceId, sourceBlock);
-              if (!blockPipelines.has(sourceId)) {
-                blockPipelines.set(sourceId, []);
-              }
-              blockPipelines.get(sourceId)?.push(line);
-            }
-          }
-        });
-      });
-
-      sourceBlocks.forEach((w) => {
-        types.push({
-          id: w.id,
-          name:
-            w.title || w.defaultTitle || i18n.text("common.var.type.linkage"),
-          type: "linkage",
-          icon: <Icon size={14} type={IconType.CIRCUIT_BOARD} />,
-        });
-
-        const lines = blockPipelines.get(w.id) || [];
-        const vars: LogicFlow.OutParam[] = lines.map((line) => ({
-          id: line.out.dimension,
-          name: line.out.dimension,
-          dataType: "string",
-        }));
-        // Deduplicate
-        const uniqueVars = Array.from(
-          new Map(vars.map((v) => [v.id, v])).values(),
-        );
-        vMap.set(w.id, uniqueVars);
-      });
     }
 
     // PreNodes

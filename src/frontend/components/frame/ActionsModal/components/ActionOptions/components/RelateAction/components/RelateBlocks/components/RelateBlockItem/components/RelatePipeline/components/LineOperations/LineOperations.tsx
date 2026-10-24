@@ -34,9 +34,12 @@ const LineOperations = (props: LineOperationsProps) => {
   }, [boards, currentBlock]);
 
   const toBlock = useMemo(() => {
-    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    const targetId = block.resolveRelateTargetId(
+      fallbackBlockId,
+      pipeline?.in?.blockId,
+    );
     return currentBoard?.blocks?.find((w) => w.id === targetId);
-  }, [currentBoard, pipeline, fallbackBlockId]);
+  }, [currentBoard, pipeline?.in?.blockId, fallbackBlockId]);
 
   const defaultOutDimension = useMemo(() => {
     if (!currentBlock?.type) return "[value]";
@@ -87,12 +90,14 @@ const LineOperations = (props: LineOperationsProps) => {
         id: basic.uuid(),
         blockId: pipeline.in.blockId,
         queryId: pipeline.in.queryId,
-        dimension: block.isChartRelateTarget(
-          toBlock,
-          fallbackBlockType || toBlock?.type,
-        )
-          ? "[value]"
-          : defaultOutDimension,
+        dimension: block.isFlowBlock(toBlock?.type || fallbackBlockType || "")
+          ? block.suggestFlowRelateVarName(defaultOutDimension)
+          : block.isChartRelateTarget(
+                toBlock,
+                fallbackBlockType || toBlock?.type,
+              )
+            ? "[value]"
+            : defaultOutDimension,
         operator: "equal",
       },
     };

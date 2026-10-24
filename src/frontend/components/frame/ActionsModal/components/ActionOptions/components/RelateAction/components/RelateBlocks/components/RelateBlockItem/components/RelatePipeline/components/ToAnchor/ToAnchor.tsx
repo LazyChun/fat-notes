@@ -11,12 +11,14 @@ import { EllipsisText } from "components";
 interface ToAnchorProps {
   pipeline: Block.Pipeline;
   onUpdateLine: (line: Block.Pipeline) => void;
+  onCommitLine?: (line: Block.Pipeline) => void;
   fallbackBlockId?: string;
   fallbackBlockType?: string;
 }
 
 const ToAnchor = (props: ToAnchorProps) => {
-  const { pipeline, onUpdateLine, fallbackBlockId, fallbackBlockType } = props;
+  const { pipeline, onUpdateLine, onCommitLine, fallbackBlockId, fallbackBlockType } =
+    props;
   const i18n = useI18n();
   const currentBlock = useAppSelector(
     (state) => state.blockAction.currentBlock,
@@ -28,12 +30,18 @@ const ToAnchor = (props: ToAnchorProps) => {
   }, [boards, currentBlock]);
   // 目标组件
   const toBlock = useMemo(() => {
-    const targetId = pipeline?.in?.blockId || fallbackBlockId;
+    const targetId = block.resolveRelateTargetId(
+      fallbackBlockId,
+      pipeline?.in?.blockId,
+    );
     return currentBoard?.blocks?.find((w) => w.id === targetId);
-  }, [currentBoard, pipeline, fallbackBlockId]);
+  }, [currentBoard, pipeline?.in?.blockId, fallbackBlockId]);
   const isChartTarget = useMemo(() => {
     return block.isChartRelateTarget(toBlock, fallbackBlockType || toBlock?.type);
   }, [toBlock, fallbackBlockType]);
+  const isFlowTarget = useMemo(() => {
+    return block.isFlowBlock(toBlock?.type || fallbackBlockType || "");
+  }, [toBlock?.type, fallbackBlockType]);
   // 数据源
   const queries = toBlock?.reqParams?.queries?.filter(
     (q) => q.type === "query",
@@ -84,9 +92,37 @@ const ToAnchor = (props: ToAnchorProps) => {
   }, [pipeline]);
 
   const canCustomInDimension = useMemo(() => {
-    if (isChartTarget) return false;
+    if (isChartTarget || isFlowTarget) return false;
     return pipeline?.out?.dimension === "value";
-  }, [pipeline?.out?.dimension, isChartTarget]);
+  }, [pipeline?.out?.dimension, isChartTarget, isFlowTarget]);
+
+  // Flow 的入参是变量名。旧数据可能还指着别的卡片，或维度仍是 [value]
+  useEffect(() => {
+    if (!isFlowTarget) return;
+    const targetId = block.resolveRelateTargetId(
+      fallbackBlockId,
+      pipeline?.in?.blockId,
+    );
+    const current = String(pipeline?.in?.dimension || "").trim();
+    const nextName = block.isCustomFlowRelateVarName(current)
+      ? current
+      : block.suggestFlowRelateVarName(pipeline?.out?.dimension);
+    const blockMismatch = Boolean(targetId) && pipeline?.in?.blockId !== targetId;
+    if (!blockMismatch && current === nextName) return;
+    const nextLine: Block.Pipeline = {
+      ...pipeline,
+      in: {
+        ...pipeline?.in,
+        blockId: targetId,
+        dimension: nextName,
+      },
+    };
+    if (onCommitLine) {
+      onCommitLine(nextLine);
+      return;
+    }
+    onUpdateLine(nextLine);
+  }, [fallbackBlockId, isFlowTarget, onCommitLine, onUpdateLine, pipeline]);
 
   useEffect(() => {
     if (!canCustomInDimension) return;
@@ -132,7 +168,29 @@ const ToAnchor = (props: ToAnchorProps) => {
   return (
     <div className={styles.container}>
       <div className={styles.text}>{i18n.text("action.relate.line.in")}</div>
-      <When condition={isChartTarget}>
+      <When condition={isFlowTarget}>
+        <Input
+          size="small"
+          className={styles.textSelector}
+          value={pipeline?.in?.dimension || pipeline?.out?.dimension || ""}
+          onChange={(e) => handleVarKeyChange(e.target.value)}
+          onBlur={(e) => {
+            const name = e.target.value;
+            onCommitLine?.({
+              ...pipeline,
+              in: {
+                ...pipeline?.in,
+                blockId: block.resolveRelateTargetId(
+                  fallbackBlockId,
+                  pipeline?.in?.blockId,
+                ),
+                dimension: name,
+              },
+            });
+          }}
+        />
+      </When>
+      <When condition={!isFlowTarget && isChartTarget}>
         <Cascader
           placeholder={i18n.text("action.relate.line.in.placeholder")}
           size="small"
@@ -152,7 +210,7 @@ const ToAnchor = (props: ToAnchorProps) => {
           expandTrigger={"hover"}
         ></Cascader>
       </When>
-      <When condition={!isChartTarget}>
+      <When condition={!isFlowTarget && !isChartTarget}>
         <div className={canCustomInDimension ? undefined : styles.textSelector}>
           <When condition={canCustomInDimension}>
             <Input
