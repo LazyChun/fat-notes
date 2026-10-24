@@ -1624,6 +1624,7 @@ const getDefaultBlockConf = (
               placeholder: "",
               defaultValue: "",
               options: [],
+              showName: true,
               allowCustom: true,
             },
           ],

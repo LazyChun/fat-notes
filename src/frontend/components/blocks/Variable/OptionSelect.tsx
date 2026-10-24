@@ -1,6 +1,6 @@
 import React from "react";
-import { Select } from "antd";
-import { useSafeState } from "ahooks";
+import { AutoComplete, Select, Spin } from "antd";
+import { LoadingOutlined } from "@ant-design/icons";
 
 export interface OptionSelectChoice {
   label?: string;
@@ -30,26 +30,20 @@ const splitValue = (value: string | undefined, separator: string) => {
 const buildChoices = (
   options: OptionSelectChoice[] | undefined,
   selected: string[],
-  typed: string,
 ) => {
   const choices: { label: string; value: string; title?: string }[] = [];
   const seen = new Set<string>();
-  const push = (label: string, itemValue: string, front?: boolean) => {
+  const push = (label: string, itemValue: string) => {
     if (!itemValue || seen.has(itemValue)) {
       return;
     }
     seen.add(itemValue);
-    const item = {
+    choices.push({
       label: label || itemValue,
       value: itemValue,
       title:
         label && label !== itemValue ? `${label} (${itemValue})` : itemValue,
-    };
-    if (front) {
-      choices.unshift(item);
-      return;
-    }
-    choices.push(item);
+    });
   };
 
   (options || []).forEach((option) => {
@@ -61,13 +55,30 @@ const buildChoices = (
     push(label || itemValue.trim(), itemValue);
   });
   selected.forEach((item) => push(item, item));
-  if (typed && !seen.has(typed)) {
-    push(typed, typed, true);
-  }
   return choices;
 };
 
-// 单选、多选都用下拉选择。允许自定义时，单选把正在输入的文本收成一个可点的选项
+const matchChoice = (
+  input: string,
+  option?: { label?: unknown; value?: unknown },
+) => {
+  const word = String(input || "")
+    .trim()
+    .toLowerCase();
+  if (!word) {
+    return true;
+  }
+  return (
+    String(option?.label ?? "")
+      .toLowerCase()
+      .includes(word) ||
+    String(option?.value ?? "")
+      .toLowerCase()
+      .includes(word)
+  );
+};
+
+// 单选允许自定义时用输入框，键入的文字就是变量值。关闭后只能从选项里选。
 const OptionSelect = (props: OptionSelectProps) => {
   const {
     multiple,
@@ -81,14 +92,32 @@ const OptionSelect = (props: OptionSelectProps) => {
     onChange,
   } = props;
   const separator = props.separator || ",";
-  const [keyword, setKeyword] = useSafeState("");
   const selected = multiple ? splitValue(value, separator) : [];
-  const typed = allowCustom && !multiple ? keyword.trim() : "";
   const choices = buildChoices(
     options,
     multiple ? selected : value ? [value] : [],
-    typed,
   );
+
+  if (!multiple && allowCustom) {
+    return (
+      <AutoComplete
+        className={className}
+        style={style}
+        size="small"
+        allowClear
+        placeholder={placeholder}
+        popupMatchSelectWidth={false}
+        options={choices}
+        showSearch={{ filterOption: matchChoice }}
+        suffixIcon={loading ? <LoadingOutlined spin /> : null}
+        notFoundContent={loading ? <Spin size="small" /> : undefined}
+        value={value}
+        onChange={(next) => {
+          onChange(next == null ? "" : String(next));
+        }}
+      />
+    );
+  }
 
   return (
     <Select
@@ -97,34 +126,14 @@ const OptionSelect = (props: OptionSelectProps) => {
       size="small"
       mode={multiple ? (allowCustom ? "tags" : "multiple") : undefined}
       allowClear
-      showSearch
       loading={loading}
       maxTagCount={multiple ? "responsive" : undefined}
       placeholder={placeholder}
       popupMatchSelectWidth={false}
       options={choices}
-      filterOption={(input, option) => {
-        const word = String(input || "")
-          .trim()
-          .toLowerCase();
-        if (!word) {
-          return true;
-        }
-        return (
-          String(option?.label ?? "")
-            .toLowerCase()
-            .includes(word) ||
-          String(option?.value ?? "")
-            .toLowerCase()
-            .includes(word)
-        );
-      }}
-      onSearch={
-        allowCustom && !multiple ? (next) => setKeyword(next) : undefined
-      }
+      showSearch={{ filterOption: matchChoice }}
       value={multiple ? selected : value || undefined}
       onChange={(next) => {
-        setKeyword("");
         if (multiple) {
           const list = Array.isArray(next)
             ? next.map((item) => String(item)).filter((item) => item !== "")
@@ -133,11 +142,6 @@ const OptionSelect = (props: OptionSelectProps) => {
           return;
         }
         onChange(next == null || next === "" ? "" : String(next));
-      }}
-      onOpenChange={(open) => {
-        if (!open) {
-          setKeyword("");
-        }
       }}
     />
   );

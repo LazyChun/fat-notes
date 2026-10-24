@@ -319,6 +319,7 @@ const VariableControl = (props: VariableControlProps) => {
     );
   const name = variable.name || "value";
   const label = String(variable.label || "").trim();
+  const showName = variable.showName !== false;
 
   const renderInput = () => {
     const allowCustom = variable.allowCustom !== false;
@@ -381,9 +382,11 @@ const VariableControl = (props: VariableControlProps) => {
 
   return (
     <div className={styles.item}>
-      <span className={styles.varName} title={`$${name}`}>
-        ${name}
-      </span>
+      {showName ? (
+        <span className={styles.varName} title={`$${name}`}>
+          ${name}
+        </span>
+      ) : null}
       {label ? (
         <span className={styles.label} title={label}>
           {label}

@@ -1902,6 +1902,7 @@ export default {
   "block.variable.config.name.duplicate": "变量名已存在",
   "block.variable.config.label": "显示名",
   "block.variable.config.label.placeholder": "卡片上的名称，可空",
+  "block.variable.config.showName": "显示变量名",
   "block.variable.config.control": "输入方式",
   "block.variable.config.control.text": "文本",
   "block.variable.config.control.number": "数字",

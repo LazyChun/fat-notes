@@ -131,6 +131,7 @@ const VariableDataConfig = () => {
         placeholder: "",
         defaultValue: "",
         options: [],
+        showName: true,
         allowCustom: true,
       }),
     });
@@ -597,52 +598,62 @@ const VariableRow = (props: VariableRowProps) => {
           )}
         </div>
       ) : null}
-      {choice ? (
-        <div className={styles.extra}>
-          <label className={styles.allowCustom}>
-            {i18n.text("block.variable.config.allowCustom")}
-            <Switch
-              size="small"
-              checked={item.allowCustom !== false}
-              onChange={(checked) => onChange({ allowCustom: checked })}
-            />
-          </label>
-          <label className={styles.optionSource}>
-            {i18n.text("block.variable.config.options.source")}
-            <Segmented
-              size="small"
-              value={dimension ? "dimension" : "custom"}
-              options={[
-                {
-                  label: i18n.text(
-                    "block.variable.config.options.source.custom",
-                  ),
-                  value: "custom",
-                },
-                {
-                  label: i18n.text(
-                    "block.variable.config.options.source.dimension",
-                  ),
-                  value: "dimension",
-                },
-              ]}
-              onChange={(next) =>
-                onChange({
-                  optionSource: next as BlockOptions.VariableOptionSource,
-                })
-              }
-            />
-          </label>
-          {dimension ? (
-            <DimensionPickers item={item} onChange={onChange} />
-          ) : (
-            <OptionsEditor
-              options={options}
-              onChange={(next) => onChange({ options: next })}
-            />
-          )}
-        </div>
-      ) : null}
+      <div className={styles.extra}>
+        <label className={styles.showName}>
+          {i18n.text("block.variable.config.showName")}
+          <Switch
+            size="small"
+            checked={item.showName !== false}
+            onChange={(checked) => onChange({ showName: checked })}
+          />
+        </label>
+        {choice ? (
+          <>
+            <label className={styles.allowCustom}>
+              {i18n.text("block.variable.config.allowCustom")}
+              <Switch
+                size="small"
+                checked={item.allowCustom !== false}
+                onChange={(checked) => onChange({ allowCustom: checked })}
+              />
+            </label>
+            <label className={styles.optionSource}>
+              {i18n.text("block.variable.config.options.source")}
+              <Segmented
+                size="small"
+                value={dimension ? "dimension" : "custom"}
+                options={[
+                  {
+                    label: i18n.text(
+                      "block.variable.config.options.source.custom",
+                    ),
+                    value: "custom",
+                  },
+                  {
+                    label: i18n.text(
+                      "block.variable.config.options.source.dimension",
+                    ),
+                    value: "dimension",
+                  },
+                ]}
+                onChange={(next) =>
+                  onChange({
+                    optionSource: next as BlockOptions.VariableOptionSource,
+                  })
+                }
+              />
+            </label>
+            {dimension ? (
+              <DimensionPickers item={item} onChange={onChange} />
+            ) : (
+              <OptionsEditor
+                options={options}
+                onChange={(next) => onChange({ options: next })}
+              />
+            )}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 };

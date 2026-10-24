@@ -1990,6 +1990,7 @@ export default {
   "block.variable.config.name.duplicate": "This name already exists",
   "block.variable.config.label": "Label",
   "block.variable.config.label.placeholder": "Label shown on the card, optional",
+  "block.variable.config.showName": "Show variable name",
   "block.variable.config.control": "Control",
   "block.variable.config.control.text": "Text",
   "block.variable.config.control.number": "Number",

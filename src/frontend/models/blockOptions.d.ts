@@ -1433,6 +1433,8 @@ namespace BlockOptions {
     placeholder?: string;
     defaultValue?: string;
     options?: VariableOption[];
+    // 卡片上是否显示 $变量名。默认显示
+    showName?: boolean;
     // 选项之外仍可输入值。默认允许
     allowCustom?: boolean;
     // 单选、多选的选项来源。默认手写
