@@ -9,7 +9,7 @@ import { onEditActionName } from "reducers/block/blockActionSlice";
 import { useI18n } from "hooks";
 import { action as aUtils, block } from "utils";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
-import { getBlockType, subscribe } from "@/pluginSdk/registry";
+import { subscribe } from "@/pluginSdk/registry";
 
 interface ActionNameProps {
   action: Block.Action;
@@ -53,9 +53,7 @@ const ActionName = (props: ActionNameProps) => {
   }, []);
   const actionIds = useMemo(() => {
     const actions = currentBlock?.actions || [];
-    const builtin = aUtils.getActionIdsByBlockType(currentBlock.type);
-    const registered = getBlockType(currentBlock.type)?.actionIds || [];
-    const ids = Array.from(new Set([...builtin, ...registered]));
+    const ids = aUtils.getSupportedActionIds(currentBlock?.type);
     if (
       currentBlock?.type === BlockType.filter &&
       action?.actionId === "relate" &&
@@ -78,15 +76,17 @@ const ActionName = (props: ActionNameProps) => {
       return true;
     });
   }, [currentBlock.type, currentBlock.actions, action, registryVersion]);
-  // Flow 卡片以前新建事件会落成跳转，但跳转不在可选列表里。打开时改成联动
+  // 以前新建事件会落成跳转，但这张卡片可能没有跳转。打开时改成它支持的第一种
   useEffect(() => {
-    if (!block.isFlowBlock(currentBlock?.type)) return;
     if (!action?.id || !actionIds.length) return;
     if (actionIds.includes(action.actionId)) return;
-    onUpdateActionParams({
+    const next: { actionId: string; trigger?: string } = {
       actionId: actionIds[0],
-      trigger: action.trigger || "output",
-    });
+    };
+    if (block.isFlowBlock(currentBlock?.type)) {
+      next.trigger = action.trigger || "output";
+    }
+    onUpdateActionParams(next);
   }, [action?.id, action?.actionId, action?.trigger, actionIds, currentBlock?.type]);
   // 切换事件类型
   const handleSelect = (actionId: string) => {

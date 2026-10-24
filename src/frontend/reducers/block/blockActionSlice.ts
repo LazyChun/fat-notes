@@ -108,17 +108,14 @@ export const onAddAction = createAsyncThunk(
     );
     const blockType = blockAction.currentBlock?.type || "";
     const flowBlock = block.isFlowBlock(blockType);
+    // 默认取这张卡片自己支持的第一种事件，不能写死成跳转
+    const defaultActionId = actionUtils.getSupportedActionIds(blockType)[0];
     const newAction: Block.Action = {
       id: basic.uuid(),
       parentId: params?.parentId,
       enable: true,
       type: "custom",
-      actionId:
-        blockType === BlockType.filter || blockType === BlockType.timeFilter
-          ? "filter"
-          : flowBlock
-            ? "relate"
-            : "linkTo",
+      actionId: defaultActionId || "",
       trigger:
         blockType === BlockType.timeFilter
           ? "onChange"

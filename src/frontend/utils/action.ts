@@ -105,17 +105,20 @@ const getActionIdsByBlockType = (type: string) => {
   return ids;
 };
 
+// 事件编辑器里这张卡片可选的事件类型。内置类型在前，插件注册的接在后面，顺序和下拉一致。
+const getSupportedActionIds = (type?: string) => {
+  if (!type) {
+    return [];
+  }
+  const builtin = getActionIdsByBlockType(type);
+  const registered = getBlockType(type)?.actionIds || [];
+  return Array.from(new Set([...builtin, ...registered]));
+};
+
 // 卡片能不能配置事件。内置类型看事件类型列表，插件卡片看注册的 actionIds。
 // 功能卡片等没有可配置事件的类型，卡片菜单不显示「事件」
 const supportsActions = (type?: string) => {
-  if (!type) {
-    return false;
-  }
-  if (getActionIdsByBlockType(type).length > 0) {
-    return true;
-  }
-  const actionIds = getBlockType(type)?.actionIds;
-  return !!actionIds && actionIds.length > 0;
+  return getSupportedActionIds(type).length > 0;
 };
 
 // 判断有没有子事件能使用
@@ -208,6 +211,7 @@ export default {
   treeNodeToActions,
   toTreeData,
   getActionIdsByBlockType,
+  getSupportedActionIds,
   supportsActions,
   hasChildrenEnable,
   getTriggerBlockOutDimensions,

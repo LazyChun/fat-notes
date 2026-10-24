@@ -49,9 +49,7 @@ const ActionTriggerSelector = (props: ActionTriggerSelectorProps) => {
     return merged;
   }, [currentBlock?.type, allTriggers, registryVersion]);
   const allowedActionIds = useMemo(() => {
-    const builtin = aUtils.getActionIdsByBlockType(currentBlock?.type || "");
-    const registered = getBlockType(currentBlock?.type)?.actionIds || [];
-    return new Set([...builtin, ...registered]);
+    return new Set(aUtils.getSupportedActionIds(currentBlock?.type));
   }, [currentBlock?.type, registryVersion]);
   useEffect(() => {
     if (!action || action.trigger || !head(triggers)) return;
