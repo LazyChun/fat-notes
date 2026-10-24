@@ -23,10 +23,11 @@ interface FilterOperatorProps {
   onUpdateItem: (item: Filter.Item) => void;
   // 输入框大小
   inputSize: SizeType;
+  vars?: LogicFlow.VarItem[];
 }
 
 const FilterOperator = (props: FilterOperatorProps) => {
-  const { item, option, onUpdateValue, onUpdateItem, inputSize } = props;
+  const { item, option, onUpdateValue, onUpdateItem, inputSize, vars } = props;
   const options = useMemo(() => {
     const operators = option?.operators || [];
     return operators.map((operator) => {
@@ -60,6 +61,7 @@ const FilterOperator = (props: FilterOperatorProps) => {
             item={item}
             size={inputSize}
             option={option}
+            vars={vars}
             onUpdateValue={onUpdateValue}
           />
         </Case>
@@ -71,6 +73,7 @@ const FilterOperator = (props: FilterOperatorProps) => {
             item={item}
             size={inputSize}
             option={option}
+            vars={vars}
             onUpdateValue={onUpdateValue}
           />
         </Case>

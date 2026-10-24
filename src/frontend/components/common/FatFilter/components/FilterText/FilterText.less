@@ -2,4 +2,21 @@
   .textInput {
     width: 140px !important;
   }
+  // 和前后的下拉、删除按钮拼在同一条边上。焦点时抬高层级，右侧蓝框才不会被挡住
+  &:has(.varInput) {
+    position: relative;
+    z-index: 2;
+    margin-inline-end: -1px;
+    &:hover,
+    &:focus-within {
+      z-index: 3;
+    }
+  }
+  .varInput {
+    width: 180px;
+    :global(.ant-mentions) {
+      width: 100%;
+      border-radius: 0;
+    }
+  }
 }

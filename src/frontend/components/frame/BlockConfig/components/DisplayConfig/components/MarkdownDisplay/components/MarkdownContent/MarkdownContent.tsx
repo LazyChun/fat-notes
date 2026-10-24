@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import classNames from "classnames";
 import styles from "./MarkdownContent.less";
-import { Input } from "antd";
-import { useI18n } from "hooks";
+import { EasyVarInput } from "components";
+import { useBlockInputBindings, useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 
@@ -13,12 +13,29 @@ const MarkdownContent = () => {
   );
   const dispatch = useAppDispatch();
   const mdProperty = currentBlock?.options?.markdown;
+  const { inputVars } = useBlockInputBindings({
+    bConfig:
+      currentBlock ||
+      ({
+        id: "",
+        boardId: "",
+        options: {},
+      } as unknown as Block.Item),
+  });
+  const mentionVars = useMemo(() => {
+    return inputVars.map((item) => ({
+      id: item.id,
+      name: item.name,
+      dataType: "string",
+    }));
+  }, [inputVars]);
 
   return (
     <div className={classNames(styles.container)}>
-      <Input.TextArea
+      <EasyVarInput.TextArea
         value={mdProperty?.content}
         autoSize={{ minRows: 6, maxRows: 16 }}
+        vars={mentionVars}
         onChange={(e) =>
           dispatch(
             onUpdateEditBlock({

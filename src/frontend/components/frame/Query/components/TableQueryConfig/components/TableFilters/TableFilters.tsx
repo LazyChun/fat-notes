@@ -4,7 +4,7 @@
 import React, { useContext, useEffect, useMemo } from "react";
 import classNames from "classnames";
 import styles from "./TableFilters.less";
-import { useI18n, useDbs } from "hooks";
+import { useBoardVariableMentions, useDbs, useI18n } from "hooks";
 import { FatFilter } from "components";
 import { QueryContext } from "../../../query";
 import { isEmpty, omit } from "lodash";
@@ -12,7 +12,8 @@ import { basic, ds } from "utils";
 
 const TableFilters = () => {
   const i18n = useI18n();
-  const { query, updateQuery } = useContext(QueryContext);
+  const { query, updateQuery, item } = useContext(QueryContext);
+  const mentionVars = useBoardVariableMentions(item?.boardId);
   const { dbItems, dsItems } = useDbs();
   const dsItem = dsItems.find((item) => item.id == query.dbSource);
   const dsTable = dsItem?.tables?.find(
@@ -66,6 +67,7 @@ const TableFilters = () => {
         inputSize={"middle"}
         items={tableConfig?.filters || []}
         onUpdateItems={(items) => handleUpdateItems(items)}
+        vars={mentionVars}
         noPadding
       />
     </div>

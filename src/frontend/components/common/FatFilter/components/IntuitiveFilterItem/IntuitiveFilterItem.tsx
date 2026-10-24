@@ -32,10 +32,11 @@ interface IntuitiveFilterItemProps {
   onUpdateItem: (item: Filter.Item) => void;
   // 输入框大小
   inputSize: SizeType;
+  vars?: LogicFlow.VarItem[];
 }
 
 const IntuitiveFilterItem = (props: IntuitiveFilterItemProps) => {
-  const { item, options, onRemove, onUpdateValue, onUpdateItem, inputSize } =
+  const { item, options, onRemove, onUpdateValue, onUpdateItem, inputSize, vars } =
     props;
   const i18n = useI18n();
   const option = options.find((o) => o.keyword === item.keyword);
@@ -90,6 +91,7 @@ const IntuitiveFilterItem = (props: IntuitiveFilterItemProps) => {
               item={item}
               option={option}
               size={inputSize}
+              vars={vars}
               onUpdateValue={onUpdateValue}
             />
           </Case>
@@ -101,6 +103,7 @@ const IntuitiveFilterItem = (props: IntuitiveFilterItemProps) => {
               item={item}
               size={inputSize}
               option={option}
+              vars={vars}
               onUpdateValue={onUpdateValue}
             />
           </Case>

@@ -27,6 +27,8 @@ interface FatFilterProps {
   noPadding?: boolean;
   // 输入框大小
   inputSize?: SizeType;
+  // 按下 $ 时提示这些变量
+  vars?: LogicFlow.VarItem[];
 }
 
 const FatFilter = (props: FatFilterProps) => {
@@ -39,6 +41,7 @@ const FatFilter = (props: FatFilterProps) => {
     mode = "classic",
     noPadding,
     inputSize = "small",
+    vars,
   } = props;
   const { showItems } = useFatFilter({ defaultShow, items, options, mode });
 
@@ -84,6 +87,7 @@ const FatFilter = (props: FatFilterProps) => {
             item={item}
             options={options}
             inputSize={inputSize}
+            vars={vars}
           />
         ) : (
           <IntuitiveFilterItem
@@ -96,6 +100,7 @@ const FatFilter = (props: FatFilterProps) => {
             onUpdateItem={handleUpdateItem}
             item={item}
             options={options}
+            vars={vars}
           />
         );
       })}

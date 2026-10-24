@@ -74,7 +74,7 @@ const EasyVarInput = (props: EasyVarInputProps) => {
           </div>
         )}
         <Mentions
-          size="small"
+          size={size || "small"}
           {...restProps}
           value={value}
           prefix="$"

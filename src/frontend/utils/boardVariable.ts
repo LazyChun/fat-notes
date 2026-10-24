@@ -61,4 +61,12 @@ const collectBoardVariableValues = (
   return values;
 };
 
-export { replaceBoardVariables, collectBoardVariableValues };
+const toMentionVars = (values: Record<string, string>): LogicFlow.VarItem[] => {
+  return Object.keys(values).map((name) => ({
+    id: name,
+    name,
+    dataType: "string",
+  }));
+};
+
+export { replaceBoardVariables, collectBoardVariableValues, toMentionVars };

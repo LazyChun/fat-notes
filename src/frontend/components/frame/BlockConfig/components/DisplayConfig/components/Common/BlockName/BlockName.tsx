@@ -1,11 +1,11 @@
 import React from "react";
-import { Input, Checkbox, Space } from "antd";
-import { useI18n, useValidForm } from "hooks";
+import { Checkbox, Space } from "antd";
+import { useBoardVariableMentions, useI18n, useValidForm } from "hooks";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import styles from "./BlockName.less";
 import { DisplayBox, DisplayHighLight } from "../";
-import { FatForm } from "components";
+import { EasyVarInput, FatForm } from "components";
 interface BlockNameProps {
   required?: boolean;
 }
@@ -17,6 +17,7 @@ const BlockName = ({ required = false }: BlockNameProps) => {
   const currentBlock = useAppSelector(
     (state) => state.blockEdit.currentBlock,
   );
+  const mentionVars = useBoardVariableMentions(currentBlock?.boardId);
   const { vErrors, onAsyncValid } = useValidForm({
     valids: required
       ? [
@@ -62,14 +63,18 @@ const BlockName = ({ required = false }: BlockNameProps) => {
               i18n.text("common.title.placeholder")
             }
           >
-            <Input
-              placeholder={
-                currentBlock?.defaultTitle ||
-                i18n.text("common.title.placeholder")
-              }
-              value={currentBlock.title}
-              onChange={(e) => handleChangeTitle(e.target.value)}
-            />
+            <div className={styles.nameInput}>
+              <EasyVarInput
+                size="middle"
+                placeholder={
+                  currentBlock?.defaultTitle ||
+                  i18n.text("common.title.placeholder")
+                }
+                value={currentBlock?.title}
+                vars={mentionVars}
+                onChange={(e) => handleChangeTitle(e.target.value)}
+              />
+            </div>
           </DisplayHighLight>
           <Checkbox
             onChange={(e) => handleShowName(e.target.checked)}
