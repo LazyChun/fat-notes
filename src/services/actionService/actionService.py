@@ -67,6 +67,7 @@ TRIGGER_TYPES = [
     (WidgetType.RATE,"onHoverChange"),
     (WidgetType.FILTER,"onChange"),
     (WidgetType.TIME_FILTER,"onChange"),
+    (WidgetType.VARIABLE,"onChange"),
     (WidgetType.THINK,"output")
 ]
 

@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
 import { FatEChart } from "components";
-import { useQuery, useUnit, useI18n, useBlockAction } from "hooks";
+import { useQuery, useUnit, useI18n, useBlockAction, useBoardVariables } from "hooks";
 import { EChartsOption } from "echarts-for-react";
 import { color, chart } from "utils";
+import { replaceBoardVariables } from "@/utils/boardVariable";
 import { reverse } from "lodash";
 
 interface BasicHeatProps {
@@ -13,6 +14,7 @@ interface BasicHeatProps {
 const BasicHeat = (props: BasicHeatProps) => {
   const { item, inConfig } = props;
   const i18n = useI18n();
+  const variableValues = useBoardVariables(item.boardId);
   const heat = item.options?.heat;
   const { actionState, onShowEChartActions } = useBlockAction({});
   const { convertUnitStr } = useUnit({ unitSplit: "" });
@@ -62,7 +64,10 @@ const BasicHeat = (props: BasicHeatProps) => {
       },
       series: [
         {
-          name: item.title || item.defaultTitle,
+          name: replaceBoardVariables(
+            item.title || item.defaultTitle || "",
+            variableValues,
+          ),
           type: "heatmap",
           data: data.heatData,
           label: {
@@ -72,7 +77,7 @@ const BasicHeat = (props: BasicHeatProps) => {
         },
       ],
     };
-  }, [heat, i18n.locale, data, item.commonOptions]);
+  }, [heat, i18n.locale, data, item.commonOptions, variableValues]);
   return (
     <FatEChart
       option={option}

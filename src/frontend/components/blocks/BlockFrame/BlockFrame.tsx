@@ -49,6 +49,7 @@ const BlockFrame = (props: BlockFrameProps) => {
   const hideRelateLabel =
     item.type === BlockType.filter ||
     item.type === BlockType.timeFilter ||
+    item.type === BlockType.variable ||
     item.commonOptions?.hideRelateLabel;
   // 是否是布局组件
   const layoutWidget = useMemo(() => {

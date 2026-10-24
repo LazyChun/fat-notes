@@ -11,6 +11,7 @@ import {
 } from "./components";
 import FilterDataConfig from "./components/DataConfig/components/FilterDataConfig/FilterDataConfig";
 import TimeFilterDataConfig from "./components/DataConfig/components/TimeFilterDataConfig/TimeFilterDataConfig";
+import VariableDataConfig from "./components/DataConfig/components/VariableDataConfig/VariableDataConfig";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { Splitter } from "antd";
 import { TimeContext } from "contexts";
@@ -85,17 +86,24 @@ const BlockConfig = () => {
                                   <TimeFilterDataConfig />
                                 </Then>
                                 <Else>
-                                  <If
-                                    condition={[
-                                      BlockType.iframe,
-                                      BlockType.spider,
-                                    ].includes(blockType as BlockType)}
-                                  >
+                                  <If condition={blockType === BlockType.variable}>
                                     <Then>
-                                      <CustomDataConfig />
+                                      <VariableDataConfig />
                                     </Then>
                                     <Else>
-                                      <DataConfig />
+                                      <If
+                                        condition={[
+                                          BlockType.iframe,
+                                          BlockType.spider,
+                                        ].includes(blockType as BlockType)}
+                                      >
+                                        <Then>
+                                          <CustomDataConfig />
+                                        </Then>
+                                        <Else>
+                                          <DataConfig />
+                                        </Else>
+                                      </If>
                                     </Else>
                                   </If>
                                 </Else>

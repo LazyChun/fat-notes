@@ -35,6 +35,7 @@ import useWorkbench from "./useWorkbench";
 import usePluginRegistryVersion from "./usePluginRegistryVersion";
 import useDistinctValues from "./useDistinctValues";
 import useBlockQueryTime from "./useBlockQueryTime";
+import useBoardVariables from "./useBoardVariables";
 
 export {
   useInit,
@@ -68,4 +69,5 @@ export {
   usePluginRegistryVersion,
   useDistinctValues,
   useBlockQueryTime,
+  useBoardVariables,
 };

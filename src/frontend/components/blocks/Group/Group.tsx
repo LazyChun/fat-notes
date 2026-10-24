@@ -19,6 +19,8 @@ import { onUpdateBlock, onUpdateBlocks } from "reducers/board/boardSlice";
 import { When } from "react-if";
 import { MulitHighLight } from "components";
 import { BlockContext } from "contexts";
+import { useBoardVariables } from "hooks";
+import { replaceBoardVariables } from "@/utils/boardVariable";
 
 interface GroupProps {
   item: Block.Item;
@@ -50,6 +52,7 @@ const Group = (props: GroupProps) => {
         id: fallbackBoxIdRef.current,
         blocks: group?.box?.blocks || [],
       };
+  const variableValues = useBoardVariables(item.boardId);
   const showName = item.showTitle;
   const base = item.commonOptions;
   const titleHightLight = base?.titleHighLight || [];
@@ -271,7 +274,10 @@ const Group = (props: GroupProps) => {
                   highLightFontWeight={base?.titleBold ? 800 : 600}
                   items={titleHightLight}
                 >
-                  {item.title || item.defaultTitle || "--"}
+                  {replaceBoardVariables(
+                    item.title || item.defaultTitle || "--",
+                    variableValues,
+                  )}
                 </MulitHighLight>
               </div>
             </When>

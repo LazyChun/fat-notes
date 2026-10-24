@@ -44,6 +44,7 @@ const EventTags = (props: EventTagsProps) => {
   const hideRelateLabel =
     bConfig.type === BlockType.filter ||
     bConfig.type === BlockType.timeFilter ||
+    bConfig.type === BlockType.variable ||
     (bConfig.commonOptions?.hideRelateLabel ?? isFormLikeWidget);
   const hideEventTags = bConfig.commonOptions?.hideEventTags || [];
   const hideTrigger = hideEventTags.includes("trigger");

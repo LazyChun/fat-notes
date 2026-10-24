@@ -9,6 +9,7 @@ import { useContext, useRef } from "react";
 import { BlockFrameContext } from "contexts";
 import { useExecute } from "hooks";
 import useBlockQueryTime from "./useBlockQueryTime";
+import useBoardVariables from "./useBoardVariables";
 import useDbs from "./useDbs";
 import { block } from "utils";
 import { isEmpty, isEqual } from "lodash";
@@ -77,6 +78,8 @@ const useQuery = (props: UseQueryProps) => {
   const blockRefreshKey = useAppSelector(
     (state) => state.blockEdit.blockRefreshKeys?.[bConfig.id],
   );
+  const variableValues = useBoardVariables(bConfig.boardId);
+  const variableKey = $.toKey(variableValues);
 
   const clearQueryData = () => {
     reqSeq.current += 1;
@@ -106,6 +109,7 @@ const useQuery = (props: UseQueryProps) => {
       endTime,
       refreshTime,
       eItems,
+      variableKey,
     );
     if (inflightKeyRef.current === requestKey) {
       return;
@@ -130,8 +134,12 @@ const useQuery = (props: UseQueryProps) => {
     setLoading(true);
     setFLoading?.(true);
     const resp = await $.post<Query.BlockDataResp>("app/query/getData", {
-      ...block.makeQueryRepParams(reqParams, eItems, (query, dsColId) =>
-        dsColId ? getDbColByDsColIdAndQuery(dsColId, query)?.name : undefined,
+      ...block.makeQueryRepParams(
+        reqParams,
+        eItems,
+        (query, dsColId) =>
+          dsColId ? getDbColByDsColIdAndQuery(dsColId, query)?.name : undefined,
+        variableValues,
       ),
       startTime,
       endTime,
@@ -205,7 +213,7 @@ const useQuery = (props: UseQueryProps) => {
         qryData();
       }
     },
-    [refreshTime, startTime, endTime, eItems, blockRefreshKey, queryable],
+    [refreshTime, startTime, endTime, eItems, blockRefreshKey, queryable, variableKey],
     loadImmediately,
   );
 

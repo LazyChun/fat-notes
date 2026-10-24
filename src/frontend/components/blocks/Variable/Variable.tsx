@@ -1,0 +1,390 @@
+import React, { useEffect, useMemo, useRef } from "react";
+import classNames from "classnames";
+import { AutoComplete, Button, Input, InputNumber, Select } from "antd";
+import { useSafeState } from "ahooks";
+import styles from "./Variable.less";
+import { BlockFrame } from "../";
+import { useI18n } from "hooks";
+import { useAppDispatch, useAppSelector } from "reducers/store";
+import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
+import { setBoardVariables } from "reducers/board/boardVariableSlice";
+import { filter as filterUtil } from "utils";
+
+const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+interface VariableProps {
+  item: Block.Item;
+  inConfig?: boolean;
+}
+
+const splitValues = (value?: string) => {
+  return String(value || "")
+    .split(filterUtil.valuesSplit())
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+};
+
+const joinValues = (values: string[]) => {
+  return values.filter((part) => part !== "").join(filterUtil.valuesSplit());
+};
+
+const initialValue = (item: BlockOptions.VariableItem) => {
+  const raw = String(item.defaultValue || "");
+  if (item.control !== "multiSelect") {
+    return raw;
+  }
+  if (!raw || raw.includes(filterUtil.valuesSplit())) {
+    return raw;
+  }
+  return joinValues(
+    raw
+      .split(",")
+      .map((part) => part.trim())
+      .filter((part) => part !== ""),
+  );
+};
+
+const readInitialValues = (list: BlockOptions.VariableItem[]) => {
+  const next: Record<string, string> = {};
+  list.forEach((variable) => {
+    next[variable.id] = initialValue(variable);
+  });
+  return next;
+};
+
+const toStoredDefault = (item: BlockOptions.VariableItem, runtime: string) => {
+  if (item.control === "multiSelect") {
+    return splitValues(runtime).join(",");
+  }
+  return runtime;
+};
+
+const Variable = (props: VariableProps) => {
+  const { item, inConfig } = props;
+  const i18n = useI18n();
+  const dispatch = useAppDispatch();
+  const runtimeValues = useAppSelector(
+    (state) => state.boardVariable.values[item.boardId],
+  );
+  const conf = item.options?.variable;
+  const items = conf?.items || [];
+  const applyMode = conf?.applyMode || "instant";
+  const [values, setValues] = useSafeState<Record<string, string>>(() => {
+    const next = readInitialValues(items);
+    if (!inConfig && runtimeValues) {
+      items.forEach((variable) => {
+        const name = String(variable.name || "").trim();
+        if (
+          NAME_RE.test(name) &&
+          Object.prototype.hasOwnProperty.call(runtimeValues, name)
+        ) {
+          next[variable.id] = runtimeValues[name] || "";
+        }
+      });
+    }
+    return next;
+  });
+  const valuesRef = useRef<Record<string, string>>(values);
+  const appliedRef = useRef<Record<string, string>>({});
+  const publishTimerRef = useRef<number | undefined>(undefined);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const inConfigRef = useRef(!!inConfig);
+  inConfigRef.current = !!inConfig;
+
+  const fieldKey = useMemo(() => {
+    return items
+      .map(
+        (variable) =>
+          `${variable.id}:${variable.name || ""}:${variable.defaultValue || ""}:${variable.control || ""}:${(variable.options || [])
+            .map((option) => `${option.label}|${option.value}`)
+            .join(",")}`,
+      )
+      .join("|");
+  }, [items]);
+
+  useEffect(() => {
+    const next: Record<string, string> = {};
+    const alive: Record<string, string> = {};
+    items.forEach((variable) => {
+      const signature = `${variable.name || ""}\n${variable.defaultValue || ""}\n${variable.control || ""}`;
+      const previous = appliedRef.current[variable.id];
+      const current = valuesRef.current[variable.id];
+      if (
+        inConfig ||
+        current === undefined ||
+        (previous !== undefined && previous !== signature)
+      ) {
+        next[variable.id] = initialValue(variable);
+      } else {
+        next[variable.id] = current;
+      }
+      alive[variable.id] = signature;
+    });
+    appliedRef.current = alive;
+    valuesRef.current = next;
+    setValues(next);
+  }, [fieldKey, inConfig]);
+
+  const publishValues = (next: Record<string, string>) => {
+    if (inConfigRef.current || !item.boardId) {
+      return;
+    }
+    const payload: Record<string, string> = {};
+    itemsRef.current.forEach((variable) => {
+      const name = String(variable.name || "").trim();
+      if (!NAME_RE.test(name)) {
+        return;
+      }
+      payload[name] = next[variable.id] || "";
+    });
+    dispatch(
+      setBoardVariables({
+        boardId: item.boardId,
+        values: payload,
+      }),
+    );
+  };
+
+  const writeDefault = (variableId: string, runtime: string) => {
+    const nextItems = items.map((variable) => {
+      if (variable.id !== variableId) {
+        return variable;
+      }
+      return {
+        ...variable,
+        defaultValue: toStoredDefault(variable, runtime),
+      };
+    });
+    dispatch(
+      onUpdateEditBlock({
+        path: "options.variable",
+        value: {
+          applyMode: "instant",
+          ...conf,
+          items: nextItems,
+        },
+      }),
+    );
+  };
+
+  const commit = (variableId: string, runtime: string) => {
+    const next = { ...valuesRef.current, [variableId]: runtime };
+    valuesRef.current = next;
+    setValues(next);
+    if (inConfig) {
+      writeDefault(variableId, runtime);
+      return;
+    }
+    if (applyMode !== "instant") {
+      return;
+    }
+    window.clearTimeout(publishTimerRef.current);
+    publishTimerRef.current = window.setTimeout(() => publishValues(next), 300);
+  };
+
+  const handleClear = () => {
+    const next: Record<string, string> = {};
+    items.forEach((variable) => {
+      next[variable.id] = "";
+    });
+    valuesRef.current = next;
+    setValues(next);
+    if (inConfig) {
+      dispatch(
+        onUpdateEditBlock({
+          path: "options.variable",
+          value: {
+            applyMode: "instant",
+            ...conf,
+            items: items.map((variable) => ({ ...variable, defaultValue: "" })),
+          },
+        }),
+      );
+      return;
+    }
+    publishValues(next);
+  };
+
+  useEffect(() => {
+    if (inConfig || items.length === 0) {
+      return;
+    }
+    publishValues(valuesRef.current);
+  }, [fieldKey, inConfig, items.length]);
+
+  useEffect(() => {
+    return () => window.clearTimeout(publishTimerRef.current);
+  }, []);
+
+  return (
+    <BlockFrame item={item} inConfig={inConfig}>
+      <div className={classNames(styles.container)}>
+        {items.length === 0 ? (
+          <div className={styles.empty}>{i18n.text("block.variable.empty")}</div>
+        ) : (
+          <div className={styles.bar}>
+            {items.map((variable) => (
+              <VariableControl
+                key={variable.id}
+                variable={variable}
+                value={values[variable.id] || ""}
+                onCommit={commit}
+              />
+            ))}
+            {applyMode === "manual" || conf?.showClear !== false ? (
+              <div className={styles.actions}>
+                {!inConfig && applyMode === "manual" ? (
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => publishValues(valuesRef.current)}
+                  >
+                    {i18n.text("block.filter.apply")}
+                  </Button>
+                ) : null}
+                {conf?.showClear !== false ? (
+                  <Button size="small" onClick={handleClear}>
+                    {i18n.text("block.filter.clear")}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </BlockFrame>
+  );
+};
+
+interface VariableControlProps {
+  variable: BlockOptions.VariableItem;
+  value: string;
+  onCommit: (variableId: string, value: string) => void;
+}
+
+const VariableControl = (props: VariableControlProps) => {
+  const { variable, value, onCommit } = props;
+  const i18n = useI18n();
+  const control = variable.control || "text";
+  const placeholder =
+    variable.placeholder ||
+    i18n.text(
+      control === "select" || control === "multiSelect"
+        ? "block.filter.value.select"
+        : "block.variable.value.placeholder",
+    );
+  const selected = splitValues(value);
+  const options = (variable.options || []).map((option) => ({
+    label: option.label,
+    value: option.value,
+  }));
+  selected.forEach((item) => {
+    if (item && !options.some((option) => option.value === item)) {
+      options.unshift({ label: item, value: item });
+    }
+  });
+  const name = variable.name || "value";
+  const label = String(variable.label || "").trim();
+
+  const renderInput = () => {
+    const allowCustom = variable.allowCustom !== false;
+    const hasOptions = options.length > 0;
+
+    if (control === "multiSelect") {
+      return (
+        <Select
+          className={styles.control}
+          size="small"
+          mode={allowCustom ? "tags" : "multiple"}
+          allowClear
+          showSearch
+          maxTagCount="responsive"
+          placeholder={placeholder}
+          options={options}
+          popupMatchSelectWidth={false}
+          value={splitValues(value)}
+          onChange={(next) => onCommit(variable.id, joinValues(next || []))}
+        />
+      );
+    }
+
+    if (control === "select" || (hasOptions && control !== "number")) {
+      if (allowCustom) {
+        return (
+          <AutoComplete
+            className={styles.control}
+            size="small"
+            allowClear
+            placeholder={placeholder}
+            options={options}
+            popupMatchSelectWidth={false}
+            value={value}
+            filterOption={(input, option) => {
+              const keyword = input.toLowerCase();
+              const optionLabel = String(option?.label ?? "").toLowerCase();
+              const optionValue = String(option?.value ?? "").toLowerCase();
+              return (
+                optionLabel.includes(keyword) || optionValue.includes(keyword)
+              );
+            }}
+            onChange={(next) => onCommit(variable.id, next || "")}
+          />
+        );
+      }
+      return (
+        <Select
+          className={styles.control}
+          size="small"
+          allowClear
+          showSearch
+          placeholder={placeholder}
+          options={options}
+          popupMatchSelectWidth={false}
+          value={value || undefined}
+          onChange={(next) => onCommit(variable.id, next || "")}
+        />
+      );
+    }
+
+    if (control === "number") {
+      return (
+        <InputNumber
+          className={styles.control}
+          size="small"
+          controls={false}
+          placeholder={placeholder}
+          value={value === "" ? null : Number(value)}
+          onChange={(next) => onCommit(variable.id, next == null ? "" : String(next))}
+        />
+      );
+    }
+
+    return (
+      <Input
+        className={styles.control}
+        size="small"
+        allowClear
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onCommit(variable.id, event.target.value)}
+      />
+    );
+  };
+
+  return (
+    <div className={styles.item}>
+      <span className={styles.varName} title={`$${name}`}>
+        ${name}
+      </span>
+      {label ? (
+        <span className={styles.label} title={label}>
+          {label}
+        </span>
+      ) : null}
+      {renderInput()}
+    </div>
+  );
+};
+
+export default Variable;

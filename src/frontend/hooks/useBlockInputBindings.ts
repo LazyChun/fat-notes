@@ -7,6 +7,7 @@
 import { useContext, useMemo } from "react";
 import { BlockContext } from "contexts";
 import { useAppSelector } from "reducers/store";
+import useBoardVariables from "./useBoardVariables";
 
 interface UseBlockInputBindingsProps {
   bConfig: Block.Item;
@@ -34,6 +35,8 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
     );
     return found?.id;
   }, [boardId, boards, bConfig.boardId, bConfig.id]);
+
+  const boardVariables = useBoardVariables(boardIdFinal);
 
   const toEItems = useMemo(() => {
     if (!boardIdFinal) return [];
@@ -85,11 +88,18 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       });
     }
 
+    Object.keys(boardVariables).forEach((name) => {
+      if (!varsSet.has(name)) {
+        varsSet.add(name);
+        vars.push({ id: name, name });
+      }
+    });
+
     return vars;
-  }, [bConfig.id, boardIdFinal, boards]);
+  }, [bConfig.id, boardIdFinal, boards, boardVariables]);
 
   const inputValues = useMemo(() => {
-    const vals: Record<string, unknown> = {};
+    const vals: Record<string, unknown> = { ...boardVariables };
 
     if (toEItems && toEItems.length > 0) {
       toEItems.forEach((item) => {
@@ -120,7 +130,7 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       });
     }
     return vals;
-  }, [toEItems]);
+  }, [toEItems, boardVariables]);
 
   return { inputVars, inputValues };
 };

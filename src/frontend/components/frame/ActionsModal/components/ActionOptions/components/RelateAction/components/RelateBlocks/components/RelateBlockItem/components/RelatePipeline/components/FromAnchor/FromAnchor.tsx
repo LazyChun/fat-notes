@@ -61,6 +61,14 @@ const FromAnchor = (props: FromAnchorProps) => {
       );
       return fieldIds.concat(["triggerDate"]).includes(pipeline?.out?.dimension);
     }
+    if (currentBlock?.type === BlockType.variable) {
+      const variableIds = (currentBlock.options?.variable?.items || []).map(
+        (variable) => variable.id,
+      );
+      return variableIds
+        .concat(["triggerDate"])
+        .includes(pipeline?.out?.dimension);
+    }
     if (currentBlock?.type && block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(
         currentBlock?.type,
@@ -80,7 +88,7 @@ const FromAnchor = (props: FromAnchorProps) => {
   }, [
     pipeline?.out?.dimension,
     dimensions,
-    currentBlock.type,
+    currentBlock,
     flowOutParams,
     toBlock?.type,
   ]);
@@ -131,6 +139,27 @@ const FromAnchor = (props: FromAnchorProps) => {
         </>
       );
     }
+    if (currentBlock?.type === BlockType.variable) {
+      const variables = currentBlock.options?.variable?.items || [];
+      return (
+        <>
+          {variables.map((variable) => {
+            const label = String(variable.label || "").trim();
+            const name = variable.name || variable.id;
+            return (
+              <Select.Option key={variable.id} value={variable.id}>
+                {label ? `${label} ($${name})` : `$${name}`}
+              </Select.Option>
+            );
+          })}
+          <Select.Option value={"triggerDate"}>
+            {i18n.text("action.relate.out.dimension.triggerDate", {
+              blockType: blockType,
+            })}
+          </Select.Option>
+        </>
+      );
+    }
     if (block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(
         currentBlock?.type,
@@ -165,7 +194,9 @@ const FromAnchor = (props: FromAnchorProps) => {
         onSelect={(v) => hanldeSelect(v)}
         value={pipeline?.out?.dimension}
         className={classNames(styles.selector, {
-          [styles.selectorWide]: currentBlock?.type === BlockType.filter,
+          [styles.selectorWide]:
+            currentBlock?.type === BlockType.filter ||
+            currentBlock?.type === BlockType.variable,
         })}
         size={"small"}
         labelRender={

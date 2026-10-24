@@ -11,8 +11,9 @@ import { Switch, Case, Default, When } from "react-if";
 import { ActionsButton } from "..";
 import { MulitHighLight } from "components";
 import { BlockContext } from "contexts";
-import { useI18n } from "hooks";
+import { useBoardVariables, useI18n } from "hooks";
 import { board } from "utils";
+import { replaceBoardVariables } from "@/utils/boardVariable";
 interface TitleActionsProps {
   title?: string;
   // 标题位置  left center right
@@ -30,12 +31,15 @@ const TitleActions = (props: TitleActionsProps) => {
   const { title, align, item, inConfig, hideName } = props;
   const { readonly } = useContext(BlockContext);
   const i18n = useI18n();
+  const variableValues = useBoardVariables(item.boardId);
   const base = item.commonOptions;
   const titleHightLight = base?.titleHighLight || [];
   const showTitle = !hideName && item.showTitle;
   // 未填写标题时用类型名，插件卡片头部才有可拖拽、可编辑的名字 - AgentCode
-  const displayTitle =
-    title || item.defaultTitle || board.getBlockTypeName(item.type, i18n.text);
+  const displayTitle = replaceBoardVariables(
+    title || item.defaultTitle || board.getBlockTypeName(item.type, i18n.text),
+    variableValues,
+  );
   // 标题样式
   const titleStyle = useMemo(() => {
     let style: CSSProperties = {};

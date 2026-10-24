@@ -49,7 +49,8 @@ const ActionOptions = (props: ActionOptionsProps) => {
           condition={
             action.actionId === "filter" &&
             (currentBlock?.type === BlockType.filter ||
-              currentBlock?.type === BlockType.timeFilter)
+              currentBlock?.type === BlockType.timeFilter ||
+              currentBlock?.type === BlockType.variable)
           }
         >
           <RelateAction action={action} onUpdateValue={handleUpdateValue} />
@@ -58,7 +59,8 @@ const ActionOptions = (props: ActionOptionsProps) => {
           condition={
             action.actionId === "filter" &&
             currentBlock?.type !== BlockType.filter &&
-            currentBlock?.type !== BlockType.timeFilter
+            currentBlock?.type !== BlockType.timeFilter &&
+            currentBlock?.type !== BlockType.variable
           }
         >
           <FilterAction action={action} />

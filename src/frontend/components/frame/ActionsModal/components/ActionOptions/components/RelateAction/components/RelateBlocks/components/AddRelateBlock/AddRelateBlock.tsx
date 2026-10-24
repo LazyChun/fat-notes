@@ -38,7 +38,14 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
   const defaultOutDimension = useMemo(() => {
     if (!currentBlock?.type) return "[value]";
     if (block.isTriggerBlock(currentBlock.type)) {
-      return head(actionUtils.getTriggerBlockOutDimensions(currentBlock.type)) || "[value]";
+      return (
+        head(
+          actionUtils.getTriggerBlockOutDimensions(
+            currentBlock.type,
+            currentBlock,
+          ),
+        ) || "[value]"
+      );
     }
     if (block.isFlowBlock(currentBlock.type)) {
       let flowConf: LogicFlow.Flow | undefined;

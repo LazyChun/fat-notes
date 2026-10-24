@@ -88,6 +88,8 @@ namespace BlockOptions {
     filter?: FilterCard;
     // 时间过滤器
     timeFilter?: TimeFilter;
+    // 变量
+    variable?: VariableCard;
     // 多选下拉框
     mulitSelect?: MulitSelect;
     // 表单容器
@@ -1408,6 +1410,35 @@ namespace BlockOptions {
     placeholder?: string;
     defaultValue?: string;
     options?: FilterFieldOption[];
+  }
+
+  export type VariableControl = "text" | "number" | "select" | "multiSelect";
+
+  export interface VariableOption {
+    id?: string;
+    label: string;
+    value: string;
+  }
+
+  // 变量卡片上的一个变量。id 作为过滤事件出参，name 是给用户看的变量名
+  export interface VariableItem {
+    id: string;
+    name: string;
+    label?: string;
+    control?: VariableControl;
+    operator?: Filter.OperatorType;
+    placeholder?: string;
+    defaultValue?: string;
+    options?: VariableOption[];
+    // 选项之外仍可输入值。默认允许
+    allowCustom?: boolean;
+  }
+
+  // 变量卡片。改值后通过过滤事件把值送到关联卡片的查询里
+  export interface VariableCard {
+    items?: VariableItem[];
+    applyMode?: FilterApplyMode;
+    showClear?: boolean;
   }
 
   // 时间过滤器保存的默认时间。relativeTime 有值时查询按相对时间重算

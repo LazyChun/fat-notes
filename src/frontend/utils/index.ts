@@ -29,6 +29,7 @@ import num from "./num";
 import chars from "./chars";
 import code from "./code";
 import block from "./block";
+import * as boardVariable from "./boardVariable";
 import action from "./action";
 import quickInput from "./quickInput";
 import valid from "./valid";
@@ -61,6 +62,7 @@ export {
   board,
   book,
   block,
+  boardVariable,
   expression,
   byte,
   fatStyle,

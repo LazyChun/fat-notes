@@ -20,6 +20,7 @@ import { chars, basic, filter as filterUtils, expression } from "utils";
 import fatStyle from "./fatStyle";
 import componentStyle from "./componentStyle";
 import timeUtil from "./time";
+import { replaceBoardVariables } from "./boardVariable";
 
 // 时间过滤器连线使用的维度。只表示“把查询时间交给目标卡片”，不生成数据过滤条件
 const TIME_FILTER_DIMENSION = "[time]";
@@ -279,8 +280,30 @@ const makeQueryRepParams = (
   repParams: Block.ReqParams,
   eventItems: EventAction.EventItem[],
   resolveFilterKeyword?: ResolveFilterKeyword,
+  variableValues?: Record<string, string>,
 ) => {
   const cloneOne = cloneDeep(repParams);
+  if (variableValues && Object.keys(variableValues).length > 0) {
+    cloneOne.queries.forEach((query) => {
+      const applyValue = (filters?: Block.Filter[]) =>
+        (filters || []).map((item) => {
+          const raw = item.value == null ? "" : String(item.value);
+          if (raw.indexOf("$") < 0) {
+            return item;
+          }
+          return {
+            ...item,
+            value: replaceBoardVariables(raw, variableValues),
+          };
+        });
+      if (query.dataConfig?.filters) {
+        query.dataConfig.filters = applyValue(query.dataConfig.filters);
+      }
+      if (query.tableConfig?.filters) {
+        query.tableConfig.filters = applyValue(query.tableConfig.filters);
+      }
+    });
+  }
 
   // 关联事件
   const rItems = eventItems.filter(
@@ -1587,6 +1610,33 @@ const getDefaultBlockConf = (
       false,
     );
   }
+  if (type === BlockType.variable) {
+    return makeDefaultBlockConf(
+      {
+        variable: {
+          applyMode: "instant",
+          items: [
+            {
+              id: basic.uuid(),
+              name: "value",
+              label: "",
+              control: "select",
+              placeholder: "",
+              defaultValue: "",
+              options: [],
+              allowCustom: true,
+            },
+          ],
+        },
+      },
+      {
+        bgColor: "#ffffff",
+        padding: { all: 8 },
+        hideRelateLabel: true,
+      },
+      false,
+    );
+  }
 
   // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
   const pluginType = getBlockType(type);
@@ -2357,13 +2407,14 @@ const BUILTIN_DATA_CONFIG_TYPES = new Set(
     BlockType.spider,
     BlockType.filter,
     BlockType.timeFilter,
+    BlockType.variable,
   ].map((bType) => String(bType)),
 );
 
 /**
  * 组件配置抽屉是否展示下方数据区。
  * - 插件：dataConfig === false 隐藏；有 render 自定义则展示；未声明时图表类(category=chart)展示，其余隐藏
- * - 原生：图表、iframe/spider、通用过滤器、时间过滤器展示，其它隐藏
+ * - 原生：图表、iframe/spider、通用过滤器、时间过滤器、变量展示，其它隐藏
  */
 const needsDataConfigPanel = (blockType?: string | null) => {
   if (!blockType) {

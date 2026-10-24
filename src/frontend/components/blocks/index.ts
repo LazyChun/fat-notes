@@ -53,6 +53,7 @@ import Cascader from "./Cascader/Cascader";
 import ButtonWidget from "./Button/Button";
 import Filter from "./Filter/Filter";
 import TimeFilter from "./TimeFilter/TimeFilter";
+import Variable from "./Variable/Variable";
 import Block from "./Block/Block";
 
 export {
@@ -112,4 +113,5 @@ export {
   ButtonWidget,
   Filter,
   TimeFilter,
+  Variable,
 };

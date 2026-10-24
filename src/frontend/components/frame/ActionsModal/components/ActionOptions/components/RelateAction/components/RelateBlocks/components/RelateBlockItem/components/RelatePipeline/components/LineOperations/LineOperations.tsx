@@ -42,7 +42,12 @@ const LineOperations = (props: LineOperationsProps) => {
     if (!currentBlock?.type) return "[value]";
     if (block.isTriggerBlock(currentBlock.type)) {
       return (
-        head(actionUtils.getTriggerBlockOutDimensions(currentBlock.type)) ||
+        head(
+          actionUtils.getTriggerBlockOutDimensions(
+            currentBlock.type,
+            currentBlock,
+          ),
+        ) ||
         "[value]"
       );
     }

@@ -10,6 +10,7 @@ import settingsReducer from "./settings/settingsSlice";
 import workReducer from "./frame/workSlice";
 import bookReducer from "./book/bookSlice";
 import boardReducer from "./board/boardSlice";
+import boardVariableReducer from "./board/boardVariableSlice";
 import dbReducer from "./frame/dbSlice";
 import dbRowsReducer from "./frame/dbRowsSlice";
 import unitReducer from "./frame/unitSlice";
@@ -64,6 +65,7 @@ const rootReducer = {
   router: routerReducer,
   book: bookReducer,
   board: boardReducer,
+  boardVariable: boardVariableReducer,
   db: dbReducer,
   dbRows: dbRowsReducer,
   unit: unitReducer,

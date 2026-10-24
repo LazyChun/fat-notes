@@ -71,7 +71,7 @@ const getActionIdsByBlockType = (type: string) => {
   if ([BlockType.line].find((item) => item.valueOf() === type)) {
     ids.push("update");
   }
-  // 有过滤的卡片。通用过滤器把过滤项送到其他卡片；时间过滤器只把时间送给选中的卡片；折线图保留原有过滤事件
+  // 有过滤的卡片。通用过滤器把过滤项送到其他卡片；时间过滤器只把时间送给选中的卡片；折线图保留原有过滤事件。变量不走事件，仪表盘里直接写 $变量名
   if (
     [BlockType.line, BlockType.filter, BlockType.timeFilter].find(
       (item) => item.valueOf() === type,
@@ -129,6 +129,10 @@ const getTriggerBlockOutDimensions = (
   }
   if (blockType === BlockType.timeFilter) {
     return ["triggerDate"];
+  }
+  if (blockType === BlockType.variable) {
+    const items = blockItem?.options?.variable?.items || [];
+    return items.map((item) => item.id).concat(["triggerDate"]);
   }
   if (block.isTriggerBlock(blockType)) {
     const dims: string[] = [];

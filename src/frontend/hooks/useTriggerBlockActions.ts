@@ -44,6 +44,28 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
             dbColName: "",
           },
         ];
+      } else if (item.type === BlockType.variable) {
+        const variables = item.options?.variable?.items || [];
+        dimensions = variables.map((variable) => ({
+          dsColId: variable.id,
+          name: variable.label || variable.name || variable.id,
+          value: dimValues?.[variable.id] || "",
+          operator:
+            dimValues?.[`__operator__${variable.id}`] ||
+            variable.operator ||
+            "equal",
+          dsItemId: "",
+          dsTableId: "",
+          dbColName: "",
+        }));
+        dimensions.push({
+          dsColId: "triggerDate",
+          name: "triggerDate",
+          value: dimValues?.triggerDate || "",
+          dsItemId: "",
+          dsTableId: "",
+          dbColName: "",
+        });
       } else if (item.type === BlockType.filter) {
         const fields = item.options?.filter?.fields || [];
         dimensions = fields.map((field) => ({
@@ -204,7 +226,13 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
 
       const actions = getExecutableActions(trigger);
       if (actions.length === 0) return;
-      if (execLoading && item.type !== BlockType.timeFilter) return;
+      if (
+        execLoading &&
+        item.type !== BlockType.timeFilter &&
+        item.type !== BlockType.variable
+      ) {
+        return;
+      }
 
       e?.stopPropagation?.();
       e?.preventDefault?.();

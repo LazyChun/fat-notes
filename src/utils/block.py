@@ -167,6 +167,11 @@ def is_block_dimension(block: dict, dsColId: str, hasValue: bool = False):
         return True
     if (block or {}).get("type") == WidgetType.TIME_FILTER.value:
         return dsColId in ("[time]", "triggerDate")
+    if (block or {}).get("type") == WidgetType.VARIABLE.value:
+        if dsColId == "triggerDate":
+            return True
+        items = ((block.get("options") or {}).get("variable") or {}).get("items") or []
+        return any(isinstance(item, dict) and item.get("id") == dsColId for item in items)
     if (block or {}).get("type") == WidgetType.FILTER.value:
         if dsColId == "triggerDate":
             return True

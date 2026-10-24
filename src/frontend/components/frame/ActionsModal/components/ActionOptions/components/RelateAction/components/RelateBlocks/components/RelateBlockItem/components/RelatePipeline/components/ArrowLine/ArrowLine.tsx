@@ -106,6 +106,7 @@ const ArrowLine = (props: ArrowLineProps) => {
         condition={
           currentBlock?.type !== BlockType.filter &&
           currentBlock?.type !== BlockType.timeFilter &&
+          currentBlock?.type !== BlockType.variable &&
           isChartTarget
         }
       >

@@ -51,6 +51,7 @@ import {
   FilterDisplay,
 } from "./components";
 import TimeFilterDisplay from "./components/TimeFilterDisplay/TimeFilterDisplay";
+import VariableDisplay from "./components/VariableDisplay/VariableDisplay";
 import { Switch, Case } from "react-if";
 import { useAppSelector } from "reducers/store";
 import { BlockType } from "enums";
@@ -237,6 +238,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.timeFilter}>
           <TimeFilterDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.variable}>
+          <VariableDisplay />
         </Case>
       </Switch>
       {pluginDisplayConfigs.map((item: BlockDisplayConfigDef) => (

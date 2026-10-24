@@ -298,11 +298,11 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     maxH: 6,
   },
   [BlockType.variable]: {
-    w: 8,
+    w: 12,
     h: 6,
     minW: 6,
     minH: 6,
-    maxH: 6,
+    maxH: 8,
   },
   [BlockType.add]: {
     w: 6,

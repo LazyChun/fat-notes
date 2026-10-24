@@ -7,6 +7,7 @@ import { DimensionLabel } from "./components";
 import { Else, If, Then } from "react-if";
 import { isEmpty } from "lodash";
 import { block, action, board } from "utils";
+import { BlockType } from "enums";
 
 interface UsableDimensionsProps {
   title: string;
@@ -21,27 +22,49 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
   const { dimensions } = useFuncs({ queries });
   const { getDsColByDsColumnId } = useDbs();
   const i18n = useI18n();
+  const blockTypeName = board.getBlockTypeName(currentBlock?.type, i18n.text);
+  const labelOf = (dim: string) => {
+    if (dim === "triggerDate") {
+      return i18n.text("action.relate.out.dimension.triggerDate", {
+        blockType: blockTypeName,
+      });
+    }
+    if (currentBlock.type === BlockType.variable) {
+      const variable = currentBlock.options?.variable?.items?.find(
+        (item) => item.id === dim,
+      );
+      if (!variable) {
+        return dim;
+      }
+      const label = String(variable.label || "").trim();
+      const name = variable.name || dim;
+      return label ? `${label} ($${name})` : `$${name}`;
+    }
+    if (currentBlock.type === BlockType.filter) {
+      const field = currentBlock.options?.filter?.fields?.find(
+        (item) => item.id === dim,
+      );
+      return field?.alias || field?.name || field?.key || dim;
+    }
+    return (
+      i18n.text("action.relate.out.dimension." + dim, {
+        blockType: blockTypeName,
+      }) +
+      "(" +
+      dim +
+      ")"
+    );
+  };
   return (
     <FatForm.Item label={title} className={styles.container}>
       <div className={styles.content}>
         <If condition={block.isTriggerBlock(currentBlock.type)}>
           <Then>
-            {action.getTriggerBlockOutDimensions(currentBlock.type).map((d) => (
-              <DimensionLabel
-                key={d}
-                text={
-                  i18n.text("action.relate.out.dimension." + d, {
-                    blockType: board.getBlockTypeName(
-                      currentBlock?.type,
-                      i18n.text,
-                    ),
-                  }) +
-                  "(" +
-                  d +
-                  ")"
-                }
-              />
-            ))}
+            {action
+              .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+              .map((d) => (
+                <DimensionLabel key={d} text={labelOf(d)} />
+              ))}
           </Then>
           <Else>
             <If condition={!isEmpty(dimensions)}>
