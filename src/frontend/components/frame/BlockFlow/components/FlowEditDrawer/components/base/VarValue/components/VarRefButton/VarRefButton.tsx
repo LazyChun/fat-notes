@@ -48,8 +48,13 @@ const VarRefButton = (props: VarRefButtonProps) => {
     }
 
     const sNode = preNodes.find((item) => item.id === varRef.nodeId);
-    const outParam = sNode?.outParams?.find((p) => p.id === varRef.paramId);
-    return [sNode, outParam];
+    // 开始节点对外暴露的是输入变量，选择面板也从 inParams 取
+    const params =
+      sNode?.type === "start" ? sNode.inParams || [] : sNode?.outParams || [];
+    const matched =
+      params.find((p) => p.id === varRef.paramId) ||
+      sNode?.outParams?.find((p) => p.id === varRef.paramId);
+    return [sNode, matched];
   }, [varRef, preNodes, i18n.locale]);
 
   const tipTxt = useMemo(() => {
