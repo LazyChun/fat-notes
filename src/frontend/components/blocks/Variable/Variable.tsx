@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
-import { AutoComplete, Button, Input, InputNumber, Select } from "antd";
+import { Button, Input, InputNumber } from "antd";
 import { useSafeState } from "ahooks";
 import styles from "./Variable.less";
+import OptionSelect from "./OptionSelect";
 import { BlockFrame } from "../";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
@@ -274,75 +275,41 @@ const VariableControl = (props: VariableControlProps) => {
         ? "block.filter.value.select"
         : "block.variable.value.placeholder",
     );
-  const selected = splitValues(value);
   const options = (variable.options || []).map((option) => ({
     label: option.label,
     value: option.value,
   }));
-  selected.forEach((item) => {
-    if (item && !options.some((option) => option.value === item)) {
-      options.unshift({ label: item, value: item });
-    }
-  });
   const name = variable.name || "value";
   const label = String(variable.label || "").trim();
 
   const renderInput = () => {
     const allowCustom = variable.allowCustom !== false;
-    const hasOptions = options.length > 0;
+    const hasOptions = options.some((option) => option.value);
 
-    if (control === "multiSelect") {
+    if (control === "multiSelect" || control === "select") {
       return (
-        <Select
+        <OptionSelect
           className={styles.control}
-          size="small"
-          mode={allowCustom ? "tags" : "multiple"}
-          allowClear
-          showSearch
-          maxTagCount="responsive"
+          multiple={control === "multiSelect"}
+          allowCustom={allowCustom}
           placeholder={placeholder}
           options={options}
-          popupMatchSelectWidth={false}
-          value={splitValues(value)}
-          onChange={(next) => onCommit(variable.id, joinValues(next || []))}
+          separator={filterUtil.valuesSplit()}
+          value={value}
+          onChange={(next) => onCommit(variable.id, next)}
         />
       );
     }
 
-    if (control === "select" || (hasOptions && control !== "number")) {
-      if (allowCustom) {
-        return (
-          <AutoComplete
-            className={styles.control}
-            size="small"
-            allowClear
-            placeholder={placeholder}
-            options={options}
-            popupMatchSelectWidth={false}
-            value={value}
-            filterOption={(input, option) => {
-              const keyword = input.toLowerCase();
-              const optionLabel = String(option?.label ?? "").toLowerCase();
-              const optionValue = String(option?.value ?? "").toLowerCase();
-              return (
-                optionLabel.includes(keyword) || optionValue.includes(keyword)
-              );
-            }}
-            onChange={(next) => onCommit(variable.id, next || "")}
-          />
-        );
-      }
+    if (hasOptions && control !== "number") {
       return (
-        <Select
+        <OptionSelect
           className={styles.control}
-          size="small"
-          allowClear
-          showSearch
+          allowCustom={allowCustom}
           placeholder={placeholder}
           options={options}
-          popupMatchSelectWidth={false}
-          value={value || undefined}
-          onChange={(next) => onCommit(variable.id, next || "")}
+          value={value}
+          onChange={(next) => onCommit(variable.id, next)}
         />
       );
     }

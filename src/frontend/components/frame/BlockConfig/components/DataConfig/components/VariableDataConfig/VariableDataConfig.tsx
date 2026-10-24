@@ -1,9 +1,11 @@
-import React from "react";
-import { Button, Input, InputNumber, Select, Switch } from "antd";
+import React, { useState } from "react";
+import { Button, Input, InputNumber, Segmented, Select, Switch } from "antd";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { basic } from "utils";
+import OptionSelect from "@/components/blocks/Variable/OptionSelect";
 import styles from "./VariableDataConfig.less";
 
 const CONTROLS: BlockOptions.VariableControl[] = [
@@ -17,11 +19,18 @@ const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const formatOptions = (options?: BlockOptions.VariableOption[]) => {
   return (options || [])
-    .map((option) =>
-      !option.value || option.label === option.value
-        ? option.label
-        : `${option.label}|${option.value}`,
-    )
+    .map((option) => {
+      const value = String(option.value || "").trim();
+      const label = String(option.label || "").trim();
+      if (!value && !label) {
+        return "";
+      }
+      if (!value || !label || label === value) {
+        return label || value;
+      }
+      return `${label}|${value}`;
+    })
+    .filter((line) => !!line)
     .join("\n");
 };
 
@@ -31,11 +40,22 @@ const parseOptions = (text: string): BlockOptions.VariableOption[] => {
     .map((line) => line.trim())
     .filter((line) => !!line)
     .map((line) => {
-      const [labelRaw, valueRaw] = line.split("|");
-      const label = (labelRaw || "").trim();
-      const value = (valueRaw || label).trim();
+      const sep = line.indexOf("|");
+      if (sep < 0) {
+        return { id: basic.uuid(), label: line, value: line };
+      }
+      const label = line.slice(0, sep).trim();
+      const value = line.slice(sep + 1).trim() || label;
       return { id: basic.uuid(), label, value };
     });
+};
+
+const hasDistinctLabel = (options?: BlockOptions.VariableOption[]) => {
+  return (options || []).some((option) => {
+    const value = String(option.value || "").trim();
+    const label = String(option.label || "").trim();
+    return !!value && !!label && label !== value;
+  });
 };
 
 const normalizeName = (
@@ -63,13 +83,6 @@ const normalizeName = (
     index += 1;
   }
   return `${name}_${index}`;
-};
-
-const readMulti = (value?: string) => {
-  return String(value || "")
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
 };
 
 const VariableDataConfig = () => {
@@ -181,6 +194,154 @@ const VariableDataConfig = () => {
   );
 };
 
+type OptionsEditMode = "text" | "pair";
+
+interface OptionsEditorProps {
+  options: BlockOptions.VariableOption[];
+  onChange: (options: BlockOptions.VariableOption[]) => void;
+}
+
+const OptionsEditor = (props: OptionsEditorProps) => {
+  const { options, onChange } = props;
+  const i18n = useI18n();
+  const [mode, setMode] = useState<OptionsEditMode>(
+    hasDistinctLabel(options) ? "pair" : "text",
+  );
+  const [text, setText] = useState(() => formatOptions(options));
+
+  const commitText = () => {
+    const parsed = parseOptions(text);
+    const formatted = formatOptions(parsed);
+    setText(formatted);
+    if (formatted !== formatOptions(options)) {
+      onChange(parsed);
+    }
+  };
+
+  const switchMode = (next: OptionsEditMode) => {
+    if (next === mode) {
+      return;
+    }
+    if (mode === "text") {
+      commitText();
+    } else {
+      setText(formatOptions(options));
+    }
+    setMode(next);
+  };
+
+  const updateOption = (
+    index: number,
+    patch: Partial<BlockOptions.VariableOption>,
+  ) => {
+    onChange(
+      options.map((option, optionIndex) =>
+        optionIndex === index ? { ...option, ...patch } : option,
+      ),
+    );
+  };
+
+  return (
+    <div className={styles.optionsEditor}>
+      <Segmented
+        size="small"
+        value={mode}
+        options={[
+          {
+            label: i18n.text("block.variable.config.options.mode.text"),
+            value: "text",
+          },
+          {
+            label: i18n.text("block.variable.config.options.mode.pair"),
+            value: "pair",
+          },
+        ]}
+        onChange={(next) => switchMode(next as OptionsEditMode)}
+      />
+      {mode === "text" ? (
+        <Input.TextArea
+          rows={3}
+          className={styles.optionsText}
+          spellCheck={false}
+          value={text}
+          placeholder={i18n.text("block.variable.config.options.placeholder")}
+          onChange={(event) => setText(event.target.value)}
+          onBlur={commitText}
+        />
+      ) : (
+        <div className={styles.optionPairs}>
+          <div className={styles.optionPairHead}>
+            <span className={styles.pairValue}>
+              {i18n.text("block.variable.config.options.value")}
+            </span>
+            <span className={styles.pairLabel}>
+              {i18n.text("block.variable.config.options.label")}
+            </span>
+          </div>
+          {options.map((option, index) => (
+            <div
+              key={option.id || `option-${index}`}
+              className={styles.optionPair}
+            >
+              <Input
+                size="small"
+                className={styles.pairValue}
+                spellCheck={false}
+                value={option.value || ""}
+                placeholder={i18n.text(
+                  "block.variable.config.options.value.placeholder",
+                )}
+                onChange={(event) =>
+                  updateOption(index, { value: event.target.value })
+                }
+              />
+              <Input
+                size="small"
+                className={styles.pairLabel}
+                spellCheck={false}
+                value={option.label || ""}
+                placeholder={i18n.text(
+                  "block.variable.config.options.label.placeholder",
+                )}
+                onChange={(event) =>
+                  updateOption(index, { label: event.target.value })
+                }
+              />
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() =>
+                  onChange(
+                    options.filter((_, optionIndex) => optionIndex !== index),
+                  )
+                }
+              />
+            </div>
+          ))}
+          <Button
+            type="dashed"
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={() =>
+              onChange(
+                options.concat({
+                  id: basic.uuid(),
+                  label: "",
+                  value: "",
+                }),
+              )
+            }
+          >
+            {i18n.text("block.variable.config.options.add")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface VariableRowProps {
   item: BlockOptions.VariableItem;
   invalid: boolean;
@@ -198,24 +359,17 @@ const VariableRow = (props: VariableRowProps) => {
   const options = item.options || [];
 
   const renderDefault = () => {
-    if (control === "multiSelect") {
+    if (control === "multiSelect" || control === "select") {
       return (
-        <Select
-          size="small"
-          style={{ width: 220 }}
-          mode={item.allowCustom !== false ? "tags" : "multiple"}
-          allowClear
+        <OptionSelect
+          multiple={control === "multiSelect"}
+          allowCustom={item.allowCustom !== false}
+          style={{ width: control === "multiSelect" ? 220 : 160 }}
           placeholder={i18n.text("block.variable.config.defaultValue")}
-          options={options
-            .filter((option) => option.value)
-            .map((option) => ({
-              label: option.label || option.value,
-              value: option.value,
-            }))}
-          value={readMulti(item.defaultValue)}
-          onChange={(next) =>
-            onChange({ defaultValue: (next || []).join(",") })
-          }
+          options={options}
+          separator=","
+          value={item.defaultValue || ""}
+          onChange={(next) => onChange({ defaultValue: next })}
         />
       );
     }
@@ -234,25 +388,6 @@ const VariableRow = (props: VariableRowProps) => {
           onChange={(next) =>
             onChange({ defaultValue: next == null ? "" : String(next) })
           }
-        />
-      );
-    }
-    if (choice && item.allowCustom === false) {
-      return (
-        <Select
-          size="small"
-          style={{ width: 160 }}
-          allowClear
-          showSearch
-          placeholder={i18n.text("block.variable.config.defaultValue")}
-          options={options
-            .filter((option) => option.value)
-            .map((option) => ({
-              label: option.label || option.value,
-              value: option.value,
-            }))}
-          value={item.defaultValue || undefined}
-          onChange={(next) => onChange({ defaultValue: next || "" })}
         />
       );
     }
@@ -328,15 +463,9 @@ const VariableRow = (props: VariableRowProps) => {
               onChange={(checked) => onChange({ allowCustom: checked })}
             />
           </label>
-          <Input.TextArea
-            rows={3}
-            style={{ width: 360 }}
-            key={`${item.id}-${formatOptions(options)}`}
-            defaultValue={formatOptions(options)}
-            placeholder={i18n.text("block.variable.config.options.placeholder")}
-            onBlur={(event) =>
-              onChange({ options: parseOptions(event.target.value) })
-            }
+          <OptionsEditor
+            options={options}
+            onChange={(next) => onChange({ options: next })}
           />
         </div>
       ) : null}
