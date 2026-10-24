@@ -180,29 +180,17 @@ const BlocksBox = (props: BlocksBoxProps) => {
     );
 
     gridRef.current = grid;
+    // 功能卡片等内容是父卡片成为 widget 之后才挂上的，GridStack 会误登记成 subgrid
+    gridstackDrag.detachAccidentalSubGrid(grid);
 
     const container = containerRef.current;
-    const origRemoveChild = container.removeChild.bind(container);
-    container.removeChild = function (child: Node): Node {
-      if (!container.contains(child)) {
-        return child;
-      }
-      return origRemoveChild(child);
-    } as typeof container.removeChild;
-
-    const origInsertBefore = container.insertBefore.bind(container);
-    container.insertBefore = function (
-      newChild: Node,
-      refChild: Node | null,
-    ): Node {
-      if (refChild && !container.contains(refChild)) {
-        return origInsertBefore(newChild, null);
-      }
-      return origInsertBefore(newChild, refChild);
-    } as typeof container.insertBefore;
+    const restoreGridDom = gridstackDrag.patchGridContainerDom(container);
 
     // 拖拽/缩放结束时同步到 Redux & 清理状态
-    const syncToRedux = () => {
+    const syncToRedux = (_event?: Event, el?: HTMLElement) => {
+      if (gridstackDrag.isForeignGridDrag(grid, el)) {
+        return;
+      }
       if (readonlyMode) return;
       skipPositionSync.current = true;
       try {
@@ -278,7 +266,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
 
     // 拖拽开始
     grid.on("dragstart", (_event: Event, el: HTMLElement) => {
-      if (readonlyMode) return;
+      if (readonlyMode || gridstackDrag.isForeignGridDrag(grid, el)) return;
       const node = (el as any).gridstackNode as GridStackNode | undefined;
       const b = allBlocksRef.current.find((item) => item.id === node?.id);
       setDragging(true);
@@ -313,14 +301,12 @@ const BlocksBox = (props: BlocksBoxProps) => {
         const droppedNodes = grid.save(false) as GridStackNode[];
 
         // 移除GridStack插入的sidebar clone元素（React会自行渲染新block）
-        const insertedEl = (newNode as any).el;
+        const insertedEl = (newNode as any).el as HTMLElement | undefined;
         const droppedCloneId = newNode.id;
         if (droppedCloneId) {
           gridRemovedIdsRef.current.add(droppedCloneId);
         }
-        if (insertedEl) {
-          grid.removeWidget(insertedEl, true, false);
-        }
+        gridstackDrag.forceRemoveWidgetEl(grid, insertedEl);
 
         // 关闭侧边栏添加面板
         dispatch(onShowAdd(false));
@@ -544,10 +530,7 @@ const BlocksBox = (props: BlocksBoxProps) => {
     });
 
     return () => {
-      if (container) {
-        container.removeChild = origRemoveChild;
-        container.insertBefore = origInsertBefore;
-      }
+      restoreGridDom();
       const currentGrid = gridRef.current;
       // 嵌套网格卸载时父网格可能已先 destroy（opts 被删除），
       // 子网格 removeAll 会回调 parentGridNode.grid.opts.sizeToContent 导致报错，需先断开父子关联

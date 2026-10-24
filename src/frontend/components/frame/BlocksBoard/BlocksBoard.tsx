@@ -165,27 +165,13 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     gridRef.current = grid;
 
     const container = containerRef.current;
-    const origRemoveChild = container.removeChild.bind(container);
-    container.removeChild = function (child: Node): Node {
-      if (!container.contains(child)) {
-        return child;
-      }
-      return origRemoveChild(child);
-    } as typeof container.removeChild;
-
-    const origInsertBefore = container.insertBefore.bind(container);
-    container.insertBefore = function (
-      newChild: Node,
-      refChild: Node | null,
-    ): Node {
-      if (refChild && !container.contains(refChild)) {
-        return origInsertBefore(newChild, null);
-      }
-      return origInsertBefore(newChild, refChild);
-    } as typeof container.insertBefore;
+    const restoreGridDom = gridstackDrag.patchGridContainerDom(container);
 
     // 拖拽/缩放结束时同步到 Redux & 清理 hover 状态
-    const syncToRedux = () => {
+    const syncToRedux = (_event?: Event, el?: HTMLElement) => {
+      if (gridstackDrag.isForeignGridDrag(grid, el)) {
+        return;
+      }
       draggingOutIdRef.current = null;
       skipPositionSync.current = true;
       try {
@@ -277,6 +263,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
 
     // 拖拽开始
     grid.on("dragstart", (_event: Event, el: HTMLElement) => {
+      if (gridstackDrag.isForeignGridDrag(grid, el)) {
+        return;
+      }
       const node = (el as any).gridstackNode as GridStackNode | undefined;
       const w = blocksRef.current.find((item) => item.id === node?.id);
       draggingOutIdRef.current = node?.id || null;
@@ -315,10 +304,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         if (existingBlock?.id) {
           gridRemovedIdsRef.current.add(existingBlock.id);
         }
-        const insertedEl = (newNode as any).el;
-        if (insertedEl) {
-          grid.removeWidget(insertedEl, true, false);
-        }
+        gridstackDrag.forceRemoveWidgetEl(grid, (newNode as any).el);
 
         dispatch(onShowAdd(false));
 
@@ -471,10 +457,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     });
 
     return () => {
-      if (container) {
-        container.removeChild = origRemoveChild;
-        container.insertBefore = origInsertBefore;
-      }
+      restoreGridDom();
       gridRef.current?.destroy(false);
       gridRef.current = null;
     };
