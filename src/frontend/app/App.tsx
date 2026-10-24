@@ -17,6 +17,7 @@ import {
   Workbench,
   InitFrame,
   AddBlockSidebar,
+  BigScreenStage,
 } from "components";
 import { useInit } from "hooks";
 import cn from "../locales/zh_CN";
@@ -62,6 +63,9 @@ const _App = (props: { ready: boolean }) => {
     loading: loadingSystemData,
   } = useAppSelector((state) => state.systemData);
   const layoutInited = useAppSelector((state) => state.frame.layoutInited);
+  const bigScreenMode = useAppSelector(
+    (state) => state.settings.bigScreenMode,
+  );
   const antLocale = get(ANT_LANG, locale);
   const didTryFetchSystemDataRef = useRef(false);
 
@@ -252,14 +256,20 @@ const _App = (props: { ready: boolean }) => {
         <MsgContext.Provider value={{ onSendMsg: sendMsg, clientId }}>
           <InitFrame>
             <div className={styles.container}>
-              <AddBlockSidebar />
-              <Header />
-              {layoutInited ? (
+              {bigScreenMode === "off" ? (
                 <>
-                  <Workbench />
-                  <Footer />
+                  <AddBlockSidebar />
+                  <Header />
+                  {layoutInited ? (
+                    <>
+                      <Workbench />
+                      <Footer />
+                    </>
+                  ) : null}
                 </>
-              ) : null}
+              ) : (
+                <BigScreenStage />
+              )}
               <GlobalModals />
             </div>
           </InitFrame>

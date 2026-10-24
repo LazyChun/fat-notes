@@ -1,0 +1,42 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  margin-bottom: 4px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}
+
+.handle {
+  display: flex;
+  align-items: center;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.name,
+.missing {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.missing {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.remove {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.45);
+  &:hover {
+    color: rgba(0, 0, 0, 0.88);
+  }
+}

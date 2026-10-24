@@ -388,6 +388,24 @@ def fullWindow(windowUid:str):
    print(f"[ERROR] maximizeWindow: hwnd={hwnd}, window not found for uid={windowUid}")
    return Resp.fail(i18n_t("errors.window_not_found"))
 
+# 大屏：窗口铺满当前显示器
+@uiServer.route('/enterBigScreen/<windowUid>')
+def enterBigScreen(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd and winNative.enter_presentation(hwnd):
+      return Resp.ok({"active": True})
+   print(f"[ERROR] enterBigScreen: hwnd={hwnd}, window not found for uid={windowUid}")
+   return Resp.fail(i18n_t("errors.window_not_found"))
+
+# 退出大屏，恢复进入前的窗口大小
+@uiServer.route('/exitBigScreen/<windowUid>')
+def exitBigScreen(windowUid:str):
+   hwnd = winNative.get_hwnd(windowUid)
+   if hwnd and winNative.exit_presentation(hwnd):
+      return Resp.ok({"active": False})
+   print(f"[ERROR] exitBigScreen: hwnd={hwnd}, window not found for uid={windowUid}")
+   return Resp.fail(i18n_t("errors.window_not_found"))
+
 # 还原窗口
 @uiServer.route('/restore/<windowUid>')
 def restoreWindow(windowUid:str):

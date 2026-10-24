@@ -234,6 +234,8 @@ import eventLinkLines from "./images/event-link-lines.svg";
 import eventLinkLinesOff from "./images/event-link-lines-off.svg";
 import previewMode from "./images/preview-mode.svg";
 import previewModeOff from "./images/preview-mode-off.svg";
+import bigScreen from "./images/big-screen.svg";
+import bigScreenCarousel from "./images/big-screen-carousel.svg";
 
 export default {
   trash,
@@ -453,4 +455,6 @@ export default {
   eventLinkLinesOff,
   previewMode,
   previewModeOff,
+  bigScreen,
+  bigScreenCarousel,
 };

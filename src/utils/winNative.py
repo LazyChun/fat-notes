@@ -148,6 +148,9 @@ class _NCCALCPARAMS(ctypes.Structure):
 # 保存窗口过程引用, 防止被 GC 回收
 _old_procs = {}
 _new_procs = {}
+# 大屏展示中的窗口。这些窗口最大化时铺满整个显示器（含任务栏）
+_presentation_hwnds = set()
+_presentation_was_zoomed = {}
 # 保存 HICON, 防止被回收后任务栏图标变回默认 - AgentCode
 _icon_handles = []
 
@@ -207,11 +210,22 @@ def _make_proc(hwnd):
             if user32.GetMonitorInfoW(hmon, ctypes.byref(mi)):
                 fx, ftop, fbot = _nc_border(h)
                 mmi = _MINMAXINFO.from_address(l)
-                # 边框厚度藏到屏幕外, 客户区正好 = 工作区
-                mmi.ptMaxPosition.x = mi.rcWork.left - mi.rcMonitor.left - fx
-                mmi.ptMaxPosition.y = mi.rcWork.top - mi.rcMonitor.top - ftop
-                mmi.ptMaxSize.x = (mi.rcWork.right - mi.rcWork.left) + 2 * fx
-                mmi.ptMaxSize.y = (mi.rcWork.bottom - mi.rcWork.top) + ftop + fbot
+                if int(hwnd) in _presentation_hwnds:
+                    # 大屏模式盖住整个显示器，任务栏一并遮住
+                    mon_w = mi.rcMonitor.right - mi.rcMonitor.left
+                    mon_h = mi.rcMonitor.bottom - mi.rcMonitor.top
+                    mmi.ptMaxPosition.x = -fx
+                    mmi.ptMaxPosition.y = -ftop
+                    mmi.ptMaxSize.x = mon_w + 2 * fx
+                    mmi.ptMaxSize.y = mon_h + ftop + fbot
+                    mmi.ptMaxTrackSize.x = mmi.ptMaxSize.x
+                    mmi.ptMaxTrackSize.y = mmi.ptMaxSize.y
+                else:
+                    # 边框厚度藏到屏幕外, 客户区正好 = 工作区
+                    mmi.ptMaxPosition.x = mi.rcWork.left - mi.rcMonitor.left - fx
+                    mmi.ptMaxPosition.y = mi.rcWork.top - mi.rcMonitor.top - ftop
+                    mmi.ptMaxSize.x = (mi.rcWork.right - mi.rcWork.left) + 2 * fx
+                    mmi.ptMaxSize.y = (mi.rcWork.bottom - mi.rcWork.top) + ftop + fbot
                 _dbg(
                     f"MINMAXINFO fx={fx} ftop={ftop} fbot={fbot} "
                     f"maxPos=({mmi.ptMaxPosition.x},{mmi.ptMaxPosition.y}) "
@@ -298,6 +312,37 @@ def restore(hwnd):
 def minimize(hwnd):
     if hwnd:
         user32.ShowWindow(hwnd, SW_MINIMIZE)
+
+
+def enter_presentation(hwnd):
+    """进入大屏：窗口最大化并铺满当前显示器。"""
+    if not hwnd or user32 is None:
+        return False
+    key = int(hwnd)
+    if key in _presentation_hwnds:
+        return True
+    _presentation_was_zoomed[key] = bool(user32.IsZoomed(key))
+    _presentation_hwnds.add(key)
+    # 已经最大化时先还原，再最大化，MINMAXINFO 才会按显示器尺寸重算
+    if user32.IsZoomed(key):
+        user32.ShowWindow(key, SW_RESTORE)
+    user32.ShowWindow(key, SW_MAXIMIZE)
+    return True
+
+
+def exit_presentation(hwnd):
+    """退出大屏，回到进入前的最大化或还原状态。"""
+    if not hwnd or user32 is None:
+        return False
+    key = int(hwnd)
+    if key not in _presentation_hwnds:
+        return True
+    was_zoomed = _presentation_was_zoomed.pop(key, False)
+    _presentation_hwnds.discard(key)
+    user32.ShowWindow(key, SW_RESTORE)
+    if was_zoomed:
+        user32.ShowWindow(key, SW_MAXIMIZE)
+    return True
 
 
 def _app_icon_path():

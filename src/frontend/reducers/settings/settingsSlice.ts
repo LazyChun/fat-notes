@@ -95,6 +95,52 @@ export const fetchComponentStyle = createAsyncThunk<ComponentStyle, void>(
   },
 );
 
+export interface BigScreenCarousel {
+  id: string;
+  name: string;
+  interval: number;
+  fileIds: string[];
+}
+
+export interface BigScreenConfig {
+  previewEnabled: boolean;
+  carouselEnabled: boolean;
+  carousels: BigScreenCarousel[];
+}
+
+export type BigScreenMode = "off" | "preview" | "carousel";
+
+const EMPTY_BIG_SCREEN: BigScreenConfig = {
+  previewEnabled: false,
+  carouselEnabled: false,
+  carousels: [],
+};
+
+export const fetchBigScreen = createAsyncThunk<BigScreenConfig, void>(
+  "settings/fetchBigScreen",
+  async () => {
+    const resp = await requests.get<BigScreenConfig>("app/system/bigScreen");
+    if (!resp.isOk || !resp.data) {
+      throw new Error(resp.message || "Request failed");
+    }
+    return resp.data;
+  },
+);
+
+export const saveBigScreen = createAsyncThunk<
+  BigScreenConfig,
+  BigScreenConfig
+>("settings/saveBigScreen", async (config) => {
+  const resp = await requests.post<BigScreenConfig>(
+    "app/system/setBigScreen",
+    config,
+  );
+  if (!resp.isOk || !resp.data) {
+    throw new Error(resp.message || "Request failed");
+  }
+  return resp.data;
+});
+
 export const saveComponentStyle = createAsyncThunk<
   ComponentStyle,
   ComponentStyle
@@ -120,8 +166,32 @@ export const settingsSlice = createSlice({
     showEventLinkLines: true,
     // 预览模式：卡片只渲染，不可编辑
     previewMode: localStorage.getItem(PREVIEW_MODE_STORAGE_KEY) === "1",
+    bigScreen: EMPTY_BIG_SCREEN,
+    // 当前是否处于大屏展示。off 为普通界面，preview 为当前仪表，carousel 为轮播
+    bigScreenMode: "off" as BigScreenMode,
+    bigScreenCarouselId: "",
+    bigScreenIndex: 0,
   },
   reducers: {
+    enterBigScreenPreview: (state) => {
+      state.bigScreenMode = "preview";
+      state.bigScreenCarouselId = "";
+      state.bigScreenIndex = 0;
+    },
+    enterBigScreenCarousel: (state, action) => {
+      state.bigScreenMode = "carousel";
+      state.bigScreenCarouselId = String(action.payload || "");
+      state.bigScreenIndex = 0;
+    },
+    exitBigScreen: (state) => {
+      state.bigScreenMode = "off";
+      state.bigScreenCarouselId = "";
+      state.bigScreenIndex = 0;
+    },
+    setBigScreenIndex: (state, action) => {
+      const index = Number(action.payload);
+      state.bigScreenIndex = Number.isFinite(index) && index >= 0 ? index : 0;
+    },
     // 切换正常/预览模式
     setPreviewMode: (state, action) => {
       const previewMode = !!action.payload;
@@ -163,8 +233,24 @@ export const settingsSlice = createSlice({
     builder.addCase(saveShowEventLinkLines.rejected, (state, action) => {
       state.showEventLinkLines = !action.meta.arg;
     });
+    builder.addCase(fetchBigScreen.fulfilled, (state, action) => {
+      state.bigScreen = action.payload;
+    });
+    builder.addCase(saveBigScreen.pending, (state, action) => {
+      state.bigScreen = action.meta.arg;
+    });
+    builder.addCase(saveBigScreen.fulfilled, (state, action) => {
+      state.bigScreen = action.payload;
+    });
   },
 });
 
-export const { changeLanguage, setPreviewMode } = settingsSlice.actions;
+export const {
+  changeLanguage,
+  setPreviewMode,
+  enterBigScreenPreview,
+  enterBigScreenCarousel,
+  exitBigScreen,
+  setBigScreenIndex,
+} = settingsSlice.actions;
 export default settingsSlice.reducer;

@@ -277,6 +277,10 @@ enum IconType {
   FLOW_THINK = "flowThink",
   // 富文本
   FLOW_RICH_TEXT = "flowRichText",
+  // 大屏预览
+  BIG_SCREEN = "bigScreen",
+  // 大屏轮播
+  BIG_SCREEN_CAROUSEL = "bigScreenCarousel",
 }
 
 export default IconType;

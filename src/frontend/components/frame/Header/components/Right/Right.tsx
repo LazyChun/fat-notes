@@ -6,6 +6,7 @@ import {
   LayoutButtons,
   EventLinkLinesButton,
   PreviewModeButton,
+  BigScreenButtons,
 } from "./components";
 interface RightProps {}
 // 头部右侧按钮
@@ -15,6 +16,7 @@ const Right = (props: RightProps) => {
       <PreviewModeButton />
       <EventLinkLinesButton />
       <LayoutButtons />
+      <BigScreenButtons />
       <WinButtons />
     </div>
   );

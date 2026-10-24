@@ -51,6 +51,19 @@ class SetComponentStyleReq(BaseModel):
     style: dict[str, Any] = {}
 
 
+class BigScreenCarouselReq(BaseModel):
+    id: str = ""
+    name: str = ""
+    interval: int = 10
+    fileIds: list[str] = []
+
+
+class SetBigScreenReq(BaseModel):
+    previewEnabled: bool = False
+    carouselEnabled: bool = False
+    carousels: list[BigScreenCarouselReq] = []
+
+
 def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
     """构造单个端口的信息段。
 
@@ -223,6 +236,19 @@ def set_component_style(req: SetComponentStyleReq):
     """保存新建卡片的外框与浮层默认样式"""
     style = configService.set_component_style(req.style or {})
     return Resp.ok({"style": style})
+
+
+@systemApp.get("/bigScreen")
+def get_big_screen():
+    """大屏预览开关、轮播开关和轮播列表"""
+    return Resp.ok(configService.get_big_screen())
+
+
+@systemApp.post("/setBigScreen")
+def set_big_screen(req: SetBigScreenReq):
+    """保存大屏预览与轮播配置"""
+    saved = configService.set_big_screen(req.model_dump())
+    return Resp.ok(saved)
 
 def _get_cursor_pos_win() -> tuple[int, int]:
     pt = wintypes.POINT()

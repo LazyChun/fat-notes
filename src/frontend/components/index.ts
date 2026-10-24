@@ -72,6 +72,7 @@ import PrimarySideBar from "./frame/PrimarySideBar/PrimarySideBar";
 import SecondarySideBar from "./frame/SecondarySideBar/SecondarySideBar";
 import WorkPages from "./frame/WorkPages/WorkPages";
 import BlocksBoard from "./frame/BlocksBoard/BlocksBoard";
+import BigScreenStage from "./frame/BigScreen/BigScreenStage";
 import InitFrame from "./frame/InitFrame/InitFrame";
 import AddBlockSidebar from "./frame/AddBlockSidebar/AddBlockSidebar";
 import BlockConfig from "./frame/BlockConfig/BlockConfig";
@@ -171,6 +172,7 @@ export {
   SecondarySideBar,
   WorkPages,
   BlocksBoard,
+  BigScreenStage,
   InitFrame,
   AddBlockSidebar,
   BlockConfig,

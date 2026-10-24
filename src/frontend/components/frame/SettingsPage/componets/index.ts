@@ -1,4 +1,5 @@
 export { default as BasicSettings } from "./BasicSettings/BasicSettings";
+export { default as BigScreenSettings } from "./BigScreenSettings/BigScreenSettings";
 export { default as LanguageSettings } from "./LanguageSettings/LanguageSettings";
 export { default as ColorSettings } from "./ColorSettings/ColorSettings";
 export { default as ComponentStyleSettings } from "./ComponentStyleSettings/ComponentStyleSettings";

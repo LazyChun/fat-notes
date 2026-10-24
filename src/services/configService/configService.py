@@ -80,7 +80,13 @@ default_config = {
     # 新建卡片的外框与浮层默认样式。panel 为外框，tooltip 为浮层；缺省项使用内置默认值
     "componentStyleDefaults": {},
     # 是否显示看板事件连线
-    "showEventLinkLines": True
+    "showEventLinkLines": True,
+    # 大屏预览与轮播。previewEnabled / carouselEnabled 控制右上角入口，carousels 为轮播列表
+    "bigScreen": {
+        "previewEnabled": False,
+        "carouselEnabled": False,
+        "carousels": [],
+    },
 }
 
 # 推荐颜色数量上限
@@ -276,6 +282,78 @@ def set_show_event_link_lines(show: bool) -> bool:
     config["showEventLinkLines"] = value
     _save_common_config(config)
     return value
+
+# 大屏轮播数量与单个轮播里的文件数量上限
+MAX_BIG_SCREEN_CAROUSELS = 50
+MAX_BIG_SCREEN_FILES = 100
+MAX_BIG_SCREEN_NAME = 64
+MIN_BIG_SCREEN_INTERVAL = 1
+MAX_BIG_SCREEN_INTERVAL = 86400
+
+def _empty_big_screen() -> dict:
+    return {
+        "previewEnabled": False,
+        "carouselEnabled": False,
+        "carousels": [],
+    }
+
+def normalize_big_screen(raw) -> dict:
+    """整理大屏配置：开关、轮播名称、切换间隔和文件顺序。"""
+    if not isinstance(raw, dict):
+        return _empty_big_screen()
+    carousels = []
+    seen_ids = set()
+    for item in raw.get("carousels") or []:
+        if not isinstance(item, dict):
+            continue
+        carousel_id = str(item.get("id") or "").strip()
+        if not carousel_id or carousel_id in seen_ids:
+            carousel_id = str(uuid.uuid4())
+        seen_ids.add(carousel_id)
+        name = str(item.get("name") or "").strip()[:MAX_BIG_SCREEN_NAME]
+        if not name:
+            continue
+        try:
+            interval = int(item.get("interval") or 10)
+        except (TypeError, ValueError):
+            interval = 10
+        interval = max(MIN_BIG_SCREEN_INTERVAL, min(MAX_BIG_SCREEN_INTERVAL, interval))
+        file_ids = []
+        seen_files = set()
+        for file_id in item.get("fileIds") or []:
+            file_id = str(file_id or "").strip()
+            if not file_id or file_id in seen_files:
+                continue
+            seen_files.add(file_id)
+            file_ids.append(file_id)
+            if len(file_ids) >= MAX_BIG_SCREEN_FILES:
+                break
+        carousels.append({
+            "id": carousel_id,
+            "name": name,
+            "interval": interval,
+            "fileIds": file_ids,
+        })
+        if len(carousels) >= MAX_BIG_SCREEN_CAROUSELS:
+            break
+    return {
+        "previewEnabled": raw.get("previewEnabled") is True,
+        "carouselEnabled": raw.get("carouselEnabled") is True,
+        "carousels": carousels,
+    }
+
+# 获取大屏预览与轮播配置
+def get_big_screen() -> dict:
+    config = get_common_config()
+    return normalize_big_screen(config.get("bigScreen") or {})
+
+# 保存大屏预览与轮播配置
+def set_big_screen(raw) -> dict:
+    normalized = normalize_big_screen(raw)
+    config = get_common_config()
+    config["bigScreen"] = normalized
+    _save_common_config(config)
+    return normalized
 
 # 获取运行时实际的UI服务器端口（由主进程启动时通过环境变量 FAT_UI_PORT 注入，
 # 端口被占用时主进程会自动切换为可用端口）

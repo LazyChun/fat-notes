@@ -24,6 +24,42 @@ export default {
   "settings.basic.colors.remove": "Remove color",
   "settings.basic.colors.invalid": "Invalid color",
   "settings.catalog.basic.componentStyle": "Component Style",
+  "settings.catalog.basic.bigScreen": "Big Screen",
+  "settings.basic.bigScreen.preview": "Enable big screen preview",
+  "settings.basic.bigScreen.preview.desc":
+    "When enabled, a big screen icon appears at the top right. Click it to fill the screen with the current dashboard in preview mode.",
+  "settings.basic.bigScreen.preview.button": "Big screen preview",
+  "settings.basic.bigScreen.preview.empty": "Open a dashboard file first",
+  "settings.basic.bigScreen.carousel": "Enable big screen carousel",
+  "settings.basic.bigScreen.carousel.desc":
+    "When enabled, a carousel icon appears at the top right. Click it, pick a carousel, and the dashboards play in order on the full screen.",
+  "settings.basic.bigScreen.carousel.button": "Big screen carousel",
+  "settings.basic.bigScreen.carousel.list": "Carousels",
+  "settings.basic.bigScreen.carousel.create": "New carousel",
+  "settings.basic.bigScreen.carousel.edit": "Edit carousel",
+  "settings.basic.bigScreen.carousel.empty": "No carousels yet. Create one from the button above.",
+  "settings.basic.bigScreen.carousel.menu.empty":
+    "No carousels yet. Create one in Basic settings.",
+  "settings.basic.bigScreen.carousel.name": "Name",
+  "settings.basic.bigScreen.carousel.name.required": "Enter a carousel name",
+  "settings.basic.bigScreen.carousel.name.placeholder": "For example: Lobby",
+  "settings.basic.bigScreen.carousel.interval": "Interval",
+  "settings.basic.bigScreen.carousel.interval.unit": "sec",
+  "settings.basic.bigScreen.carousel.interval.required": "Enter an interval",
+  "settings.basic.bigScreen.carousel.files": "Files",
+  "settings.basic.bigScreen.carousel.files.hint":
+    "Check the dashboards to play. The list below is the play order, and you can drag to reorder it.",
+  "settings.basic.bigScreen.carousel.files.required":
+    "Select at least one dashboard file",
+  "settings.basic.bigScreen.carousel.files.empty": "No files selected",
+  "settings.basic.bigScreen.carousel.files.missing": "File deleted",
+  "settings.basic.bigScreen.carousel.summary":
+    "{count} files · every {seconds}s",
+  "settings.basic.bigScreen.carousel.delete.confirm": "Delete this carousel?",
+  "settings.basic.bigScreen.carousel.play.empty":
+    "This carousel has no dashboard files to play",
+  "settings.basic.bigScreen.exitHint": "Press Esc to exit",
+  "settings.basic.bigScreen.empty": "No dashboard to show",
   "settings.basic.componentStyle.title": "Default Card Style",
   "settings.basic.componentStyle.desc":
     "Configure the default frame and overlay of new cards. Changes apply to cards created after saving; existing cards are not affected. Cards such as text and form controls keep their own transparent background or special padding. Overlay defaults apply to cards with overlays, such as line, pie, radar, heat and candlestick charts.",

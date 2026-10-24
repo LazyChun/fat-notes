@@ -47,6 +47,8 @@ const ROW_HEIGHT = 8;
 
 interface BlocksBoardProps {
   panel: WorkFrameState.SplitPanel;
+  // 大屏展示时强制预览：只渲染，不进入编辑
+  forcePreview?: boolean;
 }
 
 interface _BlocksBoardProps extends BlocksBoardProps {
@@ -74,7 +76,10 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   }, isEqual);
   const blocks = board?.blocks || [];
   const dispatch = useAppDispatch();
-  const previewMode = useAppSelector((state) => state.settings.previewMode);
+  const storedPreviewMode = useAppSelector(
+    (state) => state.settings.previewMode,
+  );
+  const previewMode = !!props.forcePreview || storedPreviewMode;
   const previewModeRef = useRef(previewMode);
   previewModeRef.current = previewMode;
 
@@ -813,7 +818,10 @@ const BlocksBoard = (props: BlocksBoardProps) => {
   const { panel } = props;
   const tabId = panel.activeTabId;
   const dispatch = useAppDispatch();
-  const previewMode = useAppSelector((state) => state.settings.previewMode);
+  const storedPreviewMode = useAppSelector(
+    (state) => state.settings.previewMode,
+  );
+  const previewMode = !!props.forcePreview || storedPreviewMode;
 
   return (
     <div

@@ -12,6 +12,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { getSettingsPage, subscribe } from "@/pluginSdk/registry";
 import {
   BasicSettings,
+  BigScreenSettings,
   ColorSettings,
   ComponentStyleSettings,
   IconsSettings,
@@ -151,6 +152,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "basic.componentStyle"}>
           <ComponentStyleSettings />
+        </Case>
+        <Case condition={kind === "basic.bigScreen"}>
+          <BigScreenSettings />
         </Case>
         <Case condition={isPluginPage}>
           {pluginPage ? (
