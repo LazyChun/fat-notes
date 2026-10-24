@@ -27,6 +27,7 @@ const MarkdownContent = () => {
       id: item.id,
       name: item.name,
       dataType: "string",
+      system: item.system,
     }));
   }, [inputVars]);
 

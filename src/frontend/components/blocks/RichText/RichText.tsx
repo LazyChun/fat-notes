@@ -7,6 +7,7 @@ import { useAppDispatch } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { FatRichTextEditor } from "components";
 import { useI18n, useBlockInputBindings } from "hooks";
+import { replaceDollarTokens } from "@/utils/boardVariable";
 
 interface RichTextProps {
   item: Block.Item;
@@ -38,22 +39,7 @@ const RichText = (props: RichTextProps) => {
     }
 
     const substituteString = (input: string) => {
-      let res = input;
-      Object.entries(inputValues).forEach(([key, val]) => {
-        const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const regex = new RegExp(`\\$${escapedKey}(?:&|(?![a-zA-Z0-9_]))`, "g");
-
-        let replacement = "";
-        if (val === undefined || val === null) {
-          replacement = "";
-        } else if (typeof val === "object") {
-          replacement = JSON.stringify(val);
-        } else {
-          replacement = String(val);
-        }
-        res = res.replace(regex, replacement);
-      });
-      return res;
+      return replaceDollarTokens(input, inputValues);
     };
 
     const mapNode = (node: Descendant): Descendant => {

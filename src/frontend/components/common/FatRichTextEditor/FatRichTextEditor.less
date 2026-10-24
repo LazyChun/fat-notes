@@ -81,6 +81,9 @@
   min-width: 120px;
 
   .variableItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 4px 8px;
     cursor: pointer;
     font-size: 13px;
@@ -91,5 +94,9 @@
     &.active {
       background: #e6f4ff;
     }
+  }
+
+  .variableName {
+    min-width: 0;
   }
 }

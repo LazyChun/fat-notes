@@ -72,14 +72,15 @@ const _App = (props: { ready: boolean }) => {
     dayjs.locale(locale === "zh_CN" ? "zh-cn" : "en");
   }, [locale]);
 
-  // 首次进入时拉取系统数据配置（含动态 i18n 文案） 
+  // 后端就绪后拉取系统数据，供国际化文案和 $ 变量提示使用
   useEffect(() => {
+    if (!ready) return;
     if (didLoadSystemData) return;
     if (loadingSystemData) return;
     if (didTryFetchSystemDataRef.current) return;
     didTryFetchSystemDataRef.current = true;
     dispatch(fetchSystemDataConf());
-  }, [didLoadSystemData, dispatch, loadingSystemData]);
+  }, [ready, didLoadSystemData, dispatch, loadingSystemData]);
 
   // 合并内置语言包与系统动态文案 
   const messages = useMemo(() => {

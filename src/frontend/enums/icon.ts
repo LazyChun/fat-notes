@@ -83,6 +83,9 @@ enum IconType {
   SCRIPT = "script",
   PYTHON = "python",
   SERVER_PROCESS = "serverProcess",
+  SERVER = "server",
+  // 系统变量标记：圆圈、叉和两侧弧线
+  SYSTEM_MARK = "systemMark",
   MARIA_DB = "mariadb",
   POSTGRE_SQL = "postgresql",
   TIMESCALE_DB = "timescaledb",

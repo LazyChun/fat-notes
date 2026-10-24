@@ -1981,7 +1981,7 @@ export default {
   "block.timeFilter.config.hint": "Set the time filter's default range. After a filter event selects cards, those cards query with this time instead of the global time.",
   "block.variable.empty": "Add variables below. Use $name in text, titles, and filter values",
   "block.variable.value.placeholder": "Enter a value",
-  "block.variable.config.hint": "Once defined, a variable is available to every card on this dashboard. No event setup is required. Write $name in text, card titles, and query filter values to insert the current value. For example, $value.",
+  "block.variable.config.hint": "Once defined, a variable is available to every card on this dashboard. No event setup is required. Write $name in text, card titles, and query filter values to insert the current value. For example, $value. System variables work in the same places and are listed below the other variables in the $ menu.",
   "block.variable.config.add": "Add variable",
   "block.variable.config.empty": "No variables yet",
   "block.variable.config.name": "Name",

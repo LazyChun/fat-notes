@@ -7,6 +7,7 @@ import { If, Then, Else } from "react-if";
 import { useSafeState } from "ahooks";
 import { MulitHighLight } from "components";
 import { useBlockInputBindings } from "hooks";
+import { replaceDollarTokens } from "@/utils/boardVariable";
 
 interface TextProps {
   item: Block.Item;
@@ -22,30 +23,7 @@ const Text = (props: TextProps) => {
   );
 
   const substitutedContent = useMemo(() => {
-    const content = textProperty.content || "";
-    if (!inputValues || Object.keys(inputValues).length === 0) {
-      return content;
-    }
-
-    let res = content;
-    Object.entries(inputValues).forEach(([key, val]) => {
-      const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(
-        `\\$${escapedKey}(?:&|(?![a-zA-Z0-9_]))`,
-        "g",
-      );
-
-      let replacement = "";
-      if (val === undefined || val === null) {
-        replacement = "";
-      } else if (typeof val === "object") {
-        replacement = JSON.stringify(val);
-      } else {
-        replacement = String(val);
-      }
-      res = res.replace(regex, replacement);
-    });
-    return res;
+    return replaceDollarTokens(textProperty.content || "", inputValues);
   }, [inputValues, textProperty.content]);
 
   const text = useMemo(() => {

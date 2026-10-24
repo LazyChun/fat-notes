@@ -27,6 +27,8 @@ import {
 } from "slate-react";
 import styles from "./FatRichTextEditor.less";
 import { RichTextToolbar } from "./components";
+import { VARIABLE_QUERY_RE } from "@/utils/boardVariable";
+import SystemVarMark from "../SystemVarMark/SystemVarMark";
 
 type RichTextMark = "bold" | "italic" | "underline" | "code";
 type RichTextBlock =
@@ -43,6 +45,7 @@ const LIST_TYPES: RichTextBlock[] = ["numbered-list", "bulleted-list"];
 interface VariableOption {
   id: string;
   name: string;
+  system?: boolean;
 }
 
 export interface FatRichTextEditorProps {
@@ -221,11 +224,22 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
   }, [enableVariableInput, readOnly, variableOptions]);
 
   const filteredVars = useMemo(() => {
-    if (!filterText) return variableOptionsFinal;
     const ft = filterText.toLowerCase();
-    return variableOptionsFinal.filter((v) =>
-      v.name.toLowerCase().startsWith(ft),
-    );
+    const matched = !ft
+      ? variableOptionsFinal
+      : variableOptionsFinal.filter((v) =>
+          v.name.toLowerCase().startsWith(ft),
+        );
+    const normal: VariableOption[] = [];
+    const system: VariableOption[] = [];
+    matched.forEach((item) => {
+      if (item.system) {
+        system.push(item);
+      } else {
+        normal.push(item);
+      }
+    });
+    return normal.concat(system);
   }, [filterText, variableOptionsFinal]);
 
   const getVariableMatch = useCallback(() => {
@@ -239,7 +253,7 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
     if (!Text.isText(node)) return null;
 
     const textBefore = node.text.slice(0, point.offset);
-    const match = textBefore.match(/\$([a-zA-Z0-9_]*)$/);
+    const match = textBefore.match(VARIABLE_QUERY_RE);
     if (!match) return null;
 
     const startOffset = point.offset - match[0].length;
@@ -473,7 +487,8 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
                   insertVariable(v.name);
                 }}
               >
-                {v.name}
+                <span className={styles.variableName}>{v.name}</span>
+                {v.system ? <SystemVarMark /> : null}
               </div>
             ))}
             {filteredVars.length === 0 ? (

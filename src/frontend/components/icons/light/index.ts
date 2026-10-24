@@ -91,6 +91,8 @@ import save from "./images/save.svg";
 import screenFull from "./images/screen-full.svg";
 
 import serverProcess from "./images/server-process.svg";
+import server from "./images/server.svg";
+import systemMark from "./images/system-mark.svg";
 import gear from "./images/gear.svg";
 
 import symbolColor from "./images/symbol-color.svg";
@@ -297,6 +299,8 @@ export default {
   script,
   python,
   serverProcess,
+  server,
+  systemMark,
   mariadb,
   postgresql,
   timescaledb,

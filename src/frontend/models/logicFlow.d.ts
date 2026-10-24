@@ -467,6 +467,8 @@ namespace LogicFlow {
     id: string;
     name: string;
     dataType: string;
+    // 系统变量。提示里排在其他变量下面，并单独标记
+    system?: boolean;
   }
 
   // http 请求节点

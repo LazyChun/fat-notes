@@ -29,6 +29,7 @@ const TextContent = (props: TextContentProps) => {
       id: v.id,
       name: v.name,
       dataType: "string",
+      system: v.system,
     }));
   }, [inputVars]);
 

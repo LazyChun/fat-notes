@@ -4,6 +4,32 @@ import { InputProps, Mentions, MentionsProps } from "antd";
 import classNames from "classnames";
 import { HighLightText } from "components";
 import { matchPinyin } from "@/utils/pinyinMatch";
+import SystemVarMark from "../SystemVarMark/SystemVarMark";
+
+const toMentionOptions = (vars: LogicFlow.VarItem[], searchText: string) => {
+  const normal: LogicFlow.VarItem[] = [];
+  const system: LogicFlow.VarItem[] = [];
+  vars.forEach((item) => {
+    if (!matchPinyin(item.name, searchText || "")) {
+      return;
+    }
+    if (item.system) {
+      system.push(item);
+    } else {
+      normal.push(item);
+    }
+  });
+  return normal.concat(system).map((item) => ({
+    key: item.system ? `system:${item.id}` : item.id,
+    value: item.name,
+    label: (
+      <span className={styles.optionLabel}>
+        <HighLightText searchText={searchText}>{item.name}</HighLightText>
+        {item.system ? <SystemVarMark /> : null}
+      </span>
+    ),
+  }));
+};
 
 export interface EasyVarInputProps extends Omit<
   MentionsProps,
@@ -31,13 +57,7 @@ const EasyVarInput = (props: EasyVarInputProps) => {
   const [searchText, setSearchText] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const options = vars
-    .filter((v) => matchPinyin(v.name, searchText || ""))
-    .map((v) => ({
-      key: v.id,
-      value: v.name,
-      label: <HighLightText searchText={searchText}>{v.name}</HighLightText>,
-    }));
+  const options = toMentionOptions(vars, searchText);
 
   const handleSearch: MentionsProps["onSearch"] = (text, prefix) => {
     setSearchText(text);
@@ -115,13 +135,7 @@ const TextArea = (props: VarTextAreaProps) => {
   const [searchText, setSearchText] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const options = vars
-    .filter((v) => matchPinyin(v.name, searchText || ""))
-    .map((v) => ({
-      key: v.id,
-      value: v.name,
-      label: <HighLightText searchText={searchText}>{v.name}</HighLightText>,
-    }));
+  const options = toMentionOptions(vars, searchText);
 
   const handleSearch: MentionsProps["onSearch"] = (text, prefix) => {
     setSearchText(text);

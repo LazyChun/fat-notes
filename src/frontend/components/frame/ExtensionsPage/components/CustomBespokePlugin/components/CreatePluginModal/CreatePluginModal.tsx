@@ -134,7 +134,6 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
               />
             </Form.Item>
             <Button
-              size="small"
               icon={<FolderOpenOutlined />}
               onClick={handleSelectFolder}
             >

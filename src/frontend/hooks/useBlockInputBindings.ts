@@ -7,7 +7,11 @@
 import { useContext, useMemo } from "react";
 import { BlockContext } from "contexts";
 import { useAppSelector } from "reducers/store";
-import useBoardVariables from "./useBoardVariables";
+import { useRawBoardVariables } from "./useBoardVariables";
+import {
+  collectSystemVariableValues,
+  toSystemMentionVars,
+} from "@/utils/boardVariable";
 
 interface UseBlockInputBindingsProps {
   bConfig: Block.Item;
@@ -16,6 +20,8 @@ interface UseBlockInputBindingsProps {
 export interface BlockInputVar {
   id: string;
   name: string;
+  // 系统变量。提示里排在其他变量下面，并单独标记
+  system?: boolean;
 }
 
 const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
@@ -36,7 +42,14 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
     return found?.id;
   }, [boardId, boards, bConfig.boardId, bConfig.id]);
 
-  const boardVariables = useBoardVariables(boardIdFinal);
+  const boardVariables = useRawBoardVariables(boardIdFinal);
+  const systemVariables = useAppSelector(
+    (state) => state.systemData.variables,
+  );
+  const systemValues = useMemo(
+    () => collectSystemVariableValues(systemVariables),
+    [systemVariables],
+  );
 
   const toEItems = useMemo(() => {
     if (!boardIdFinal) return [];
@@ -95,11 +108,28 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       }
     });
 
+    toSystemMentionVars(systemVariables, varsSet).forEach((item) => {
+      varsSet.add(item.name);
+      vars.push({ id: item.id, name: item.name, system: true });
+    });
+
     return vars;
-  }, [bConfig.id, boardIdFinal, boards, boardVariables]);
+  }, [bConfig.id, boardIdFinal, boards, boardVariables, systemVariables]);
 
   const inputValues = useMemo(() => {
+    const reservedNames = new Set(
+      inputVars.filter((item) => !item.system).map((item) => item.name),
+    );
     const vals: Record<string, unknown> = { ...boardVariables };
+    // 同名时卡片变量和关联维度优先，系统变量只补还没被占用的名字
+    Object.entries(systemValues).forEach(([name, value]) => {
+      if (reservedNames.has(name)) {
+        return;
+      }
+      if (!Object.prototype.hasOwnProperty.call(vals, name)) {
+        vals[name] = value;
+      }
+    });
 
     if (toEItems && toEItems.length > 0) {
       toEItems.forEach((item) => {
@@ -130,7 +160,7 @@ const useBlockInputBindings = (props: UseBlockInputBindingsProps) => {
       });
     }
     return vals;
-  }, [toEItems, boardVariables]);
+  }, [toEItems, boardVariables, systemValues, inputVars]);
 
   return { inputVars, inputValues };
 };

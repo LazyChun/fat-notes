@@ -19,6 +19,11 @@ import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { onUpdateBlock, onSaveBoard } from "reducers/board/boardSlice";
 import { BlockContext } from "contexts";
 import { useBlockInputBindings, useI18n } from "hooks";
+import {
+  replaceDollarTokens,
+  VARIABLE_QUERY_RE,
+} from "@/utils/boardVariable";
+import SystemVarMark from "../../common/SystemVarMark/SystemVarMark";
 import * as AntIcons from "@ant-design/icons";
 
 interface MarkdownProps {
@@ -341,24 +346,7 @@ const Markdown = (props: MarkdownProps) => {
   const editorRef = useRef<HTMLDivElement>(null);
 
   const substitutedContent = useMemo(() => {
-    let res = content;
-    if (inputValues && Object.keys(inputValues).length > 0) {
-      Object.entries(inputValues).forEach(([key, val]) => {
-        const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const regex = new RegExp(`\\$${escapedKey}(?:&|(?![a-zA-Z0-9_]))`, "g");
-
-        let replacement = "";
-        if (val === undefined || val === null) {
-          replacement = "";
-        } else if (typeof val === "object") {
-          replacement = JSON.stringify(val);
-        } else {
-          replacement = String(val);
-        }
-        res = res.replace(regex, replacement);
-      });
-    }
-    return res;
+    return replaceDollarTokens(content, inputValues);
   }, [content, inputValues]);
 
   const blocks = useMemo(() => {
@@ -479,10 +467,21 @@ const Markdown = (props: MarkdownProps) => {
   );
 
   const filteredVars = useMemo(() => {
-    if (!filterText) return inputVars;
-    return inputVars.filter((v) =>
-      v.name.toLowerCase().startsWith(filterText.toLowerCase()),
-    );
+    const matched = !filterText
+      ? inputVars
+      : inputVars.filter((v) =>
+          v.name.toLowerCase().startsWith(filterText.toLowerCase()),
+        );
+    const normal: typeof inputVars = [];
+    const system: typeof inputVars = [];
+    matched.forEach((item) => {
+      if (item.system) {
+        system.push(item);
+      } else {
+        normal.push(item);
+      }
+    });
+    return normal.concat(system);
   }, [inputVars, filterText]);
 
   const handleSelect = useCallback(
@@ -495,7 +494,7 @@ const Markdown = (props: MarkdownProps) => {
       const pos = target.selectionStart;
       const textBefore = value.slice(0, pos);
       // Match $ followed by optional alphanumerics at the end
-      const match = textBefore.match(/\$([a-zA-Z0-9_]*)$/);
+      const match = textBefore.match(VARIABLE_QUERY_RE);
 
       if (match) {
         const coords = getCaretCoordinates(target, pos);
@@ -537,7 +536,7 @@ const Markdown = (props: MarkdownProps) => {
       const value = textareaEl.value;
       const pos = textareaEl.selectionStart;
       const textBefore = value.slice(0, pos);
-      const match = textBefore.match(/\$([a-zA-Z0-9_]*)$/);
+      const match = textBefore.match(VARIABLE_QUERY_RE);
 
       if (match) {
         const prefixLen = match[0].length;
@@ -670,7 +669,8 @@ const Markdown = (props: MarkdownProps) => {
             insertVariable(v.name);
           }}
         >
-          {v.name}
+          <span className={styles.variableName}>{v.name}</span>
+          {v.system ? <SystemVarMark /> : null}
         </div>
       ))}
       {filteredVars.length === 0 && (

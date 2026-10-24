@@ -1893,7 +1893,7 @@ export default {
   "block.timeFilter.config.hint": "这里设置时间过滤器的默认时间。过滤事件里选中卡片后，那些卡片查询时使用这个时间，不再使用全局时间。",
   "block.variable.empty": "在下方添加变量。文本、标题和过滤条件里写 $变量名就能使用",
   "block.variable.value.placeholder": "请输入变量值",
-  "block.variable.config.hint": "变量定义后，当前仪表盘的所有卡片都能用，不需要配置事件。文本内容、卡片标题、查询过滤条件里写 $变量名，会替换成这里的当前值。例如 $value。",
+  "block.variable.config.hint": "变量定义后，当前仪表盘的所有卡片都能用，不需要配置事件。文本内容、卡片标题、查询过滤条件里写 $变量名，会替换成这里的当前值。例如 $value。系统变量也能写在这些位置，输入 $ 时排在其他变量下面。",
   "block.variable.config.add": "添加变量",
   "block.variable.config.empty": "还没有变量",
   "block.variable.config.name": "变量名",
