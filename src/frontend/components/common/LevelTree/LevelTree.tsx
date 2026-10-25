@@ -45,6 +45,10 @@ interface LevelProps<TreeDataType> {
   ) => void;
   // 展开的keys
   expandedKeys?: Key[];
+  onRightClick?: (info: {
+    event: React.MouseEvent;
+    node: EventDataNode<TreeDataType>;
+  }) => void;
   onExpand?: (
     expandedKeys: Key[],
     info: {
@@ -66,6 +70,7 @@ const LevelTree = <T extends FatNode.DataNode>(props: LevelProps<T>) => {
     expandedKeys,
     showLine,
     draggable = true,
+    onRightClick,
   } = props;
 
   return (
@@ -97,6 +102,9 @@ const LevelTree = <T extends FatNode.DataNode>(props: LevelProps<T>) => {
         onSelect={onSelect}
         selectedKeys={[activeKey]}
         onExpand={onExpand}
+        onRightClick={
+          onRightClick as DirectoryTreeProps["onRightClick"]
+        }
         treeData={treeData}
       />
     </div>

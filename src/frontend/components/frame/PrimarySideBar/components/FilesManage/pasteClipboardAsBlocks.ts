@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 把系统剪切板里的图片、视频、文本和办公文件粘贴成卡片。
  * 图片 / 视频走缓存，文本写成 Markdown，办公文件按各卡片已支持的格式引用原路径。
  */
@@ -52,9 +52,6 @@ const BLOCK_TYPE: Record<PasteKind, string> = {
 };
 
 let pasting = false;
-let pasteableCache: { at: number; value: boolean } | null = null;
-let pendingPeek: Promise<boolean> | null = null;
-const PEEK_CACHE_MS = 1000;
 
 const t = (id: string, values?: Record<string, string | number>) => {
   return window.i18n?.text(id, values) || id;
@@ -126,16 +123,34 @@ const buildDraft = (
   boardId: string,
   payload: ClipboardPasteItem,
   occupied: Array<{ layout?: { x?: number; y?: number; w?: number; h?: number } }>,
+  preferred?: { x: number; y: number },
 ) => {
   const type = BLOCK_TYPE[payload.kind];
   if (!type) return null;
+  const w = boardUtils.getBlockW(type);
+  const h = boardUtils.getBlockH(type);
+  const overlaps =
+    !!preferred &&
+    occupied.some((item) => {
+      const layout = item.layout;
+      if (!layout) return false;
+      const ax = layout.x ?? 0;
+      const ay = layout.y ?? 0;
+      const aw = layout.w ?? 1;
+      const ah = layout.h ?? 1;
+      return (
+        preferred.x < ax + aw &&
+        preferred.x + w > ax &&
+        preferred.y < ay + ah &&
+        preferred.y + h > ay
+      );
+    });
+  const pos =
+    preferred && !overlaps && preferred.x + w <= 24
+      ? preferred
+      : boardUtils.findOpenLayout(occupied, w, h);
   if (payload.kind === "image") {
     if (!payload.cacheKey || !payload.ext) return null;
-    const pos = boardUtils.findOpenLayout(
-      occupied,
-      boardUtils.getBlockW(type),
-      boardUtils.getBlockH(type),
-    );
     return buildImageBlock({
       boardId,
       x: pos.x,
@@ -145,10 +160,6 @@ const buildDraft = (
       ext: payload.ext,
     });
   }
-
-  const w = boardUtils.getBlockW(type);
-  const h = boardUtils.getBlockH(type);
-  const pos = boardUtils.findOpenLayout(occupied, w, h);
   const draft = blockUtils.createNewBlock(
     {
       i: basic.uuid(),
@@ -291,37 +302,10 @@ const finishMessage = (
   });
 };
 
-export const getPasteableCache = () => {
-  if (!pasteableCache) return null;
-  if (Date.now() - pasteableCache.at >= PEEK_CACHE_MS) return null;
-  return pasteableCache.value;
-};
-
-export const peekClipboardPasteable = () => {
-  const now = Date.now();
-  if (pasteableCache && now - pasteableCache.at < PEEK_CACHE_MS) {
-    return Promise.resolve(pasteableCache.value);
-  }
-  if (pendingPeek) {
-    return pendingPeek;
-  }
-  pendingPeek = (async () => {
-    try {
-      const resp = await $.post<{ pasteable?: boolean }>("app/clipboard/peek");
-      const value = !!(resp.isOk && resp.data?.pasteable);
-      pasteableCache = { at: Date.now(), value };
-      return value;
-    } catch (error) {
-      console.error(error);
-      return false;
-    } finally {
-      pendingPeek = null;
-    }
-  })();
-  return pendingPeek;
-};
-
-export const pasteClipboardAsBlocks = async (boardId: string) => {
+export const pasteClipboardAsBlocks = async (
+  boardId: string,
+  anchor?: { x: number; y: number },
+) => {
   if (!boardId || boardId === "new" || pasting) {
     return;
   }
@@ -333,24 +317,50 @@ export const pasteClipboardAsBlocks = async (boardId: string) => {
     duration: 0,
   });
   try {
-    const resp = await $.post<ClipboardTakeResult>("app/clipboard/take");
-    if (!resp.isOk || !resp.data) {
-      message.error({
-        content: resp.message || t("file.manage.paste.failed"),
+    let payloads: ClipboardPasteItem[] = [];
+    let errors: string[] = [];
+    let truncated = false;
+    let limit = 40;
+    let takeFailed = false;
+    let takeMessage = "";
+    try {
+      const resp = await $.post<ClipboardTakeResult>("app/clipboard/take");
+      if (resp.isOk && resp.data) {
+        payloads = resp.data.items || [];
+        errors = [...(resp.data.errors || [])];
+        truncated = !!resp.data.truncated;
+        limit = Number(resp.data.limit) || 40;
+      } else {
+        takeFailed = true;
+        takeMessage = resp.message || "";
+      }
+    } catch (error) {
+      console.error(error);
+      takeFailed = true;
+    }
+    if (!payloads.length) {
+      if (takeFailed) {
+        message.error({
+          content: takeMessage || t("file.manage.paste.failed"),
+          key: messageKey,
+        });
+        return;
+      }
+      message.info({
+        content: t("file.manage.paste.empty"),
         key: messageKey,
       });
       return;
     }
-    const payloads = resp.data.items || [];
-    const errors = [...(resp.data.errors || [])];
     const dirtyBefore = wasBoardDirty(store.getState(), boardId);
     const existing = await loadBlocks(boardId);
     const occupied = blockUtils
       .filterBoardBlocks(existing)
       .map((item) => ({ layout: item.layout }));
     let created = 0;
+    let cursor = anchor ? { x: anchor.x, y: anchor.y } : undefined;
     for (const payload of payloads) {
-      const draft = buildDraft(boardId, payload, occupied);
+      const draft = buildDraft(boardId, payload, occupied, cursor);
       if (!draft) {
         continue;
       }
@@ -359,6 +369,17 @@ export const pasteClipboardAsBlocks = async (boardId: string) => {
         occupied.push({ layout: saved.layout });
         store.dispatch(onAddBlockToBoard(saved));
         created += 1;
+        if (cursor && saved.layout) {
+          const usedW = saved.layout.w || 1;
+          const usedH = saved.layout.h || 1;
+          let nextX = (saved.layout.x ?? cursor.x) + usedW;
+          let nextY = saved.layout.y ?? cursor.y;
+          if (nextX >= 24) {
+            nextX = 0;
+            nextY += usedH;
+          }
+          cursor = { x: nextX, y: nextY };
+        }
       } catch (error) {
         console.error(error);
         errors.push(t("file.manage.paste.failed"));
@@ -371,13 +392,7 @@ export const pasteClipboardAsBlocks = async (boardId: string) => {
       store.dispatch(onSelectCatalog(boardId));
       void store.dispatch(onOpenBoard(boardId));
     }
-    finishMessage(
-      messageKey,
-      created,
-      errors,
-      !!resp.data.truncated,
-      Number(resp.data.limit) || created,
-    );
+    finishMessage(messageKey, created, errors, truncated, limit || created);
   } catch (error) {
     console.error(error);
     message.error({

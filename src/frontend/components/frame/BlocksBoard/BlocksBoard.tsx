@@ -46,6 +46,7 @@ import {
   hasFileDrag,
   uploadImageFile,
 } from "@/utils/picCard";
+import FileRightMenu from "@/components/frame/PrimarySideBar/components/FilesManage/components/FilesDirectory/components/FileItem/components/FileRightMenu/FileRightMenu";
 
 // 栅格布局等分
 const COLS_SPLIT = 24;
@@ -98,6 +99,14 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   const previewMode = !!props.forcePreview || storedPreviewMode;
   const previewModeRef = useRef(previewMode);
   previewModeRef.current = previewMode;
+  const pasteSeqRef = useRef(0);
+  const [pasteMenu, setPasteMenu] = useState<{
+    seq: number;
+    x: number;
+    y: number;
+    cellX: number;
+    cellY: number;
+  } | null>(null);
 
   const gridRef = useRef<GridStack | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -908,6 +917,32 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     );
   };
 
+  const handleBoardContextMenu = (event: React.MouseEvent) => {
+    if (previewMode || !boardId) return;
+    const raw = event.target;
+    const element =
+      raw instanceof Element
+        ? raw
+        : raw instanceof Node
+          ? raw.parentElement
+          : null;
+    if (element?.closest(".grid-stack-item")) return;
+    event.preventDefault();
+    const seq = ++pasteSeqRef.current;
+    const cell = pointToCell(
+      event.clientX,
+      event.clientY,
+      boardUtils.getBlockW(BlockType.pic),
+    );
+    setPasteMenu({
+      seq,
+      x: event.clientX,
+      y: event.clientY,
+      cellX: cell.x,
+      cellY: cell.y,
+    });
+  };
+
   return (
     <>
       <QuickInput boardId={boardId} />
@@ -918,6 +953,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
           overflowX: "hidden",
           overflowY: "hidden",
           padding: "2px",
+          minHeight: panelHeight,
         }}
         ref={wrapRef}
         onMouseEnter={(event) => {
@@ -931,6 +967,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         onMouseLeave={() => {
           boardHoverRef.current = false;
         }}
+        onContextMenu={handleBoardContextMenu}
       >
         {fileDragOver ? (
           <div className={styles.fileDropMask}>
@@ -1009,6 +1046,21 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
           })}
         </div>
       </div>
+      {pasteMenu && boardId ? (
+        <FileRightMenu
+          key={pasteMenu.seq}
+          boardId={boardId}
+          boardName=""
+          variant="paste"
+          anchor={{ x: pasteMenu.cellX, y: pasteMenu.cellY }}
+          point={{ x: pasteMenu.x, y: pasteMenu.y }}
+          onClose={() => {
+            setPasteMenu((current) =>
+              current?.seq === pasteMenu.seq ? null : current,
+            );
+          }}
+        />
+      ) : null}
     </>
   );
 };

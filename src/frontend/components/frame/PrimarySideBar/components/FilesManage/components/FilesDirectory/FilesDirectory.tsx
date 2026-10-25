@@ -1,9 +1,10 @@
 import React, { Key, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./FilesDirectory.less";
-import { LevelTree, RightMenu } from "components";
+import { LevelTree } from "components";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { book } from "utils";
 import { FileItem } from "./components";
+import { FileRightMenu } from "./components/FileItem/components";
 import { head, isEmpty } from "lodash";
 import {
   onMoveCatalog,
@@ -14,24 +15,20 @@ import {
 import { onOpenBoard, onSwitchBoard } from "reducers/frame/workSlice";
 
 import classNames from "classnames";
-import { useI18n } from "hooks";
-import {
-  getPasteableCache,
-  pasteClipboardAsBlocks,
-  peekClipboardPasteable,
-} from "../../pasteClipboardAsBlocks";
 
 interface FilesDirectoryProps {}
 
 // 文件目录
 const FilesDirectory = (props: FilesDirectoryProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const blankSeqRef = useRef(0);
-  const i18n = useI18n();
-  const [blankMenu, setBlankMenu] = useState<{
+  const menuSeqRef = useRef(0);
+  const [contextMenu, setContextMenu] = useState<{
+    seq: number;
     x: number;
     y: number;
     boardId: string;
+    boardName: string;
+    variant: "file" | "paste";
   } | null>(null);
   const isManualActionRef = useRef(false);
   const prevActiveCatalogRef = useRef<string>("");
@@ -236,30 +233,53 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
     }
   };
 
-  const handleBlankContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest(".ant-tree-treenode")) {
-      return;
-    }
+  const eventElement = (target: EventTarget | null) => {
+    if (target instanceof Element) return target;
+    if (target instanceof Node) return target.parentElement;
+    return null;
+  };
+
+  const openContextMenu = (
+    event: { clientX: number; clientY: number; preventDefault: () => void },
+    target: { variant: "file" | "paste"; boardId: string; boardName: string },
+  ) => {
     event.preventDefault();
-    const seq = blankSeqRef.current + 1;
-    blankSeqRef.current = seq;
-    const boardId = activeCatalog;
-    const point = { x: event.clientX, y: event.clientY };
-    const showPaste = (pasteable: boolean) => {
-      if (blankSeqRef.current !== seq) return;
-      if (!pasteable || !boardId || boardId === "new") {
-        setBlankMenu(null);
+    const boardOk = !!target.boardId && target.boardId !== "new";
+    if (target.variant === "paste" && !boardOk) return;
+    const seq = ++menuSeqRef.current;
+    setContextMenu({
+      seq,
+      x: event.clientX,
+      y: event.clientY,
+      boardId: target.boardId,
+      boardName: target.boardName,
+      variant: target.variant,
+    });
+  };
+
+  const handleContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
+    const element = eventElement(event.target);
+    const row = element?.closest(".ant-tree-treenode");
+    if (row) {
+      // 文件名所在的内容区由树的 onRightClick 打开，避免同一个右键弹出两个菜单。
+      if (element?.closest(".ant-tree-node-content-wrapper")) {
         return;
       }
-      setBlankMenu({ ...point, boardId });
-    };
-    const cached = getPasteableCache();
-    if (cached !== null) {
-      showPaste(cached);
+      const holder = row.querySelector("[data-catalog-id]");
+      const boardId = holder?.getAttribute("data-catalog-id") || "";
+      if (!boardId) return;
+      openContextMenu(event, {
+        variant: "file",
+        boardId,
+        boardName: holder?.getAttribute("data-catalog-name") || "",
+      });
       return;
     }
-    void peekClipboardPasteable().then(showPaste);
+    openContextMenu(event, {
+      variant: "paste",
+      boardId: activeCatalog || "",
+      boardName: "",
+    });
   };
 
   return (
@@ -268,13 +288,7 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
       onMouseLeave={() => {
         handleSaveCatalogsConf();
       }}
-      onMouseDown={(event) => {
-        if (event.button !== 2) return;
-        const target = event.target as HTMLElement | null;
-        if (target?.closest(".ant-tree-treenode")) return;
-        void peekClipboardPasteable();
-      }}
-      onContextMenu={handleBlankContextMenu}
+      onContextMenu={handleContextMenu}
       className={classNames(styles.container)}
     >
       <LevelTree<Book.CatalogTreeNode>
@@ -301,6 +315,14 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
         expandedKeys={expandedCatalogs}
         showLine={true}
         activeKey={activeCatalog}
+        onRightClick={(info) => {
+          info.event.stopPropagation();
+          openContextMenu(info.event, {
+            variant: "file",
+            boardId: String(info.node.id || info.node.key || ""),
+            boardName: info.node.name || "",
+          });
+        }}
         onDrop={(info) => {
           handleMoveCatalog(
             info.dragNode.id,
@@ -310,35 +332,19 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
           );
         }}
       />
-      {blankMenu ? (
-        <RightMenu
-          open
-          onOpenChange={(next) => {
-            if (!next) setBlankMenu(null);
+      {contextMenu ? (
+        <FileRightMenu
+          key={contextMenu.seq}
+          boardId={contextMenu.boardId}
+          boardName={contextMenu.boardName}
+          variant={contextMenu.variant}
+          point={{ x: contextMenu.x, y: contextMenu.y }}
+          onClose={() => {
+            setContextMenu((current) =>
+              current?.seq === contextMenu.seq ? null : current,
+            );
           }}
-          items={[
-            {
-              id: "pasteClipboard",
-              title: i18n.text("common.paste"),
-              onClick: () => {
-                const boardId = blankMenu.boardId;
-                setBlankMenu(null);
-                void pasteClipboardAsBlocks(boardId);
-              },
-            },
-          ]}
-        >
-          <span
-            style={{
-              position: "fixed",
-              left: blankMenu.x,
-              top: blankMenu.y,
-              width: 0,
-              height: 0,
-              pointerEvents: "none",
-            }}
-          />
-        </RightMenu>
+        />
       ) : null}
     </div>
   );

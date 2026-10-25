@@ -10,16 +10,16 @@ interface RightMenuProps extends DropDownProps {
 
 // 右键菜单
 const RightMenu = (props: RightMenuProps) => {
-  const { items } = props;
+  const { items, trigger = ["contextMenu"], ...rest } = props;
   const menuItems = useMemo(() => {
     return menu.rightMenuItemToMenuItem(items);
   }, [$.toKey(items)]);
   return (
     <Dropdown
       menu={{ items: menuItems }}
-      {...props}
+      {...rest}
       classNames={{ root: classNames(styles.overlay) }}
-      trigger={["contextMenu"]}
+      trigger={trigger}
     />
   );
 };
