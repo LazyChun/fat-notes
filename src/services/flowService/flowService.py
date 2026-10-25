@@ -19,6 +19,7 @@ from utils import arr, computer, block as blockUtils
 from utils.extensionCatalog.buildExport import BuildExportError
 from utils.extensionCatalog.exportDirStore import export_if_configured
 from .selector_tool import run_selector_tool
+from .codeAi import GenerateCodeInput, generate_code_by_ai
 from locales import t as i18n_t
 
 # flow流程执行service
@@ -547,3 +548,9 @@ async def build_flow(input: BuildFlowInput):
         return Resp.fail(i18n_t("errors.failed_to_export_build_result", detail=str(exc)))
 
     return Resp.ok({"success": True, "export": export_info})
+
+
+@flowApp.post("/generateCodeByAi", response_model=Resp)
+async def generate_code_by_ai_api(input: GenerateCodeInput):
+    """用自然语言生成或修改代码节点的源码。"""
+    return await generate_code_by_ai(input)

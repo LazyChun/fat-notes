@@ -47,6 +47,11 @@ zh_CN:
   clipboard_text_truncated: 文本过长，已保留前 %{detail} 个字符
   clone_failed: 克隆失败
   clone_failed_file_not_found: 克隆失败，该文件不存在
+  code_ai_import_not_allowed: 生成的代码引用了运行环境不允许的模块：%{detail}。运行时会失败，请改要求后重新生成
+  code_ai_invalid_result: AI 返回的代码无法使用，请换一种说法再试
+  code_ai_missing_ret: 代码里没有赋给 ret 的对象字面量，节点输出字段可能无法自动更新
+  code_ai_prompt_required: 请输入代码要求
+  code_ai_unsupported_type: 当前语言不支持 AI 生成
   code_is_not_configured: 未配置 code
   color_is_required: 必须提供颜色
   colsupdate_is_empty: 更新列为空

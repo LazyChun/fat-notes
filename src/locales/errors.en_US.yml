@@ -47,6 +47,11 @@ en_US:
   clipboard_text_truncated: "Text is too long. Kept the first %{detail} characters"
   clone_failed: Clone failed
   clone_failed_file_not_found: Clone failed, file not found
+  code_ai_import_not_allowed: "Generated code imports a module the runtime does not allow: %{detail}. It will fail at run time. Change the request and generate again."
+  code_ai_invalid_result: The generated code cannot be used. Try describing it differently.
+  code_ai_missing_ret: The code has no object literal assigned to ret, so output fields may not update automatically.
+  code_ai_prompt_required: Enter what the code should do
+  code_ai_unsupported_type: AI generation is not available for this language
   code_is_not_configured: code is not configured
   color_is_required: color is required
   colsupdate_is_empty: colsUpdate is empty

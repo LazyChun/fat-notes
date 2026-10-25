@@ -6,6 +6,7 @@ import { Drawer, Select } from "antd";
 import Editor from "@monaco-editor/react";
 import { Tip } from "components";
 import { useSafeState } from "ahooks";
+import CodeAiGenerate from "./components/CodeAiGenerate/CodeAiGenerate";
 
 interface CodeEditDrawerProps {
   visible: boolean;
@@ -91,6 +92,14 @@ const CodeEditDrawer: React.FC<CodeEditDrawerProps> = (props) => {
             />
           </Tip>
         </div>
+      }
+      extra={
+        <CodeAiGenerate
+          codeType={codeType}
+          code={getDisplayCodeValue(codeStr ?? codeValue)}
+          node={node}
+          onApply={setCodeStr}
+        />
       }
       open={visible}
       onClose={handleClose}
