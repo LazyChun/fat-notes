@@ -34,6 +34,7 @@ const FunctionPanel = (props: FunctionPanelProps) => {
         {!inConfig && (
           <div className={styles.toolbar}>
             <ExportDirField
+              className={styles.exportDir}
               extensionType="func"
               extensionId={item.id}
             />

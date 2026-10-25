@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styles from "./ExportDirField.less";
+import classNames from "classnames";
 import { Button, Tooltip, message } from "antd";
 import { FolderOpenOutlined } from "@ant-design/icons";
 import { useI18n } from "hooks";
@@ -18,10 +19,11 @@ interface ExportDirFieldProps {
   extensionType: ExtensionExportType;
   extensionId: string;
   variant?: "inline" | "bar";
+  className?: string;
 }
 
 const ExportDirField: React.FC<ExportDirFieldProps> = (props) => {
-  const { extensionType, extensionId, variant = "inline" } = props;
+  const { extensionType, extensionId, variant = "inline", className } = props;
   const i18n = useI18n();
   const [exportDir, setExportDir] = useState("");
   const [saving, setSaving] = useState(false);
@@ -88,7 +90,10 @@ const ExportDirField: React.FC<ExportDirFieldProps> = (props) => {
 
   return (
     <div
-      className={variant === "bar" ? styles.bar : styles.inline}
+      className={classNames(
+        variant === "bar" ? styles.bar : styles.inline,
+        className,
+      )}
       onClick={(event) => event.stopPropagation()}
       onMouseDown={(event) => event.stopPropagation()}
     >
