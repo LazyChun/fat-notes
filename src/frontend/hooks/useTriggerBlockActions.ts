@@ -233,6 +233,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
         execLoading &&
         item.type !== BlockType.timeFilter &&
         item.type !== BlockType.variable &&
+        item.type !== BlockType.clock &&
         !block.isScriptRelateBlock(item.type)
       ) {
         return;

@@ -26,6 +26,7 @@ import Pdf from "./Pdf/Pdf";
 import Image from "./Image/Image";
 import Video from "./Video/Video";
 import Qrcode from "./Qrcode/Qrcode";
+import Clock from "./Clock/Clock";
 import Splitter from "./Splitter/Splitter";
 import Carousel from "./Carousel/Carousel";
 import FTable from "./Table/Table";
@@ -89,6 +90,7 @@ export {
   Image,
   Video,
   Qrcode,
+  Clock,
   Splitter,
   Carousel,
   FTable,

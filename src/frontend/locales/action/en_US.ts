@@ -53,6 +53,7 @@ export default {
   "action.trigger.type.output": "On output",
   "action.trigger.type.onChangeComplete": "Value change complete",
   "action.trigger.type.onHoverChange": "Hover change",
+  "action.trigger.type.onTick": "On schedule",
   "action.url.placeholder": "Enter a redirect URL, e.g. https://www.good.com",
   "action.url.option.endTime": "End time of the global system time range when the event triggers",
   "action.url.option.startTime": "Start time of the global system time range when the event triggers",
@@ -97,5 +98,8 @@ export default {
   "action.relate.out.dimension.[open]": "Open",
   "action.relate.out.dimension.[close]": "Close",
   "action.relate.out.dimension.triggerDate": "Trigger time",
+  "action.relate.out.dimension.tickIndex": "Trigger index",
+  "action.relate.out.dimension.payload": "Payload",
+  "action.relate.out.dimension.schedule": "Schedule",
   "action.relate.in.dimension.var": "{varKey} variable",
 };

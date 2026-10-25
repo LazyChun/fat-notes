@@ -48,6 +48,7 @@ import {
   CascaderDisplay,
   RateDisplay,
   QrcodeDisplay,
+  ClockDisplay,
   PicDisplay,
   VideoDisplay,
   ButtonDisplay,
@@ -186,6 +187,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.qrcode}>
           <QrcodeDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.clock}>
+          <ClockDisplay />
         </Case>
         <Case condition={currentBlock?.type === BlockType.pic}>
           <PicDisplay />

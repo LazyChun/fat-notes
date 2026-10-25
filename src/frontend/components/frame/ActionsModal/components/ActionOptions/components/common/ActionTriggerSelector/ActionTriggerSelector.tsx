@@ -6,6 +6,7 @@ import { Select } from "antd";
 import { useAppSelector } from "reducers/store";
 import { head } from "lodash";
 import { action as aUtils } from "utils";
+import { BlockType } from "enums";
 import { getBlockType, subscribe } from "@/pluginSdk/registry";
 
 interface ActionTriggerSelectorProps {
@@ -46,6 +47,11 @@ const ActionTriggerSelector = (props: ActionTriggerSelectorProps) => {
         merged.push(item);
       }
     });
+    if (currentBlock?.type === BlockType.clock) {
+      if (!merged.some((existed) => existed.trigger === "onTick")) {
+        merged.push({ trigger: "onTick", title: "" });
+      }
+    }
     return merged;
   }, [currentBlock?.type, allTriggers, registryVersion]);
   const allowedActionIds = useMemo(() => {

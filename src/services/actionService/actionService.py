@@ -73,6 +73,7 @@ TRIGGER_TYPES = [
     (WidgetType.TERMINAL,"output"),
     (WidgetType.ETL_DAG,"output"),
     (WidgetType.SCREEN_TASK,"output"),
+    (WidgetType.CLOCK,"onTick"),
 ]
 
 # 优化查找性能

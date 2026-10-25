@@ -63,6 +63,7 @@ const getActionIdsByBlockType = (type: string) => {
       BlockType.rate,
       BlockType.code,
       BlockType.terminal,
+      BlockType.clock,
     ].find((item) => item.valueOf() === type) ||
     block.isFlowBlock(type)
   ) {
@@ -89,7 +90,9 @@ const getActionIdsByBlockType = (type: string) => {
     ids.push("delete");
   }
   if (
-    [BlockType.line, BlockType.button].find((item) => item.valueOf() === type)
+    [BlockType.line, BlockType.button, BlockType.clock].find(
+      (item) => item.valueOf() === type,
+    )
   ) {
     ids.push("linkTo");
   }
@@ -102,6 +105,7 @@ const getActionIdsByBlockType = (type: string) => {
       BlockType.pie,
       BlockType.radar,
       BlockType.candlestick,
+      BlockType.clock,
     ].find((item) => item.valueOf() === type)
   ) {
     ids.push("switchScene");
@@ -156,6 +160,9 @@ const getTriggerBlockOutDimensions = (
   }
   if (blockType === BlockType.timeFilter) {
     return ["triggerDate"];
+  }
+  if (blockType === BlockType.clock) {
+    return ["triggerDate", "tickIndex", "payload", "schedule"];
   }
   if (blockType === BlockType.variable) {
     const items = blockItem?.options?.variable?.items || [];

@@ -75,6 +75,8 @@ namespace BlockOptions {
     // 屏幕任务组件
     screenTask?: ScreenTask;
     think?: Think;
+    // 时钟任务：按配置定时触发事件
+    clock?: Clock;
     // 输入框
     input?: Input;
     // 按钮
@@ -1193,6 +1195,30 @@ namespace BlockOptions {
     thinkFlow: LogicFlow.ThinkFlow;
     flowStyle: FlowStyle;
     toolbar: FlowToolbar;
+  }
+
+  export type ClockMode = "interval" | "cron" | "daily" | "once";
+
+  export type ClockIntervalUnit = "second" | "minute" | "hour";
+
+  // 定时触发器。到点后按「定时触发」把出参送给关联卡片
+  export interface Clock {
+    enabled?: boolean;
+    autoStart?: boolean;
+    mode?: ClockMode;
+    interval?: number;
+    intervalUnit?: ClockIntervalUnit;
+    // 五段 cron：分 时 日 月 周
+    cron?: string;
+    // HH:mm
+    time?: string;
+    // 0-6，0 为周日。空表示每天
+    weekdays?: number[];
+    // YYYY-MM-DD HH:mm:ss
+    onceAt?: string;
+    // 0 表示不限制自动触发次数
+    maxRuns?: number;
+    payload?: string;
   }
   // 面板配置
   export interface BlockPanel {

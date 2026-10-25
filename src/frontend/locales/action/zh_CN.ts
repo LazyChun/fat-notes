@@ -53,6 +53,7 @@ export default {
   "action.trigger.type.output": "输出时触发",
   "action.trigger.type.onChangeComplete": "值改变完成",
   "action.trigger.type.onHoverChange": "悬停改变",
+  "action.trigger.type.onTick": "定时触发",
   "action.url.placeholder": "请输入跳转链接,如:https://www.good.com",
   "action.url.option.endTime": "事件触发时系统全局时间范围的结束时间",
   "action.url.option.startTime": "事件触发时系统全局时间范围的开始时间",
@@ -97,5 +98,8 @@ export default {
   "action.relate.out.dimension.[open]": "打开",
   "action.relate.out.dimension.[close]": "关闭",
   "action.relate.out.dimension.triggerDate": "触发时间",
+  "action.relate.out.dimension.tickIndex": "触发序号",
+  "action.relate.out.dimension.payload": "携带值",
+  "action.relate.out.dimension.schedule": "调度说明",
   "action.relate.in.dimension.var": "{varKey} 变量",
 };

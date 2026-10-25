@@ -1320,6 +1320,31 @@ const getDefaultBlockConf = (
       },
     );
   }
+  if (type === BlockType.clock) {
+    return makeDefaultBlockConf(
+      {
+        clock: {
+          enabled: true,
+          autoStart: true,
+          mode: "interval",
+          interval: 5,
+          intervalUnit: "minute",
+          cron: "*/5 * * * *",
+          time: "09:00",
+          weekdays: [],
+          onceAt: "",
+          maxRuns: 0,
+          payload: "",
+        },
+      },
+      {
+        bgColor: "#ffffff00",
+        padding: { all: 8 },
+        hideRelateLabel: true,
+      },
+      true,
+    );
+  }
   if (type === BlockType.spider) {
     return makeDefaultBlockConf({
       spider: {
@@ -2530,6 +2555,7 @@ const NON_CHART_RELATE_TYPES = new Set(
     BlockType.think,
     BlockType.etlDag,
     BlockType.screenTask,
+    BlockType.clock,
   ].map((bType) => String(bType)),
 );
 
@@ -2759,6 +2785,7 @@ const isTriggerBlock = (blockType: string) => {
     BlockType.rate,
     BlockType.filter,
     BlockType.timeFilter,
+    BlockType.clock,
   ]
     .map((wType) => wType.valueOf())
     .includes(blockType);

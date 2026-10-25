@@ -542,6 +542,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minW: 1,
     minH: 2,
   },
+  [BlockType.clock]: {
+    w: 8,
+    h: 48,
+    minW: 6,
+    minH: 16,
+  },
   [BlockType.group]: {
     w: 24,
     h: 64,

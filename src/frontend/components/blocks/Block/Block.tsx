@@ -29,6 +29,7 @@ import {
   Image,
   Video,
   Qrcode,
+  Clock,
   Splitter,
   Carousel,
   FTable,
@@ -193,7 +194,9 @@ const BlockInstance = (props: BlockProps) => {
         <Case condition={itemType === BlockType.table}>
           <FTable item={viewItem} inConfig={inConfig} />
         </Case>
-        <Case condition={itemType === BlockType.clock}></Case>
+        <Case condition={itemType === BlockType.clock}>
+          <Clock item={viewItem} inConfig={inConfig} />
+        </Case>
         <Case condition={itemType === BlockType.heat}>
           <Heat item={viewItem} inConfig={inConfig} />
         </Case>

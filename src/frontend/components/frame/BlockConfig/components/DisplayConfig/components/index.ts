@@ -44,6 +44,7 @@ import ColorPickerDisplay from "./ColorPickerDisplay/ColorPickerDisplay";
 import CascaderDisplay from "./CascaderDisplay/CascaderDisplay";
 import RateDisplay from "./RateDisplay/RateDisplay";
 import QrcodeDisplay from "./QrcodeDisplay/QrcodeDisplay";
+import ClockDisplay from "./ClockDisplay/ClockDisplay";
 import PicDisplay from "./PicDisplay/PicDisplay";
 import VideoDisplay from "./VideoDisplay/VideoDisplay";
 import ButtonDisplay from "./ButtonDisplay/ButtonDisplay";
@@ -98,6 +99,7 @@ export {
   CascaderDisplay,
   RateDisplay,
   QrcodeDisplay,
+  ClockDisplay,
   PicDisplay,
   VideoDisplay,
   ButtonDisplay,
