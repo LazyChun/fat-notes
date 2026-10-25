@@ -1,0 +1,78 @@
+.fileInput {
+  display: none !important;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px dashed #d0d5dd;
+  border-radius: 8px;
+  background: #fafbfc;
+  cursor: pointer;
+  overflow: hidden;
+
+  &:hover {
+    border-color: #1677ff;
+    background: #f0f7ff;
+  }
+}
+
+.dragging {
+  border-color: #1677ff;
+  background: #e6f4ff;
+}
+
+.preview {
+  width: 100%;
+  max-height: 160px;
+  pointer-events: none;
+  background: #000;
+  border-radius: 6px;
+}
+
+.pickText {
+  font-size: 13px;
+  color: #333;
+}
+
+.pickHint {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.fileName,
+.hint {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #999;
+  word-break: break-all;
+}
+
+.fileName {
+  color: #666;
+}
+
+.urlRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.urlRow :global(.ant-input-affix-wrapper),
+.urlRow :global(.ant-input) {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

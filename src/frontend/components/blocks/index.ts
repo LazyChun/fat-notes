@@ -24,8 +24,10 @@ import Word from "./Word/Word";
 import Ppt from "./Ppt/Ppt";
 import Pdf from "./Pdf/Pdf";
 import Image from "./Image/Image";
+import Video from "./Video/Video";
 import Qrcode from "./Qrcode/Qrcode";
 import Splitter from "./Splitter/Splitter";
+import Carousel from "./Carousel/Carousel";
 import FTable from "./Table/Table";
 import Heat from "./Heat/Heat";
 import Radar from "./Radar/Radar";
@@ -85,8 +87,10 @@ export {
   Ppt,
   Pdf,
   Image,
+  Video,
   Qrcode,
   Splitter,
+  Carousel,
   FTable,
   Heat,
   Radar,

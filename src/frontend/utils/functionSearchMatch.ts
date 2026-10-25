@@ -110,6 +110,8 @@ const layoutBoxesOf = (item: Block.Item): BlockOptions.ItemsBox[] => {
       return (options.splitter?.panels || [])
         .map((panel) => panel.box)
         .filter((box): box is BlockOptions.ItemsBox => !!box);
+    case BlockType.carousel:
+      return options.carousel?.slides || [];
     default:
       return [];
   }

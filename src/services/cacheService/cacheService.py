@@ -2,6 +2,8 @@ import base64
 import hashlib
 import mimetypes
 import os
+import re
+import uuid
 from typing import Optional
 from urllib.parse import unquote, urlparse
 
@@ -16,6 +18,20 @@ from locales import t as i18n_t
 
 cacheApp = APIRouter()
 imgs_cache_path = configService.get_cache_path("imgs")
+videos_cache_path = configService.get_cache_path("videos")
+
+_VIDEO_EXTS = {".mp4", ".webm", ".ogg", ".ogv", ".mov", ".m4v"}
+_VIDEO_MEDIA_TYPES = {
+    ".mp4": "video/mp4",
+    ".m4v": "video/mp4",
+    ".webm": "video/webm",
+    ".ogg": "video/ogg",
+    ".ogv": "video/ogg",
+    ".mov": "video/quicktime",
+}
+_CACHE_KEY_RE = re.compile(r"^[a-f0-9]{64}$")
+_MAX_VIDEO_BYTES = 1024 * 1024 * 1024
+_VIDEO_READ_CHUNK = 1024 * 1024
 
 
 def _normalize_ext(ext: str) -> str:
@@ -192,6 +208,114 @@ def read_cache_image_by_key(cacheKey: str, ext: str):
     except Exception as e:
         print(f"[cacheService] readCacheImageByKey failed, cacheKey={cacheKey}, error={e}")
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_image"))
+
+
+def _video_ext_from_upload(file: UploadFile) -> str:
+    name_ext = _normalize_ext(os.path.splitext(file.filename or "")[1])
+    if name_ext in _VIDEO_EXTS:
+        return name_ext
+    type_ext = _guess_ext_from_content_type(file.content_type or "")
+    if type_ext == ".qt":
+        type_ext = ".mov"
+    if type_ext in _VIDEO_EXTS:
+        return type_ext
+    return ""
+
+
+def _safe_video_path(cache_key: str, ext: str) -> str:
+    key = (cache_key or "").strip().lower()
+    if not _CACHE_KEY_RE.fullmatch(key):
+        raise HTTPException(status_code=400, detail=i18n_t("errors.invalid_parameters"))
+    ext_norm = _normalize_ext(ext)
+    if ext_norm not in _VIDEO_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail=i18n_t("errors.unsupported_file_type", detail=ext or ""),
+        )
+    root = os.path.realpath(videos_cache_path)
+    target = os.path.realpath(os.path.join(root, f"{key}{ext_norm}"))
+    if os.path.normcase(os.path.dirname(target)) != os.path.normcase(root):
+        raise HTTPException(status_code=400, detail=i18n_t("errors.invalid_path"))
+    return target
+
+
+def _remove_quiet(path: str) -> None:
+    try:
+        if path and os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
+
+
+# 上传视频。按内容哈希落盘，播放接口支持 Range，便于拖动进度
+@cacheApp.post("/uploadVideo")
+async def upload_video(file: UploadFile = File(...)):
+    if not file or not file.filename:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.no_file_provided"))
+
+    ext = _video_ext_from_upload(file)
+    if not ext:
+        raise HTTPException(
+            status_code=400,
+            detail=i18n_t(
+                "errors.unsupported_file_type",
+                detail=file.filename or file.content_type or "",
+            ),
+        )
+
+    os.makedirs(videos_cache_path, exist_ok=True)
+    tmp_path = os.path.join(videos_cache_path, f".uploading-{uuid.uuid4().hex}.tmp")
+    hasher = hashlib.sha256()
+    size = 0
+    try:
+        with open(tmp_path, "wb") as wf:
+            while True:
+                chunk = await file.read(_VIDEO_READ_CHUNK)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > _MAX_VIDEO_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=i18n_t("errors.video_too_large", detail="1GB"),
+                    )
+                hasher.update(chunk)
+                wf.write(chunk)
+        if size <= 0:
+            raise HTTPException(status_code=400, detail=i18n_t("errors.no_file_provided"))
+
+        cache_key = hasher.hexdigest()
+        target_path = _safe_video_path(cache_key, ext)
+        if os.path.isfile(target_path):
+            _remove_quiet(tmp_path)
+        else:
+            os.replace(tmp_path, target_path)
+        return Resp.ok({"cacheKey": cache_key, "ext": ext})
+    except HTTPException:
+        _remove_quiet(tmp_path)
+        raise
+    except Exception as e:
+        _remove_quiet(tmp_path)
+        print(f"[cacheService] upload_video failed, error={e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_save_file"))
+    finally:
+        await file.close()
+
+
+@cacheApp.get("/readCacheVideoByKey")
+def read_cache_video_by_key(cacheKey: str, ext: str):
+    try:
+        target_path = _safe_video_path(cacheKey, ext)
+        if not os.path.isfile(target_path):
+            raise HTTPException(status_code=404, detail=i18n_t("errors.video_not_found"))
+        media_type = _VIDEO_MEDIA_TYPES.get(_normalize_ext(ext), "application/octet-stream")
+        return FileResponse(target_path, media_type=media_type)
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[cacheService] readCacheVideoByKey failed, cacheKey={cacheKey}, error={e}")
+        raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_file"))
+
 
 # 通过cacheKey读取图片文件地址
 def get_cache_image_path(cache_key: Optional[str], ext: Optional[str]) -> Optional[str]:

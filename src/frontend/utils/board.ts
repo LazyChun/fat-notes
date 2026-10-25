@@ -113,6 +113,14 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     category: "layout",
   },
   {
+    id: "carousel",
+    type: BlockType.carousel,
+    name: "block.name.carousel",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CAROUSEL,
+    category: "layout",
+  },
+  {
     id: "think",
     type: BlockType.think,
     name: "block.name.think",
@@ -360,6 +368,14 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     name: "block.name.pic",
     iconUrl: "",
     iconType: IconType.BLOCK_IMAGE,
+    category: "other",
+  },
+  {
+    id: "video",
+    type: BlockType.video,
+    name: "block.name.video",
+    iconUrl: "",
+    iconType: IconType.BLOCK_VIDEO,
     category: "other",
   },
   {

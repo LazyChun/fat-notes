@@ -17,6 +17,7 @@ import {
   TabsDisplay,
   SceneDisplay,
   SplitterDisplay,
+  CarouselDisplay,
   TableDisplay,
   HeatDisplay,
   RadarDisplay,
@@ -48,6 +49,7 @@ import {
   RateDisplay,
   QrcodeDisplay,
   PicDisplay,
+  VideoDisplay,
   ButtonDisplay,
   FilterDisplay,
   CodeDisplay,
@@ -145,6 +147,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         <Case condition={currentBlock?.type === BlockType.splitter}>
           <SplitterDisplay />
         </Case>
+        <Case condition={currentBlock?.type === BlockType.carousel}>
+          <CarouselDisplay />
+        </Case>
         <Case condition={currentBlock?.type === BlockType.table}>
           <TableDisplay />
         </Case>
@@ -184,6 +189,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.pic}>
           <PicDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.video}>
+          <VideoDisplay />
         </Case>
         <Case condition={currentBlock?.type === BlockType.spider}>
           <SpiderDisplay />

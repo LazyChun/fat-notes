@@ -723,6 +723,23 @@ const getDefaultBlockConf = (
       false,
     );
   }
+  if (type === BlockType.video) {
+    return makeDefaultBlockConf(
+      {
+        video: {
+          fit: "contain",
+          autoplay: false,
+          loop: false,
+          muted: false,
+        },
+      },
+      {
+        bgColor: "#111114",
+        padding: { all: 0 },
+      },
+      false,
+    );
+  }
   if (type === BlockType.blockPanel) {
     return makeDefaultBlockConf({
       panel: {
@@ -932,6 +949,34 @@ const getDefaultBlockConf = (
             end: true,
             showCollapsibleIcon: "show",
           },
+        },
+      },
+      {
+        padding: { all: 0 },
+      },
+    );
+  }
+  if (type === BlockType.carousel) {
+    const firstId = basic.uuid();
+    const secondId = basic.uuid();
+    return makeDefaultBlockConf(
+      {
+        carousel: {
+          selectedBox: firstId,
+          autoplay: false,
+          autoplaySpeed: 3,
+          dots: true,
+          dotPlacement: "bottom",
+          effect: "scrollx",
+          speed: 500,
+          infinite: true,
+          arrows: false,
+          draggable: true,
+          pauseOnHover: true,
+          slides: [
+            { id: firstId, blocks: [] },
+            { id: secondId, blocks: [] },
+          ],
         },
       },
       {
@@ -1755,6 +1800,8 @@ const getLayoutBoxes = (item: Block.Item): BlockOptions.ItemsBox[] => {
       return (options.splitter?.panels || [])
         .map((p) => p.box)
         .filter((box): box is BlockOptions.ItemsBox => !!box);
+    case BlockType.carousel:
+      return options.carousel?.slides || [];
     default:
       return [];
   }
@@ -1841,6 +1888,14 @@ const setLayoutBox = (
         ),
       });
     }
+    case BlockType.carousel: {
+      const slides = options.carousel?.slides || [];
+      return patchOption("carousel", options.carousel, {
+        slides: slides.map((slide) =>
+          slide.id === nextBox.id ? { ...slide, ...nextBox } : slide,
+        ),
+      });
+    }
     default:
       return item;
   }
@@ -1918,6 +1973,7 @@ const isLayoutBlock = (blockType: string, omitBlockTypes?: string[]) => {
     BlockType.scene,
     BlockType.group,
     BlockType.splitter,
+    BlockType.carousel,
   ];
   return layoutTypes
     .filter((type) => {
@@ -2100,6 +2156,15 @@ const getAllChildrenBlockIds = (
       });
       return;
     }
+    if (l.type === BlockType.carousel) {
+      const carousel = l.options?.carousel;
+      const activeId = carousel?.selectedBox || carousel?.slides?.[0]?.id;
+      (carousel?.slides || []).forEach((box) => {
+        const includeDirect = hiddenChildren ? box.id !== activeId : true;
+        ids.push(...collectBoxChildrenIds(items, box, includeDirect));
+      });
+      return;
+    }
     getLayoutBoxes(l).forEach((box) => {
       ids.push(...collectBoxChildrenIds(items, box, !hiddenChildren));
     });
@@ -2147,6 +2212,19 @@ const getDisplayParentBlockWhenChildrenAreHidden = (
     if (p.type === BlockType.scene) {
       const scene = p.options?.scene;
       const activeBox = scene?.boxs?.find((b) => b.id === scene.selectedBox);
+      const aBlocks = items.filter((item) =>
+        getBoxBlockRels(activeBox)
+          .map((w) => w.id)
+          ?.includes(item.id),
+      );
+      if (!aBlocks.find((w) => isChildBlock(items, w, childId))) {
+        return true;
+      }
+    }
+    if (p.type === BlockType.carousel) {
+      const carousel = p.options?.carousel;
+      const activeId = carousel?.selectedBox || carousel?.slides?.[0]?.id;
+      const activeBox = carousel?.slides?.find((b) => b.id === activeId);
       const aBlocks = items.filter((item) =>
         getBoxBlockRels(activeBox)
           .map((w) => w.id)
@@ -2443,8 +2521,10 @@ const NON_CHART_RELATE_TYPES = new Set(
     BlockType.text,
     BlockType.markdown,
     BlockType.pic,
+    BlockType.video,
     BlockType.group,
     BlockType.tabs,
+    BlockType.carousel,
     BlockType.modal,
     BlockType.drawer,
     BlockType.think,

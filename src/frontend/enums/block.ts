@@ -228,6 +228,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minW: 1,
     minH: 2,
   },
+  [BlockType.video]: {
+    w: 12,
+    h: 32,
+    minW: 4,
+    minH: 8,
+  },
   [BlockType.markdown]: {
     w: 12,
     h: 32,
@@ -427,6 +433,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     h: 64,
     minW: 8,
     minH: 2,
+  },
+  [BlockType.carousel]: {
+    w: 24,
+    h: 64,
+    minW: 8,
+    minH: 8,
   },
   [BlockType.dbSource]: {
     w: 8,

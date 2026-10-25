@@ -50,6 +50,8 @@ namespace BlockOptions {
     scene?: Scene;
     // 分割面板属性
     splitter?: Splitter;
+    // 走马灯
+    carousel?: Carousel;
     // Iframe组件
     iframe?: IFrame;
     // Excel组件
@@ -64,6 +66,8 @@ namespace BlockOptions {
     qrcode?: Qrcode;
     // 图片组件
     pic?: Image;
+    // 视频组件
+    video?: Video;
     // 爬虫组件
     spider?: Spider;
     // etl组件
@@ -1355,9 +1359,52 @@ namespace BlockOptions {
     box: ItemsBox;
   }
 
+  export type CarouselEffect = "scrollx" | "fade";
+
+  export type CarouselDotPlacement = "top" | "bottom" | "start" | "end";
+
+  // 走马灯的一页，可放入其他卡片
+  export interface CarouselSlide extends ItemsBox {
+    customName?: string;
+  }
+
+  // 走马灯配置
+  export interface Carousel {
+    // 初始展示的幻灯片
+    selectedBox?: string;
+    slides: CarouselSlide[];
+    autoplay?: boolean;
+    // 自动切换间隔，秒
+    autoplaySpeed?: number;
+    dots?: boolean;
+    dotPlacement?: CarouselDotPlacement;
+    effect?: CarouselEffect;
+    // 切换动画时长，毫秒
+    speed?: number;
+    infinite?: boolean;
+    arrows?: boolean;
+    // 预览时拖拽或滑动切换
+    draggable?: boolean;
+    pauseOnHover?: boolean;
+  }
+
   export type ImageMode = "preview" | "decorate";
 
   export type ImageFit = "contain" | "cover" | "fill";
+
+  export type VideoFit = "contain" | "cover" | "fill";
+
+  // 视频配置。上传缓存与在线地址二选一
+  export interface Video {
+    url?: string;
+    cacheKey?: string;
+    ext?: string;
+    fileName?: string;
+    fit?: VideoFit;
+    autoplay?: boolean;
+    loop?: boolean;
+    muted?: boolean;
+  }
 
   // 图片配置
   export interface Image {

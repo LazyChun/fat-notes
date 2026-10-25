@@ -1,0 +1,37 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="carouselGrid" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="carouselBlue" x1="48" y1="56" x2="208" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1890FF"/>
+      <stop offset="1" stop-color="#0050B3"/>
+    </linearGradient>
+    <linearGradient id="carouselOrange" x1="72" y1="88" x2="184" y2="168" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB74D"/>
+      <stop offset="1" stop-color="#F57C00"/>
+    </linearGradient>
+    <linearGradient id="carouselFade" x1="64" y1="80" x2="192" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E1F5FE"/>
+      <stop offset="1" stop-color="#81D4FA"/>
+    </linearGradient>
+  </defs>
+
+  <g opacity="0.15">
+    <line x1="48" y1="84" x2="208" y2="84" stroke="url(#carouselGrid)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="128" x2="208" y2="128" stroke="url(#carouselGrid)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <line x1="48" y1="172" x2="208" y2="172" stroke="url(#carouselGrid)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+  </g>
+
+  <rect x="78" y="58" width="128" height="112" rx="12" fill="url(#carouselFade)" opacity="0.55"/>
+  <rect x="62" y="70" width="128" height="112" rx="12" stroke="url(#carouselOrange)" stroke-width="6" fill="#FFFFFF"/>
+  <rect x="46" y="82" width="128" height="112" rx="12" stroke="url(#carouselBlue)" stroke-width="8" fill="url(#carouselFade)"/>
+
+  <circle cx="86" cy="214" r="7" fill="url(#carouselBlue)"/>
+  <circle cx="112" cy="214" r="7" fill="url(#carouselOrange)"/>
+  <circle cx="138" cy="214" r="7" fill="url(#carouselBlue)" opacity="0.45"/>
+
+  <path d="M196 126 L214 138 L196 150" stroke="url(#carouselOrange)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

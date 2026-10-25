@@ -159,6 +159,7 @@ import filterW from "../block/filter.svg";
 import groupW from "../block/group.svg";
 import iframeW from "../block/iframe.svg";
 import image from "../block/image.svg";
+import video from "../block/video.svg";
 import markdownW from "../block/markdown.svg";
 import pdfW from "../block/pdf.svg";
 import pie from "../block/pie.svg";
@@ -180,6 +181,7 @@ import blockRadar from "../block/radar.svg";
 import blockHeat from "../block/heat.svg";
 import blockScene from "../block/scene.svg";
 import blockSplitter from "../block/splitter.svg";
+import blockCarousel from "../block/carousel.svg";
 import blockThink from "../block/think.svg";
 import blockFunctionPanel from "../block/functionPanel.svg";
 import blockCode from "../block/code.svg";
@@ -352,6 +354,7 @@ export default {
   blockGroup: groupW,
   blockIframe: iframeW,
   blockImage: image,
+  blockVideo: video,
   blockMarkdown: markdownW,
   blockPdf: pdfW,
   blockPie: pie,
@@ -366,6 +369,7 @@ export default {
   blockHeat,
   blockScene,
   blockSplitter,
+  blockCarousel,
   blockThink,
   blockFunctionPanel,
   blockCode,

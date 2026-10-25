@@ -460,9 +460,11 @@ en_US:
   variable_name_already_exists: Variable name already exists
   variable_name_cannot_be_empty: Variable name cannot be empty
   variable_not_found: Variable not found
+  video_not_found: Video not found
   video_path_cannot_be_empty: Video path cannot be empty
   video_path_is_required: Video path is required
   video_path_must_be_a_file: "Video path must be a file: %{detail}"
+  video_too_large: "Video exceeds the size limit: %{detail}"
   waitnode_time_must_be_0: WaitNode.time must be >= 0
   webbrowser_open_returned_false: webbrowser.open returned False
   window_not_found: window not found

@@ -165,7 +165,9 @@ const _LinklinesMask = (props: _LinklinesMaskProps) => {
         (w.type === BlockType.tabs &&
           (w.options?.tabs?.boxs?.length || 1) > 1) ||
         (w.type === BlockType.scene &&
-          (w.options?.scene?.boxs?.length || 1) > 1)
+          (w.options?.scene?.boxs?.length || 1) > 1) ||
+        (w.type === BlockType.carousel &&
+          (w.options?.carousel?.slides?.length || 1) > 1)
     );
     const hiddenLayoutsCIds = block.getAllChildrenBlockIds(
       blocks,

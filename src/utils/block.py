@@ -244,6 +244,9 @@ def get_child_block_ids(block: dict) -> list:
             if not isinstance(panel, dict):
                 continue
             ids.extend(get_box_child_ids(panel.get("box") if isinstance(panel.get("box"), dict) else {}))
+    if w_type == "carousel":
+        for box in (options.get("carousel") or {}).get("slides") or []:
+            ids.extend(get_box_child_ids(box))
     return ids
 
 

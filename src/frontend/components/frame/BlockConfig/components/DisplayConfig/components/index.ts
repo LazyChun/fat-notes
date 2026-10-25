@@ -13,6 +13,7 @@ import NotificationDisplay from "./NotificationDisplay/NotificationDisplay";
 import TabsDisplay from "./TabsDisplay/TabsDisplay";
 import SceneDisplay from "./SceneDisplay/SceneDisplay";
 import SplitterDisplay from "./SplitterDisplay/SplitterDisplay";
+import CarouselDisplay from "./CarouselDisplay/CarouselDisplay";
 import TableDisplay from "./TableDisplay/TableDisplay";
 import HeatDisplay from "./HeatDisplay/HeatDisplay";
 import RadarDisplay from "./RadarDisplay/RadarDisplay";
@@ -44,6 +45,7 @@ import CascaderDisplay from "./CascaderDisplay/CascaderDisplay";
 import RateDisplay from "./RateDisplay/RateDisplay";
 import QrcodeDisplay from "./QrcodeDisplay/QrcodeDisplay";
 import PicDisplay from "./PicDisplay/PicDisplay";
+import VideoDisplay from "./VideoDisplay/VideoDisplay";
 import ButtonDisplay from "./ButtonDisplay/ButtonDisplay";
 import FilterDisplay from "./FilterDisplay/FilterDisplay";
 import CodeDisplay from "./CodeDisplay/CodeDisplay";
@@ -65,6 +67,7 @@ export {
   TabsDisplay,
   SceneDisplay,
   SplitterDisplay,
+  CarouselDisplay,
   TableDisplay,
   HeatDisplay,
   RadarDisplay,
@@ -96,6 +99,7 @@ export {
   RateDisplay,
   QrcodeDisplay,
   PicDisplay,
+  VideoDisplay,
   ButtonDisplay,
   FilterDisplay,
   CodeDisplay,

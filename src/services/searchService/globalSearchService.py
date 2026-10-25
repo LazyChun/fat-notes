@@ -720,6 +720,8 @@ def _layout_boxes(block: Dict[str, Any]) -> List[Dict[str, Any]]:
     elif block_type == "splitter":
         panels = (options.get("splitter") or {}).get("panels") or []
         boxes = [panel.get("box") for panel in panels if isinstance(panel, dict)]
+    elif block_type == "carousel":
+        boxes = (options.get("carousel") or {}).get("slides") or []
     elif block_type == "message":
         boxes = [(options.get("message") or {}).get("contentItemsBox")]
     elif block_type == "notification":

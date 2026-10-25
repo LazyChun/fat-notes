@@ -27,8 +27,10 @@ import {
   Ppt,
   Pdf,
   Image,
+  Video,
   Qrcode,
   Splitter,
+  Carousel,
   FTable,
   Heat,
   Radar,
@@ -179,8 +181,14 @@ const BlockInstance = (props: BlockProps) => {
         <Case condition={itemType === BlockType.pic}>
           <Image item={viewItem} inConfig={inConfig} />
         </Case>
+        <Case condition={itemType === BlockType.video}>
+          <Video item={viewItem} inConfig={inConfig} />
+        </Case>
         <Case condition={itemType === BlockType.splitter}>
           <Splitter item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.carousel}>
+          <Carousel item={viewItem} inConfig={inConfig} />
         </Case>
         <Case condition={itemType === BlockType.table}>
           <FTable item={viewItem} inConfig={inConfig} />
