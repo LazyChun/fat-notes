@@ -141,9 +141,9 @@ const BlockSelector = (props: BlockSelectorProps) => {
     }
 
     const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
-    const targetIsFlow = block.isFlowBlock(
-      nextOption.blockType || targetBlock?.type || "",
-    );
+    const targetType = nextOption.blockType || targetBlock?.type || "";
+    const targetIsFlow = block.isFlowBlock(targetType);
+    const targetIsScript = block.isScriptRelateBlock(targetType);
     const targetIsChart = block.isChartRelateTarget(
       targetBlock,
       nextOption.blockType,
@@ -159,9 +159,11 @@ const BlockSelector = (props: BlockSelectorProps) => {
       const currentIn = item.in?.dimension;
       const nextDimension = isTimeFilter
         ? "[time]"
-        : targetIsFlow && !block.isCustomFlowRelateVarName(currentIn)
+        : (targetIsFlow || targetIsScript) &&
+            !block.isCustomFlowRelateVarName(currentIn)
           ? block.suggestFlowRelateVarName(item.out?.dimension)
           : !targetIsFlow &&
+              !targetIsScript &&
               !targetIsChart &&
               !block.isCustomFlowRelateVarName(currentIn)
             ? "value"

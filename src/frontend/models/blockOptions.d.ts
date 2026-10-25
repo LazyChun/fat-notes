@@ -92,6 +92,8 @@ namespace BlockOptions {
     variable?: VariableCard;
     // 代码
     code?: CodeCard;
+    // 终端
+    terminal?: TerminalCard;
     // 多选下拉框
     mulitSelect?: MulitSelect;
     // 表单容器
@@ -1491,6 +1493,21 @@ namespace BlockOptions {
     applyMode?: FilterApplyMode;
     // 卡片上是否显示清空按钮，默认显示
     showClear?: boolean;
+  }
+
+  export type TerminalShell = "powershell" | "cmd" | "bash";
+
+  // 终端卡片。命令在本机 shell 里执行
+  export interface TerminalCard {
+    shell?: TerminalShell;
+    powershell?: string;
+    cmd?: string;
+    bash?: string;
+    cwd?: string;
+    showTerminal?: boolean;
+    terminalPlacement?: "right" | "bottom";
+    theme?: "dark" | "light";
+    timeout?: number;
   }
 
   // 代码卡片。不用 Code 这个名字，避免和全局/索引签名撞车

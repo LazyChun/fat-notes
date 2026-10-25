@@ -13,7 +13,7 @@ import MonacoWebpackPlugin from "monaco-editor-webpack-plugin";
 
 export const plugins = [
   new MonacoWebpackPlugin({
-    languages: ["json", "javascript", "typescript"],
+    languages: ["json", "javascript", "typescript", "powershell", "bat", "shell"],
   }),
   new ForkTsCheckerWebpackPlugin({
     logger: "webpack-infrastructure",

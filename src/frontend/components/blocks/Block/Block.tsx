@@ -59,6 +59,7 @@ import {
   Variable,
   Code,
 } from "../";
+import Terminal from "../Terminal/Terminal";
 import { BlockType } from "enums";
 import { BlockContext } from "contexts";
 import { block } from "utils";
@@ -268,6 +269,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.code}>
           <Code item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.terminal}>
+          <Terminal item={viewItem} inConfig={inConfig} />
         </Case>
         {/* 后续组件 */}
         <Case condition={itemType === BlockType.topo}></Case>

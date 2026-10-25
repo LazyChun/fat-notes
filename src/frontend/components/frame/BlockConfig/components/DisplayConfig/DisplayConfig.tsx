@@ -50,6 +50,7 @@ import {
   ButtonDisplay,
   FilterDisplay,
   CodeDisplay,
+  TerminalDisplay,
 } from "./components";
 import TimeFilterDisplay from "./components/TimeFilterDisplay/TimeFilterDisplay";
 import VariableDisplay from "./components/VariableDisplay/VariableDisplay";
@@ -245,6 +246,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.code}>
           <CodeDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.terminal}>
+          <TerminalDisplay />
         </Case>
       </Switch>
       {pluginDisplayConfigs.map((item: BlockDisplayConfigDef) => (

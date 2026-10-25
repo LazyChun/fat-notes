@@ -46,6 +46,7 @@ import QrcodeDisplay from "./QrcodeDisplay/QrcodeDisplay";
 import ButtonDisplay from "./ButtonDisplay/ButtonDisplay";
 import FilterDisplay from "./FilterDisplay/FilterDisplay";
 import CodeDisplay from "./CodeDisplay/CodeDisplay";
+import TerminalDisplay from "./TerminalDisplay/TerminalDisplay";
 
 export {
   SearchOptions,
@@ -96,4 +97,5 @@ export {
   ButtonDisplay,
   FilterDisplay,
   CodeDisplay,
+  TerminalDisplay,
 };

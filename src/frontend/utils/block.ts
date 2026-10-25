@@ -25,6 +25,11 @@ import {
   DEFAULT_CODE_JAVASCRIPT,
   DEFAULT_CODE_PYTHON,
 } from "./codeReturn";
+import {
+  DEFAULT_TERMINAL_BASH,
+  DEFAULT_TERMINAL_CMD,
+  DEFAULT_TERMINAL_POWERSHELL,
+} from "./terminalCommand";
 
 // 时间过滤器连线使用的维度。只表示“把查询时间交给目标卡片”，不生成数据过滤条件
 const TIME_FILTER_DIMENSION = "[time]";
@@ -1663,6 +1668,28 @@ const getDefaultBlockConf = (
     );
   }
 
+  if (type === BlockType.terminal) {
+    return makeDefaultBlockConf(
+      {
+        terminal: {
+          shell: "powershell",
+          powershell: DEFAULT_TERMINAL_POWERSHELL,
+          cmd: DEFAULT_TERMINAL_CMD,
+          bash: DEFAULT_TERMINAL_BASH,
+          cwd: "",
+          showTerminal: true,
+          terminalPlacement: "bottom",
+          theme: "dark",
+          timeout: 60,
+        },
+      },
+      {
+        padding: { all: 0 },
+      },
+      true,
+    );
+  }
+
   // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
   const pluginType = getBlockType(type);
   return makeDefaultBlockConf(
@@ -2401,6 +2428,7 @@ const NON_CHART_RELATE_TYPES = new Set(
     BlockType.colorPicker,
     BlockType.variable,
     BlockType.code,
+    BlockType.terminal,
     BlockType.text,
     BlockType.markdown,
     BlockType.pic,
@@ -2614,6 +2642,11 @@ const buildFlowRelateInputs = (
     });
   });
   return Object.keys(result).length > 0 ? result : undefined;
+};
+
+// 代码、终端：联动入参是变量名，运行结果按字段送出
+const isScriptRelateBlock = (blockType?: string) => {
+  return blockType === BlockType.code || blockType === BlockType.terminal;
 };
 
 // 是否是触发类卡片
@@ -3056,6 +3089,7 @@ export default {
   isChartBlock,
   isChartRelateTarget,
   needsDataConfigPanel,
+  isScriptRelateBlock,
   isTriggerBlock,
   resolveRelateTargetId,
   isFlowBlock,

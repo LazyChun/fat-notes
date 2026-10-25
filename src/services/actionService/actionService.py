@@ -70,6 +70,7 @@ TRIGGER_TYPES = [
     (WidgetType.VARIABLE,"onChange"),
     (WidgetType.THINK,"output"),
     (WidgetType.CODE,"output"),
+    (WidgetType.TERMINAL,"output"),
     (WidgetType.ETL_DAG,"output"),
     (WidgetType.SCREEN_TASK,"output"),
 ]

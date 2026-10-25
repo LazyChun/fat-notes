@@ -103,7 +103,10 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
               dbColName: "",
             };
           });
-      } else if (item.type === BlockType.code || block.isFlowBlock(item.type)) {
+      } else if (
+        block.isScriptRelateBlock(item.type) ||
+        block.isFlowBlock(item.type)
+      ) {
         const dims = keysIn(dimValues);
         dimensions = dims.map((dim) => {
           const value = dimValues?.[dim] || "";
@@ -230,7 +233,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
         execLoading &&
         item.type !== BlockType.timeFilter &&
         item.type !== BlockType.variable &&
-        item.type !== BlockType.code
+        !block.isScriptRelateBlock(item.type)
       ) {
         return;
       }

@@ -55,7 +55,7 @@ const FromAnchor = (props: FromAnchorProps) => {
         .concat(["triggerDate"])
         .includes(pipeline?.out?.dimension);
     }
-    if (currentBlock?.type === BlockType.code) {
+    if (block.isScriptRelateBlock(currentBlock?.type)) {
       return action
         .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
         .includes(pipeline?.out?.dimension);
@@ -151,7 +151,7 @@ const FromAnchor = (props: FromAnchorProps) => {
         </>
       );
     }
-    if (currentBlock?.type === BlockType.code) {
+    if (block.isScriptRelateBlock(currentBlock?.type)) {
       return action
         .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
         .map((key) => (

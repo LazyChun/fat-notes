@@ -85,7 +85,7 @@ const ActionName = (props: ActionNameProps) => {
     };
     if (
       block.isFlowBlock(currentBlock?.type) ||
-      currentBlock?.type === BlockType.code
+      block.isScriptRelateBlock(currentBlock?.type)
     ) {
       next.trigger = action.trigger || "output";
     }

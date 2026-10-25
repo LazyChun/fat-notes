@@ -11,6 +11,7 @@ import { tree, block } from "utils";
 import { matchPinyin } from "./pinyinMatch";
 import { getBlockType } from "@/pluginSdk/registry";
 import { getCodeBlockOutKeys } from "./codeReturn";
+import { TERMINAL_OUT_KEYS } from "./terminalCommand";
 
 // 将事件转换为tree结构
 const actionsToTreeNode = (actions: Block.Action[]) => {
@@ -61,6 +62,7 @@ const getActionIdsByBlockType = (type: string) => {
       BlockType.slider,
       BlockType.rate,
       BlockType.code,
+      BlockType.terminal,
     ].find((item) => item.valueOf() === type) ||
     block.isFlowBlock(type)
   ) {
@@ -144,6 +146,9 @@ const getTriggerBlockOutDimensions = (
 ): string[] => {
   if (blockType === BlockType.code) {
     return getCodeBlockOutKeys(blockItem);
+  }
+  if (blockType === BlockType.terminal) {
+    return [...TERMINAL_OUT_KEYS];
   }
   if (blockType === BlockType.filter) {
     const fields = blockItem?.options?.filter?.fields || [];

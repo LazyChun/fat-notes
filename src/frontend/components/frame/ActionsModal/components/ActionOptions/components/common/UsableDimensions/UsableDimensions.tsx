@@ -61,7 +61,7 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
   return (
     <FatForm.Item label={title} className={styles.container}>
       <div className={styles.content}>
-        <If condition={currentBlock.type === BlockType.code}>
+        <If condition={block.isScriptRelateBlock(currentBlock.type)}>
           <Then>
             <If
               condition={

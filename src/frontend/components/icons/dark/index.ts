@@ -183,6 +183,7 @@ import blockSplitter from "../block/splitter.svg";
 import blockThink from "../block/think.svg";
 import blockFunctionPanel from "../block/functionPanel.svg";
 import blockCode from "../block/code.svg";
+import blockTerminal from "../block/terminal.svg";
 import blockDbSource from "../block/dbSource.svg";
 import blockSpider from "../block/spider.svg";
 import blockEtlDag from "../block/etlDag.svg";
@@ -368,6 +369,7 @@ export default {
   blockThink,
   blockFunctionPanel,
   blockCode,
+  blockTerminal,
   blockDbSource,
   blockSpider,
   blockEtlDag,

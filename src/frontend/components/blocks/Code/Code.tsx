@@ -21,6 +21,11 @@ import {
   toCodeOutputDimensions,
 } from "@/utils/codeReturn";
 import { runJavaScript, type CodeLogLine } from "./runCode";
+import {
+  CODE_MONACO_THEME,
+  codeThemeClassName,
+  ensureCodeEditorThemes,
+} from "./codeEditorTheme";
 
 loader.config({ monaco });
 
@@ -230,12 +235,25 @@ const Code = (props: CodeProps) => {
   const showTerminal = code.showTerminal !== false;
   const placement = code.terminalPlacement === "right" ? "right" : "bottom";
   const theme = code.theme === "light" ? "light" : "dark";
+  // setTheme 是全局的。隔离成功后不再让这块编辑器去改全局主题，浅色/深色只作用在自己的容器上。
+  const themesReady = ensureCodeEditorThemes();
   const editor = (
-    <div className={styles.editorPane}>
+    <div
+      className={classNames(
+        styles.editorPane,
+        theme === "light" ? codeThemeClassName.light : codeThemeClassName.dark,
+      )}
+    >
       <Editor
         height="100%"
         language={language}
-        theme={theme === "light" ? "vs" : "vs-dark"}
+        theme={
+          themesReady
+            ? CODE_MONACO_THEME
+            : theme === "light"
+              ? "vs"
+              : "vs-dark"
+        }
         value={draft}
         onChange={(value) => {
           const next = value || "";
