@@ -40,10 +40,19 @@ const Carousel = (props: CarouselProps) => {
   const slides = options?.slides || [];
   const slideKey = slides.map((slide) => slide.id).join("|");
   const dotPlacement = toDotPlacement(options?.dotPlacement);
-  // 画布编辑时关掉自动播放和滑动切页，避免和卡片拖放抢手势
+  // 编辑画布仍显示指示点，方便切到某一页再拖入卡片
   const boardEditing = !readonly && !inConfig;
   const showDots = boardEditing || options?.dots !== false;
-  const playing = !!options?.autoplay && !boardEditing && slides.length > 1;
+  const draggingBlockId = useAppSelector((state) => {
+    let draggingId = state.board.draggingBlockId || "";
+    if (item.boardId && draggingId.startsWith(item.boardId)) {
+      return last(draggingId.split("_")) || "";
+    }
+    return draggingId;
+  }, isEqual);
+  // 文件画布和配置预览都按开关播放；拖卡片时先停住，避免投放页被切走
+  const playing =
+    !!options?.autoplay && slides.length > 1 && !draggingBlockId;
   const canSwipe = !boardEditing && options?.draggable !== false;
   const infinite = options?.infinite !== false;
   const showArrows = !!options?.arrows && slides.length > 1;
@@ -56,13 +65,6 @@ const Carousel = (props: CarouselProps) => {
   const [current, setCurrent] = useSafeState(selectedIndex);
   currentRef.current = current;
 
-  const draggingBlockId = useAppSelector((state) => {
-    let draggingId = state.board.draggingBlockId || "";
-    if (item.boardId && draggingId.startsWith(item.boardId)) {
-      return last(draggingId.split("_")) || "";
-    }
-    return draggingId;
-  }, isEqual);
   const boardBlocks = useAppSelector((state) => {
     return state.board.boards?.find((b) => b.id === item.boardId)?.blocks;
   }, isEqual);
