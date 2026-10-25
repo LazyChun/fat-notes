@@ -439,6 +439,9 @@ const Excel = (props: ExcelProps) => {
   const savingSignatureRef = useRef("");
   const blurSaveTimerRef = useRef<number | null>(null);
   const isWorkbookFocusedRef = useRef(false);
+  // 源文件读成功后才允许写回，避免用初始空表覆盖粘贴来的 xlsx
+  const writableSourceRef = useRef(false);
+  const acceptSaveRef = useRef(false);
   const popupRootId = useMemo(
     () => `univer-popup-portal-${item.id}`,
     [item.id],
@@ -447,15 +450,23 @@ const Excel = (props: ExcelProps) => {
     return getWorkbookName(excelConf?.filePath);
   }, [excelConf?.filePath]);
   const isDarkMode = !!excelConf?.darkMode;
+  const sourceKey = `${String(excelConf?.filePath || "")}\n${String(excelConf?.content || "")}`;
+  const sourceKeyRef = useRef(sourceKey);
+  if (sourceKeyRef.current !== sourceKey) {
+    sourceKeyRef.current = sourceKey;
+    acceptSaveRef.current = false;
+  }
   const [workbookData, setWorkbookData] = useState<Partial<IWorkbookData>>(() =>
     createDefaultWorkbookData(item.id, workbookName),
   );
   const [isWorkbookReady, setIsWorkbookReady] = useState(false);
 
   const setLoadedWorkbookData = useCallback(
-    (nextWorkbookData: Partial<IWorkbookData>) => {
+    (nextWorkbookData: Partial<IWorkbookData>, writable: boolean) => {
       lastSavedSignatureRef.current = getWorkbookSignature(nextWorkbookData);
       savingSignatureRef.current = "";
+      writableSourceRef.current = writable;
+      acceptSaveRef.current = false;
       setWorkbookData(nextWorkbookData);
     },
     [],
@@ -463,7 +474,7 @@ const Excel = (props: ExcelProps) => {
 
   const saveWorkbookToSource = useCallback(async () => {
     const filePath = String(excelConf?.filePath || "").trim();
-    if (!filePath) {
+    if (!filePath || !acceptSaveRef.current) {
       return false;
     }
     const workbook = workbookRef.current;
@@ -494,7 +505,7 @@ const Excel = (props: ExcelProps) => {
       : toXlsxWorkbookBytes(snapshot);
     savingSignatureRef.current = nextSignature;
     try {
-      const resp = await $.post<ExcelFileResp>("app/widget/saveExcelFile", {
+      const resp = await $.post<ExcelFileResp>("app/block/saveExcelFile", {
         filePath,
         base64: toBase64(fileBytes),
       });
@@ -532,7 +543,7 @@ const Excel = (props: ExcelProps) => {
         try {
           const jsonData = JSON.parse(content) as Partial<IWorkbookData>;
           if (!isDisposed) {
-            setLoadedWorkbookData(jsonData);
+            setLoadedWorkbookData(jsonData, true);
           }
           return;
         } catch (error) {}
@@ -540,7 +551,7 @@ const Excel = (props: ExcelProps) => {
       const filePath = String(excelConf?.filePath || "").trim();
       if (filePath) {
         try {
-          const resp = await $.post<ExcelFileResp>("app/widget/readExcelFile", {
+          const resp = await $.post<ExcelFileResp>("app/block/readExcelFile", {
             filePath,
           });
           const base64 = String(resp.data?.base64 || "");
@@ -550,7 +561,7 @@ const Excel = (props: ExcelProps) => {
               const text = new TextDecoder().decode(toUint8Array(base64));
               const parsed = JSON.parse(text) as Partial<IWorkbookData>;
               if (!isDisposed) {
-                setLoadedWorkbookData(parsed);
+                setLoadedWorkbookData(parsed, true);
               }
             } else {
               const nextWorkbookData = toWorkbookDataFromXlsx(
@@ -559,7 +570,7 @@ const Excel = (props: ExcelProps) => {
                 toUint8Array(base64),
               );
               if (!isDisposed) {
-                setLoadedWorkbookData(nextWorkbookData);
+                setLoadedWorkbookData(nextWorkbookData, true);
               }
             }
             return;
@@ -569,7 +580,10 @@ const Excel = (props: ExcelProps) => {
         }
       }
       if (!isDisposed) {
-        setLoadedWorkbookData(createDefaultWorkbookData(item.id, workbookName));
+        setLoadedWorkbookData(
+          createDefaultWorkbookData(item.id, workbookName),
+          false,
+        );
       }
     };
     loadWorkbookData();
@@ -757,11 +771,15 @@ const Excel = (props: ExcelProps) => {
     const zenZoneService = univer.__getInjector().get(IZenZoneService);
     zenZoneService.hide();
 
+    const mountedSignature = getWorkbookSignature(workbookData);
     const workbook = univer.createUnit<Partial<IWorkbookData>, Workbook>(
       UniverInstanceType.UNIVER_SHEET,
       workbookData,
     );
     workbookRef.current = workbook;
+    acceptSaveRef.current =
+      writableSourceRef.current &&
+      mountedSignature === lastSavedSignatureRef.current;
     syncNewFloatingRoots();
 
     rafId = window.requestAnimationFrame(() => {
@@ -783,6 +801,7 @@ const Excel = (props: ExcelProps) => {
       window.clearTimeout(stabilizeTimer);
       setIsWorkbookReady(false);
       isWorkbookFocusedRef.current = false;
+      acceptSaveRef.current = false;
       workbookRef.current = null;
       themeServiceRef.current = null;
       if (univerRef.current) {

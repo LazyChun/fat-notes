@@ -305,7 +305,7 @@ const Ppt = (props: PptProps) => {
     savingSignatureRef.current = nextSignature;
     try {
       const fileBytes = new TextEncoder().encode(nextSignature);
-      const resp = await $.post<PptFileResp>("app/widget/saveExcelFile", {
+      const resp = await $.post<PptFileResp>("app/block/saveExcelFile", {
         filePath,
         base64: toBase64(fileBytes),
       });
@@ -362,7 +362,7 @@ const Ppt = (props: PptProps) => {
           return;
         }
         try {
-          const resp = await $.post<PptFileResp>("app/widget/readExcelFile", {
+          const resp = await $.post<PptFileResp>("app/block/readExcelFile", {
             filePath,
           });
           const base64 = String(resp.data?.base64 || "");

@@ -65,7 +65,7 @@ const PdfWidget = (props: PdfProps) => {
           const buffer = await task.toPromise();
           const bytes = new Uint8Array(buffer);
 
-          const resp = await $.post<PdfFileResp>("app/widget/saveExcelFile", {
+          const resp = await $.post<PdfFileResp>("app/block/saveExcelFile", {
             filePath,
             base64: toBase64(bytes),
           });
@@ -158,7 +158,7 @@ const PdfWidget = (props: PdfProps) => {
       const filePath = String(pdfConf?.filePath || "").trim();
       if (filePath) {
         try {
-          const resp = await $.post<PdfFileResp>("app/widget/readExcelFile", {
+          const resp = await $.post<PdfFileResp>("app/block/readExcelFile", {
             filePath,
           });
           const base64 = String(resp.data?.base64 || "");

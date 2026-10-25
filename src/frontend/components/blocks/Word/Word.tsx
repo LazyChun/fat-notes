@@ -322,7 +322,7 @@ const Word = (props: WordProps) => {
     const fileBytes = new TextEncoder().encode(text);
     savingSignatureRef.current = nextSignature;
     try {
-      const resp = await $.post<WordFileResp>("app/widget/saveExcelFile", {
+      const resp = await $.post<WordFileResp>("app/block/saveExcelFile", {
         filePath,
         base64: toBase64(fileBytes),
       });
@@ -358,7 +358,7 @@ const Word = (props: WordProps) => {
       const filePath = String(wordConf?.filePath || "").trim();
       if (filePath) {
         try {
-          const resp = await $.post<WordFileResp>("app/widget/readExcelFile", {
+          const resp = await $.post<WordFileResp>("app/block/readExcelFile", {
             filePath,
           });
           const base64 = String(resp.data?.base64 || "");
