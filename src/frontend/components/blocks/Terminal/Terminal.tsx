@@ -22,6 +22,11 @@ import {
   terminalSourceOf,
   type TerminalShell,
 } from "@/utils/terminalCommand";
+import {
+  CODE_MONACO_THEME,
+  codeThemeClassName,
+  ensureCodeEditorThemes,
+} from "../Code/codeEditorTheme";
 
 loader.config({ monaco });
 
@@ -315,12 +320,25 @@ const Terminal = (props: TerminalProps) => {
   const showTerminal = terminal.showTerminal !== false;
   const placement = terminal.terminalPlacement === "right" ? "right" : "bottom";
   const theme = terminal.theme === "light" ? "light" : "dark";
+  // setTheme 是全局的。隔离成功后不再让这块编辑器去改全局主题，浅色/深色只作用在自己的容器上。
+  const themesReady = ensureCodeEditorThemes();
   const editor = (
-    <div className={styles.editorPane}>
+    <div
+      className={classNames(
+        styles.editorPane,
+        theme === "light" ? codeThemeClassName.light : codeThemeClassName.dark,
+      )}
+    >
       <Editor
         height="100%"
         language={editorLanguage(shell)}
-        theme={theme === "light" ? "vs" : "vs-dark"}
+        theme={
+          themesReady
+            ? CODE_MONACO_THEME
+            : theme === "light"
+              ? "vs"
+              : "vs-dark"
+        }
         value={draft}
         onMount={(editorInstance) => {
           editorInstance.addCommand(

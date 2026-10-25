@@ -2,7 +2,7 @@ import * as monaco from "monaco-editor";
 
 /**
  * Monaco 的 editor.setTheme 会改全局配色，后挂载的编辑器会盖掉先挂载的。
- * Code 卡片各自有浅色/深色，所以这里把语法色锁进一份固定的哨兵主题，
+ * Code / 终端卡片各自有浅色/深色，所以这里把语法色锁进一份固定的哨兵主题，
  * 再用更高优先级的 CSS 按容器类名分别还原 vs / vs-dark。
  * 其它地方的编辑器仍然走原来的 setTheme，只更新那份不带容器类名的底色。
  */
