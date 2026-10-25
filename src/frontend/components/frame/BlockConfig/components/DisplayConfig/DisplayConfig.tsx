@@ -49,6 +49,7 @@ import {
   QrcodeDisplay,
   ButtonDisplay,
   FilterDisplay,
+  CodeDisplay,
 } from "./components";
 import TimeFilterDisplay from "./components/TimeFilterDisplay/TimeFilterDisplay";
 import VariableDisplay from "./components/VariableDisplay/VariableDisplay";
@@ -241,6 +242,9 @@ const DisplayConfig = (props: DisplayConfigProps) => {
         </Case>
         <Case condition={currentBlock?.type === BlockType.variable}>
           <VariableDisplay />
+        </Case>
+        <Case condition={currentBlock?.type === BlockType.code}>
+          <CodeDisplay />
         </Case>
       </Switch>
       {pluginDisplayConfigs.map((item: BlockDisplayConfigDef) => (

@@ -72,6 +72,7 @@ from services.extensionService import pluginBackendApp
 from services.searchService.searchService import searchApp
 from services.cacheService.cacheService import cacheApp
 from services.terminalService import terminalApp
+from services.codeBlockService import codeBlockApp
 from services.assetService.assetService import assetApp, start_asset_watchers, stop_asset_watchers
 from services.runService.runService import runApp
 #后端fastApi服务器
@@ -135,6 +136,7 @@ app.include_router(pluginBackendApp,prefix="/app/pluginBackend",tags=["插件后
 app.include_router(searchApp,prefix="/app/search",tags=["搜索"])
 app.include_router(cacheApp,prefix="/app/cache",tags=["缓存"])
 app.include_router(terminalApp,prefix="/app/terminal",tags=["终端"])
+app.include_router(codeBlockApp,prefix="/app/codeBlock",tags=["代码卡片"])
 app.include_router(fatAgentService,prefix="/app/agent",tags=["AI Agent"])
 app.include_router(runApp,prefix='/app/run',tags=["运行管理"])
 

@@ -148,6 +148,7 @@ enum IconType {
   BLOCK_SPLITTER = "blockSplitter",
   BLOCK_THINK = "blockThink",
   BLOCK_FUNCTION_PANEL = "blockFunctionPanel",
+  BLOCK_CODE = "blockCode",
   BLOCK_DB_SOURCE = "blockDbSource",
   BLOCK_SPIDER = "blockSpider",
   BLOCK_ETL_DAG = "blockEtlDag",

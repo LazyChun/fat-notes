@@ -10,6 +10,7 @@ import { ReactNode } from "react";
 import { tree, block } from "utils";
 import { matchPinyin } from "./pinyinMatch";
 import { getBlockType } from "@/pluginSdk/registry";
+import { getCodeBlockOutKeys } from "./codeReturn";
 
 // 将事件转换为tree结构
 const actionsToTreeNode = (actions: Block.Action[]) => {
@@ -59,6 +60,7 @@ const getActionIdsByBlockType = (type: string) => {
       BlockType.switch,
       BlockType.slider,
       BlockType.rate,
+      BlockType.code,
     ].find((item) => item.valueOf() === type) ||
     block.isFlowBlock(type)
   ) {
@@ -140,6 +142,9 @@ const getTriggerBlockOutDimensions = (
   blockType: string,
   blockItem?: Pick<Block.Item, "options">,
 ): string[] => {
+  if (blockType === BlockType.code) {
+    return getCodeBlockOutKeys(blockItem);
+  }
   if (blockType === BlockType.filter) {
     const fields = blockItem?.options?.filter?.fields || [];
     return fields.map((field) => field.id).concat(["triggerDate"]);

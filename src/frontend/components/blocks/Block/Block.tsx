@@ -57,6 +57,7 @@ import {
   Filter,
   TimeFilter,
   Variable,
+  Code,
 } from "../";
 import { BlockType } from "enums";
 import { BlockContext } from "contexts";
@@ -264,6 +265,9 @@ const BlockInstance = (props: BlockProps) => {
         </Case>
         <Case condition={itemType === BlockType.variable}>
           <Variable item={viewItem} inConfig={inConfig} />
+        </Case>
+        <Case condition={itemType === BlockType.code}>
+          <Code item={viewItem} inConfig={inConfig} />
         </Case>
         {/* 后续组件 */}
         <Case condition={itemType === BlockType.topo}></Case>

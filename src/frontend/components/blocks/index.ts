@@ -54,6 +54,7 @@ import ButtonWidget from "./Button/Button";
 import Filter from "./Filter/Filter";
 import TimeFilter from "./TimeFilter/TimeFilter";
 import Variable from "./Variable/Variable";
+import Code from "./Code/Code";
 import Block from "./Block/Block";
 
 export {
@@ -114,4 +115,5 @@ export {
   Filter,
   TimeFilter,
   Variable,
+  Code,
 };

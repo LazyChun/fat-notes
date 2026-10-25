@@ -55,6 +55,11 @@ const FromAnchor = (props: FromAnchorProps) => {
         .concat(["triggerDate"])
         .includes(pipeline?.out?.dimension);
     }
+    if (currentBlock?.type === BlockType.code) {
+      return action
+        .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+        .includes(pipeline?.out?.dimension);
+    }
     if (currentBlock?.type && block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(
         currentBlock?.type,
@@ -145,6 +150,15 @@ const FromAnchor = (props: FromAnchorProps) => {
           </Select.Option>
         </>
       );
+    }
+    if (currentBlock?.type === BlockType.code) {
+      return action
+        .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+        .map((key) => (
+          <Select.Option key={key} value={key}>
+            {key}
+          </Select.Option>
+        ));
     }
     if (block.isTriggerBlock(currentBlock?.type)) {
       const outDimensions = action.getTriggerBlockOutDimensions(

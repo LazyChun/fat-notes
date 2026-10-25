@@ -103,7 +103,7 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
               dbColName: "",
             };
           });
-      } else if (block.isFlowBlock(item.type)) {
+      } else if (item.type === BlockType.code || block.isFlowBlock(item.type)) {
         const dims = keysIn(dimValues);
         dimensions = dims.map((dim) => {
           const value = dimValues?.[dim] || "";

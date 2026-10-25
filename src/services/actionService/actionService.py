@@ -69,6 +69,7 @@ TRIGGER_TYPES = [
     (WidgetType.TIME_FILTER,"onChange"),
     (WidgetType.VARIABLE,"onChange"),
     (WidgetType.THINK,"output"),
+    (WidgetType.CODE,"output"),
     (WidgetType.ETL_DAG,"output"),
     (WidgetType.SCREEN_TASK,"output"),
 ]

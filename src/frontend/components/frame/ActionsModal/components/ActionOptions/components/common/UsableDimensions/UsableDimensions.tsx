@@ -61,6 +61,28 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
   return (
     <FatForm.Item label={title} className={styles.container}>
       <div className={styles.content}>
+        <If condition={currentBlock.type === BlockType.code}>
+          <Then>
+            <If
+              condition={
+                !!action
+                  .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+                  .length
+              }
+            >
+              <Then>
+                {action
+                  .getTriggerBlockOutDimensions(currentBlock.type, currentBlock)
+                  .map((key) => (
+                    <DimensionLabel key={key} text={key} />
+                  ))}
+              </Then>
+              <Else>
+                <div>{i18n.text("block.code.outKeys.empty")}</div>
+              </Else>
+            </If>
+          </Then>
+          <Else>
         <If condition={block.isFlowBlock(currentBlock.type)}>
           <Then>
             <If condition={!!flowOutParams.length}>
@@ -100,6 +122,8 @@ const UsableDimensions = (props: UsableDimensionsProps) => {
                 </If>
               </Else>
             </If>
+          </Else>
+        </If>
           </Else>
         </If>
       </div>

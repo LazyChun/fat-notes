@@ -45,6 +45,7 @@ import RateDisplay from "./RateDisplay/RateDisplay";
 import QrcodeDisplay from "./QrcodeDisplay/QrcodeDisplay";
 import ButtonDisplay from "./ButtonDisplay/ButtonDisplay";
 import FilterDisplay from "./FilterDisplay/FilterDisplay";
+import CodeDisplay from "./CodeDisplay/CodeDisplay";
 
 export {
   SearchOptions,
@@ -94,4 +95,5 @@ export {
   QrcodeDisplay,
   ButtonDisplay,
   FilterDisplay,
+  CodeDisplay,
 };

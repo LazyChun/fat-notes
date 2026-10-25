@@ -47,6 +47,16 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
         ) || "[value]"
       );
     }
+    if (currentBlock.type === BlockType.code) {
+      return (
+        head(
+          actionUtils.getTriggerBlockOutDimensions(
+            currentBlock.type,
+            currentBlock,
+          ),
+        ) || "result"
+      );
+    }
     if (block.isFlowBlock(currentBlock.type)) {
       const firstParam = head(block.getFlowEndOutParams(currentBlock));
       return firstParam?.name || "[value]";
@@ -71,6 +81,7 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
     const defaultTQuery = head(tQueries);
     const isTimeFilter = currentBlock?.type === BlockType.timeFilter;
     const targetIsFlow = block.isFlowBlock(targetBlock?.type || "");
+    const targetIsCode = targetBlock?.type === BlockType.code;
     const targetIsChart = block.isChartRelateTarget(targetBlock);
     const outDimension = isTimeFilter
       ? block.TIME_FILTER_DIMENSION
@@ -92,7 +103,7 @@ const AddRelateBlock = (props: AddRelateBlockProps) => {
         queryId: isTimeFilter ? "" : defaultTQuery?.id || "none",
         dimension: isTimeFilter
           ? block.TIME_FILTER_DIMENSION
-          : targetIsFlow
+          : targetIsFlow || targetIsCode
             ? block.suggestFlowRelateVarName(outDimension)
             : targetIsChart
               ? "[value]"

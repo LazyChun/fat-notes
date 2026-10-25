@@ -129,6 +129,14 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     category: "window",
   },
   {
+    id: "code",
+    type: BlockType.code,
+    name: "block.name.code",
+    iconUrl: "",
+    iconType: IconType.BLOCK_CODE,
+    category: "window",
+  },
+  {
     id: "dbSource",
     type: BlockType.dbSource,
     name: "block.name.dbSource",

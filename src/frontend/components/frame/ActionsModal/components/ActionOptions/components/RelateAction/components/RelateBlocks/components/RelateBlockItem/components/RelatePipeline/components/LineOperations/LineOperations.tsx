@@ -7,6 +7,7 @@ import { When } from "react-if";
 import { useI18n } from "hooks";
 import { onEditLines } from "reducers/block/blockActionSlice";
 import { basic, block, action as actionUtils } from "utils";
+import { BlockType } from "enums";
 import { head } from "lodash";
 
 interface LineOperationsProps {
@@ -53,6 +54,16 @@ const LineOperations = (props: LineOperationsProps) => {
         "[value]"
       );
     }
+    if (currentBlock.type === BlockType.code) {
+      return (
+        head(
+          actionUtils.getTriggerBlockOutDimensions(
+            currentBlock.type,
+            currentBlock,
+          ),
+        ) || "result"
+      );
+    }
     if (block.isFlowBlock(currentBlock.type)) {
       const firstParam = head(block.getFlowEndOutParams(currentBlock));
       return firstParam?.name || "[value]";
@@ -80,8 +91,11 @@ const LineOperations = (props: LineOperationsProps) => {
         id: basic.uuid(),
         blockId: pipeline.in.blockId,
         queryId: pipeline.in.queryId,
-        dimension: block.isFlowBlock(toBlock?.type || fallbackBlockType || "")
-          ? block.suggestFlowRelateVarName(defaultOutDimension)
+        dimension:
+          block.isFlowBlock(toBlock?.type || fallbackBlockType || "") ||
+          toBlock?.type === BlockType.code ||
+          fallbackBlockType === BlockType.code
+            ? block.suggestFlowRelateVarName(defaultOutDimension)
           : block.isChartRelateTarget(
                 toBlock,
                 fallbackBlockType || toBlock?.type,

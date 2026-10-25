@@ -362,6 +362,12 @@ export const DEFAULT_BLOCK_SIZE: { [key: string]: BlockSize } = {
     minW: 8,
     minH: 2,
   },
+  [BlockType.code]: {
+    w: 16,
+    h: 48,
+    minW: 8,
+    minH: 16,
+  },
   [BlockType.functionRender]: {
     w: 24,
     h: 64,

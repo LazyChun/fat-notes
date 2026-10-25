@@ -90,6 +90,8 @@ namespace BlockOptions {
     timeFilter?: TimeFilter;
     // 变量
     variable?: VariableCard;
+    // 代码
+    code?: CodeCard;
     // 多选下拉框
     mulitSelect?: MulitSelect;
     // 表单容器
@@ -1489,6 +1491,18 @@ namespace BlockOptions {
     applyMode?: FilterApplyMode;
     // 卡片上是否显示清空按钮，默认显示
     showClear?: boolean;
+  }
+
+  // 代码卡片。不用 Code 这个名字，避免和全局/索引签名撞车
+  export interface CodeCard {
+    language?: "javascript" | "python";
+    javascript?: string;
+    python?: string;
+    showTerminal?: boolean;
+    terminalPlacement?: "right" | "bottom";
+    theme?: "dark" | "light";
+    // 最近一次 return 的字段，代码里解析不到时给联动出参用
+    outKeys?: string[];
   }
 
   // 分组组件

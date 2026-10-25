@@ -83,7 +83,10 @@ const ActionName = (props: ActionNameProps) => {
     const next: { actionId: string; trigger?: string } = {
       actionId: actionIds[0],
     };
-    if (block.isFlowBlock(currentBlock?.type)) {
+    if (
+      block.isFlowBlock(currentBlock?.type) ||
+      currentBlock?.type === BlockType.code
+    ) {
       next.trigger = action.trigger || "output";
     }
     onUpdateActionParams(next);

@@ -21,6 +21,10 @@ import fatStyle from "./fatStyle";
 import componentStyle from "./componentStyle";
 import timeUtil from "./time";
 import { replaceBoardVariables } from "./boardVariable";
+import {
+  DEFAULT_CODE_JAVASCRIPT,
+  DEFAULT_CODE_PYTHON,
+} from "./codeReturn";
 
 // 时间过滤器连线使用的维度。只表示“把查询时间交给目标卡片”，不生成数据过滤条件
 const TIME_FILTER_DIMENSION = "[time]";
@@ -1639,6 +1643,26 @@ const getDefaultBlockConf = (
     );
   }
 
+  if (type === BlockType.code) {
+    return makeDefaultBlockConf(
+      {
+        code: {
+          language: "javascript",
+          javascript: DEFAULT_CODE_JAVASCRIPT,
+          python: DEFAULT_CODE_PYTHON,
+          showTerminal: true,
+          terminalPlacement: "bottom",
+          theme: "dark",
+          outKeys: [],
+        },
+      },
+      {
+        padding: { all: 0 },
+      },
+      true,
+    );
+  }
+
   // 插件卡片使用注册时声明的默认配置，其余自定义组件保持空配置
   const pluginType = getBlockType(type);
   return makeDefaultBlockConf(
@@ -2376,6 +2400,7 @@ const NON_CHART_RELATE_TYPES = new Set(
     BlockType.cascader,
     BlockType.colorPicker,
     BlockType.variable,
+    BlockType.code,
     BlockType.text,
     BlockType.markdown,
     BlockType.pic,
