@@ -216,12 +216,14 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
         }}
       >
         <Form>
-          <Switch>
+          {/* 关闭动画期间 editNode 已清空，此时不能落到缺插件占位 */}
+          {editNode ? (
+            <Switch>
             <Case
-              condition={!!getPluginFlowNodeType(String(editNode?.type || ""))}
+              condition={!!getPluginFlowNodeType(String(editNode.type || ""))}
             >
               <PluginFlowNodeEditRenderer
-                nodeType={String(editNode?.type || "")}
+                nodeType={String(editNode.type || "")}
               />
             </Case>
             <Case condition={editNode?.type === "text"}>
@@ -404,10 +406,11 @@ const FlowEditDrawer = (props: FlowEditDrawerProps) => {
             {/* 非内置且未注册：缺插件占位（不依赖本机曾装过的 provider 记录） */}
             <Default>
               <MissingPluginFlowNodeEdit
-                nodeType={String(editNode?.type || "")}
+                nodeType={String(editNode.type || "")}
               />
             </Default>
-          </Switch>
+            </Switch>
+          ) : null}
         </Form>
       </FlowNodeContext.Provider>
     </Drawer>
