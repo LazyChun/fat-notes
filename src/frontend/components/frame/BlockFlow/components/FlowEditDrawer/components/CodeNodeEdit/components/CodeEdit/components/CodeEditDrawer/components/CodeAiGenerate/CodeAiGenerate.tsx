@@ -1,9 +1,7 @@
 import React from "react";
-import { useSafeState } from "ahooks";
-import { Tip } from "components";
-import { useI18n } from "hooks";
-import { CodeAiGenerateModal } from "./components";
-import styles from "./CodeAiGenerate.less";
+import AiScriptGenerate, {
+  type AiScriptParam,
+} from "@/components/common/AiScriptGenerate/AiScriptGenerate";
 
 interface CodeAiGenerateProps {
   codeType?: string;
@@ -12,34 +10,39 @@ interface CodeAiGenerateProps {
   onApply: (code: string) => void;
 }
 
+const toHints = (
+  params: Array<{
+    name?: string;
+    fieldKey?: string;
+    dataType?: string;
+    description?: string;
+    parentId?: string;
+  }> = [],
+  topLevelOnly = false,
+): AiScriptParam[] => {
+  return params
+    .filter(
+      (item) =>
+        (item.fieldKey || item.name) && (!topLevelOnly || !item.parentId),
+    )
+    .map((item) => ({
+      name: item.fieldKey || item.name || "",
+      dataType: item.dataType || "",
+      description: item.description || "",
+    }));
+};
+
 const CodeAiGenerate = (props: CodeAiGenerateProps) => {
   const { codeType, code, node, onApply } = props;
-  const i18n = useI18n();
-  const [open, setOpen] = useSafeState(false);
-
   return (
-    <div>
-      <Tip text={i18n.text("flow.code.ai.generate")}>
-        <button
-          type="button"
-          className={styles.icon}
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(true);
-          }}
-        >
-          ✦
-        </button>
-      </Tip>
-      <CodeAiGenerateModal
-        open={open}
-        onClose={() => setOpen(false)}
-        codeType={codeType || "javascript"}
-        code={code || ""}
-        node={node}
-        onApply={onApply}
-      />
-    </div>
+    <AiScriptGenerate
+      scene="flow"
+      codeType={codeType || "javascript"}
+      code={code || ""}
+      inputs={toHints(node.inParams || [])}
+      outputs={toHints(node.outParams || [], true)}
+      onApply={onApply}
+    />
   );
 };
 

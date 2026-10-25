@@ -20,6 +20,7 @@ import {
   normalizeTerminalShell,
   substituteTerminalVars,
   terminalSourceOf,
+  TERMINAL_OUT_KEYS,
   type TerminalShell,
 } from "@/utils/terminalCommand";
 import {
@@ -27,6 +28,7 @@ import {
   codeThemeClassName,
   ensureCodeEditorThemes,
 } from "../Code/codeEditorTheme";
+import AiScriptGenerate from "@/components/common/AiScriptGenerate/AiScriptGenerate";
 
 loader.config({ monaco });
 
@@ -427,6 +429,20 @@ const Terminal = (props: TerminalProps) => {
                 })
               : i18n.text("block.terminal.vars.empty")}
           </span>
+          <AiScriptGenerate
+            scene="terminal"
+            codeType={shell}
+            code={draft}
+            extra={cwdDraft}
+            inputs={inputNames.map((name) => ({ name }))}
+            outputs={TERMINAL_OUT_KEYS.map((name) => ({ name }))}
+            disabled={!!readonly}
+            onApply={(next) => {
+              setDraft(next);
+              draftRef.current = next;
+              scheduleSave({ [shell]: next, cwd: cwdRef.current });
+            }}
+          />
           <Button
             type="primary"
             size="small"

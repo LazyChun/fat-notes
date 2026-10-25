@@ -26,6 +26,7 @@ import {
   codeThemeClassName,
   ensureCodeEditorThemes,
 } from "./codeEditorTheme";
+import AiScriptGenerate from "@/components/common/AiScriptGenerate/AiScriptGenerate";
 
 loader.config({ monaco });
 
@@ -305,17 +306,32 @@ const Code = (props: CodeProps) => {
               ? i18n.text("block.code.vars", { names: inputNames.join(", ") })
               : i18n.text("block.code.vars.empty")}
           </span>
-          <Button
-            type="primary"
-            size="small"
-            icon={<CaretRightOutlined />}
-            loading={running}
-            onClick={() => {
-              handleRun();
-            }}
-          >
-            {i18n.text("block.code.run")}
-          </Button>
+          <div className={styles.actions}>
+            <AiScriptGenerate
+              scene="block"
+              codeType={language}
+              code={draft}
+              inputs={inputNames.map((name) => ({ name }))}
+              outputs={(code.outKeys || []).map((name) => ({ name }))}
+              disabled={!!readonly}
+              onApply={(next) => {
+                setDraft(next);
+                draftRef.current = next;
+                scheduleSave(next);
+              }}
+            />
+            <Button
+              type="primary"
+              size="small"
+              icon={<CaretRightOutlined />}
+              loading={running}
+              onClick={() => {
+                handleRun();
+              }}
+            >
+              {i18n.text("block.code.run")}
+            </Button>
+          </div>
         </div>
         <div className={styles.body}>
           {showTerminal ? (

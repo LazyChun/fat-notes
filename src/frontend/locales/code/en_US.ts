@@ -30,4 +30,13 @@ export default {
   "flow.code.ai.inputs": "Inputs",
   "flow.code.ai.none": "None",
   "flow.code.ai.langChanged": "Language changed. Generate again.",
+  "flow.code.ai.title.block": "Generate code with AI",
+  "flow.code.ai.hint.block":
+    "Generates or edits code in the current language. Fields returned become linked outputs, and applying saves them into the editor.",
+  "flow.code.ai.placeholder.block":
+    "e.g. Uppercase name and return the original text and its length",
+  "flow.code.ai.title.terminal": "Generate a command with AI",
+  "flow.code.ai.hint.terminal":
+    "Generates or edits the command for the current shell. Write linked variables as $name. Applying saves it into the editor.",
+  "flow.code.ai.placeholder.terminal": "e.g. List the file names in the working directory",
 };
