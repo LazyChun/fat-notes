@@ -708,9 +708,20 @@ const getDefaultBlockConf = (
     });
   }
   if (type === BlockType.pic) {
-    return makeDefaultBlockConf({
-      pic: {},
-    });
+    return makeDefaultBlockConf(
+      {
+        pic: {
+          mode: "preview",
+          fit: "contain",
+          opacity: 1,
+        },
+      },
+      {
+        bgColor: "#ffffff00",
+        padding: { all: 0 },
+      },
+      false,
+    );
   }
   if (type === BlockType.blockPanel) {
     return makeDefaultBlockConf({

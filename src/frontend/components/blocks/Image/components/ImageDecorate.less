@@ -1,0 +1,235 @@
+.wrap {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #f3f4f6;
+  background-image:
+    linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+.drawCanvas {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.cropLayer {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cropRect {
+  position: absolute;
+  border: 1px solid #1677ff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  cursor: move;
+}
+
+.cropLineV,
+.cropLineH {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+.cropLineV {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.cropLineH {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  background: #fff;
+  border: 1px solid #1677ff;
+  box-sizing: border-box;
+}
+
+.panel {
+  flex: none;
+  max-height: 42%;
+  overflow: auto;
+  padding: 8px 10px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #8c8c8c;
+  line-height: 1.4;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  flex: none;
+  font-size: 12px;
+  color: #595959;
+  white-space: nowrap;
+}
+
+.value {
+  flex: none;
+  width: 48px;
+  font-size: 12px;
+  color: #262626;
+  text-align: right;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.colorInput {
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid #d9d9d9;
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drawBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.segLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.chipOn {
+  outline: 2px solid #1677ff;
+  outline-offset: 1px;
+}
+
+.sizeBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sizeLabel {
+  flex: none;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.sizeSlider {
+  width: 110px;
+  margin: 0;
+}
+
+.sizeValue {
+  flex: none;
+  width: 36px;
+  font-size: 12px;
+  color: #262626;
+}
+
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.busy {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.45);
+}

@@ -1355,8 +1355,26 @@ namespace BlockOptions {
     box: ItemsBox;
   }
 
+  export type ImageMode = "preview" | "decorate";
+
+  export type ImageFit = "contain" | "cover" | "fill";
+
   // 图片配置
-  export interface Image {}
+  export interface Image {
+    // 在线图片地址
+    url?: string;
+    // 上传后的缓存
+    cacheKey?: string;
+    ext?: string;
+    // 原始文件名
+    fileName?: string;
+    // preview 预览 | decorate 修饰
+    mode?: ImageMode;
+    // 卡片内适配
+    fit?: ImageFit;
+    // 展示不透明度 0-1，不改像素
+    opacity?: number;
+  }
 
   export interface TabBox extends ItemsBox {
     // 自定义tab名
