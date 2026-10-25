@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
-import { Button, Input, Segmented, Splitter } from "antd";
-import { CaretRightOutlined } from "@ant-design/icons";
+import { Button, Input, Segmented, Splitter, Tooltip } from "antd";
+import { CaretRightOutlined, FolderOpenOutlined } from "@ant-design/icons";
 import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import { useDeepCompareEffect, useSafeState } from "ahooks";
@@ -11,6 +11,7 @@ import styles from "./Terminal.less";
 import { useBlockEvents, useI18n, useTriggerBlockActions } from "hooks";
 import { BlockContext } from "contexts";
 import { block } from "utils";
+import { getWindowUid } from "@/utils/windowUid";
 import { useAppDispatch } from "reducers/store";
 import { onUpdateBlock } from "reducers/board/boardSlice";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
@@ -126,6 +127,30 @@ const Terminal = (props: TerminalProps) => {
         options: { ...current.options, terminal: next },
       }),
     );
+  };
+
+  const handlePickFolder = async () => {
+    if (readonly) return;
+    try {
+      const result = await $.get<{ path?: string }>(
+        `/selectFolder/${getWindowUid()}`,
+      );
+      const path = result.data?.path;
+      if (!result.isOk || !path) return;
+      setCwdDraft(path);
+      cwdRef.current = path;
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      const current = terminalRef.current || emptyTerminal();
+      const currentShell = normalizeTerminalShell(current.shell);
+      persist({
+        ...emptyTerminal(),
+        ...current,
+        cwd: path,
+        [currentShell]: draftRef.current,
+      });
+    } catch (error) {
+      console.error("选择文件夹失败:", error);
+    }
   };
 
   const scheduleSave = (patch: Partial<BlockOptions.TerminalCard>) => {
@@ -352,18 +377,31 @@ const Terminal = (props: TerminalProps) => {
               });
             }}
           />
-          <Input
-            size="small"
-            className={styles.cwd}
-            value={cwdDraft}
-            disabled={!!readonly}
-            placeholder={i18n.text("block.terminal.cwd.placeholder")}
-            onChange={(event) => {
-              const next = event.target.value;
-              setCwdDraft(next);
-              scheduleSave({ cwd: next, [shell]: draftRef.current });
-            }}
-          />
+          <div className={styles.cwd}>
+            <Input
+              size="small"
+              className={styles.cwdInput}
+              value={cwdDraft}
+              disabled={!!readonly}
+              placeholder={i18n.text("block.terminal.cwd.placeholder")}
+              onChange={(event) => {
+                const next = event.target.value;
+                setCwdDraft(next);
+                scheduleSave({ cwd: next, [shell]: draftRef.current });
+              }}
+            />
+            <Tooltip title={i18n.text("block.terminal.cwd.pick")}>
+              <Button
+                size="small"
+                icon={<FolderOpenOutlined />}
+                disabled={!!readonly}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void handlePickFolder();
+                }}
+              />
+            </Tooltip>
+          </div>
           <span className={styles.vars}>
             {inputNames.length
               ? i18n.text("block.terminal.vars", {

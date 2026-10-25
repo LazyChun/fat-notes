@@ -12,7 +12,9 @@ import { FatForm } from "components";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
-import { Input, InputNumber, Radio, Switch } from "antd";
+import { Button, Input, InputNumber, Radio, Switch, Tooltip } from "antd";
+import { FolderOpenOutlined } from "@ant-design/icons";
+import { getWindowUid } from "@/utils/windowUid";
 import { TERMINAL_OUT_KEYS } from "@/utils/terminalCommand";
 
 const TerminalDisplay = () => {
@@ -41,6 +43,19 @@ const TerminalDisplay = () => {
         },
       }),
     );
+  };
+
+  const handlePickFolder = async () => {
+    try {
+      const result = await $.get<{ path?: string }>(
+        `/selectFolder/${getWindowUid()}`,
+      );
+      const path = result.data?.path;
+      if (!result.isOk || !path) return;
+      patch({ cwd: path });
+    } catch (error) {
+      console.error("选择文件夹失败:", error);
+    }
   };
 
   return (
@@ -122,11 +137,22 @@ const TerminalDisplay = () => {
                 </DisplayHighLight>
               }
             >
-              <Input
-                value={terminal?.cwd || ""}
-                placeholder={i18n.text("block.terminal.cwd.placeholder")}
-                onChange={(event) => patch({ cwd: event.target.value })}
-              />
+              <div className={styles.cwdRow}>
+                <Input
+                  value={terminal?.cwd || ""}
+                  placeholder={i18n.text("block.terminal.cwd.placeholder")}
+                  onChange={(event) => patch({ cwd: event.target.value })}
+                />
+                <Tooltip title={i18n.text("block.terminal.cwd.pick")}>
+                  <Button
+                    icon={<FolderOpenOutlined />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      void handlePickFolder();
+                    }}
+                  />
+                </Tooltip>
+              </div>
             </FatForm.Item>
           </DisplayBox>
           <DisplayBox>

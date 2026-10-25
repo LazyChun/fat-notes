@@ -2031,6 +2031,7 @@ export default {
   "block.terminal.output.placement.bottom": "下侧",
   "block.terminal.cwd": "工作目录",
   "block.terminal.cwd.placeholder": "留空使用应用当前目录",
+  "block.terminal.cwd.pick": "选择文件夹",
   "block.terminal.timeout": "超时（秒）",
   "block.terminal.vars": "变量 {names}",
   "block.terminal.vars.empty": "尚未收到联动变量",

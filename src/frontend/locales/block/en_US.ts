@@ -2123,6 +2123,7 @@ export default {
   "block.terminal.output.placement.bottom": "Bottom",
   "block.terminal.cwd": "Working directory",
   "block.terminal.cwd.placeholder": "Leave empty to use the app directory",
+  "block.terminal.cwd.pick": "Choose folder",
   "block.terminal.timeout": "Timeout (seconds)",
   "block.terminal.vars": "Variables {names}",
   "block.terminal.vars.empty": "No linked variables yet",
