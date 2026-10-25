@@ -44,6 +44,7 @@ zh_CN:
   built_in_tools_cannot_be_edited: 系统工具不可编辑
   cachekey_is_required: 必须提供 cacheKey
   chat_not_found: 对话不存在
+  clipboard_text_truncated: 文本过长，已保留前 %{detail} 个字符
   clone_failed: 克隆失败
   clone_failed_file_not_found: 克隆失败，该文件不存在
   code_is_not_configured: 未配置 code
@@ -230,6 +231,7 @@ zh_CN:
   image_not_found: 找不到图片
   image_path_cannot_be_empty: imagePath不能为空
   image_path_must_be_a_file: 图片路径必须是文件：%{detail}
+  image_too_large: 图片不能超过 %{detail}
   imagepath_or_imagerefkey_is_required: 必须提供图片路径或图片引用
   input_value_is_none: 输入值为空
   installation_failed: 安装失败：%{detail}

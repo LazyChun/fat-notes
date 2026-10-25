@@ -3,6 +3,7 @@ import hashlib
 import mimetypes
 import os
 import re
+import shutil
 import uuid
 from typing import Optional
 from urllib.parse import unquote, urlparse
@@ -31,7 +32,9 @@ _VIDEO_MEDIA_TYPES = {
 }
 _CACHE_KEY_RE = re.compile(r"^[a-f0-9]{64}$")
 _MAX_VIDEO_BYTES = 1024 * 1024 * 1024
+_MAX_IMAGE_BYTES = 80 * 1024 * 1024
 _VIDEO_READ_CHUNK = 1024 * 1024
+_IMAGE_EXT_RE = re.compile(r"^\.[a-z0-9]{1,8}$")
 
 
 def _normalize_ext(ext: str) -> str:
@@ -315,6 +318,88 @@ def read_cache_video_by_key(cacheKey: str, ext: str):
     except Exception as e:
         print(f"[cacheService] readCacheVideoByKey failed, cacheKey={cacheKey}, error={e}")
         raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_read_file"))
+
+
+class CacheStoreError(Exception):
+    def __init__(self, code: str, detail: str = ""):
+        super().__init__(code)
+        self.code = code
+        self.detail = detail
+
+
+def store_image_bytes(content: bytes, ext: str) -> dict:
+    """按内容哈希把图片写入图片缓存，返回 cacheKey 与带点扩展名。"""
+    if not content:
+        raise CacheStoreError("empty")
+    if len(content) > _MAX_IMAGE_BYTES:
+        raise CacheStoreError("image_too_large", "80MB")
+    ext_norm = _normalize_ext(ext)
+    if not _IMAGE_EXT_RE.fullmatch(ext_norm or ""):
+        ext_norm = ".png"
+    os.makedirs(imgs_cache_path, exist_ok=True)
+    cache_key = hashlib.sha256(content).hexdigest()
+    target_path = os.path.join(imgs_cache_path, f"{cache_key}{ext_norm}")
+    if not os.path.isfile(target_path):
+        tmp_path = f"{target_path}.{uuid.uuid4().hex}.tmp"
+        try:
+            with open(tmp_path, "wb") as wf:
+                wf.write(content)
+            os.replace(tmp_path, target_path)
+        finally:
+            _remove_quiet(tmp_path)
+    return {"cacheKey": cache_key, "ext": ext_norm}
+
+
+def store_image_from_path(src_path: str) -> dict:
+    """把本地图片文件写入图片缓存。先看体积，避免把超大文件整段读进内存。"""
+    if not os.path.isfile(src_path):
+        raise CacheStoreError("missing", src_path or "")
+    try:
+        size = os.path.getsize(src_path)
+    except OSError as exc:
+        raise CacheStoreError("missing", src_path or "") from exc
+    if size <= 0:
+        raise CacheStoreError("empty")
+    if size > _MAX_IMAGE_BYTES:
+        raise CacheStoreError("image_too_large", "80MB")
+    with open(src_path, "rb") as rf:
+        content = rf.read()
+    return store_image_bytes(content, os.path.splitext(src_path)[1])
+
+
+def store_video_from_path(src_path: str) -> dict:
+    """把本地视频复制进视频缓存。播放接口按 cacheKey 读取，并保留原扩展名。"""
+    ext = _normalize_ext(os.path.splitext(src_path or "")[1])
+    if ext not in _VIDEO_EXTS:
+        raise CacheStoreError("unsupported", ext or src_path or "")
+    if not os.path.isfile(src_path):
+        raise CacheStoreError("missing", src_path or "")
+    os.makedirs(videos_cache_path, exist_ok=True)
+    tmp_path = os.path.join(videos_cache_path, f".clipboard-{uuid.uuid4().hex}.tmp")
+    hasher = hashlib.sha256()
+    size = 0
+    try:
+        with open(src_path, "rb") as rf, open(tmp_path, "wb") as wf:
+            while True:
+                chunk = rf.read(_VIDEO_READ_CHUNK)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > _MAX_VIDEO_BYTES:
+                    raise CacheStoreError("video_too_large", "1GB")
+                hasher.update(chunk)
+                wf.write(chunk)
+        if size <= 0:
+            raise CacheStoreError("empty")
+        cache_key = hasher.hexdigest()
+        target_path = _safe_video_path(cache_key, ext)
+        if os.path.isfile(target_path):
+            _remove_quiet(tmp_path)
+        else:
+            os.replace(tmp_path, target_path)
+        return {"cacheKey": cache_key, "ext": ext}
+    finally:
+        _remove_quiet(tmp_path)
 
 
 # 通过cacheKey读取图片文件地址

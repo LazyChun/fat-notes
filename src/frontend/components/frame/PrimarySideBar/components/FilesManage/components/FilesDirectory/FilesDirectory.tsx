@@ -1,6 +1,6 @@
-import React, { Key, useEffect, useMemo, useRef } from "react";
+import React, { Key, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./FilesDirectory.less";
-import { LevelTree } from "components";
+import { LevelTree, RightMenu } from "components";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { book } from "utils";
 import { FileItem } from "./components";
@@ -14,12 +14,25 @@ import {
 import { onOpenBoard, onSwitchBoard } from "reducers/frame/workSlice";
 
 import classNames from "classnames";
+import { useI18n } from "hooks";
+import {
+  getPasteableCache,
+  pasteClipboardAsBlocks,
+  peekClipboardPasteable,
+} from "../../pasteClipboardAsBlocks";
 
 interface FilesDirectoryProps {}
 
 // 文件目录
 const FilesDirectory = (props: FilesDirectoryProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const blankSeqRef = useRef(0);
+  const i18n = useI18n();
+  const [blankMenu, setBlankMenu] = useState<{
+    x: number;
+    y: number;
+    boardId: string;
+  } | null>(null);
   const isManualActionRef = useRef(false);
   const prevActiveCatalogRef = useRef<string>("");
   const prevExpandedCatalogsRef = useRef<Key[]>([]);
@@ -223,12 +236,45 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
     }
   };
 
+  const handleBlankContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".ant-tree-treenode")) {
+      return;
+    }
+    event.preventDefault();
+    const seq = blankSeqRef.current + 1;
+    blankSeqRef.current = seq;
+    const boardId = activeCatalog;
+    const point = { x: event.clientX, y: event.clientY };
+    const showPaste = (pasteable: boolean) => {
+      if (blankSeqRef.current !== seq) return;
+      if (!pasteable || !boardId || boardId === "new") {
+        setBlankMenu(null);
+        return;
+      }
+      setBlankMenu({ ...point, boardId });
+    };
+    const cached = getPasteableCache();
+    if (cached !== null) {
+      showPaste(cached);
+      return;
+    }
+    void peekClipboardPasteable().then(showPaste);
+  };
+
   return (
     <div
       ref={containerRef}
       onMouseLeave={() => {
         handleSaveCatalogsConf();
       }}
+      onMouseDown={(event) => {
+        if (event.button !== 2) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest(".ant-tree-treenode")) return;
+        void peekClipboardPasteable();
+      }}
+      onContextMenu={handleBlankContextMenu}
       className={classNames(styles.container)}
     >
       <LevelTree<Book.CatalogTreeNode>
@@ -264,6 +310,36 @@ const FilesDirectory = (props: FilesDirectoryProps) => {
           );
         }}
       />
+      {blankMenu ? (
+        <RightMenu
+          open
+          onOpenChange={(next) => {
+            if (!next) setBlankMenu(null);
+          }}
+          items={[
+            {
+              id: "pasteClipboard",
+              title: i18n.text("common.paste"),
+              onClick: () => {
+                const boardId = blankMenu.boardId;
+                setBlankMenu(null);
+                void pasteClipboardAsBlocks(boardId);
+              },
+            },
+          ]}
+        >
+          <span
+            style={{
+              position: "fixed",
+              left: blankMenu.x,
+              top: blankMenu.y,
+              width: 0,
+              height: 0,
+              pointerEvents: "none",
+            }}
+          />
+        </RightMenu>
+      ) : null}
     </div>
   );
 };

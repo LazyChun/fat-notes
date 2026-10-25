@@ -3,6 +3,7 @@ import styles from "./FileItem.less";
 import classNames from "classnames";
 import { FileInput, FileRightMenu } from "./components";
 import { useAppSelector } from "reducers/store";
+import { peekClipboardPasteable } from "@/components/frame/PrimarySideBar/components/FilesManage/pasteClipboardAsBlocks";
 
 interface FileItemProps {
   fileInfo: Book.Catalog;
@@ -48,6 +49,11 @@ const FileItem = (props: FileItemProps) => {
           e.preventDefault();
         }}
         className={classNames(styles.container)}
+        onMouseDown={(event) => {
+          if (event.button === 2) {
+            void peekClipboardPasteable();
+          }
+        }}
       >
         {fileInfo.id === "new" || renamingCatalog === fileInfo.id ? (
           <FileInput />
