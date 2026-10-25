@@ -49,7 +49,7 @@ _IMAGE_EXTS = {
 _VIDEO_EXTS = {".mp4", ".webm", ".ogg", ".ogv", ".mov", ".m4v"}
 _TEXT_EXTS = {".md", ".markdown", ".txt", ".text"}
 _EXCEL_EXTS = {".xlsx", ".xlsm", ".xls", ".csv"}
-_WORD_EXTS = {".docx"}
+_WORD_EXTS = {".docx", ".doc"}
 _PPT_EXTS = {".pptx", ".fatppt", ".pptl"}
 _PDF_EXTS = {".pdf"}
 

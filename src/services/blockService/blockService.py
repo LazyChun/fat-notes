@@ -117,6 +117,8 @@ async def read_excel_file(request: Request):
     try:
         if lower_path.endswith(".docx"):
             file_bytes = office.extract_text_from_docx(abs_path).encode("utf-8")
+        elif lower_path.endswith(".doc"):
+            file_bytes = office.extract_text_from_doc(abs_path).encode("utf-8")
         elif lower_path.endswith(".pptx"):
             file_bytes = office.extract_document_from_pptx(abs_path).encode("utf-8")
         else:
@@ -162,6 +164,9 @@ async def save_excel_file(request: Request):
                 return Resp.fail(i18n_t("errors.invalid_pptx_content"))
         elif lower_path.endswith(".docx"):
             if not office.write_docx_from_document_data(abs_path, file_bytes):
+                return Resp.fail(i18n_t("errors.invalid_docx_content"))
+        elif lower_path.endswith(".doc"):
+            if not office.write_doc_from_document_data(abs_path, file_bytes):
                 return Resp.fail(i18n_t("errors.invalid_docx_content"))
         else:
             with open(abs_path, "wb") as f:

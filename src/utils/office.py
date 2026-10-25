@@ -3,6 +3,8 @@ import json
 import uuid
 import base64
 import io
+import struct
+import tempfile
 
 EMU_PER_PX = 9525
 
@@ -835,3 +837,358 @@ def write_docx_from_document_data(abs_path: str, file_bytes: bytes) -> bool:
         
     doc.save(abs_path)
     return True
+
+
+_OLE_SIGNATURE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+_OLE_ENDOFCHAIN = 0xFFFFFFFE
+_DOC_LID_CODEPAGE = {
+    0x0804: "gbk",
+    0x0004: "gbk",
+    0x0404: "cp950",
+    0x0411: "cp932",
+    0x0412: "cp949",
+    0x0409: "cp1252",
+    0x0809: "cp1252",
+}
+
+
+def _ole_chain(start, table):
+    out = []
+    sid = start
+    seen = set()
+    while isinstance(sid, int) and sid < _OLE_ENDOFCHAIN and sid not in seen:
+        seen.add(sid)
+        out.append(sid)
+        offset = sid * 4
+        if offset + 4 > len(table):
+            break
+        sid = struct.unpack_from("<I", table, offset)[0]
+    return out
+
+
+def _read_ole_streams(data: bytes):
+    if not data.startswith(_OLE_SIGNATURE):
+        raise ValueError("不是有效的 doc 文档")
+    sector_shift = struct.unpack_from("<H", data, 0x1E)[0]
+    sector_size = 1 << sector_shift
+    if sector_size not in (512, 4096):
+        raise ValueError("不是有效的 doc 文档")
+    major = struct.unpack_from("<H", data, 0x1C)[0]
+    dir_first = struct.unpack_from("<I", data, 0x30)[0]
+    mini_cutoff = struct.unpack_from("<I", data, 0x38)[0] or 4096
+    mini_fat_first = struct.unpack_from("<I", data, 0x3C)[0]
+    mini_fat_count = struct.unpack_from("<I", data, 0x40)[0]
+
+    def sector_bytes(sid):
+        start = (sid + 1) * sector_size
+        return data[start:start + sector_size]
+
+    fat_ids = []
+    for index in range(109):
+        sid = struct.unpack_from("<I", data, 0x4C + index * 4)[0]
+        if sid >= _OLE_ENDOFCHAIN:
+            break
+        fat_ids.append(sid)
+    next_difat = struct.unpack_from("<I", data, 0x44)[0]
+    difat_count = struct.unpack_from("<I", data, 0x48)[0]
+    guard = 0
+    while next_difat < _OLE_ENDOFCHAIN and guard < difat_count + 1:
+        guard += 1
+        block = sector_bytes(next_difat)
+        entries = max(sector_size // 4 - 1, 0)
+        for index in range(entries):
+            sid = struct.unpack_from("<I", block, index * 4)[0]
+            if sid >= _OLE_ENDOFCHAIN:
+                break
+            fat_ids.append(sid)
+        next_difat = struct.unpack_from("<I", block, entries * 4)[0] if block else _OLE_ENDOFCHAIN
+    fat = b"".join(sector_bytes(sid) for sid in fat_ids)
+
+    def read_sectors(start, size):
+        if size <= 0 or start >= _OLE_ENDOFCHAIN:
+            return b""
+        buf = bytearray()
+        for sid in _ole_chain(start, fat):
+            buf.extend(sector_bytes(sid))
+            if len(buf) >= size:
+                break
+        return bytes(buf[:size])
+
+    dir_buf = read_sectors(dir_first, len(data))
+    entries = []
+    root_start = _OLE_ENDOFCHAIN
+    root_size = 0
+    for offset in range(0, len(dir_buf), 128):
+        entry = dir_buf[offset:offset + 128]
+        if len(entry) < 128:
+            break
+        name_len = struct.unpack_from("<H", entry, 64)[0]
+        entry_type = entry[66]
+        start = struct.unpack_from("<I", entry, 116)[0]
+        if major >= 4:
+            size = struct.unpack_from("<Q", entry, 120)[0]
+        else:
+            size = struct.unpack_from("<I", entry, 120)[0]
+        if entry_type == 5:
+            root_start = start
+            root_size = size
+        if entry_type != 2 or name_len < 4:
+            continue
+        name = entry[:name_len - 2].decode("utf-16-le", errors="ignore")
+        entries.append((name, start, size))
+
+    mini_fat = b""
+    sid = mini_fat_first
+    for _ in range(max(mini_fat_count, 0)):
+        if sid >= _OLE_ENDOFCHAIN:
+            break
+        mini_fat += sector_bytes(sid)
+        if sid * 4 + 4 > len(fat):
+            break
+        sid = struct.unpack_from("<I", fat, sid * 4)[0]
+    mini_stream = read_sectors(root_start, root_size)
+
+    def read_mini(start, size):
+        if size <= 0 or start >= _OLE_ENDOFCHAIN:
+            return b""
+        buf = bytearray()
+        for sid in _ole_chain(start, mini_fat):
+            begin = sid * 64
+            buf.extend(mini_stream[begin:begin + 64])
+            if len(buf) >= size:
+                break
+        return bytes(buf[:size])
+
+    streams = {}
+    for name, start, size in entries:
+        if size < mini_cutoff:
+            streams[name] = read_mini(start, size)
+        else:
+            streams[name] = read_sectors(start, size)
+    return streams
+
+
+def _doc_codepage(word_doc: bytes) -> str:
+    if len(word_doc) < 8:
+        return "cp1252"
+    lid = struct.unpack_from("<H", word_doc, 0x06)[0]
+    return _DOC_LID_CODEPAGE.get(lid, "cp1252")
+
+
+def _decode_doc_piece(word_doc: bytes, fc_raw: int, count: int, codepage: str) -> str:
+    if count <= 0:
+        return ""
+    compressed = (fc_raw & 0x40000000) != 0
+    offset = (fc_raw & 0x3FFFFFFF) // 2 if compressed else (fc_raw & 0x3FFFFFFF)
+    if compressed:
+        raw = word_doc[offset:offset + count]
+        for encoding in (codepage, "gbk", "cp1252"):
+            try:
+                return raw.decode(encoding)
+            except UnicodeDecodeError:
+                continue
+        return raw.decode(codepage, errors="replace")
+    raw = word_doc[offset:offset + count * 2]
+    return raw.decode("utf-16-le", errors="replace")
+
+
+def _normalize_doc_text(raw: str) -> str:
+    lines = []
+    current = []
+    index = 0
+    while index < len(raw):
+        char = raw[index]
+        if char == "\x07":
+            if index + 1 < len(raw) and raw[index + 1] == "\x07":
+                lines.append("".join(current).rstrip())
+                current = []
+                index += 2
+                continue
+            current.append("\t")
+            index += 1
+            continue
+        if char in ("\r", "\n", "\x0b", "\x0c"):
+            lines.append("".join(current).rstrip())
+            current = []
+            index += 1
+            continue
+        if ord(char) < 32:
+            index += 1
+            continue
+        current.append(char)
+        index += 1
+    if current:
+        lines.append("".join(current).rstrip())
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines)
+
+
+def _plain_text_to_word_json(abs_path: str, text: str) -> str:
+    data_stream = ""
+    paragraphs = []
+    current_idx = 0
+    lines = text.split("\n") if text else [""]
+    for line in lines:
+        data_stream += line
+        current_idx += len(line)
+        data_stream += "\r"
+        paragraphs.append({"startIndex": current_idx})
+        current_idx += 1
+    data_stream += "\n"
+    doc_data = {
+        "id": "word_imported",
+        "title": os.path.basename(abs_path),
+        "locale": "zhCN",
+        "documentStyle": {},
+        "body": {
+            "dataStream": data_stream,
+            "textRuns": [],
+            "paragraphs": paragraphs,
+            "sectionBreaks": [{"startIndex": current_idx}],
+        },
+    }
+    return json.dumps(doc_data)
+
+
+def _extract_doc_plain_text(word_doc: bytes, table: bytes) -> str:
+    if len(word_doc) < 0x20 or struct.unpack_from("<H", word_doc, 0)[0] != 0xA5EC:
+        raise ValueError("不是有效的 doc 文档")
+    flags = struct.unpack_from("<H", word_doc, 0x0A)[0]
+    if flags & 0x0100 or flags & 0x8000:
+        raise ValueError("不支持加密的 doc 文档")
+    n_fib = struct.unpack_from("<H", word_doc, 2)[0]
+    codepage = _doc_codepage(word_doc)
+    csw = struct.unpack_from("<H", word_doc, 0x20)[0] if len(word_doc) >= 0x22 else 0
+    cslw_off = 0x22 + csw * 2
+    if cslw_off + 2 > len(word_doc):
+        raise ValueError("不是有效的 doc 文档")
+    cslw = struct.unpack_from("<H", word_doc, cslw_off)[0]
+    lw_off = cslw_off + 2
+    ccp_text = struct.unpack_from("<I", word_doc, lw_off + 12)[0] if lw_off + 16 <= len(word_doc) else 0
+    fc_min = struct.unpack_from("<I", word_doc, 0x18)[0]
+    fc_mac = struct.unpack_from("<I", word_doc, 0x1C)[0]
+    complex_file = (flags & 0x0004) != 0 and n_fib >= 0x00C1
+    if not complex_file:
+        if n_fib >= 0x00C1:
+            raw = word_doc[fc_min:fc_mac].decode("utf-16-le", errors="replace")
+        else:
+            raw = word_doc[fc_min:fc_min + ccp_text].decode(codepage, errors="replace")
+        if ccp_text:
+            raw = raw[:ccp_text]
+        return _normalize_doc_text(raw)
+
+    cb_off = lw_off + cslw * 4
+    if cb_off + 2 > len(word_doc):
+        raise ValueError("不是有效的 doc 文档")
+    pair_count = struct.unpack_from("<H", word_doc, cb_off)[0]
+    if pair_count <= 33:
+        raise ValueError("不是有效的 doc 文档")
+    fc_clx, lcb_clx = struct.unpack_from("<II", word_doc, cb_off + 2 + 33 * 8)
+    if lcb_clx <= 0 or fc_clx + lcb_clx > len(table):
+        raise ValueError("不是有效的 doc 文档")
+    blob = table[fc_clx:fc_clx + lcb_clx]
+    index = 0
+    while index < len(blob) and blob[index] == 1:
+        if index + 3 > len(blob):
+            break
+        grp_size = struct.unpack_from("<H", blob, index + 1)[0]
+        index += 3 + grp_size
+    if index >= len(blob) or blob[index] != 2 or index + 5 > len(blob):
+        raise ValueError("不是有效的 doc 文档")
+    plc_size = struct.unpack_from("<I", blob, index + 1)[0]
+    plc = blob[index + 5:index + 5 + plc_size]
+    if len(plc) < 16 or (len(plc) - 4) % 12 != 0:
+        raise ValueError("不是有效的 doc 文档")
+    piece_count = (len(plc) - 4) // 12
+    cps = list(struct.unpack_from("<" + "I" * (piece_count + 1), plc))
+    text_limit = ccp_text if ccp_text > 0 else cps[-1] if cps else 0
+    parts = []
+    for piece in range(piece_count):
+        cp_start = cps[piece]
+        cp_end = cps[piece + 1]
+        if cp_start >= text_limit:
+            break
+        count = min(cp_end, text_limit) - cp_start
+        pcd_off = 4 * (piece_count + 1) + piece * 8
+        fc_raw = struct.unpack_from("<I", plc, pcd_off + 2)[0]
+        parts.append(_decode_doc_piece(word_doc, fc_raw, count, codepage))
+    return _normalize_doc_text("".join(parts))
+
+
+def extract_text_from_doc(abs_path: str) -> str:
+    with open(abs_path, "rb") as rf:
+        data = rf.read()
+    if data.startswith(b"PK"):
+        return extract_text_from_docx(abs_path)
+    streams = _read_ole_streams(data)
+    word_doc = streams.get("WordDocument") or b""
+    flags = struct.unpack_from("<H", word_doc, 0x0A)[0] if len(word_doc) >= 0x0C else 0
+    table_name = "1Table" if flags & 0x0200 else "0Table"
+    table = streams.get(table_name) or b""
+    text = _extract_doc_plain_text(word_doc, table)
+    return _plain_text_to_word_json(abs_path, text)
+
+
+def write_doc_from_document_data(abs_path: str, file_bytes: bytes) -> bool:
+    directory = os.path.dirname(abs_path) or "."
+    tmp_docx = ""
+    tmp_doc = ""
+    word = None
+    document = None
+    com_ready = False
+    try:
+        fd, tmp_docx = tempfile.mkstemp(suffix=".docx", dir=directory)
+        os.close(fd)
+        if not write_docx_from_document_data(tmp_docx, file_bytes):
+            return False
+        fd, tmp_doc = tempfile.mkstemp(suffix=".doc", dir=directory)
+        os.close(fd)
+        os.remove(tmp_doc)
+        import pythoncom
+        import win32com.client
+        pythoncom.CoInitialize()
+        com_ready = True
+        word = win32com.client.DispatchEx("Word.Application")
+        word.Visible = False
+        word.DisplayAlerts = 0
+        document = word.Documents.Open(
+            os.path.abspath(tmp_docx),
+            ConfirmConversions=False,
+            ReadOnly=True,
+            AddToRecentFiles=False,
+        )
+        document.SaveAs(os.path.abspath(tmp_doc), FileFormat=0)
+        document.Close(False)
+        document = None
+        word.Quit()
+        word = None
+        os.replace(tmp_doc, abs_path)
+        tmp_doc = ""
+        return True
+    except Exception as exc:
+        print(f"[office] write doc failed: {exc}")
+        return False
+    finally:
+        try:
+            if document is not None:
+                document.Close(False)
+        except Exception:
+            pass
+        try:
+            if word is not None:
+                word.Quit()
+        except Exception:
+            pass
+        if com_ready:
+            try:
+                import pythoncom
+                pythoncom.CoUninitialize()
+            except Exception:
+                pass
+        for path in (tmp_docx, tmp_doc):
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
