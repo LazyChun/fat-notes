@@ -136,14 +136,7 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     iconType: IconType.BLOCK_DB_SOURCE,
     category: "data",
   },
-  {
-    id: "spider",
-    type: BlockType.spider,
-    name: "block.name.spider",
-    iconUrl: "",
-    iconType: IconType.BLOCK_SPIDER,
-    category: "data",
-  },
+  // spider（数据获取）半成品，能力由 etlDag 的 http 节点覆盖；不在卡片面板展示，保留类型以兼容已有看板
   {
     id: "etlDag",
     type: BlockType.etlDag,
