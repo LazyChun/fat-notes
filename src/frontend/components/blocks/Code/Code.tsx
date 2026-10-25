@@ -4,7 +4,7 @@ import { Button, Segmented, Splitter } from "antd";
 import { CaretRightOutlined } from "@ant-design/icons";
 import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
-import { useSafeState } from "ahooks";
+import { useDeepCompareEffect, useSafeState } from "ahooks";
 import { BlockFrame } from "../";
 import CodeTerminal from "./CodeTerminal";
 import styles from "./Code.less";
@@ -64,6 +64,10 @@ const Code = (props: CodeProps) => {
   codeRef.current = code;
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const runningRef = useRef(false);
+  const pendingRef = useRef(false);
+  const pendingReplaceRef = useRef(false);
+  const sawInputsRef = useRef(false);
   const saveTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -83,6 +87,8 @@ const Code = (props: CodeProps) => {
       return result;
     }, {});
   }, [toEItems]);
+  const inputsRef = useRef(inputs);
+  inputsRef.current = inputs;
 
   const inputNames = Object.keys(inputs);
 
@@ -119,28 +125,39 @@ const Code = (props: CodeProps) => {
     setLines((prev) => prev.concat(next));
   };
 
-  const handleRun = async () => {
-    if (running) return;
+  const handleRun = async (options?: { replace?: boolean }) => {
+    if (runningRef.current) {
+      pendingRef.current = true;
+      if (options?.replace) pendingReplaceRef.current = true;
+      return;
+    }
+    runningRef.current = true;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     const source = draftRef.current || "";
+    const replace = !!options?.replace;
     if (!source.trim()) {
-      appendLines([
-        { level: "error", text: i18n.text("block.code.run.empty") },
-      ]);
+      const emptyLine: CodeLogLine = {
+        level: "error",
+        text: i18n.text("block.code.run.empty"),
+      };
+      if (replace) setLines([emptyLine]);
+      else appendLines([emptyLine]);
+      runningRef.current = false;
       return;
     }
     setRunning(true);
-    appendLines([
-      {
-        level: "system",
-        text: i18n.text("block.code.run.start", { language }),
-      },
-    ]);
+    const startLine: CodeLogLine = {
+      level: "system",
+      text: i18n.text("block.code.run.start", { language }),
+    };
+    if (replace) setLines([startLine]);
+    else appendLines([startLine]);
     try {
+      const runInputs = inputsRef.current;
       const result =
         language === "python"
-          ? await runPython(source, inputs)
-          : await runJavaScript(source, inputs);
+          ? await runPython(source, runInputs)
+          : await runJavaScript(source, runInputs);
       if (result.logs.length) appendLines(result.logs);
       if (!result.ok) {
         const errorText =
@@ -154,12 +171,21 @@ const Code = (props: CodeProps) => {
       }
       const dims = toCodeOutputDimensions(result.result);
       const current = codeRef.current || emptyCode();
-      persist({
-        ...emptyCode(),
-        ...current,
-        [language]: source,
-        outKeys: Object.keys(dims),
-      });
+      const nextOutKeys = Object.keys(dims);
+      const prevOutKeys = current.outKeys || [];
+      const prevSource =
+        language === "python" ? current.python || "" : current.javascript || "";
+      const sameKeys =
+        prevOutKeys.length === nextOutKeys.length &&
+        prevOutKeys.every((key, index) => key === nextOutKeys[index]);
+      if (prevSource !== source || !sameKeys) {
+        persist({
+          ...emptyCode(),
+          ...current,
+          [language]: source,
+          outKeys: nextOutKeys,
+        });
+      }
       let preview = "";
       try {
         preview = JSON.stringify(result.result ?? {}, null, 2);
@@ -178,9 +204,28 @@ const Code = (props: CodeProps) => {
         handleTrigger("output", undefined, dims);
       }
     } finally {
+      runningRef.current = false;
       setRunning(false);
+      if (pendingRef.current) {
+        const nextReplace = pendingReplaceRef.current;
+        pendingRef.current = false;
+        pendingReplaceRef.current = false;
+        void handleRun({ replace: nextReplace });
+      }
     }
   };
+  const handleRunRef = useRef(handleRun);
+  handleRunRef.current = handleRun;
+
+  // 联动变量变化后自动执行。没有入参时不跑，避免一挂载就执行。
+  useDeepCompareEffect(() => {
+    if (inConfig) return;
+    const current = inputsRef.current || {};
+    const hasInputs = Object.keys(current).length > 0;
+    if (!hasInputs && !sawInputsRef.current) return;
+    if (hasInputs) sawInputsRef.current = true;
+    void handleRunRef.current({ replace: true });
+  }, [inputs, inConfig]);
 
   const showTerminal = code.showTerminal !== false;
   const placement = code.terminalPlacement === "right" ? "right" : "bottom";

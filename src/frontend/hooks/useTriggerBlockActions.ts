@@ -229,7 +229,8 @@ const useTriggerBlockActions = (props: UseTriggerBlockActionsProps) => {
       if (
         execLoading &&
         item.type !== BlockType.timeFilter &&
-        item.type !== BlockType.variable
+        item.type !== BlockType.variable &&
+        item.type !== BlockType.code
       ) {
         return;
       }
