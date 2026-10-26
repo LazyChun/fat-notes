@@ -33,6 +33,11 @@ export default {
   "bespokePlugin.field.code.required": "请填写构建码",
   "bespokePlugin.field.code.invalid": "构建码只能包含英文字母和连字符",
   "bespokePlugin.field.code.hint": "安装包按这个码命名，例如 fat-charts_v0.1.0.zip",
+  "bespokePlugin.field.minVersion": "最小兼容版本",
+  "bespokePlugin.field.minVersion.required": "请填写最小兼容版本",
+  "bespokePlugin.field.minVersion.invalid": "版本号格式应为 x.y.z",
+  "bespokePlugin.field.minVersion.hint":
+    "低于该版本的 FatNotes 无法安装此插件，默认是当前 FatNotes 版本",
   "bespokePlugin.field.description": "描述",
   "bespokePlugin.field.icon": "图标",
   "bespokePlugin.field.icon.placeholder": "选择图标",

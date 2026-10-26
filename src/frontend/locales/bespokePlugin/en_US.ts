@@ -36,6 +36,12 @@ export default {
     "Use only English letters and hyphens",
   "bespokePlugin.field.code.hint":
     "The package is named from this code, for example fat-charts_v0.1.0.zip",
+  "bespokePlugin.field.minVersion": "Minimum compatible version",
+  "bespokePlugin.field.minVersion.required":
+    "Minimum compatible version is required",
+  "bespokePlugin.field.minVersion.invalid": "Use a version like x.y.z",
+  "bespokePlugin.field.minVersion.hint":
+    "FatNotes older than this version cannot install the plugin. Defaults to the current FatNotes version",
   "bespokePlugin.field.description": "Description",
   "bespokePlugin.field.icon": "Icon",
   "bespokePlugin.field.icon.placeholder": "Select icon",

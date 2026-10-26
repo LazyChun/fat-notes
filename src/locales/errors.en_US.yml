@@ -353,6 +353,7 @@ en_US:
   plugin_code_cannot_be_empty: Build code cannot be empty
   plugin_code_invalid: Build code can only contain English letters and hyphens
   plugin_name_cannot_be_empty: Plugin name cannot be empty
+  plugin_min_version_invalid: Minimum compatible version must look like x.y.z
   plugin_not_found: Plugin not found
   plugin_not_found_or_not_installed: Plugin not found or not installed
   plugin_source_not_found: Plugin source not found

@@ -29,6 +29,7 @@ export interface BespokePluginItem {
   id: string;
   name: string;
   code?: string | null;
+  minVersion?: string | null;
   description?: string | null;
   icon?: string | null;
   version?: string;
@@ -425,6 +426,7 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
           id: item.id,
           name: item.name,
           code: item.code,
+          minVersion: item.minVersion,
           description: item.description,
           icon: item.icon,
         }}

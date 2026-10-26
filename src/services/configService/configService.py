@@ -1127,7 +1127,7 @@ def _read_package_info() -> dict:
 
 def _package_version(package_info: dict) -> str:
     version = str(package_info.get("version") or "").strip()
-    return version or "1.0.0"
+    return version or "0.1.0"
 
 
 def _installed_app_version() -> str:

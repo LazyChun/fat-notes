@@ -173,7 +173,7 @@ export interface HostIntegration {
 }
 
 let integration: HostIntegration = {
-  host: { version: "1.0.0", mode: "prod" },
+  host: { version: "0.1.0", mode: "prod" },
 };
 
 /** Fired when host injects/updates react-intl so plugins can re-merge getMessages(). */

@@ -378,10 +378,10 @@ def load_last_version_file():
     print("Start load_last_version_file...")
     try:
         package_path = os.path.abspath("package.json")
-        app_version = "1.0.0"
+        app_version = "0.1.0"
         if os.path.exists(package_path):
             package_info = read_json_to_dict(package_path, True)
-            app_version = package_info.get("version") or "1.0.0"
+            app_version = package_info.get("version") or "0.1.0"
 
         current_update_version = "0.0.1"
         update_files_dir = os.path.abspath("update_files")

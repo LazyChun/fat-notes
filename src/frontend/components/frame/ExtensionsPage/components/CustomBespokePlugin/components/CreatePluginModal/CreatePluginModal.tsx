@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./CreatePluginModal.less";
 import classnames from "classnames";
 import { Button, Form, Input, Modal, Space, Switch, message } from "antd";
@@ -8,10 +8,12 @@ import { useI18n } from "hooks";
 import requests from "@/utils/requests";
 
 const BUILD_CODE_PATTERN = /^[A-Za-z]+(?:-[A-Za-z]+)*$/;
+const MIN_VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 export interface CreatePluginFormValues {
   name: string;
   code: string;
+  minVersion: string;
   description?: string;
   icon?: string;
   devPath?: string;
@@ -30,6 +32,31 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
   const [form] = Form.useForm<CreatePluginFormValues>();
 
   const iconValue = Form.useWatch("icon", form) as string | undefined;
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    const loadVersion = async () => {
+      try {
+        const resp = await $.get<{ appVersion?: string; version?: string }>(
+          "app/system/about",
+        );
+        const version = String(
+          resp.data?.appVersion || resp.data?.version || "",
+        ).trim();
+        if (!cancelled && version && !form.getFieldValue("minVersion")) {
+          form.setFieldsValue({ minVersion: version });
+        }
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("load app version failed:", error);
+      }
+    };
+    loadVersion();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, form]);
 
   const handleSelectFolder = async () => {
     try {
@@ -50,6 +77,7 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
     const payload = {
       ...values,
       code: String(values.code || "").trim(),
+      minVersion: String(values.minVersion || "").trim(),
       icon: String(values.icon || "").trim(),
       devPath: devPath || undefined,
       devMode,
@@ -107,6 +135,23 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
           ]}
         >
           <Input placeholder="fat-charts" maxLength={80} />
+        </Form.Item>
+        <Form.Item
+          name="minVersion"
+          label={i18n.text("bespokePlugin.field.minVersion")}
+          extra={i18n.text("bespokePlugin.field.minVersion.hint")}
+          rules={[
+            {
+              required: true,
+              message: i18n.text("bespokePlugin.field.minVersion.required"),
+            },
+            {
+              pattern: MIN_VERSION_PATTERN,
+              message: i18n.text("bespokePlugin.field.minVersion.invalid"),
+            },
+          ]}
+        >
+          <Input placeholder="0.1.0" maxLength={32} />
         </Form.Item>
         <Form.Item
           name="description"

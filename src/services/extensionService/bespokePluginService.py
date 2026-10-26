@@ -32,6 +32,7 @@ from utils import fTime
 from utils.extensionCatalog.buildExport import BuildExportError
 from utils.extensionCatalog.exportDirStore import export_if_configured
 from utils.extensionCatalog.releaseUrl import is_build_code
+from utils.extensionCatalog.semver import parse_version
 
 bespokePluginApp = APIRouter()
 
@@ -360,6 +361,72 @@ def _require_build_code(raw: Optional[str]) -> str:
     return code
 
 
+def _resolve_min_version(raw: Optional[str]) -> str:
+    """最小兼容版本。空值用当前 FatNotes 版本，并规范成 x.y.z。"""
+    text = _safe(raw) or _safe(configService.get_app_version())
+    parsed = parse_version(text)
+    if parsed is None:
+        raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_min_version_invalid"))
+    return f"{parsed[0]}.{parsed[1]}.{parsed[2]}"
+
+
+def _engines_for(version: str) -> Dict[str, str]:
+    return {"fat-notes": f">={version}"}
+
+
+def _min_version_from_manifest(manifest: Dict[str, Any]) -> str:
+    engines = manifest.get("engines") if isinstance(manifest, dict) else None
+    raw = ""
+    if isinstance(engines, dict):
+        raw = _safe(engines.get("fat-notes"))
+    elif isinstance(engines, str):
+        raw = _safe(engines)
+    matched = re.search(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", raw)
+    if not matched:
+        return ""
+    parsed = parse_version(matched.group(0))
+    if parsed is None:
+        return ""
+    return f"{parsed[0]}.{parsed[1]}.{parsed[2]}"
+
+
+def _project_dir_from_dev_path(dev_path: str) -> str:
+    """devPath 通常指向 dist，plugin.json / funcs.json 在项目根目录。"""
+    if not dev_path:
+        return ""
+    normalized = dev_path.rstrip("\\/")
+    parent = os.path.dirname(normalized)
+    for folder in (normalized, parent):
+        if folder and os.path.isfile(os.path.join(folder, "plugin.json")):
+            return folder
+    return ""
+
+
+def _write_engine_version(path: str, version: str) -> None:
+    if not path or not os.path.isfile(path):
+        return
+    try:
+        data = fileService.read_json_to_dict(path, True)
+    except Exception:
+        return
+    if not isinstance(data, dict):
+        return
+    engines = data.get("engines")
+    if not isinstance(engines, dict):
+        engines = {}
+    engines["fat-notes"] = f">={version}"
+    data["engines"] = engines
+    fileService.write_file(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def _sync_project_min_version(dev_path: str, version: str) -> None:
+    folder = _project_dir_from_dev_path(dev_path)
+    if not folder:
+        return
+    for name in ("plugin.json", "funcs.json"):
+        _write_engine_version(os.path.join(folder, name), version)
+
+
 def _read_json_list(path: str) -> List[Dict[str, Any]]:
     try:
         data = fileService.read_json_to_dict(path, True)
@@ -545,6 +612,7 @@ def _scaffold_project(
     dev_mode: bool = False,
     mf_name: Optional[str] = None,
     code: str = "",
+    min_version: str = "",
 ) -> Dict[str, Any]:
     now = fTime.now()
     src_dir = _src_dir(plugin_id)
@@ -558,7 +626,7 @@ def _scaffold_project(
         "description": description or "",
         "icon": icon or "",
         "version": "0.0.1",
-        "engines": {"fat-notes": ">=1.0.0"},
+        "engines": _engines_for(min_version or _resolve_min_version(None)),
         "mfName": safe_mf_name,
         "main": "dist/remoteEntry.js",
         "exposeKey": "./plugin",
@@ -644,6 +712,7 @@ class CreateBespokePluginInput(BaseModel):
     icon: Optional[str] = None
     devPath: Optional[str] = None
     devMode: Optional[bool] = False
+    minVersion: Optional[str] = None
 
 
 class UpdateBespokePluginInput(BaseModel):
@@ -652,6 +721,7 @@ class UpdateBespokePluginInput(BaseModel):
     code: str
     description: Optional[str] = None
     icon: Optional[str] = None
+    minVersion: Optional[str] = None
 
 
 class DeleteBespokePluginInput(BaseModel):
@@ -1034,14 +1104,22 @@ async def list_bespoke_plugins():
         pid = _safe(str(it.get("id") or ""))
         if not pid:
             continue
-        if "devMode" not in it or "devPath" not in it or not _safe(it.get("code")):
+        if (
+            "devMode" not in it
+            or "devPath" not in it
+            or not _safe(it.get("code"))
+            or not _safe(it.get("minVersion"))
+        ):
             m = _read_manifest(pid)
             if isinstance(m, dict):
                 it.setdefault("devMode", bool(m.get("devMode")))
                 it.setdefault("devPath", _safe(m.get("devPath")))
                 if not _safe(it.get("code")):
                     it["code"] = _safe(m.get("code"))
+                if not _safe(it.get("minVersion")):
+                    it["minVersion"] = _min_version_from_manifest(m)
         it["code"] = _safe(it.get("code"))
+        it["minVersion"] = _safe(it.get("minVersion"))
         # Surface build/active info from the built index so the UI can show
         # the switch state, version, and last build time. A source entry with
         # no version used to keep the card on "not built" after a successful build.
@@ -1112,6 +1190,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
     icon = _safe(input.icon) or None
     dev_path = _normalize_dev_path(input.devPath)
     dev_mode = bool(input.devMode) and bool(dev_path)
+    min_version = _resolve_min_version(input.minVersion)
     if not name:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
     if dev_path and not os.path.isdir(dev_path):
@@ -1143,8 +1222,18 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
     try:
         os.makedirs(src_dir, exist_ok=True)
         manifest = _scaffold_project(
-            plugin_id, name, description, icon, dev_path, dev_mode, mf_name=mf_name, code=code
+            plugin_id,
+            name,
+            description,
+            icon,
+            dev_path,
+            dev_mode,
+            mf_name=mf_name,
+            code=code,
+            min_version=min_version,
         )
+        if dev_path:
+            _sync_project_min_version(dev_path, min_version)
 
         index_path = _src_index_path()
         items = _read_json_list(index_path)
@@ -1158,6 +1247,7 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             "version": manifest.get("version") or "0.0.1",
             "devMode": dev_mode,
             "devPath": dev_path,
+            "minVersion": min_version,
             "createTime": manifest.get("createTime"),
             "lastUpdatedTime": manifest.get("lastUpdatedTime"),
             "sortOrder": _next_sort_order(items),
@@ -1182,6 +1272,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     code = _require_build_code(input.code)
     description = _safe(input.description)
     icon = _safe(input.icon) or None
+    min_version = _resolve_min_version(input.minVersion)
     if not pid:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not name:
@@ -1198,8 +1289,10 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     manifest["displayName"] = name
     manifest["description"] = description or ""
     manifest["icon"] = icon or ""
+    manifest["engines"] = _engines_for(min_version)
     manifest["lastUpdatedTime"] = now
     _write_manifest(pid, manifest)
+    _sync_project_min_version(_safe(manifest.get("devPath")), min_version)
 
     index_path = _src_index_path()
     items = _read_json_list(index_path)
@@ -1210,6 +1303,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
             it["code"] = code
             it["description"] = description or None
             it["icon"] = icon
+            it["minVersion"] = min_version
             it["lastUpdatedTime"] = now
             updated = True
             break
@@ -1223,6 +1317,7 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
                 "description": description or None,
                 "icon": icon,
                 "version": manifest.get("version") or "0.0.1",
+                "minVersion": min_version,
                 "createTime": manifest.get("createTime") or now,
                 "lastUpdatedTime": now,
                 "sortOrder": _next_sort_order(items),
