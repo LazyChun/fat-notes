@@ -158,6 +158,10 @@ export default {
   "extensions.myWorkFlows.search.placeholder":
     "Search workflow name, description or tags",
   "extensions.myWorkFlows.tags": "Tags",
+  "extensions.fatHub.catalog.refresh": "Pull the online extension catalog",
+  "extensions.fatHub.catalog.refresh.success": "Extension catalog updated",
+  "extensions.fatHub.catalog.refresh.failed":
+    "Failed to pull the extension catalog",
   "extensions.fatHub.apps.search.placeholder":
     "Search app name, description or slug",
   "extensions.fatHub.apps.filter.category.all": "All Categories",

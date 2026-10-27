@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { Input, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { useI18n } from "hooks";
+import CatalogRefreshButton from "../../../CatalogRefreshButton/CatalogRefreshButton";
 
 interface FatHubMcpToolHeaderProps {
   searchText: string;
@@ -14,6 +15,7 @@ interface FatHubMcpToolHeaderProps {
   onStatusChange: (value: string) => void;
   categories: string[];
   statuses: string[];
+  onRefreshCatalog: () => void | Promise<void>;
 }
 
 const FatHubMcpToolHeader: React.FC<FatHubMcpToolHeaderProps> = ({
@@ -25,6 +27,7 @@ const FatHubMcpToolHeader: React.FC<FatHubMcpToolHeaderProps> = ({
   onStatusChange,
   categories,
   statuses,
+  onRefreshCatalog,
 }) => {
   const i18n = useI18n();
 
@@ -69,6 +72,7 @@ const FatHubMcpToolHeader: React.FC<FatHubMcpToolHeaderProps> = ({
           ...statuses.map((it) => ({ label: it, value: it })),
         ]}
       />
+      <CatalogRefreshButton onRefreshed={onRefreshCatalog} />
     </div>
   );
 };

@@ -25,16 +25,16 @@ searchApp.include_router(contentSearchApp)
 
 
 
-_FETCH_INTERVAL_SECONDS = 60
+_FETCH_INTERVAL_SECONDS = 6 * 60 * 60
 _last_fetch_ts = 0.0
 _fetch_lock = threading.Lock()
 
 
-def get_fathub_queries():
+def get_fathub_queries(force: bool = False):
     global _last_fetch_ts
     now = time.time()
     with _fetch_lock:
-        if now - _last_fetch_ts < _FETCH_INTERVAL_SECONDS:
+        if not force and now - _last_fetch_ts < _FETCH_INTERVAL_SECONDS:
             return True
         _last_fetch_ts = now
 
@@ -45,6 +45,7 @@ def get_fathub_queries():
             prefer=catalog["prefer"],
             github_repo=catalog["github_repo"],
             gitee_repo=catalog["gitee_repo"],
+            force=force,
         )
     except Exception as e:
         print(f"[get_fathub_queries] 执行失败: {e}")
@@ -59,9 +60,14 @@ class MatchExtensionFeaturesInput(BaseModel):
     limit: int = Field(default=8, ge=1, le=50)
 
 
+class RefreshQueriesInput(BaseModel):
+    force: bool = False
+
+
 @searchApp.post("/refreshQueries")
-def refresh_queries_api():
-    ok = refresh_queries()
+def refresh_queries_api(body: Optional[RefreshQueriesInput] = None):
+    force = bool(body.force) if body else False
+    ok = get_fathub_queries(force=force)
     if ok:
         return Resp.ok({"refreshed": True})
     return Resp.fail(i18n_t("errors.failed_to_refresh_queries"))

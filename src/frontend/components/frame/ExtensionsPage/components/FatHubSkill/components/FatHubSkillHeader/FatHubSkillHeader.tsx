@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { Input, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { useI18n } from "hooks";
+import CatalogRefreshButton from "../../../CatalogRefreshButton/CatalogRefreshButton";
 
 interface FatHubSkillHeaderProps {
   searchText: string;
@@ -14,6 +15,7 @@ interface FatHubSkillHeaderProps {
   onStatusChange: (value: string) => void;
   categories: string[];
   statuses: string[];
+  onRefreshCatalog: () => void | Promise<void>;
 }
 
 const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
@@ -25,6 +27,7 @@ const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
   onStatusChange,
   categories,
   statuses,
+  onRefreshCatalog,
 }) => {
   const i18n = useI18n();
 
@@ -69,6 +72,7 @@ const FatHubSkillHeader: React.FC<FatHubSkillHeaderProps> = ({
           ...statuses.map((it) => ({ label: it, value: it })),
         ]}
       />
+      <CatalogRefreshButton onRefreshed={onRefreshCatalog} />
     </div>
   );
 };

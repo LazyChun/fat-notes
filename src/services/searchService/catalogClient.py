@@ -17,8 +17,12 @@ def refresh_extension_catalog(
     github_repo: str,
     gitee_repo: str,
     http_get: Optional[HttpGet] = None,
+    force: bool = False,
 ) -> bool:
-    """拉取目录仓库最新 Release 的 extension.sqlite。失败时保留本地库。"""
+    """拉取目录仓库最新 Release 的 extension.sqlite。失败时保留本地库。
+
+    force 为真时忽略本地 tag，直接下载线上 extension.sqlite。
+    """
     getter = http_get or _default_get
     os.makedirs(queries_dir, exist_ok=True)
     index_path = os.path.join(queries_dir, "index.json")
@@ -33,12 +37,15 @@ def refresh_extension_catalog(
         tag = _latest_tag(platform, repo, getter)
         if not tag:
             continue
-        if local_tag and tag == local_tag and os.path.exists(sqlite_path):
+        if not force and local_tag and tag == local_tag and os.path.exists(sqlite_path):
             return _keep_local_imports(sqlite_path)
         download_url = _catalog_asset_url(platform, repo, tag)
         if _download_sqlite(download_url, sqlite_path, getter):
             _write_index(index_path, tag, download_url)
             return _keep_local_imports(sqlite_path)
+    if force:
+        print("[extension_catalog] 强制拉取线上 extension.sqlite 失败")
+        return False
     if _sqlite_ok(sqlite_path):
         print("[extension_catalog] 远程目录不可用，继续使用本地 extension.sqlite")
         return _keep_local_imports(sqlite_path)

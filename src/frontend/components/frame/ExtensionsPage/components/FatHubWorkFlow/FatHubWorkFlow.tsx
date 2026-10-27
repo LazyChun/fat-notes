@@ -153,6 +153,7 @@ const FatHubWorkFlow: React.FC = () => {
         onStatusChange={setSelectedStatus}
         categories={categories}
         statuses={statuses}
+        onRefreshCatalog={() => loadWorkFlows(1, true)}
       />
       <div className={styles.content} onScroll={handleScroll}>
         <Spin spinning={loading} classNames={{ root: styles.spinWrapper }}>
