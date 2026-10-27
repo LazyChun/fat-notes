@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./Install.less";
-import { Button, Space, message } from "antd";
+import { Button, ConfigProvider, Space, message } from "antd";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
@@ -217,60 +217,62 @@ const Install: React.FC<InstallProps> = ({ item }) => {
   }, [dispatch, extensionId, i18n, isActive, isInstalled, refreshInstallInfo]);
 
   return (
-    <div className={styles.actions}>
-      <Space size={6} wrap>
-        {!installable ? (
-          <Button size="small" disabled>
-            {i18n.text("extensions.fatHub.install.notCompatible")}
-          </Button>
-        ) : null}
-        {!isInstalled && installable ? (
-          <Button
-            type="primary"
-            size="small"
-            loading={operationLoading}
-            onClick={handleInstall}
-          >
-            {i18n.text("extensions.fatHub.bespokePlugins.install.button")}
-          </Button>
-        ) : isInstalled ? (
-          <>
-            {canUpdate && installable ? (
+    <ConfigProvider button={{ autoInsertSpace: false }}>
+      <div className={styles.actions}>
+        <Space size={6} wrap>
+          {!installable ? (
+            <Button size="small" disabled>
+              {i18n.text("extensions.fatHub.install.notCompatible")}
+            </Button>
+          ) : null}
+          {!isInstalled && installable ? (
+            <Button
+              type="primary"
+              size="small"
+              loading={operationLoading}
+              onClick={handleInstall}
+            >
+              {i18n.text("extensions.fatHub.bespokePlugins.install.button")}
+            </Button>
+          ) : isInstalled ? (
+            <>
+              {canUpdate && installable ? (
+                <Button
+                  type="primary"
+                  size="small"
+                  loading={operationLoading}
+                  onClick={handleUpdate}
+                >
+                  {i18n.text("extensions.fatHub.bespokePlugins.update.button")}
+                </Button>
+              ) : null}
               <Button
-                type="primary"
                 size="small"
                 loading={operationLoading}
-                onClick={handleUpdate}
+                onClick={handleToggleActive}
               >
-                {i18n.text("extensions.fatHub.bespokePlugins.update.button")}
+                {isActive
+                  ? i18n.text(
+                      "extensions.fatHub.bespokePlugins.active.disable.button",
+                    )
+                  : i18n.text(
+                      "extensions.fatHub.bespokePlugins.active.enable.button",
+                    )}
               </Button>
-            ) : null}
-            <Button
-              size="small"
-              loading={operationLoading}
-              onClick={handleToggleActive}
-            >
-              {isActive
-                ? i18n.text(
-                    "extensions.fatHub.bespokePlugins.active.disable.button",
-                  )
-                : i18n.text(
-                    "extensions.fatHub.bespokePlugins.active.enable.button",
-                  )}
-            </Button>
-            <Button
-              danger
-              size="small"
-              loading={operationLoading}
-              onClick={handleUninstall}
-            >
-              {i18n.text("extensions.fatHub.bespokePlugins.uninstall.button")}
-            </Button>
-          </>
-        ) : null}
-      </Space>
-      <DepsStatus extensionId={extensionId} enabled={isInstalled} />
-    </div>
+              <Button
+                danger
+                size="small"
+                loading={operationLoading}
+                onClick={handleUninstall}
+              >
+                {i18n.text("extensions.fatHub.bespokePlugins.uninstall.button")}
+              </Button>
+            </>
+          ) : null}
+        </Space>
+        <DepsStatus extensionId={extensionId} enabled={isInstalled} />
+      </div>
+    </ConfigProvider>
   );
 };
 

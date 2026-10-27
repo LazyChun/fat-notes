@@ -1,7 +1,8 @@
 .card {
   width: 100%;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  /* 标题列保底，避免「不可安装 + 禁用 + 卸载」把标题挤没 */
+  grid-template-columns: 40px minmax(96px, 1fr) minmax(0, max-content);
   column-gap: 12px;
   row-gap: 6px;
   align-items: start;
@@ -92,6 +93,26 @@
   justify-content: flex-end;
   gap: 6px;
   align-self: center;
+  min-width: 0;
+  max-width: 100%;
+
+  :global(.ant-space) {
+    max-width: 100%;
+  }
+
+  /* 换行后的按钮按内容宽度排，避免「卸载」被压窄后字形画出边框 */
+  :global(.ant-btn) {
+    flex: none;
+  }
+
+  :global(.ant-btn-two-chinese-chars::first-letter) {
+    letter-spacing: 0;
+  }
+
+  :global(.ant-btn-two-chinese-chars > span) {
+    margin-inline-end: 0;
+    letter-spacing: 0;
+  }
 }
 
 .desc {
