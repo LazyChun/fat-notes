@@ -9,7 +9,6 @@ import {
   createEditor,
   Descendant,
   Editor,
-  Path,
   Range,
   Transforms,
   BaseEditor,
@@ -42,6 +41,7 @@ import {
   ChatRefElement,
   emptyInputDoc,
   isRefElement,
+  serializeInputDoc,
 } from "../../../../types";
 
 type CustomEditor = BaseEditor & ReactEditor & HistoryEditor;
@@ -122,6 +122,12 @@ const withRefs = (editor: CustomEditor): CustomEditor => {
   return editor;
 };
 
+const inputDocKey = (doc: Descendant[] | undefined): string => {
+  if (!Array.isArray(doc) || doc.length === 0) return "\u0000";
+  const { text, refs } = serializeInputDoc(doc);
+  return `${text}\u0000${refs.map((r) => `${r.type}:${r.id}`).join("\u0001")}`;
+};
+
 const insertRefChip = (editor: CustomEditor, ref: ChatRef) => {
   const chip: ChatRefElement = {
     type: "ref",
@@ -164,36 +170,46 @@ const RichChatInput: React.FC<RichChatInputProps> = (props) => {
     return emptyInputDoc();
   }, [storedDoc]);
 
-  // If store is cleared externally (e.g. after send), reset editor content
+  // Slate only reads initialValue on mount. Mirror external store updates
+  // (retry fills the doc; send clears it) without fighting keystrokes.
   const prevDocRef = useRef<Descendant[]>(value);
+  const applyingExternalRef = useRef(false);
   useEffect(() => {
     if (prevDocRef.current === storedDoc) return;
     prevDocRef.current = storedDoc;
-    const storedIsEmpty =
-      Array.isArray(storedDoc) &&
-      storedDoc.length === 1 &&
-      !isRefElement(storedDoc[0]) &&
-      "children" in storedDoc[0] &&
-      (storedDoc[0] as { children: Descendant[] }).children.length === 1 &&
-      (storedDoc[0] as { children: [{ text?: string }] }).children[0].text ===
-        "";
-    if (!storedIsEmpty) return;
-    const editorIsEmpty =
-      editor.children.length === 1 &&
-      !isRefElement(editor.children[0]) &&
-      "children" in editor.children[0] &&
-      (editor.children[0] as { children: Descendant[] }).children.length ===
-        1 &&
-      (editor.children[0] as { children: [{ text?: string }] }).children[0]
-        .text === "";
-    if (editorIsEmpty) return;
-    Transforms.deselect(editor);
-    const allPaths: Path[] = editor.children.map((_, i) => [i]);
-    for (let i = allPaths.length - 1; i >= 0; i--) {
-      Transforms.removeNodes(editor, { at: allPaths[i] });
+    if (applyingExternalRef.current) {
+      applyingExternalRef.current = false;
+      return;
     }
-    Transforms.insertNodes(editor, emptyInputDoc());
-    lastSelectionRef.current = null;
+    const nextDoc =
+      Array.isArray(storedDoc) && storedDoc.length > 0
+        ? storedDoc
+        : emptyInputDoc();
+    if (inputDocKey(editor.children) === inputDocKey(nextDoc)) return;
+
+    applyingExternalRef.current = true;
+    const cloned = JSON.parse(JSON.stringify(nextDoc)) as Descendant[];
+    try {
+      Editor.withoutNormalizing(editor, () => {
+        Transforms.deselect(editor);
+        for (let i = editor.children.length - 1; i >= 0; i--) {
+          Transforms.removeNodes(editor, { at: [i] });
+        }
+        Transforms.insertNodes(editor, cloned, { at: [0] });
+      });
+      const isEmpty = inputDocKey(cloned) === "\u0000";
+      if (isEmpty) {
+        lastSelectionRef.current = null;
+        return;
+      }
+      const end = Editor.end(editor, []);
+      Transforms.select(editor, end);
+      lastSelectionRef.current = editor.selection;
+      ReactEditor.focus(editor);
+    } catch (err) {
+      applyingExternalRef.current = false;
+      console.error("Failed to apply chat input doc:", err);
+    }
   }, [editor, storedDoc]);
 
   const handleChange = useCallback(

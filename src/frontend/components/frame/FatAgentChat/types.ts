@@ -49,6 +49,70 @@ export const emptyInputDoc = (): Descendant[] => [
   { type: "paragraph", children: [{ text: "" }] } as ChatParagraphElement,
 ];
 
+// Plain text -> one paragraph. Newlines stay in the text node (Shift+Enter).
+export const textToInputDoc = (text: string): Descendant[] => [
+  {
+    type: "paragraph",
+    children: [{ text: text || "" }],
+  } as ChatParagraphElement,
+];
+
+// Rebuild the input document from a sent message, turning `@label` back into chips.
+export const contentToInputDoc = (
+  content: string,
+  refs?: ChatRef[],
+): Descendant[] => {
+  const text = content || "";
+  const pending = (refs || [])
+    .filter((ref) => ref.label)
+    .sort((a, b) => b.label.length - a.label.length);
+  if (!text || pending.length === 0) {
+    return textToInputDoc(text);
+  }
+
+  const children: Descendant[] = [];
+  let rest = text;
+  while (rest.length > 0) {
+    let match: { index: number; ref: ChatRef; token: string } | null = null;
+    for (const ref of pending) {
+      const token = `@${ref.label}`;
+      const index = rest.indexOf(token);
+      if (index < 0) continue;
+      if (
+        !match ||
+        index < match.index ||
+        (index === match.index && token.length > match.token.length)
+      ) {
+        match = { index, ref, token };
+      }
+    }
+    if (!match) {
+      children.push({ text: rest });
+      break;
+    }
+    if (match.index > 0) {
+      children.push({ text: rest.slice(0, match.index) });
+    }
+    children.push({
+      type: "ref",
+      data: match.ref,
+      children: [{ text: "" }],
+    } as ChatRefElement);
+    const used = pending.indexOf(match.ref);
+    if (used >= 0) pending.splice(used, 1);
+    rest = rest.slice(match.index + match.token.length);
+  }
+  if (children.length === 0) {
+    children.push({ text: "" });
+  }
+  return [
+    {
+      type: "paragraph",
+      children,
+    } as ChatParagraphElement,
+  ];
+};
+
 // Is a node a paragraph element
 export const isParagraph = (n: unknown): n is ChatParagraphElement => {
   return (

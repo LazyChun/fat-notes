@@ -25,6 +25,7 @@ import {
   pollDevPluginVersions,
 } from "reducers/extension/bespokePluginSlice";
 import { onRefreshQueries } from "reducers/search/searchSlice";
+import { bumpCatalogRevision } from "reducers/extension/extensionSlice";
 import {
   onAppendOutputEntry,
   HOST_OUTPUT_CHANNEL_ID,
@@ -249,6 +250,8 @@ const useInit = (options?: { enabled?: boolean }) => {
             dispatch(onLoadCatalogs({ noLoading: true }));
           } else if (key === "refresh_bespoke_plugins") {
             dispatch(loadActiveBespokePlugins());
+          } else if (key === "refresh_extension_catalog") {
+            dispatch(bumpCatalogRevision({}));
           }
         });
       } else if (fontMessage.type === "pluginLog") {

@@ -5,11 +5,12 @@ import styles from "./UserMessageBubble.less";
 import { Icon, Tip } from "components";
 import { IconType } from "enums";
 import { getServerBase } from "@/utils/serverInfo";
+import type { RetryMessageHandler } from "../../ChatMessageList";
 
 interface UserMessageBubbleProps {
   message: Agent.ChatMessage;
   onDelete?: (messageId: string) => void;
-  onRetry?: (content: string) => void;
+  onRetry?: RetryMessageHandler;
 }
 
 const UserMessageBubble = ({
@@ -39,8 +40,14 @@ const UserMessageBubble = ({
 
   const handleRetry = () => {
     if (onRetry && message.content) {
-      onRetry(message.content);
+      onRetry(message);
     }
+  };
+
+  const handleRetryMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleRetry();
   };
 
   const hasImages = message.images && message.images.length > 0;
@@ -53,13 +60,24 @@ const UserMessageBubble = ({
         {!message.loading && (
           <Space>
             {onRetry && message.content && (
-              <Tip text={i18n.text("chat.retry")}>
-                <Icon
-                  size={14}
-                  button
-                  type={IconType.REFRESH}
-                  onClick={handleRetry}
-                ></Icon>
+              <Tip
+                text={
+                  <span
+                    className={styles.retryTip}
+                    onMouseDown={handleRetryMouseDown}
+                  >
+                    {i18n.text("chat.retry")}
+                  </span>
+                }
+              >
+                <span onMouseDown={handleRetryMouseDown}>
+                  <Icon
+                    size={14}
+                    button
+                    type={IconType.REFRESH}
+                    onClick={handleRetry}
+                  ></Icon>
+                </span>
               </Tip>
             )}
             {onDelete && (

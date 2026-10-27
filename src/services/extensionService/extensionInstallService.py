@@ -11,7 +11,12 @@ from fastapi import HTTPException
 from d_types import Resp
 from services import configService, fileService
 from locales import t as i18n_t
-from utils.extensionCatalog.localImport import is_local_import, local_package_path
+from utils.extensionCatalog.localImport import (
+    LocalImportError,
+    import_local_zip,
+    is_local_import,
+    local_package_path,
+)
 from utils.extensionCatalog.releaseUrl import is_allowed_plugin_download_url, urls_for_build_code
 from utils.extensionCatalog.repoInstall import RepoInstallError, resolve_repo_release
 from utils.extensionCatalog.semver import satisfies
@@ -376,6 +381,24 @@ _REPO_INSTALL_ERRORS = {
 }
 
 
+def _raise_local_catalog(exc: LocalImportError) -> None:
+    status = 404 if exc.code == "not_found" else 400
+    key_by_code = {
+        "zip_invalid": "errors.local_plugin_zip_invalid",
+        "manifest_missing": "errors.local_plugin_manifest_missing",
+        "manifest_invalid": "errors.local_plugin_manifest_invalid",
+        "type_invalid": "errors.local_plugin_type_invalid",
+        "id_invalid": "errors.local_plugin_id_invalid",
+        "not_found": "errors.local_plugin_not_found",
+        "package_missing": "errors.local_plugin_package_missing",
+        "store_unreadable": "errors.local_plugin_import_failed",
+    }
+    key = key_by_code.get(exc.code, "errors.local_plugin_import_failed")
+    if exc.detail and exc.code in ("manifest_invalid", "type_invalid", "store_unreadable"):
+        raise HTTPException(status_code=status, detail=i18n_t(key, detail=exc.detail or exc.code))
+    raise HTTPException(status_code=status, detail=i18n_t(key))
+
+
 def install_from_repo(repo_url: str):
     """按仓库根目录 funcs.json 的版本下载 Release zip 并安装。"""
     try:
@@ -395,6 +418,10 @@ def install_from_repo(repo_url: str):
         _download_with_fallback(spec.download_urls, tmp_zip_path)
         if not os.path.exists(tmp_zip_path):
             raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
+        try:
+            import_local_zip(configService.get_queries_path(), tmp_zip_path)
+        except LocalImportError as exc:
+            _raise_local_catalog(exc)
         target_dir = _install_zip_file(
             spec.extension_id,
             spec.extension_type,

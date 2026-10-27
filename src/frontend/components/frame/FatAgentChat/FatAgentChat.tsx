@@ -14,6 +14,9 @@ import {
   clearMessages,
   deleteMessage as deleteAgentMessage,
   setInputValue,
+  setInputDoc,
+  clearPendingImages,
+  addPendingImage,
 } from "reducers/agent/agentSlice";
 import {
   ChatEmpty,
@@ -23,7 +26,8 @@ import {
   ChatHistoryList,
 } from "./components";
 import type { PendingImage } from "reducers/agent/agentSlice";
-import type { ChatRef } from "./types";
+import { contentToInputDoc, type ChatRef } from "./types";
+import type { RetryMessageHandler } from "./components/ChatMessageList/ChatMessageList";
 import requests from "@/utils/requests";
 import classNames from "classnames";
 import { message } from "antd";
@@ -441,8 +445,15 @@ const FatAgentChat = (_props: FatAgentChatProps) => {
     }
   };
 
-  const handleRetryMessage = (content: string) => {
+  const handleRetryMessage: RetryMessageHandler = (msg) => {
+    const content = msg.content || "";
+    // 输入框读的是 Slate 文档，只写 inputValue 不会显示出来
     dispatch(setInputValue(content));
+    dispatch(setInputDoc(contentToInputDoc(content, msg.refs)));
+    dispatch(clearPendingImages());
+    (msg.images || []).forEach((img) => {
+      dispatch(addPendingImage({ cacheKey: img.cacheKey, ext: img.ext }));
+    });
   };
 
   const hasMessages = messages.length > 0;

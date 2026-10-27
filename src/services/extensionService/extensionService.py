@@ -722,7 +722,7 @@ async def install_extension(input: ExtensionInput.IntallExtensionInput):
 
 
 @extensionApp.post("/installFromRepo")
-@agentHooks.refresh_resource("refresh_bespoke_plugins")
+@agentHooks.refresh_resource("refresh_bespoke_plugins", "refresh_extension_catalog")
 async def install_from_repo(body: ExtensionInput.InstallFromRepoInput, request: Request):
     return await asyncio.to_thread(extensionInstallService.install_from_repo, body.repoUrl)
 

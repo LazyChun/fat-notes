@@ -4,11 +4,13 @@ import styles from "./ChatMessageList.less";
 import { UserOutlined, RobotOutlined } from "@ant-design/icons";
 import { UserMessageBubble, AgentMessageBubble } from "./components";
 
+export type RetryMessageHandler = (message: Agent.ChatMessage) => void;
+
 interface ChatMessageListProps {
   messages: Agent.ChatMessage[];
   chatId?: string;
   onDeleteMessage?: (messageId: string) => void;
-  onRetryMessage?: (content: string) => void;
+  onRetryMessage?: RetryMessageHandler;
 }
 
 const ChatMessageList = ({
@@ -29,9 +31,9 @@ const ChatMessageList = ({
     }
   };
 
-  const handleRetry = (content: string) => {
+  const handleRetry: RetryMessageHandler = (message) => {
     if (onRetryMessage) {
-      onRetryMessage(content);
+      onRetryMessage(message);
     }
   };
 
