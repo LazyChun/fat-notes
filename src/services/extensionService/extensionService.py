@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 import shutil
@@ -7,7 +8,7 @@ import zipfile
 from typing import Any, Dict, List, Optional
 from urllib.parse import unquote, urlparse
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 from . import collectionService, extensionInstallService
 from d_types import ExtensionInput, Resp
@@ -26,6 +27,7 @@ from utils.extensionCatalog.exportDirStore import (
     set_export_dir,
 )
 from locales import t as i18n_t
+from utils import agentHooks
 
 extensionApp = APIRouter()
 
@@ -717,6 +719,12 @@ def remove_local_plugin(body: ExtensionInput.RemoveLocalPluginInput):
 @extensionApp.post("/installExtension")
 async def install_extension(input: ExtensionInput.IntallExtensionInput):
       return extensionInstallService.install_extension(input)
+
+
+@extensionApp.post("/installFromRepo")
+@agentHooks.refresh_resource("refresh_bespoke_plugins")
+async def install_from_repo(body: ExtensionInput.InstallFromRepoInput, request: Request):
+    return await asyncio.to_thread(extensionInstallService.install_from_repo, body.repoUrl)
 
 @extensionApp.get("/listCollections")
 async def list_collections():

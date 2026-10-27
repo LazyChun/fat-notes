@@ -356,6 +356,11 @@ zh_CN:
   plugin_min_version_invalid: 最小兼容版本格式应为 x.y.z
   plugin_not_found: 插件不存在
   plugin_not_found_or_not_installed: 插件不存在或未安装
+  repo_url_invalid: 仓库地址无效，请使用 GitHub 或 Gitee 仓库链接
+  repo_funcs_not_found: 仓库根目录没有找到 funcs.json
+  repo_funcs_invalid: funcs.json 无效：%{detail}
+  repo_funcs_version_missing: funcs.json 缺少 version，请使用导出后的 funcs.json
+  repo_release_url_invalid: 无法根据 funcs.json 拼出安装包地址
   plugin_source_not_found: 插件源码不存在
   plugin_type_cannot_be_empty: 插件类型不能为空
   pluginid_is_required: 必须提供插件 ID

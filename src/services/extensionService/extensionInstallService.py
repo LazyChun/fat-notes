@@ -13,6 +13,7 @@ from services import configService, fileService
 from locales import t as i18n_t
 from utils.extensionCatalog.localImport import is_local_import, local_package_path
 from utils.extensionCatalog.releaseUrl import is_allowed_plugin_download_url, urls_for_build_code
+from utils.extensionCatalog.repoInstall import RepoInstallError, resolve_repo_release
 from utils.extensionCatalog.semver import satisfies
 
 # 获取插件安装路径
@@ -364,6 +365,59 @@ def install_extension(input: ExtensionInput.IntallExtensionInput):
         target_dir = _install_zip_file(extension_id, extension_type, version_id, version, tmp_zip_path)
 
     return _install_response(extension_id, extension_type, version_id, version, target_dir)
+
+
+_REPO_INSTALL_ERRORS = {
+    "invalid_url": "errors.repo_url_invalid",
+    "funcs_not_found": "errors.repo_funcs_not_found",
+    "funcs_invalid": "errors.repo_funcs_invalid",
+    "version_missing": "errors.repo_funcs_version_missing",
+    "release_url_invalid": "errors.repo_release_url_invalid",
+}
+
+
+def install_from_repo(repo_url: str):
+    """按仓库根目录 funcs.json 的版本下载 Release zip 并安装。"""
+    try:
+        spec = resolve_repo_release(repo_url)
+    except RepoInstallError as exc:
+        key = _REPO_INSTALL_ERRORS.get(exc.code, "errors.repo_url_invalid")
+        if exc.detail:
+            raise HTTPException(status_code=400, detail=i18n_t(key, detail=exc.detail))
+        raise HTTPException(status_code=400, detail=i18n_t(key))
+
+    if spec.engines and not satisfies(configService.get_app_version(), spec.engines):
+        raise HTTPException(status_code=400, detail=i18n_t("errors.extension_engine_not_compatible"))
+    _assert_engine_compatible(spec.extension_id)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_zip_path = os.path.normpath(os.path.join(tmp_dir, f"{spec.extension_id}.zip"))
+        _download_with_fallback(spec.download_urls, tmp_zip_path)
+        if not os.path.exists(tmp_zip_path):
+            raise HTTPException(status_code=500, detail=i18n_t("errors.failed_to_download_plugin"))
+        target_dir = _install_zip_file(
+            spec.extension_id,
+            spec.extension_type,
+            spec.version,
+            spec.version,
+            tmp_zip_path,
+        )
+
+    response = _install_response(
+        spec.extension_id,
+        spec.extension_type,
+        spec.version,
+        spec.version,
+        target_dir,
+    )
+    data = response.get("data")
+    if isinstance(data, dict):
+        data["name"] = spec.name
+        data["description"] = spec.description
+        data["repoUrl"] = spec.repo_url
+        data["downloadUrl"] = spec.download_urls[0]
+    return response
+
 
 # 卸载插件
 def uninstall_extension(input: ExtensionInput.UninstallExtensionInput):

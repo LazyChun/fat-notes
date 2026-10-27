@@ -180,6 +180,36 @@ def _build_default_tools() -> List[Dict[str, Any]]:
             },
         },
         {
+            "id": "system.extension.installFromRepo",
+            "name": "从仓库安装插件",
+            "description": (
+                "用户给出 GitHub 或 Gitee 仓库地址并要求安装对应插件时调用。"
+                "读取仓库根目录 funcs.json 的 id、type、version、code、packageFile，"
+                "下载该版本的 Release zip 并安装。"
+                "地址示例：https://gitee.com/owner/repo 。"
+                "只支持 GitHub 和 Gitee，不要改用终端克隆仓库。"
+            ),
+            "type": "requestUrl",
+            "enable": True,
+            "isSystem": True,
+            "editable": False,
+            "tags": ["system", "fat-notes", "extension"],
+            "conf": {
+                "url": f"{DEFAULT_MCP_API_BASE_URL}/app/extension/installFromRepo",
+                "method": "post",
+                "timeout": 300,
+                "inParams": [
+                    {
+                        "id": "repoUrl",
+                        "name": "仓库地址",
+                        "description": "GitHub 或 Gitee 仓库主页，例如 https://gitee.com/owner/repo",
+                        "dataType": "string",
+                        "required": True,
+                    },
+                ],
+            },
+        },
+        {
             "id": "system.book.pageInfos",
             "name": "获取当前书籍目录|获取当前文件列表",
             "description": "获取当前打开的书籍的目录结构信息|获取当前文件列表",

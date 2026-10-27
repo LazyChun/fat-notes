@@ -554,6 +554,21 @@ def _resolve_flow_conf(tool: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     return flow_id, conf
 
 
+def _request_timeout(tool_conf: Dict[str, Any]) -> float:
+    raw = tool_conf.get("timeout")
+    if raw is None or raw == "":
+        return 60
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return 60
+    if value < 5:
+        return 5
+    if value > 600:
+        return 600
+    return value
+
+
 def _resolve_request_conf(tool: Dict[str, Any]) -> Tuple[str, str, Dict[str, Any]]:
     conf = tool.get("conf") if isinstance(tool.get("conf"), dict) else {}
     url = str(conf.get("url") or "").strip()
@@ -669,12 +684,14 @@ async def call_tool(input: Ai.McpToolCallInput):
                         continue
                     headers[str(k)] = "" if v is None else str(v)
 
+            timeout = _request_timeout(tool_conf)
+
             def _do_request() -> requests.Response:
                 if method in {"get", "head", "delete"}:
                     return requests.request(
-                        method, url, params=merged, headers=headers, timeout=60
+                        method, url, params=merged, headers=headers, timeout=timeout
                     )
-                return requests.request(method, url, json=merged, headers=headers, timeout=60)
+                return requests.request(method, url, json=merged, headers=headers, timeout=timeout)
 
             resp = await asyncio.to_thread(_do_request)
             content_type = (resp.headers.get("Content-Type") or "").lower()

@@ -247,8 +247,9 @@ const useInit = (options?: { enabled?: boolean }) => {
           if (key === "refresh_catalogs") {
             // 刷新文件管理器（目录列表）
             dispatch(onLoadCatalogs({ noLoading: true }));
+          } else if (key === "refresh_bespoke_plugins") {
+            dispatch(loadActiveBespokePlugins());
           }
-          // 后续可在此扩展更多 key 的处理
         });
       } else if (fontMessage.type === "pluginLog") {
         const entry = fontMessage.entry;

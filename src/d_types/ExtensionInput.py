@@ -41,6 +41,10 @@ class ToggleExtensionActiveInput(BaseModel):
     active: bool
 
 
+class InstallFromRepoInput(BaseModel):
+    repoUrl: str
+
+
 class ImportLocalPluginInput(BaseModel):
     zipPath: str
 

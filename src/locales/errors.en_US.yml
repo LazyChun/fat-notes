@@ -356,6 +356,11 @@ en_US:
   plugin_min_version_invalid: Minimum compatible version must look like x.y.z
   plugin_not_found: Plugin not found
   plugin_not_found_or_not_installed: Plugin not found or not installed
+  repo_url_invalid: Invalid repository URL. Use a GitHub or Gitee repository link
+  repo_funcs_not_found: funcs.json was not found at the repository root
+  repo_funcs_invalid: "Invalid funcs.json: %{detail}"
+  repo_funcs_version_missing: funcs.json has no version. Use the exported funcs.json
+  repo_release_url_invalid: Could not build a release package URL from funcs.json
   plugin_source_not_found: Plugin source not found
   plugin_type_cannot_be_empty: Plugin type cannot be empty
   pluginid_is_required: pluginId is required
