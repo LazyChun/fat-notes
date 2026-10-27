@@ -22,6 +22,7 @@ import type {
   SearchProviderDef,
   SidebarViewDef,
   SidebarSlot,
+  BlockCategoryDef,
   BlockDisplayConfigDef,
   BlockTypeDef,
   SettingsPageDef,
@@ -64,6 +65,7 @@ const panelTabs = new Map<string, OwnedDef & { def: PanelTabDef }>();
 const footerItems = new Map<string, OwnedDef & { def: FooterItemDef }>();
 const routePages = new Map<string, OwnedDef & { def: RoutePageDef }>();
 const blockTypes = new Map<string, OwnedDef & { def: BlockTypeDef }>();
+const blockCategories = new Map<string, OwnedDef & { def: BlockCategoryDef }>();
 const blockDisplayConfigs = new Map<
   string,
   OwnedDef & { def: BlockDisplayConfigDef }
@@ -498,6 +500,42 @@ export function registerBlockType(
 
 export function getBlockType(type: string): BlockTypeDef | undefined {
   return blockTypes.get(type)?.def;
+}
+
+export function registerBlockCategory(
+  pluginId: string,
+  def: BlockCategoryDef,
+): Disposable {
+  const id = def?.id?.trim();
+  if (!id) {
+    return { dispose() {} };
+  }
+  const order = orderCounter++;
+  blockCategories.set(id, {
+    pluginId,
+    order,
+    def: { ...def, id },
+  });
+  notify();
+  return {
+    dispose() {
+      const current = blockCategories.get(id);
+      if (current?.order !== order) return;
+      blockCategories.delete(id);
+      notify();
+    },
+  };
+}
+
+export function getBlockCategories(): BlockCategoryDef[] {
+  return Array.from(blockCategories.values())
+    .sort((a, b) => a.order - b.order)
+    .map((item) => item.def);
+}
+
+export function getBlockCategoryTitle(id: string): string | undefined {
+  const title = blockCategories.get(id)?.def.title?.trim();
+  return title || undefined;
 }
 
 export function getAllBlockTypes(): BlockTypeDef[] {
@@ -1137,6 +1175,7 @@ export function disposePlugin(pluginId: string): void {
   filter(footerItems);
   filter(routePages);
   filter(blockTypes);
+  filter(blockCategories);
   filter(blockDisplayConfigs);
   filter(flowNodeTypes);
   filter(aiSettingsSections);

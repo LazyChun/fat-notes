@@ -146,6 +146,7 @@ import {
   registerPanelTab,
   registerRoutePage,
   registerSidebarView,
+  registerBlockCategory,
   registerBlockDisplayConfig,
   registerBlockType,
   registerFlowNodeType,
@@ -500,6 +501,9 @@ function buildContributionsApi(
     },
     registerBlockType(def: BlockTypeDef): Disposable {
       return registerBlockType(pluginId, def);
+    },
+    registerBlockCategory(def: import("./types").BlockCategoryDef): Disposable {
+      return registerBlockCategory(pluginId, def);
     },
     registerBlockDisplayConfig(def: BlockDisplayConfigDef): Disposable {
       return registerBlockDisplayConfig(pluginId, def);

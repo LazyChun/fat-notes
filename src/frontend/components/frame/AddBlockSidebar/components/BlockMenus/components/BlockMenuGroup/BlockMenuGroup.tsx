@@ -3,6 +3,7 @@ import classNames from "classnames";
 import styles from "./BlockMenuGroup.less";
 import { BlockMenuItem } from "../";
 import { useI18n } from "hooks";
+import { readAddBarCategoryName } from "@/utils/addBarLayout";
 
 interface BlockMenuGroupProps {
   menuItems: Block.BlockTypeItem[];
@@ -17,7 +18,7 @@ const BlockMenuGroup = (props: BlockMenuGroupProps) => {
   return (
     <div className={classNames(styles.container)}>
       <div className={styles.category}>
-        {i18n.text("block.add.selector." + category)}
+        {readAddBarCategoryName(category, (key) => i18n.text(key))}
       </div>
       <div
         className={classNames(styles.blocks, {

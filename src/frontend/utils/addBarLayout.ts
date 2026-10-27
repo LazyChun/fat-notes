@@ -5,10 +5,12 @@
  * @date 2026-10-11
  */
 
+import { getBlockCategories, getBlockCategoryTitle } from "@/pluginSdk/registry";
+
 // 未写入顺序的项排在已排序项之后 - By AICode
 const UNORDERED_RANK = Number.MAX_SAFE_INTEGER;
 
-// 添加栏分类的默认顺序，与未应用配置时的展示一致 - By AICode
+// 宿主内置分类的默认顺序。插件分类通过 registerBlockCategory 插入，不写在这里。
 export const DEFAULT_ADD_BAR_CATEGORY_ORDER = [
   "chart",
   "window",
@@ -22,6 +24,45 @@ export const DEFAULT_ADD_BAR_CATEGORY_ORDER = [
   "plugin",
   "other",
 ];
+
+// 内置顺序加上当前已注册的插件分类。同一锚点按注册先后依次排在后面。
+const resolveCategoryOrder = (): string[] => {
+  const registered = getBlockCategories();
+  const registeredById = new Map(registered.map((item) => [item.id, item]));
+  const order = [...DEFAULT_ADD_BAR_CATEGORY_ORDER];
+  registered.forEach((item) => {
+    if (!item.id || order.includes(item.id)) return;
+    const anchor = item.after ? order.indexOf(item.after) : -1;
+    let insertAt = order.length;
+    if (anchor >= 0) {
+      insertAt = anchor + 1;
+      while (
+        insertAt < order.length &&
+        registeredById.get(order[insertAt])?.after === item.after
+      ) {
+        insertAt += 1;
+      }
+    } else {
+      const otherIndex = order.indexOf("other");
+      insertAt = otherIndex >= 0 ? otherIndex : order.length;
+    }
+    order.splice(insertAt, 0, item.id);
+  });
+  return order;
+};
+
+// 分类展示名：插件注册的标题优先，否则走宿主文案，都没有时回退 id
+export function readAddBarCategoryName(
+  category: string,
+  text: (key: string) => string,
+): string {
+  const registered = getBlockCategoryTitle(category);
+  if (registered) return registered;
+  const key = `block.add.selector.${category}`;
+  const translated = text(key);
+  if (!translated || translated === key) return category;
+  return translated;
+}
 
 export interface AddBarLayoutView {
   categoryOrder?: string[];
@@ -75,6 +116,44 @@ export function mergeSavedOrder(
     kept.push(id);
   });
   return kept;
+}
+
+// 默认分类里新出现的项插到默认顺序的位置，其余仍保持用户已保存的顺序
+export function mergeCategoryOrder(
+  saved: string[] | undefined,
+  currentIds: string[],
+): string[] {
+  const current = new Set(currentIds);
+  const savedSet = new Set(saved || []);
+  const preferredOrder = resolveCategoryOrder();
+  const missingDefaults = preferredOrder.filter(
+    (category) => current.has(category) && !savedSet.has(category),
+  );
+  const base = mergeSavedOrder(saved, currentIds).filter(
+    (id) => !missingDefaults.includes(id),
+  );
+  missingDefaults.forEach((category) => {
+    const index = preferredOrder.indexOf(category);
+    let insertAt = base.length;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const prevIndex = base.indexOf(preferredOrder[i]);
+      if (prevIndex >= 0) {
+        insertAt = prevIndex + 1;
+        break;
+      }
+    }
+    if (insertAt === base.length) {
+      for (let i = index + 1; i < preferredOrder.length; i += 1) {
+        const nextIndex = base.indexOf(preferredOrder[i]);
+        if (nextIndex >= 0) {
+          insertAt = nextIndex;
+          break;
+        }
+      }
+    }
+    base.splice(insertAt, 0, category);
+  });
+  return base;
 }
 
 // 保存时留下当前目录中不存在的旧 id，避免未加载的插件项被清掉 - By AICode
@@ -162,7 +241,7 @@ export function isAddBarComponentHidden(
 // 按当前组件收集分类：先默认顺序，再追加未知分类 - By AICode
 export function collectAddBarCategoryIds(items: AddBarBlockRef[]): string[] {
   const present = new Set(items.map((item) => item.category));
-  const ordered = DEFAULT_ADD_BAR_CATEGORY_ORDER.filter((category) =>
+  const ordered = resolveCategoryOrder().filter((category) =>
     present.has(category),
   );
   const known = new Set<string>(ordered);
@@ -186,6 +265,38 @@ export function collectAddBarComponentIds(items: AddBarBlockRef[]): string[] {
   return ids;
 }
 
+// 把首选顺序中尚未写入用户顺序的分类插到相邻分类旁边
+const insertMissingPreferredCategories = (
+  ordered: string[],
+  present: Set<string>,
+  hidden: Set<string>,
+) => {
+  const preferredOrder = resolveCategoryOrder();
+  preferredOrder.forEach((category, index) => {
+    if (!present.has(category) || hidden.has(category) || ordered.includes(category)) {
+      return;
+    }
+    let insertAt = ordered.length;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const prevIndex = ordered.indexOf(preferredOrder[i]);
+      if (prevIndex >= 0) {
+        insertAt = prevIndex + 1;
+        break;
+      }
+    }
+    if (insertAt === ordered.length) {
+      for (let i = index + 1; i < preferredOrder.length; i += 1) {
+        const nextIndex = ordered.indexOf(preferredOrder[i]);
+        if (nextIndex >= 0) {
+          insertAt = nextIndex;
+          break;
+        }
+      }
+    }
+    ordered.splice(insertAt, 0, category);
+  });
+};
+
 // 得到添加栏要展示的分类和组件；未应用配置时保持原有分类顺序 - By AICode
 export function groupVisibleAddBarBlocks<T extends AddBarBlockRef>(
   items: T[],
@@ -198,9 +309,14 @@ export function groupVisibleAddBarBlocks<T extends AddBarBlockRef>(
       list.push(item);
       groups.set(item.category, list);
     });
-    return DEFAULT_ADD_BAR_CATEGORY_ORDER.filter(
+    const preferred = resolveCategoryOrder().filter(
       (category) => (groups.get(category) || []).length > 0,
-    ).map((category) => ({
+    );
+    const known = new Set(preferred);
+    groups.forEach((_items, category) => {
+      if (!known.has(category)) preferred.push(category);
+    });
+    return preferred.map((category) => ({
       category,
       items: groups.get(category) || [],
     }));
@@ -216,7 +332,8 @@ export function groupVisibleAddBarBlocks<T extends AddBarBlockRef>(
     ordered.push(category);
   };
   (layout.categoryOrder || []).forEach(pushCategory);
-  DEFAULT_ADD_BAR_CATEGORY_ORDER.forEach(pushCategory);
+  // 首选顺序里新增的分类插到它的位置，已经写进用户顺序的分类保持原位
+  insertMissingPreferredCategories(ordered, present, hiddenCategories);
   visible.forEach((item) => pushCategory(item.category));
   return ordered.map((category) => ({
     category,

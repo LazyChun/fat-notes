@@ -16,6 +16,8 @@ import {
   collectAddBarCategoryIds,
   collectAddBarComponentIds,
   keepUnknownIds,
+  mergeCategoryOrder,
+  readAddBarCategoryName,
   mergeSavedOrder,
   sameIdList,
   sortBySavedOrder,
@@ -85,13 +87,9 @@ const readCatalogComponents = (
   return items;
 };
 
-// 分类展示名，没有文案时回退分类 id - By AICode
-const readCategoryName = (category: string, text: (key: string) => string) => {
-  const key = `block.add.selector.${category}`;
-  const translated = text(key);
-  if (!translated || translated === key) return category;
-  return translated;
-};
+// 分类展示名：插件注册的标题优先，没有文案时回退分类 id - By AICode
+const readCategoryName = (category: string, text: (key: string) => string) =>
+  readAddBarCategoryName(category, text);
 
 // 编辑一条添加栏配置 - By AICode
 const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
@@ -142,7 +140,7 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
     if (!justOpened) {
       setDraft((prev) => {
         if (!prev) return prev;
-        const categoryOrder = mergeSavedOrder(prev.categoryOrder, categoryIds);
+        const categoryOrder = mergeCategoryOrder(prev.categoryOrder, categoryIds);
         const componentOrder = mergeSavedOrder(prev.componentOrder, componentIds);
         if (
           sameIdList(categoryOrder, prev.categoryOrder) &&
@@ -162,7 +160,7 @@ const AddBarLayoutDrawer: React.FC<AddBarLayoutDrawerProps> = (props) => {
       description: item?.description || "",
     });
     setDraft({
-      categoryOrder: mergeSavedOrder(item?.categoryOrder, categoryIds),
+      categoryOrder: mergeCategoryOrder(item?.categoryOrder, categoryIds),
       hiddenCategories: [...(item?.hiddenCategories || [])],
       componentOrder: mergeSavedOrder(item?.componentOrder, componentIds),
       hiddenComponents: [...(item?.hiddenComponents || [])],
