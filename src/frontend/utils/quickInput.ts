@@ -119,7 +119,6 @@ const QUICK_INPUT_EXCLUDE_TYPES: string[] = [
   BlockType.primarySidebar,
   BlockType.statusBar,
   BlockType.menuBar,
-  BlockType.functionPanel,
   BlockType.functionRender,
 ];
 
@@ -140,7 +139,8 @@ const fuzzyMatch = (candidate: string, prefix: string) => {
   const c = normalize(candidate);
   const p = normalize(prefix);
   if (!p) return true;
-  if (c.includes(p) || p.includes(c)) return true;
+  // 查询包含完整候选名（如输入「趋势图」命中「趋势」）。空候选会被任意查询包含，不能放行。
+  if (c.includes(p) || (c.length > 0 && p.includes(c))) return true;
   return matchPinyin(candidate, prefix);
 };
 

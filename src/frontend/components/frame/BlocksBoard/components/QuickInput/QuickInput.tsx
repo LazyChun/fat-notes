@@ -12,13 +12,13 @@ import {
   onCloseQuickInput,
   onQuickCreateBlock,
 } from "reducers/block/quickInputSlice";
+import { subscribe } from "@/pluginSdk/registry";
 import { quickInput } from "utils";
 import type { QuickInputSuggestion } from "@/utils/quickInput";
 import styles from "./QuickInput.less";
 
 const PANEL_WIDTH = 420;
 const PANEL_MAX_HEIGHT = 360;
-const MAX_VISIBLE = 8;
 
 interface QuickInputProps {
   // 当前看板id（多面板场景下仅目标看板渲染浮层）
@@ -37,6 +37,7 @@ const QuickInput: React.FC<QuickInputProps> = (props) => {
   const [text, setText] = useState("");
   const [cursorPos, setCursorPos] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [registryVersion, setRegistryVersion] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -50,6 +51,12 @@ const QuickInput: React.FC<QuickInputProps> = (props) => {
     }
   }, [visible]);
 
+  // 插件卡片是运行时注册的，注册完成前打开浮层时要跟着刷新
+  useEffect(() => {
+    const sub = subscribe(() => setRegistryVersion((v) => v + 1));
+    return () => sub.dispose();
+  }, []);
+
   const ctx = useMemo(
     () => ({ i18nText: i18n.text, dsSources }),
     [i18n.text, dsSources],
@@ -58,12 +65,7 @@ const QuickInput: React.FC<QuickInputProps> = (props) => {
   const suggestions = useMemo(() => {
     if (!visible) return [];
     return quickInput.getSuggestions(text, cursorPos, ctx);
-  }, [visible, text, cursorPos, ctx]);
-
-  const visibleSuggestions = useMemo(
-    () => suggestions.slice(0, MAX_VISIBLE),
-    [suggestions],
-  );
+  }, [visible, text, cursorPos, ctx, registryVersion]);
 
   // 建议变化时重置选中项
   useEffect(() => {
@@ -104,33 +106,30 @@ const QuickInput: React.FC<QuickInputProps> = (props) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "ArrowDown" && visibleSuggestions.length) {
+    if (e.key === "ArrowDown" && suggestions.length) {
       e.preventDefault();
-      setActiveIndex((idx) => (idx + 1) % visibleSuggestions.length);
+      setActiveIndex((idx) => (idx + 1) % suggestions.length);
       return;
     }
-    if (e.key === "ArrowUp" && visibleSuggestions.length) {
+    if (e.key === "ArrowUp" && suggestions.length) {
       e.preventDefault();
       setActiveIndex(
-        (idx) =>
-          (idx - 1 + visibleSuggestions.length) % visibleSuggestions.length,
+        (idx) => (idx - 1 + suggestions.length) % suggestions.length,
       );
       return;
     }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (visibleSuggestions.length) {
-        applySuggestion(
-          visibleSuggestions[activeIndex] || visibleSuggestions[0],
-        );
+      if (suggestions.length) {
+        applySuggestion(suggestions[activeIndex] || suggestions[0]);
       } else {
         submit();
       }
       return;
     }
-    if (e.key === "Tab" && visibleSuggestions.length) {
+    if (e.key === "Tab" && suggestions.length) {
       e.preventDefault();
-      applySuggestion(visibleSuggestions[activeIndex] || visibleSuggestions[0]);
+      applySuggestion(suggestions[activeIndex] || suggestions[0]);
       return;
     }
     if (e.key === "Escape") {
@@ -186,9 +185,9 @@ const QuickInput: React.FC<QuickInputProps> = (props) => {
           onBlur={close}
         />
         {error ? <div className={styles.error}>{error}</div> : null}
-        {visibleSuggestions.length ? (
+        {suggestions.length ? (
           <div className={styles.suggestions} ref={listRef}>
-            {visibleSuggestions.map((s, idx) => (
+            {suggestions.map((s, idx) => (
               <div
                 key={`${s.kind}-${s.label}-${idx}`}
                 className={classNames(styles.suggestionItem, {
