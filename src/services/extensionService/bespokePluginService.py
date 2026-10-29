@@ -391,13 +391,21 @@ def _min_version_from_manifest(manifest: Dict[str, Any]) -> str:
 
 
 def _project_dir_from_dev_path(dev_path: str) -> str:
-    """devPath 通常指向 dist，plugin.json / funcs.json 在项目根目录。"""
+    """devPath 通常指向 dist，plugin.json / funcs.json 在项目根目录。
+
+    构建后 dist 里也会有一份 plugin.json。优先选带 funcs.json 的目录，
+    避免把名称写进 dist 而漏掉工程根目录。
+    """
     if not dev_path:
         return ""
     normalized = dev_path.rstrip("\\/")
     parent = os.path.dirname(normalized)
-    for folder in (normalized, parent):
-        if folder and os.path.isfile(os.path.join(folder, "plugin.json")):
+    candidates = [folder for folder in (parent, normalized) if folder]
+    for folder in candidates:
+        if os.path.isfile(os.path.join(folder, "funcs.json")):
+            return folder
+    for folder in candidates:
+        if os.path.isfile(os.path.join(folder, "plugin.json")):
             return folder
     return ""
 
@@ -419,12 +427,39 @@ def _write_engine_version(path: str, version: str) -> None:
     fileService.write_file(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
-def _sync_project_min_version(dev_path: str, version: str) -> None:
+def _sync_project_config(
+    dev_path: str,
+    *,
+    name: str,
+    code: str,
+    description: str,
+    icon: str,
+    min_version: str,
+) -> None:
+    """把编辑表单里的配置写回工程 funcs.json。plugin.json 仍只更新兼容版本。"""
     folder = _project_dir_from_dev_path(dev_path)
     if not folder:
         return
-    for name in ("plugin.json", "funcs.json"):
-        _write_engine_version(os.path.join(folder, name), version)
+    _write_engine_version(os.path.join(folder, "plugin.json"), min_version)
+    funcs_path = os.path.join(folder, "funcs.json")
+    if not os.path.isfile(funcs_path):
+        return
+    try:
+        data = fileService.read_json_to_dict(funcs_path, True)
+    except Exception:
+        return
+    if not isinstance(data, dict):
+        return
+    data["name"] = name
+    data["code"] = code
+    data["description"] = description or ""
+    data["icon"] = icon or ""
+    engines = data.get("engines")
+    if not isinstance(engines, dict):
+        engines = {}
+    engines["fat-notes"] = f">={min_version}"
+    data["engines"] = engines
+    fileService.write_file(funcs_path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def _read_json_list(path: str) -> List[Dict[str, Any]]:
@@ -1233,7 +1268,14 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             min_version=min_version,
         )
         if dev_path:
-            _sync_project_min_version(dev_path, min_version)
+            _sync_project_config(
+                dev_path,
+                name=name,
+                code=code,
+                description=description,
+                icon=icon or "",
+                min_version=min_version,
+            )
 
         index_path = _src_index_path()
         items = _read_json_list(index_path)
@@ -1292,7 +1334,14 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     manifest["engines"] = _engines_for(min_version)
     manifest["lastUpdatedTime"] = now
     _write_manifest(pid, manifest)
-    _sync_project_min_version(_safe(manifest.get("devPath")), min_version)
+    _sync_project_config(
+        _safe(get_dev_path(pid).get("devPath")),
+        name=name,
+        code=code,
+        description=description,
+        icon=icon or "",
+        min_version=min_version,
+    )
 
     index_path = _src_index_path()
     items = _read_json_list(index_path)
