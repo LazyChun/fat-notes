@@ -207,6 +207,7 @@ zh_CN:
   ffplay_was_not_found_install_ffmpeg_and_add_it_t: ffplay 未找到（请安装 ffmpeg 并将其加入 PATH，或设置 FFPLAY_PATH/FFMPEG_HOME 指向 ffplay/ffmpeg 目录）；且系统播放器打开失败：%{detail}。你也可以设置环境变量 FN_VIDEO_PLAYER 指向播放器可执行文件（如 VLC/PotPlayer）。
   file_content_cannot_be_empty: 文件内容不能为空
   file_content_is_empty: 文件内容为空
+  file_export_failed: "导出失败：%{detail}"
   file_name_cannot_be_empty: 文件名不能为空
   file_not_found: 文件不存在
   file_path_cannot_be_empty: 文件路径不能为空

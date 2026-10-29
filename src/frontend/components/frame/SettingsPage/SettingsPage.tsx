@@ -13,6 +13,7 @@ import { getSettingsPage, subscribe } from "@/pluginSdk/registry";
 import {
   BasicSettings,
   BigScreenSettings,
+  FileExportSettings,
   ColorSettings,
   ComponentStyleSettings,
   IconsSettings,
@@ -155,6 +156,9 @@ const SettingsPage = (props: SettingsPageProps) => {
         </Case>
         <Case condition={kind === "basic.bigScreen"}>
           <BigScreenSettings />
+        </Case>
+        <Case condition={kind === "basic.fileExport"}>
+          <FileExportSettings />
         </Case>
         <Case condition={isPluginPage}>
           {pluginPage ? (

@@ -87,6 +87,11 @@ default_config = {
         "carouselEnabled": False,
         "carousels": [],
     },
+    # 文件导出。pdfEnabled / imageEnabled 控制右上角导出入口，默认都不开启
+    "fileExport": {
+        "pdfEnabled": False,
+        "imageEnabled": False,
+    },
 }
 
 # 推荐颜色数量上限
@@ -352,6 +357,34 @@ def set_big_screen(raw) -> dict:
     normalized = normalize_big_screen(raw)
     config = get_common_config()
     config["bigScreen"] = normalized
+    _save_common_config(config)
+    return normalized
+
+def _empty_file_export() -> dict:
+    return {
+        "pdfEnabled": False,
+        "imageEnabled": False,
+    }
+
+def normalize_file_export(raw) -> dict:
+    """整理文件导出配置：只保留 PDF 和图片两个开关。"""
+    if not isinstance(raw, dict):
+        return _empty_file_export()
+    return {
+        "pdfEnabled": raw.get("pdfEnabled") is True,
+        "imageEnabled": raw.get("imageEnabled") is True,
+    }
+
+# 获取文件导出开关
+def get_file_export() -> dict:
+    config = get_common_config()
+    return normalize_file_export(config.get("fileExport") or {})
+
+# 保存文件导出开关
+def set_file_export(raw) -> dict:
+    normalized = normalize_file_export(raw)
+    config = get_common_config()
+    config["fileExport"] = normalized
     _save_common_config(config)
     return normalized
 

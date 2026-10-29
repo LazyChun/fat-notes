@@ -64,6 +64,11 @@ class SetBigScreenReq(BaseModel):
     carousels: list[BigScreenCarouselReq] = []
 
 
+class SetFileExportReq(BaseModel):
+    pdfEnabled: bool = False
+    imageEnabled: bool = False
+
+
 def _port_section(configured: int, default_port: int, desired_env: str, runtime_port: int) -> Dict[str, Any]:
     """构造单个端口的信息段。
 
@@ -248,6 +253,19 @@ def get_big_screen():
 def set_big_screen(req: SetBigScreenReq):
     """保存大屏预览与轮播配置"""
     saved = configService.set_big_screen(req.model_dump())
+    return Resp.ok(saved)
+
+
+@systemApp.get("/fileExport")
+def get_file_export():
+    """文件导出：PDF 与图片开关"""
+    return Resp.ok(configService.get_file_export())
+
+
+@systemApp.post("/setFileExport")
+def set_file_export(req: SetFileExportReq):
+    """保存文件导出开关"""
+    saved = configService.set_file_export(req.model_dump())
     return Resp.ok(saved)
 
 def _get_cursor_pos_win() -> tuple[int, int]:

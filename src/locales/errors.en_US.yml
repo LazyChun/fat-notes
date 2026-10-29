@@ -207,6 +207,7 @@ en_US:
   ffplay_was_not_found_install_ffmpeg_and_add_it_t: "ffplay was not found (install ffmpeg and add it to PATH, or set FFPLAY_PATH/FFMPEG_HOME to the ffplay/ffmpeg directory); opening the system player also failed: %{detail}. You can set FN_VIDEO_PLAYER to a player executable (such as VLC or PotPlayer)."
   file_content_cannot_be_empty: File content cannot be empty
   file_content_is_empty: File content is empty
+  file_export_failed: "Export failed: %{detail}"
   file_name_cannot_be_empty: File name cannot be empty
   file_not_found: File not found
   file_path_cannot_be_empty: File path cannot be empty

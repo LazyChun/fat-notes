@@ -1,0 +1,30 @@
+.container {
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  -webkit-app-region: no-drag;
+  &:hover {
+    background: rgb(232, 232, 232);
+  }
+}
+
+.busy {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.chooseHint {
+  margin-bottom: 16px;
+  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.choice {
+  margin-bottom: 12px;
+  &:last-child {
+    margin-bottom: 0;
+  }
+}

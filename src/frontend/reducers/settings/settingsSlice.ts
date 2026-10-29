@@ -141,6 +141,41 @@ export const saveBigScreen = createAsyncThunk<
   return resp.data;
 });
 
+export interface FileExportConfig {
+  pdfEnabled: boolean;
+  imageEnabled: boolean;
+}
+
+const EMPTY_FILE_EXPORT: FileExportConfig = {
+  pdfEnabled: false,
+  imageEnabled: false,
+};
+
+export const fetchFileExport = createAsyncThunk<FileExportConfig, void>(
+  "settings/fetchFileExport",
+  async () => {
+    const resp = await requests.get<FileExportConfig>("app/system/fileExport");
+    if (!resp.isOk || !resp.data) {
+      throw new Error(resp.message || "Request failed");
+    }
+    return resp.data;
+  },
+);
+
+export const saveFileExport = createAsyncThunk<
+  FileExportConfig,
+  FileExportConfig
+>("settings/saveFileExport", async (config) => {
+  const resp = await requests.post<FileExportConfig>(
+    "app/system/setFileExport",
+    config,
+  );
+  if (!resp.isOk || !resp.data) {
+    throw new Error(resp.message || "Request failed");
+  }
+  return resp.data;
+});
+
 export const saveComponentStyle = createAsyncThunk<
   ComponentStyle,
   ComponentStyle
@@ -167,6 +202,7 @@ export const settingsSlice = createSlice({
     // 预览模式：卡片只渲染，不可编辑
     previewMode: localStorage.getItem(PREVIEW_MODE_STORAGE_KEY) === "1",
     bigScreen: EMPTY_BIG_SCREEN,
+    fileExport: EMPTY_FILE_EXPORT,
     // 当前是否处于大屏展示。off 为普通界面，preview 为当前仪表，carousel 为轮播
     bigScreenMode: "off" as BigScreenMode,
     bigScreenCarouselId: "",
@@ -241,6 +277,15 @@ export const settingsSlice = createSlice({
     });
     builder.addCase(saveBigScreen.fulfilled, (state, action) => {
       state.bigScreen = action.payload;
+    });
+    builder.addCase(fetchFileExport.fulfilled, (state, action) => {
+      state.fileExport = action.payload;
+    });
+    builder.addCase(saveFileExport.pending, (state, action) => {
+      state.fileExport = action.meta.arg;
+    });
+    builder.addCase(saveFileExport.fulfilled, (state, action) => {
+      state.fileExport = action.payload;
     });
   },
 });

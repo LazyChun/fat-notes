@@ -25,6 +25,7 @@ export default {
   "settings.basic.colors.invalid": "Invalid color",
   "settings.catalog.basic.componentStyle": "Component Style",
   "settings.catalog.basic.bigScreen": "Big Screen",
+  "settings.catalog.basic.fileExport": "File Export",
   "settings.basic.bigScreen.preview": "Enable big screen preview",
   "settings.basic.bigScreen.preview.desc":
     "When enabled, a big screen icon appears at the top right. Click it to fill the screen with the current dashboard in preview mode.",
@@ -60,6 +61,23 @@ export default {
     "This carousel has no dashboard files to play",
   "settings.basic.bigScreen.exitHint": "Press Esc to exit",
   "settings.basic.bigScreen.empty": "No dashboard to show",
+  "settings.basic.fileExport.title": "File Export",
+  "settings.basic.fileExport.desc":
+    "After you check an option, an export icon appears at the top right. With one option checked, clicking the icon exports the open dashboard directly. With both checked, clicking the icon lets you choose an image or a PDF.",
+  "settings.basic.fileExport.pdf": "PDF",
+  "settings.basic.fileExport.pdf.desc":
+    "Export the open dashboard as a PDF.",
+  "settings.basic.fileExport.image": "Image",
+  "settings.basic.fileExport.image.desc":
+    "Export the open dashboard as a PNG image.",
+  "settings.basic.fileExport.button": "Export file",
+  "settings.basic.fileExport.empty": "Open a dashboard file first",
+  "settings.basic.fileExport.emptyPage": "No page to export",
+  "settings.basic.fileExport.exporting": "Exporting…",
+  "settings.basic.fileExport.failed": "Export failed",
+  "settings.basic.fileExport.choose.title": "Export file",
+  "settings.basic.fileExport.choose.hint": "Choose an image or a PDF.",
+  "settings.basic.fileExport.choose.ok": "Export",
   "settings.basic.componentStyle.title": "Default Card Style",
   "settings.basic.componentStyle.desc":
     "Configure the default frame and overlay of new cards. Changes apply to cards created after saving; existing cards are not affected. Cards such as text and form controls keep their own transparent background or special padding. Overlay defaults apply to cards with overlays, such as line, pie, radar, heat and candlestick charts.",

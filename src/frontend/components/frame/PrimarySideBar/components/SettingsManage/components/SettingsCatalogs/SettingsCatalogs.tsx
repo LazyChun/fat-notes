@@ -63,6 +63,7 @@ const SettingsCatalogs: React.FC = () => {
           "settings.catalog.basic.componentStyle",
         ),
         makeNode("basic.bigScreen", "settings.catalog.basic.bigScreen"),
+        makeNode("basic.fileExport", "settings.catalog.basic.fileExport"),
       ]),
       makeNode("systemData", "settings.catalog.systemData", [
         makeNode("systemData.variables", "settings.catalog.systemData.vars"),
@@ -115,6 +116,7 @@ const SettingsCatalogs: React.FC = () => {
             key === "basic.colors" ||
             key === "basic.componentStyle" ||
             key === "basic.bigScreen" ||
+            key === "basic.fileExport" ||
             key === "systemData.variables" ||
             key === "systemData.tags" ||
             key === "systemData.members" ||

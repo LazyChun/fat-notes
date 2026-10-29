@@ -4,6 +4,7 @@ import LayoutButtons from "./LayoutButtons/LayoutButtons";
 import EventLinkLinesButton from "./EventLinkLinesButton/EventLinkLinesButton";
 import PreviewModeButton from "./PreviewModeButton/PreviewModeButton";
 import BigScreenButtons from "./BigScreenButtons/BigScreenButtons";
+import FileExportButton from "./FileExportButton/FileExportButton";
 
 export {
   WinButtons,
@@ -12,4 +13,5 @@ export {
   EventLinkLinesButton,
   PreviewModeButton,
   BigScreenButtons,
+  FileExportButton,
 };

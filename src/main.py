@@ -12,6 +12,7 @@ import uuid
 import os
 import base64
 import re
+import traceback
 import webview
 import webview.window        
 from services import configService, updateService, pluginService
@@ -31,8 +32,8 @@ import ctypes
 from ctypes import wintypes
 from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,BaseRequest
 
-# 页面截图是整页 PNG，允许较大的保存请求体
-BaseRequest.MEMFILE_MAX = 64 * 1024 * 1024
+# 整页导出的图片会转成 data URL，超长仪表需要比普通截图更大的请求体
+BaseRequest.MEMFILE_MAX = 256 * 1024 * 1024
 from webview.platforms.winforms import BrowserView
 from utils import winNative
 from d_types import Resp
@@ -569,7 +570,7 @@ def saveScreenshot(windowUid: str):
       return Resp.fail("errors.screenshot_failed")
    try:
       result = win.create_file_dialog(
-         webview.FileDialog.SAVE,
+         _save_dialog_type(),
          save_filename=filename,
          file_types=("PNG (*.png)",),
       )
@@ -587,9 +588,97 @@ def saveScreenshot(windowUid: str):
    except Exception:
       return Resp.fail("errors.screenshot_failed")
    return {"code": 200, "message": "success", "data": {"path": path}, "isOk": True}
-  
-     
-     
+
+
+def _export_save_name(raw_name, ext):
+   name = os.path.basename(str(raw_name or "").replace("\\", "/")).strip()
+   name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "export"
+   lower = name.lower()
+   if lower.endswith(".png") or lower.endswith(".pdf"):
+      name = name.rsplit(".", 1)[0]
+   return name + ext
+
+
+def _ensure_export_path(path, ext):
+   if not str(path).lower().endswith(ext):
+      return str(path) + ext
+   return path
+
+
+def _export_error_detail(exc):
+   text = f"{type(exc).__name__}: {exc}".replace("%", "％")
+   return text[:180]
+
+
+# 旧版 pywebview 用 SAVE_DIALOG，新版才有 FileDialog.SAVE
+def _save_dialog_type():
+   file_dialog = getattr(webview, "FileDialog", None)
+   if file_dialog is not None and hasattr(file_dialog, "SAVE"):
+      return file_dialog.SAVE
+   return webview.SAVE_DIALOG
+
+
+# 把当前仪表文件保存为 PNG 或 PDF。保存类型按所选格式限定
+@uiServer.route('/saveFileExport/<windowUid>', method='POST')
+def saveFileExport(windowUid: str):
+   win = findWindow(windowUid)
+   if win is None:
+      return Resp.fail("errors.window_not_found")
+   body = bRequest.json or {}
+   fmt = str(body.get("format") or "").strip().lower()
+   if fmt not in ("png", "pdf"):
+      return Resp.fail("errors.file_export_failed", detail="invalid format")
+   ext = "." + fmt
+   filename = _export_save_name(body.get("filename"), ext)
+   data = str(body.get("data") or "")
+   payload = data.split(",", 1)[-1].strip()
+   if not payload:
+      return Resp.fail("errors.file_export_failed", detail="empty image")
+   try:
+      image_bytes = base64.b64decode(payload)
+   except Exception as exc:
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   if not image_bytes:
+      return Resp.fail("errors.file_export_failed", detail="empty image")
+   file_bytes = image_bytes
+   if fmt == "pdf":
+      try:
+         from utils.boardExport import png_bytes_to_pdf
+         file_bytes = png_bytes_to_pdf(image_bytes)
+      except Exception as exc:
+         traceback.print_exc()
+         return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+      if not file_bytes:
+         return Resp.fail("errors.file_export_failed", detail="empty pdf")
+   file_types = ("PDF (*.pdf)",) if fmt == "pdf" else ("PNG (*.png)",)
+   save_dir = os.path.expanduser("~")
+   if not os.path.isdir(save_dir):
+      save_dir = os.environ.get("USERPROFILE") or os.getcwd()
+   try:
+      result = win.create_file_dialog(
+         _save_dialog_type(),
+         directory=save_dir,
+         save_filename=filename,
+         file_types=file_types,
+      )
+   except Exception as exc:
+      traceback.print_exc()
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   if not result:
+      return {"code": 200, "message": "success", "data": {"cancelled": True}, "isOk": True}
+   path = _ensure_export_path(result[0] if not isinstance(result, str) else result, ext)
+   try:
+      folder = os.path.dirname(path)
+      if folder:
+         os.makedirs(folder, exist_ok=True)
+      with open(path, "wb") as export_file:
+         export_file.write(file_bytes)
+   except Exception as exc:
+      traceback.print_exc()
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   return {"code": 200, "message": "success", "data": {"path": path}, "isOk": True}
+
+
 # 扩展插件静态文件（优先于通用捕获路由）
 # 允许浏览器通过 /extensions/<path> 加载高级插件的 remoteEntry.js 及其他 chunk
 @uiServer.route('/extensions/bespokePluginsDev/<plugin_id>/<sub_path:path>')
