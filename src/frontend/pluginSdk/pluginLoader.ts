@@ -105,6 +105,24 @@ function listStyleElements(): HTMLStyleElement[] {
   return Array.from(document.querySelectorAll<HTMLStyleElement>("style"));
 }
 
+/**
+ * antd is a shared singleton, and its css-in-js runtime injects `<style>` tags
+ * into `document.head` (`data-css-hash` / `data-rc-order`). Those tags are also
+ * created while a plugin loads, because `activate()` and the host re-render in
+ * the same window. The css-in-js cache treats an inserted tag as permanent
+ * until every consumer unmounts, so deleting the node on plugin unload leaves
+ * host widgets (the extensions sidebar tree, for example) without layout CSS.
+ */
+function isSharedRuntimeStyle(style: HTMLStyleElement): boolean {
+  return (
+    style.hasAttribute("data-css-hash") ||
+    style.hasAttribute("data-token-hash") ||
+    style.hasAttribute("data-cache-path") ||
+    style.hasAttribute("data-rc-order") ||
+    style.hasAttribute("rc-util-key")
+  );
+}
+
 function captureNewStyleNodes(
   pluginId: string,
   before: Set<HTMLStyleElement>,
@@ -112,7 +130,8 @@ function captureNewStyleNodes(
   const existing =
     pluginStyleNodes.get(pluginId) || new Set<HTMLStyleElement>();
   for (const style of listStyleElements()) {
-    if (!before.has(style)) existing.add(style);
+    if (before.has(style) || isSharedRuntimeStyle(style)) continue;
+    existing.add(style);
   }
   pluginStyleNodes.set(pluginId, existing);
 }
@@ -122,6 +141,7 @@ function purgeInjectedStyles(pluginId: string, mfName: string): void {
   let removed = 0;
   if (owned) {
     for (const style of owned) {
+      if (isSharedRuntimeStyle(style)) continue;
       try {
         style.parentNode?.removeChild(style);
         removed += 1;
