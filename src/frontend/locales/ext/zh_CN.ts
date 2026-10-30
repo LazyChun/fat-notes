@@ -151,6 +151,7 @@ export default {
   "extensions.fatHub.apps.version": "版本",
   "extensions.fatHub.apps.updatedAt": "更新时间",
   "extensions.fatHub.apps.loadingMore": "加载更多中...",
+  "extensions.fatHub.install.cannotInstall": "不可安装",
   "extensions.fatHub.install.notCompatible": "当前应用版本不可安装",
   "extensions.catalog.security.safe": "安全",
   "extensions.catalog.security.fairlySafe": "比较安全",

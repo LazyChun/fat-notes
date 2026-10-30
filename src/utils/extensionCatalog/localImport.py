@@ -19,6 +19,7 @@ import zipfile
 from typing import Any, Dict, List, Optional
 
 from utils.extensionCatalog.buildExport import normalize_version
+from utils.extensionCatalog.repoPageUrl import GITEE_HOST, GITHUB_HOST, safe_repo_page_url
 
 CATALOG_SOURCE_LOCAL = "local"
 STORE_NAME = "local_extensions.json"
@@ -77,6 +78,8 @@ CREATE TABLE IF NOT EXISTS extension_search_exports (
   gitee_repo              TEXT,
   github_download_url     TEXT,
   gitee_download_url      TEXT,
+  github_url              TEXT,
+  gitee_url               TEXT,
   feature_match           TEXT,
   features_json           TEXT NOT NULL,
   engines                 TEXT,
@@ -279,6 +282,8 @@ def _normalize_manifest(funcs: Dict[str, Any], plugin: Dict[str, Any]) -> Dict[s
         "engines": engines[:80],
         "icon": icon,
         "code": code[:80],
+        "githubUrl": safe_repo_page_url(funcs.get("githubUrl"), GITHUB_HOST),
+        "giteeUrl": safe_repo_page_url(funcs.get("giteeUrl"), GITEE_HOST),
         "items": _normalize_collection_items(funcs.get("items"), extension_type),
         "funcsSha": hashlib.sha256(
             json.dumps(funcs, ensure_ascii=False, sort_keys=True).encode("utf-8")
@@ -420,6 +425,8 @@ def _build_row(manifest: Dict[str, Any], previous: Optional[Dict[str, Any]]) -> 
         "gitee_repo": "",
         "github_download_url": "",
         "gitee_download_url": "",
+        "github_url": manifest.get("githubUrl") or "",
+        "gitee_url": manifest.get("giteeUrl") or "",
         "feature_match": _feature_match(features),
         "features_json": json.dumps(features, ensure_ascii=False),
         "items_json": json.dumps(manifest.get("items") or [], ensure_ascii=False),
@@ -597,6 +604,10 @@ def _ensure_table(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE extension_search_exports ADD COLUMN security_level TEXT NOT NULL DEFAULT 'normal'"
         )
+    if "github_url" not in columns:
+        conn.execute("ALTER TABLE extension_search_exports ADD COLUMN github_url TEXT")
+    if "gitee_url" not in columns:
+        conn.execute("ALTER TABLE extension_search_exports ADD COLUMN gitee_url TEXT")
 
 
 def _capture_remote_row(sqlite_path: str, extension_id: str) -> Optional[Dict[str, Any]]:

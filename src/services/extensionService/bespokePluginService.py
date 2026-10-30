@@ -32,6 +32,12 @@ from utils import fTime
 from utils.extensionCatalog.buildExport import BuildExportError
 from utils.extensionCatalog.exportDirStore import export_if_configured
 from utils.extensionCatalog.releaseUrl import is_build_code
+from utils.extensionCatalog.repoPageUrl import (
+    GITEE_HOST,
+    GITHUB_HOST,
+    RepoPageUrlError,
+    canonical_repo_page_url,
+)
 from utils.extensionCatalog.semver import parse_version
 
 bespokePluginApp = APIRouter()
@@ -427,6 +433,79 @@ def _write_engine_version(path: str, version: str) -> None:
     fileService.write_file(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+def _repo_page_url(value: Optional[str], host: str) -> str:
+    """空值表示不配置。非法地址直接拒绝，避免把任意链接写进卡片。"""
+    try:
+        return canonical_repo_page_url(value or "", host)
+    except RepoPageUrlError:
+        key = (
+            "errors.plugin_github_url_invalid"
+            if host == GITHUB_HOST
+            else "errors.plugin_gitee_url_invalid"
+        )
+        raise HTTPException(status_code=400, detail=i18n_t(key))
+
+
+def _write_repo_page_fields(
+    data: Dict[str, Any],
+    github_url: str,
+    gitee_url: str,
+    *,
+    replace: bool,
+) -> None:
+    """replace 为真时，空地址会删掉已有字段。新建时只写入填了的地址。"""
+    for key, value in (("githubUrl", github_url), ("giteeUrl", gitee_url)):
+        if value:
+            data[key] = value
+        elif replace:
+            data.pop(key, None)
+
+
+def _read_project_funcs(dev_path: str) -> Dict[str, Any]:
+    folder = _project_dir_from_dev_path(dev_path)
+    if not folder:
+        return {}
+    return _read_json_dict(os.path.join(folder, "funcs.json"))
+
+
+def _stored_repo_page(key: str, host: str, sources: List[Dict[str, Any]]) -> Optional[str]:
+    """按来源顺序取第一次出现的地址。None 表示这份配置从未写过该字段。"""
+    for source in sources:
+        if key not in source:
+            continue
+        try:
+            return canonical_repo_page_url(source.get(key) or "", host)
+        except RepoPageUrlError:
+            return ""
+    return None
+
+
+def local_repo_page_overrides() -> Dict[str, Dict[str, str]]:
+    """作者在自定义插件里保存过的仓库主页。
+
+    键存在且为空表示作者明确留空，高级插件卡片不再沿用目录里的旧地址。
+    两个字段都没写过的插件不出现在结果里。
+    """
+    result: Dict[str, Dict[str, str]] = {}
+    for item in _read_json_list(_src_index_path()):
+        plugin_id = _safe(str(item.get("id") or ""))
+        if not plugin_id:
+            continue
+        manifest = _read_manifest(plugin_id)
+        dev_path = _safe(item.get("devPath")) or _safe(manifest.get("devPath"))
+        sources = [item, manifest, _read_project_funcs(dev_path)]
+        github_url = _stored_repo_page("githubUrl", GITHUB_HOST, sources)
+        gitee_url = _stored_repo_page("giteeUrl", GITEE_HOST, sources)
+        pages: Dict[str, str] = {}
+        if github_url is not None:
+            pages["githubUrl"] = github_url
+        if gitee_url is not None:
+            pages["giteeUrl"] = gitee_url
+        if pages:
+            result[plugin_id] = pages
+    return result
+
+
 def _sync_project_config(
     dev_path: str,
     *,
@@ -435,6 +514,9 @@ def _sync_project_config(
     description: str,
     icon: str,
     min_version: str,
+    github_url: str = "",
+    gitee_url: str = "",
+    replace_repo_urls: bool = True,
 ) -> None:
     """把编辑表单里的配置写回工程 funcs.json。plugin.json 仍只更新兼容版本。"""
     folder = _project_dir_from_dev_path(dev_path)
@@ -454,6 +536,12 @@ def _sync_project_config(
     data["code"] = code
     data["description"] = description or ""
     data["icon"] = icon or ""
+    _write_repo_page_fields(
+        data,
+        github_url,
+        gitee_url,
+        replace=replace_repo_urls,
+    )
     engines = data.get("engines")
     if not isinstance(engines, dict):
         engines = {}
@@ -748,6 +836,8 @@ class CreateBespokePluginInput(BaseModel):
     devPath: Optional[str] = None
     devMode: Optional[bool] = False
     minVersion: Optional[str] = None
+    githubUrl: Optional[str] = None
+    giteeUrl: Optional[str] = None
 
 
 class UpdateBespokePluginInput(BaseModel):
@@ -757,6 +847,8 @@ class UpdateBespokePluginInput(BaseModel):
     description: Optional[str] = None
     icon: Optional[str] = None
     minVersion: Optional[str] = None
+    githubUrl: Optional[str] = None
+    giteeUrl: Optional[str] = None
 
 
 class DeleteBespokePluginInput(BaseModel):
@@ -1173,6 +1265,12 @@ async def list_bespoke_plugins():
         else:
             it.setdefault("active", False)
             it["isBuilt"] = False
+    repo_pages = local_repo_page_overrides()
+    for it in items:
+        pid = _safe(str(it.get("id") or ""))
+        pages = repo_pages.get(pid) or {}
+        it["githubUrl"] = pages.get("githubUrl") or ""
+        it["giteeUrl"] = pages.get("giteeUrl") or ""
     return Resp.ok(items)
 
 
@@ -1226,6 +1324,8 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
     dev_path = _normalize_dev_path(input.devPath)
     dev_mode = bool(input.devMode) and bool(dev_path)
     min_version = _resolve_min_version(input.minVersion)
+    github_url = _repo_page_url(input.githubUrl, GITHUB_HOST)
+    gitee_url = _repo_page_url(input.giteeUrl, GITEE_HOST)
     if not name:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_name_cannot_be_empty"))
     if dev_path and not os.path.isdir(dev_path):
@@ -1267,6 +1367,12 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             code=code,
             min_version=min_version,
         )
+        if github_url:
+            manifest["githubUrl"] = github_url
+        if gitee_url:
+            manifest["giteeUrl"] = gitee_url
+        if github_url or gitee_url:
+            _write_manifest(plugin_id, manifest)
         if dev_path:
             _sync_project_config(
                 dev_path,
@@ -1275,6 +1381,9 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
                 description=description,
                 icon=icon or "",
                 min_version=min_version,
+                github_url=github_url,
+                gitee_url=gitee_url,
+                replace_repo_urls=False,
             )
 
         index_path = _src_index_path()
@@ -1294,6 +1403,10 @@ async def create_bespoke_plugin(input: CreateBespokePluginInput):
             "lastUpdatedTime": manifest.get("lastUpdatedTime"),
             "sortOrder": _next_sort_order(items),
         }
+        if github_url:
+            new_item["githubUrl"] = github_url
+        if gitee_url:
+            new_item["giteeUrl"] = gitee_url
         items.append(new_item)
         _write_json_list(index_path, items)
         return Resp.ok(new_item)
@@ -1315,6 +1428,8 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     description = _safe(input.description)
     icon = _safe(input.icon) or None
     min_version = _resolve_min_version(input.minVersion)
+    github_url = _repo_page_url(input.githubUrl, GITHUB_HOST)
+    gitee_url = _repo_page_url(input.giteeUrl, GITEE_HOST)
     if not pid:
         raise HTTPException(status_code=400, detail=i18n_t("errors.plugin_id_cannot_be_empty"))
     if not name:
@@ -1331,6 +1446,8 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
     manifest["displayName"] = name
     manifest["description"] = description or ""
     manifest["icon"] = icon or ""
+    manifest["githubUrl"] = github_url
+    manifest["giteeUrl"] = gitee_url
     manifest["engines"] = _engines_for(min_version)
     manifest["lastUpdatedTime"] = now
     _write_manifest(pid, manifest)
@@ -1341,6 +1458,8 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
         description=description,
         icon=icon or "",
         min_version=min_version,
+        github_url=github_url,
+        gitee_url=gitee_url,
     )
 
     index_path = _src_index_path()
@@ -1353,6 +1472,8 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
             it["description"] = description or None
             it["icon"] = icon
             it["minVersion"] = min_version
+            it["githubUrl"] = github_url
+            it["giteeUrl"] = gitee_url
             it["lastUpdatedTime"] = now
             updated = True
             break
@@ -1367,6 +1488,8 @@ async def update_bespoke_plugin(input: UpdateBespokePluginInput):
                 "icon": icon,
                 "version": manifest.get("version") or "0.0.1",
                 "minVersion": min_version,
+                "githubUrl": github_url,
+                "giteeUrl": gitee_url,
                 "createTime": manifest.get("createTime") or now,
                 "lastUpdatedTime": now,
                 "sortOrder": _next_sort_order(items),

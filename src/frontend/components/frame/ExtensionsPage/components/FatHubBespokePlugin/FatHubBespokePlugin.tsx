@@ -32,6 +32,8 @@ interface FatHubBespokePluginItem {
   versionPublishedAt: number;
   tags?: Array<{ id?: string; name?: string }>;
   securityLevel?: string;
+  githubUrl?: string;
+  giteeUrl?: string;
 }
 
 interface QueryBespokePluginsResp {

@@ -348,6 +348,8 @@ en_US:
   plugin_backend_is_not_running: "Plugin backend is not running: %{detail}"
   plugin_backend_process_is_not_running_plugin: "Plugin backend process is not running (plugin: %{detail})"
   plugin_directory_already_exists: Plugin directory already exists
+  plugin_gitee_url_invalid: Invalid Gitee address. Use https://gitee.com/owner/repo
+  plugin_github_url_invalid: Invalid GitHub address. Use https://github.com/owner/repo
   plugin_id_cannot_be_empty: Plugin ID cannot be empty
   plugin_installed_but_saving_the_install_record_f: Plugin installed, but saving the install record failed
   plugin_manifest_not_found: Plugin manifest not found
@@ -357,6 +359,7 @@ en_US:
   plugin_min_version_invalid: Minimum compatible version must look like x.y.z
   plugin_not_found: Plugin not found
   plugin_not_found_or_not_installed: Plugin not found or not installed
+  repo_page_url_invalid: Only a GitHub or Gitee repository page can be opened in the browser
   repo_url_invalid: Invalid repository URL. Use a GitHub or Gitee repository link
   repo_funcs_not_found: funcs.json was not found at the repository root
   repo_funcs_invalid: "Invalid funcs.json: %{detail}"

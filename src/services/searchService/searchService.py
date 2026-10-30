@@ -16,6 +16,7 @@ from services.searchService.catalogClient import refresh_extension_catalog
 from services.searchService.extensionFeatureMatch import keyword_hit, match_extension_features
 from services.searchService.pinyinMatch import looks_like_latin_query, pinyin_hit
 from utils.extensionCatalog.releaseUrl import urls_for_build_code
+from utils.extensionCatalog.repoPageUrl import GITEE_HOST, GITHUB_HOST, safe_repo_page_url
 from utils.extensionCatalog.semver import satisfies
 from locales import t as i18n_t
 
@@ -347,6 +348,10 @@ def _query_extensions_by_type(
             optional_select += ", github_repo"
         if "gitee_repo" in column_names:
             optional_select += ", gitee_repo"
+        if "github_url" in column_names:
+            optional_select += ", github_url"
+        if "gitee_url" in column_names:
+            optional_select += ", gitee_url"
         if "catalog_source" in column_names:
             optional_select += ", catalog_source"
         if "items_json" in column_names:
@@ -392,6 +397,17 @@ def _query_extensions_by_type(
             query_params.extend([page_size, offset])
             page_rows = cur.execute(select_sql + " limit ? offset ?", query_params).fetchall()
 
+        repo_overrides: Dict[str, Dict[str, str]] = {}
+        if type_text == "bespokePlugin":
+            try:
+                from services.extensionService.bespokePluginService import (
+                    local_repo_page_overrides,
+                )
+
+                repo_overrides = local_repo_page_overrides()
+            except Exception as exc:
+                print(f"[query_extensions:{type_text}] 读取本地仓库地址失败: {exc}")
+
         items = []
         for row in page_rows:
             item = dict(row)
@@ -411,6 +427,15 @@ def _query_extensions_by_type(
                 download_url = composed_url
                 fallback_url = composed_fallback
                 package_file = composed_package
+            extension_id = str(item.get("extension_id") or "").strip()
+            github_page = safe_repo_page_url(item.get("github_url"), GITHUB_HOST)
+            gitee_page = safe_repo_page_url(item.get("gitee_url"), GITEE_HOST)
+            override = repo_overrides.get(extension_id)
+            if override is not None:
+                if "githubUrl" in override:
+                    github_page = override["githubUrl"]
+                if "giteeUrl" in override:
+                    gitee_page = override["giteeUrl"]
             items.append(
                 {
                     id_key: str(item.get("extension_id") or "").strip(),
@@ -431,6 +456,8 @@ def _query_extensions_by_type(
                     "fallbackDownloadUrl": fallback_url,
                     "installable": satisfies(app_version, engines) if engines else True,
                     "catalogSource": str(item.get("catalog_source") or "").strip(),
+                    "githubUrl": github_page,
+                    "giteeUrl": gitee_page,
                     "items": _parse_items_json(item.get("items_json")),
                     "tags": _parse_catalog_tags(item.get("tags_json")),
                     "securityLevel": _normalize_security(item.get("security_level")),

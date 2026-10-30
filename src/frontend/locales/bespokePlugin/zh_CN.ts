@@ -39,6 +39,17 @@ export default {
   "bespokePlugin.field.minVersion.hint":
     "低于该版本的 FatNotes 无法安装此插件，默认是当前 FatNotes 版本",
   "bespokePlugin.field.description": "描述",
+  "bespokePlugin.field.githubUrl.hint":
+    "仓库主页，例如 https://github.com/owner/repo",
+  "bespokePlugin.field.githubUrl.invalid":
+    "请填写 GitHub 仓库地址，例如 https://github.com/owner/repo",
+  "bespokePlugin.field.giteeUrl.hint":
+    "仓库主页，例如 https://gitee.com/owner/repo",
+  "bespokePlugin.field.giteeUrl.invalid":
+    "请填写 Gitee 仓库地址，例如 https://gitee.com/owner/repo",
+  "bespokePlugin.repo.github.open": "在浏览器中打开 GitHub",
+  "bespokePlugin.repo.gitee.open": "在浏览器中打开 Gitee",
+  "bespokePlugin.repo.open.failed": "无法在浏览器中打开",
   "bespokePlugin.field.icon": "图标",
   "bespokePlugin.field.icon.placeholder": "选择图标",
   "bespokePlugin.search.placeholder": "搜索插件名称或ID",

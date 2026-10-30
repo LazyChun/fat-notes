@@ -32,6 +32,8 @@ export interface BespokePluginItem {
   minVersion?: string | null;
   description?: string | null;
   icon?: string | null;
+  githubUrl?: string | null;
+  giteeUrl?: string | null;
   version?: string;
   active?: boolean;
   source?: "local" | "remote";
@@ -429,6 +431,8 @@ const BespokePluginCard: React.FC<BespokePluginCardProps> = (props) => {
           minVersion: item.minVersion,
           description: item.description,
           icon: item.icon,
+          githubUrl: item.githubUrl,
+          giteeUrl: item.giteeUrl,
         }}
         onCancel={() => setEditOpen(false)}
         onSuccess={handleEditSuccess}

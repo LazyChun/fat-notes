@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { useI18n } from "hooks";
 import { CacheImg } from "components";
 import { Install } from "./components";
+import RepoPageLinks from "./components/RepoPageLinks/RepoPageLinks";
 import LocalSourceTag from "../../../LocalSourceTag/LocalSourceTag";
 import CatalogBadges from "../../../CatalogBadges/CatalogBadges";
 
@@ -28,6 +29,8 @@ interface FatHubBespokePluginItem {
   versionPublishedAt: number;
   tags?: Array<{ id?: string; name?: string }>;
   securityLevel?: string;
+  githubUrl?: string;
+  giteeUrl?: string;
 }
 
 interface FatHubBespokePluginCardProps {
@@ -88,6 +91,11 @@ const FatHubBespokePluginCard: React.FC<FatHubBespokePluginCardProps> = ({
       <div className={styles.desc}>{item.bespokePluginDescription || "--"}</div>
       <div className={styles.badges}>
         <CatalogBadges tags={item.tags} securityLevel={item.securityLevel} />
+        <RepoPageLinks
+          className={styles.repoSlot}
+          githubUrl={item.githubUrl}
+          giteeUrl={item.giteeUrl}
+        />
       </div>
       <div className={styles.bottomRow}>
         <span>

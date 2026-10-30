@@ -169,6 +169,7 @@ export default {
   "extensions.fatHub.apps.version": "Version",
   "extensions.fatHub.apps.updatedAt": "Updated At",
   "extensions.fatHub.apps.loadingMore": "Loading more...",
+  "extensions.fatHub.install.cannotInstall": "Not installable",
   "extensions.fatHub.install.notCompatible": "Not compatible with this app version",
   "extensions.catalog.security.safe": "Safe",
   "extensions.catalog.security.fairlySafe": "Fairly safe",

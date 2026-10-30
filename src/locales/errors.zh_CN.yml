@@ -348,6 +348,8 @@ zh_CN:
   plugin_backend_is_not_running: 插件后端未运行：%{detail}
   plugin_backend_process_is_not_running_plugin: 插件后端进程未运行（插件：%{detail}）
   plugin_directory_already_exists: 插件目录已存在
+  plugin_gitee_url_invalid: Gitee 地址无效，请填写 https://gitee.com/用户/仓库
+  plugin_github_url_invalid: GitHub 地址无效，请填写 https://github.com/用户/仓库
   plugin_id_cannot_be_empty: 插件ID不能为空
   plugin_installed_but_saving_the_install_record_f: 插件安装成功，但保存安装信息失败
   plugin_manifest_not_found: 插件清单不存在
@@ -357,6 +359,7 @@ zh_CN:
   plugin_min_version_invalid: 最小兼容版本格式应为 x.y.z
   plugin_not_found: 插件不存在
   plugin_not_found_or_not_installed: 插件不存在或未安装
+  repo_page_url_invalid: 只能用浏览器打开 GitHub 或 Gitee 的仓库主页
   repo_url_invalid: 仓库地址无效，请使用 GitHub 或 Gitee 仓库链接
   repo_funcs_not_found: 仓库根目录没有找到 funcs.json
   repo_funcs_invalid: funcs.json 无效：%{detail}

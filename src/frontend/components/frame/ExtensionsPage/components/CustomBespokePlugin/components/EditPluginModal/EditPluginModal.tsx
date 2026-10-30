@@ -5,6 +5,7 @@ import { Form, Input, Modal, message } from "antd";
 import { IconSelector } from "components";
 import { useI18n } from "hooks";
 import requests from "@/utils/requests";
+import RepoUrlFields from "../RepoUrlFields/RepoUrlFields";
 
 const BUILD_CODE_PATTERN = /^[A-Za-z]+(?:-[A-Za-z]+)*$/;
 const MIN_VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -15,6 +16,8 @@ export interface EditPluginFormValues {
   minVersion: string;
   description?: string;
   icon?: string;
+  githubUrl?: string;
+  giteeUrl?: string;
 }
 
 export interface EditPluginTarget {
@@ -24,6 +27,8 @@ export interface EditPluginTarget {
   minVersion?: string | null;
   description?: string | null;
   icon?: string | null;
+  githubUrl?: string | null;
+  giteeUrl?: string | null;
 }
 
 interface EditPluginModalProps {
@@ -50,6 +55,8 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
       minVersion: stored,
       description: item.description || "",
       icon: item.icon || "",
+      githubUrl: item.githubUrl || "",
+      giteeUrl: item.giteeUrl || "",
     });
     if (stored) {
       return () => {
@@ -88,6 +95,8 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
       minVersion: String(values.minVersion || "").trim(),
       description: String(values.description || "").trim(),
       icon: String(values.icon || "").trim(),
+      githubUrl: String(values.githubUrl || "").trim(),
+      giteeUrl: String(values.giteeUrl || "").trim(),
     };
     const resp = await requests.post<unknown>(
       "app/bespokePlugin/updateBespokePlugin",
@@ -169,6 +178,7 @@ const EditPluginModal: React.FC<EditPluginModalProps> = (props) => {
         >
           <Input.TextArea rows={2} />
         </Form.Item>
+        <RepoUrlFields />
         <Form.Item name="icon" hidden={true}>
           <Input />
         </Form.Item>

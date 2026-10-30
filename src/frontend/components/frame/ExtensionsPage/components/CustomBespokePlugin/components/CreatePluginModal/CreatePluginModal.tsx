@@ -6,6 +6,7 @@ import { FolderOpenOutlined } from "@ant-design/icons";
 import { IconSelector } from "components";
 import { useI18n } from "hooks";
 import requests from "@/utils/requests";
+import RepoUrlFields from "../RepoUrlFields/RepoUrlFields";
 
 const BUILD_CODE_PATTERN = /^[A-Za-z]+(?:-[A-Za-z]+)*$/;
 const MIN_VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -16,6 +17,8 @@ export interface CreatePluginFormValues {
   minVersion: string;
   description?: string;
   icon?: string;
+  githubUrl?: string;
+  giteeUrl?: string;
   devPath?: string;
   devMode?: boolean;
 }
@@ -79,6 +82,8 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
       code: String(values.code || "").trim(),
       minVersion: String(values.minVersion || "").trim(),
       icon: String(values.icon || "").trim(),
+      githubUrl: String(values.githubUrl || "").trim(),
+      giteeUrl: String(values.giteeUrl || "").trim(),
       devPath: devPath || undefined,
       devMode,
     };
@@ -159,6 +164,7 @@ const CreatePluginModal: React.FC<CreatePluginModalProps> = (props) => {
         >
           <Input.TextArea rows={2} />
         </Form.Item>
+        <RepoUrlFields />
         <Form.Item name="icon" hidden={true}>
           <Input />
         </Form.Item>

@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./Install.less";
 import { Button, Space, message } from "antd";
+import CannotInstallButton from "@/components/frame/ExtensionsPage/components/CannotInstallButton/CannotInstallButton";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import {
@@ -196,9 +197,9 @@ const Install: React.FC<InstallProps> = ({ item }) => {
     <div className={styles.actions}>
       <Space size={6} wrap>
         {!installable ? (
-          <Button size="small" disabled>
-            {i18n.text("extensions.fatHub.install.notCompatible")}
-          </Button>
+          <CannotInstallButton
+            reasons={[i18n.text("extensions.fatHub.install.notCompatible")]}
+          />
         ) : null}
         {!isInstalled && installable ? (
           <Button

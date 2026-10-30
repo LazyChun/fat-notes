@@ -6,6 +6,7 @@ import json
 import os
 import threading
 import queue
+import webbrowser
 from ctypes import wintypes
 from typing import Optional, Dict, Any, Callable
 
@@ -14,6 +15,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService
+from utils.extensionCatalog.repoPageUrl import RepoPageUrlError, canonical_repo_page_url
 from services.updateService import get_update_status, start_manual_check
 from locales import t as i18n_t
 
@@ -111,6 +113,28 @@ def get_port_info():
             configService.get_runtime_ui_port(),
         ),
     })
+
+
+class OpenExternalUrlReq(BaseModel):
+    url: str = ""
+
+
+@systemApp.post("/openExternalUrl")
+def open_external_url(req: OpenExternalUrlReq):
+    """用系统浏览器打开 GitHub 或 Gitee 仓库主页。"""
+    try:
+        url = canonical_repo_page_url(req.url)
+    except RepoPageUrlError:
+        return Resp.fail(i18n_t("errors.repo_page_url_invalid"))
+    if not url:
+        return Resp.fail(i18n_t("errors.repo_page_url_invalid"))
+    try:
+        opened = webbrowser.open(url, new=2)
+    except Exception:
+        opened = False
+    if not opened:
+        return Resp.fail(i18n_t("errors.repo_page_url_invalid"))
+    return Resp.ok({"url": url})
 
 
 @systemApp.get("/about")

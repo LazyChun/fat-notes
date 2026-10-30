@@ -43,6 +43,17 @@ export default {
   "bespokePlugin.field.minVersion.hint":
     "FatNotes older than this version cannot install the plugin. Defaults to the current FatNotes version",
   "bespokePlugin.field.description": "Description",
+  "bespokePlugin.field.githubUrl.hint":
+    "Repository page, for example https://github.com/owner/repo",
+  "bespokePlugin.field.githubUrl.invalid":
+    "Use a GitHub repository address, for example https://github.com/owner/repo",
+  "bespokePlugin.field.giteeUrl.hint":
+    "Repository page, for example https://gitee.com/owner/repo",
+  "bespokePlugin.field.giteeUrl.invalid":
+    "Use a Gitee repository address, for example https://gitee.com/owner/repo",
+  "bespokePlugin.repo.github.open": "Open GitHub in the browser",
+  "bespokePlugin.repo.gitee.open": "Open Gitee in the browser",
+  "bespokePlugin.repo.open.failed": "Could not open the link in the browser",
   "bespokePlugin.field.icon": "Icon",
   "bespokePlugin.field.icon.placeholder": "Select icon",
   "bespokePlugin.search.placeholder": "Search plugin name or ID",
