@@ -15,7 +15,7 @@ import { onOpenBoard } from "reducers/frame/workSlice";
 import store from "reducers/store";
 import { basic, block as blockUtils, board as boardUtils } from "utils";
 
-type PasteKind =
+export type PasteKind =
   | "image"
   | "video"
   | "markdown"
@@ -24,7 +24,7 @@ type PasteKind =
   | "ppt"
   | "pdf";
 
-interface ClipboardPasteItem {
+export interface ClipboardPasteItem {
   kind: PasteKind;
   fileName?: string;
   cacheKey?: string;
@@ -262,7 +262,7 @@ const buildDraft = (
   return draft;
 };
 
-const finishMessage = (
+export const finishPasteMessage = (
   key: string,
   created: number,
   errors: string[],
@@ -300,6 +300,58 @@ const finishMessage = (
     content: t("file.manage.paste.success", { count: created }),
     key,
   });
+};
+
+export const placeClipboardItems = async (
+  boardId: string,
+  payloads: ClipboardPasteItem[],
+  anchor?: { x: number; y: number },
+) => {
+  const errors: string[] = [];
+  if (!boardId || !payloads.length) {
+    return { created: 0, errors };
+  }
+  const dirtyBefore = wasBoardDirty(store.getState(), boardId);
+  const existing = await loadBlocks(boardId);
+  const occupied = blockUtils
+    .filterBoardBlocks(existing)
+    .map((item) => ({ layout: item.layout }));
+  let created = 0;
+  let cursor = anchor ? { x: anchor.x, y: anchor.y } : undefined;
+  for (const payload of payloads) {
+    const draft = buildDraft(boardId, payload, occupied, cursor);
+    if (!draft) {
+      continue;
+    }
+    try {
+      const saved = await persistBlock(draft);
+      occupied.push({ layout: saved.layout });
+      store.dispatch(onAddBlockToBoard(saved));
+      created += 1;
+      if (cursor && saved.layout) {
+        const usedW = saved.layout.w || 1;
+        const usedH = saved.layout.h || 1;
+        let nextX = (saved.layout.x ?? cursor.x) + usedW;
+        let nextY = saved.layout.y ?? cursor.y;
+        if (nextX >= 24) {
+          nextX = 0;
+          nextY += usedH;
+        }
+        cursor = { x: nextX, y: nextY };
+      }
+    } catch (error) {
+      console.error(error);
+      errors.push(t("file.manage.paste.failed"));
+    }
+  }
+  if (created > 0 && !dirtyBefore) {
+    store.dispatch(onAcceptBoardSnapshot(boardId));
+  }
+  if (created > 0) {
+    store.dispatch(onSelectCatalog(boardId));
+    void store.dispatch(onOpenBoard(boardId));
+  }
+  return { created, errors };
 };
 
 export const pasteClipboardAsBlocks = async (
@@ -352,47 +404,15 @@ export const pasteClipboardAsBlocks = async (
       });
       return;
     }
-    const dirtyBefore = wasBoardDirty(store.getState(), boardId);
-    const existing = await loadBlocks(boardId);
-    const occupied = blockUtils
-      .filterBoardBlocks(existing)
-      .map((item) => ({ layout: item.layout }));
-    let created = 0;
-    let cursor = anchor ? { x: anchor.x, y: anchor.y } : undefined;
-    for (const payload of payloads) {
-      const draft = buildDraft(boardId, payload, occupied, cursor);
-      if (!draft) {
-        continue;
-      }
-      try {
-        const saved = await persistBlock(draft);
-        occupied.push({ layout: saved.layout });
-        store.dispatch(onAddBlockToBoard(saved));
-        created += 1;
-        if (cursor && saved.layout) {
-          const usedW = saved.layout.w || 1;
-          const usedH = saved.layout.h || 1;
-          let nextX = (saved.layout.x ?? cursor.x) + usedW;
-          let nextY = saved.layout.y ?? cursor.y;
-          if (nextX >= 24) {
-            nextX = 0;
-            nextY += usedH;
-          }
-          cursor = { x: nextX, y: nextY };
-        }
-      } catch (error) {
-        console.error(error);
-        errors.push(t("file.manage.paste.failed"));
-      }
-    }
-    if (created > 0 && !dirtyBefore) {
-      store.dispatch(onAcceptBoardSnapshot(boardId));
-    }
-    if (created > 0) {
-      store.dispatch(onSelectCatalog(boardId));
-      void store.dispatch(onOpenBoard(boardId));
-    }
-    finishMessage(messageKey, created, errors, truncated, limit || created);
+    const placed = await placeClipboardItems(boardId, payloads, anchor);
+    errors.push(...placed.errors);
+    finishPasteMessage(
+      messageKey,
+      placed.created,
+      errors,
+      truncated,
+      limit || placed.created,
+    );
   } catch (error) {
     console.error(error);
     message.error({

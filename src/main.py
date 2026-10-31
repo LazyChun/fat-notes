@@ -36,6 +36,7 @@ from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,BaseRequ
 BaseRequest.MEMFILE_MAX = 256 * 1024 * 1024
 from webview.platforms.winforms import BrowserView
 from utils import winNative
+from utils import fileDropBridge
 from d_types import Resp
 import socket
 import requests
@@ -224,6 +225,7 @@ def _sanitize_window_uid(raw) -> str:
 
 def _bind_window_lifecycle(window: Window):
   """窗口显示后应用原生样式，并兜底注入 window uid。"""
+  fileDropBridge.attach(window)
   uid = _sanitize_window_uid(getattr(window, "uid", None) or "master")
 
   def on_shown():
@@ -935,6 +937,7 @@ def start_application():
 
      # 创建启动窗口 (frameless + winNative 原生边框方案, 拖拽走 WebView2 app-region)
      winNative.prepare()
+     fileDropBridge.install()
      window = webview.create_window('FatNotes',url=uiServer, width=1220,height=806, min_size=(960,600), frameless= True, resizable=True, draggable=False,easy_drag=False, http_port=ui_port)
      _bind_window_lifecycle(window)
 

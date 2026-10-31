@@ -10,7 +10,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import { GridStack, GridStackNode } from "gridstack";
 import "gridstack/dist/gridstack.min.css";
 import styles from "./BlocksBoard.less";
-import store, { useAppSelector, useAppDispatch } from "reducers/store";
+import { useAppSelector, useAppDispatch } from "reducers/store";
 import {
   onNewBlock,
   onQuickAddDroppedBlock,
@@ -25,8 +25,6 @@ import {
   onHoverBlock,
   onCancelHover,
   onSaveBoard,
-  onAcceptBoardSnapshot,
-  wasBoardDirty,
 } from "reducers/board/boardSlice";
 import { clearRouteParams } from "reducers/router/routerSlice";
 import { useBoardDetail, useI18n } from "hooks";
@@ -39,13 +37,15 @@ import { LinklinesMask, BlockRightMenu, QuickInput } from "./components";
 import { useEventListener } from "ahooks";
 import { message } from "antd";
 import { BlockType } from "enums";
-import { getPluginBoardApi } from "@/pluginSdk/pluginBoardBridge";
 import {
-  buildImageBlock,
-  collectImageFiles,
-  hasFileDrag,
-  uploadImageFile,
-} from "@/utils/picCard";
+  blockTypeForKind,
+  captureDroppedPaths,
+  collectBoardFiles,
+  dropHintKey,
+  importBoardFiles,
+  layoutKindForFiles,
+  pasteBoardFiles,
+} from "@/utils/boardFileImport";
 import FileRightMenu from "@/components/frame/PrimarySideBar/components/FilesManage/components/FilesDirectory/components/FileItem/components/FileRightMenu/FileRightMenu";
 
 // 栅格布局等分
@@ -89,7 +89,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
   const blocks = board?.blocks || [];
   const dispatch = useAppDispatch();
   const i18n = useI18n();
-  const [fileDragOver, setFileDragOver] = useState(false);
+  const [dropHintKeyState, setDropHintKey] = useState<string | null>(null);
   const boardHoverRef = useRef(false);
   const lastPointRef = useRef({ x: 0, y: 0 });
   const importingRef = useRef(false);
@@ -737,97 +737,43 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
     return { x, y };
   }, []);
 
-  const importImages = useCallback(
-    async (files: File[], clientX: number, clientY: number) => {
+  const anchorForFiles = useCallback(
+    (files: File[], clientX: number, clientY: number) => {
+      const kind = layoutKindForFiles(files);
+      return pointToCell(
+        clientX,
+        clientY,
+        boardUtils.getBlockW(blockTypeForKind(kind)),
+      );
+    },
+    [pointToCell],
+  );
+
+  const runFileImport = useCallback(
+    (
+      files: File[],
+      clientX: number,
+      clientY: number,
+      fromPaste: boolean,
+      droppedPaths?: Promise<{ name: string; path: string }[]>,
+    ) => {
       if (!boardId || previewModeRef.current || importingRef.current) {
         return;
       }
       if (!files.length) {
-        message.warning(i18n.text("block.pic.drop.notImage"));
+        message.warning(i18n.text("block.file.drop.none"));
         return;
       }
       importingRef.current = true;
-      const messageKey = `pic-drop-${boardId}`;
-      message.loading({
-        content: i18n.text("block.pic.drop.creating"),
-        key: messageKey,
-        duration: 0,
-      });
-      const blockW = boardUtils.getBlockW(BlockType.pic);
-      const blockH = boardUtils.getBlockH(BlockType.pic);
-      const start = pointToCell(clientX, clientY, blockW);
-      let x = start.x;
-      let y = start.y;
-      let acc = blocksRef.current.slice();
-      let created = 0;
-      const dirtyBefore = wasBoardDirty(store.getState(), boardId);
-      try {
-        for (const file of files) {
-          const uploaded = await uploadImageFile(file);
-          if (x + blockW > COLS_SPLIT) {
-            x = 0;
-            y += blockH;
-          }
-          const draft = buildImageBlock({
-            boardId,
-            x,
-            y,
-            fileName: file.name,
-            cacheKey: uploaded.cacheKey,
-            ext: uploaded.ext,
-          });
-          const pluginApi = getPluginBoardApi(boardId);
-          let saved: Block.Item;
-          if (pluginApi?.createCard) {
-            saved = (await pluginApi.createCard(draft)) as Block.Item;
-          } else {
-            const resp = await $.post<Block.Item>("app/block/addBlock", draft);
-            if (!resp.isOk || !resp.data) {
-              throw new Error(resp.message || "add block failed");
-            }
-            saved = resp.data;
-          }
-          if (!saved?.id) {
-            throw new Error("add block failed");
-          }
-          const savedPic = saved.options?.pic;
-          saved = {
-            ...draft,
-            ...saved,
-            boardId,
-            layout: saved.layout?.w ? saved.layout : draft.layout,
-            options: {
-              ...draft.options,
-              ...saved.options,
-              pic: savedPic?.cacheKey ? savedPic : draft.options.pic,
-            },
-          };
-          acc = acc.concat(saved);
-          dispatch(onUpdateBlocks(acc));
-          created += 1;
-          x += blockW;
-        }
-        if (!dirtyBefore) {
-          dispatch(onAcceptBoardSnapshot(boardId));
-        }
-        message.success({
-          content: i18n.text("block.pic.drop.success", { count: created }),
-          key: messageKey,
-        });
-      } catch (error) {
-        console.error(error);
-        if (created > 0 && !dirtyBefore) {
-          dispatch(onAcceptBoardSnapshot(boardId));
-        }
-        message.error({
-          content: i18n.text("block.pic.drop.failed"),
-          key: messageKey,
-        });
-      } finally {
+      const anchor = anchorForFiles(files, clientX, clientY);
+      const task = fromPaste
+        ? pasteBoardFiles(boardId, files, anchor)
+        : importBoardFiles(boardId, files, anchor, droppedPaths);
+      void task.finally(() => {
         importingRef.current = false;
-      }
+      });
     },
-    [boardId, dispatch, i18n, pointToCell],
+    [anchorForFiles, boardId, i18n],
   );
 
   useEffect(() => {
@@ -836,7 +782,11 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
       return;
     }
     const onDragOver = (event: DragEvent) => {
-      if (previewModeRef.current || !hasFileDrag(event.dataTransfer)) {
+      if (previewModeRef.current) {
+        return;
+      }
+      const hint = dropHintKey(event.dataTransfer);
+      if (!hint) {
         return;
       }
       event.preventDefault();
@@ -844,30 +794,29 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
       if (event.dataTransfer) {
         event.dataTransfer.dropEffect = "copy";
       }
-      setFileDragOver(true);
+      setDropHintKey((prev) => (prev === hint ? prev : hint));
     };
     const onDragLeave = (event: DragEvent) => {
       const next = event.relatedTarget as Node | null;
       if (!next || !el.contains(next)) {
-        setFileDragOver(false);
+        setDropHintKey(null);
       }
     };
     const onDrop = (event: DragEvent) => {
-      if (!hasFileDrag(event.dataTransfer)) {
+      const hint = dropHintKey(event.dataTransfer);
+      if (!hint) {
         return;
       }
       event.preventDefault();
       event.stopPropagation();
-      setFileDragOver(false);
+      setDropHintKey(null);
       if (previewModeRef.current || !boardId) {
         return;
       }
-      const files = collectImageFiles(event.dataTransfer);
-      if (!files.length) {
-        message.warning(i18n.text("block.pic.drop.notImage"));
-        return;
-      }
-      void importImages(files, event.clientX, event.clientY);
+      // 路径要在这次 drop 里马上取，不能等后面的异步建卡
+      const files = collectBoardFiles(event.dataTransfer);
+      const droppedPaths = captureDroppedPaths(event.dataTransfer, files);
+      runFileImport(files, event.clientX, event.clientY, false, droppedPaths);
     };
     el.addEventListener("dragover", onDragOver, true);
     el.addEventListener("dragleave", onDragLeave);
@@ -877,7 +826,7 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
       el.removeEventListener("dragleave", onDragLeave);
       el.removeEventListener("drop", onDrop, true);
     };
-  }, [boardId, i18n, importImages]);
+  }, [boardId, runFileImport]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -892,17 +841,17 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
       ) {
         return;
       }
-      const files = collectImageFiles(event.clipboardData);
+      const files = collectBoardFiles(event.clipboardData);
       if (!files.length) {
         return;
       }
       event.preventDefault();
       const point = lastPointRef.current;
-      void importImages(files, point.x, point.y);
+      runFileImport(files, point.x, point.y, true);
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
-  }, [boardId, importImages]);
+  }, [boardId, runFileImport]);
 
   // 双击空白区域唤起快捷输入（双击卡片仍走外层「看板编辑」）
   const handleGridDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -969,9 +918,9 @@ const _BlocksBoard = (props: _BlocksBoardProps) => {
         }}
         onContextMenu={handleBoardContextMenu}
       >
-        {fileDragOver ? (
+        {dropHintKeyState ? (
           <div className={styles.fileDropMask}>
-            {i18n.text("block.pic.drop.hint")}
+            {i18n.text(dropHintKeyState)}
           </div>
         ) : null}
         <LinklinesMask
