@@ -1271,6 +1271,69 @@ namespace BlockOptions {
     funcId: string;
   }
 
+  // Excel 转出的数据源列
+  export interface ExcelDataSourceColumn {
+    // 图表里看到的列名
+    name: string;
+    // SQLite 列名
+    columnName?: string;
+    dataType?: string;
+    colType?: string;
+    unit?: string;
+    precision?: number;
+    dbColumnId?: string;
+    dsColumnId?: string;
+  }
+
+  // 用户改过的列属性。下次同步按列名套回去，避免自动判断覆盖掉指标、时间
+  export interface ExcelColumnRole {
+    sheetName: string;
+    columnName: string;
+    colType?: string;
+    dataType?: string;
+    unit?: string;
+    precision?: number;
+  }
+
+  // Excel 每个工作表对应一张数据源表
+  export interface ExcelDataSourceTable {
+    sheetName: string;
+    tableName: string;
+    dbTableId: string;
+    dsTableId: string;
+    rowCount?: number;
+    columns?: ExcelDataSourceColumn[];
+  }
+
+  // Excel 转 SQLite 数据源
+  export interface ExcelDataSource {
+    enabled?: boolean;
+    // file-整个文件 range-指定行列
+    mode?: "file" | "range" | string;
+    // 用户填写的数据源名称，空则用文件名
+    name?: string;
+    // 实际写入的数据源名称（重名时会加后缀）
+    syncedName?: string;
+    // 工作表名，空表示全部
+    sheet?: string;
+    // 表头行，从 1 开始
+    headerRow?: number;
+    startRow?: number;
+    endRow?: number;
+    // 列号，从 1 开始
+    startCol?: number;
+    endCol?: number;
+    dbId?: string;
+    dsId?: string;
+    sqlite3Id?: string;
+    lastSyncAt?: string;
+    tables?: ExcelDataSourceTable[];
+    // 用户设置的列属性，同步时优先于自动判断
+    columnRoles?: ExcelColumnRole[];
+    truncated?: boolean;
+    error?: string;
+  }
+
   // Excel组件
   export interface Excel {
     // 存储类型 本地存储-localJson 文件存储-file
@@ -1283,6 +1346,8 @@ namespace BlockOptions {
     darkMode?: boolean;
     // 内容 本地存储时需填 格式为json字符串
     content?: string;
+    // 转数据源配置。开启后表格内容同步到 SQLite，供其他图表查询
+    dataSource?: ExcelDataSource;
   }
 
   // Word组件

@@ -120,6 +120,8 @@ zh_CN:
   embedding_request_failed: Embedding 请求失败
   empty_image_content: 图片内容为空
   empty_numeric_string: 数字为空
+  excel_data_source_no_table: 所选范围没有可转换的表头或数据
+  excel_data_source_sync_failed: "Excel 转数据源失败：%{detail}"
   entry_function_not_found: 入口函数不存在：%{detail}
   entry_is_not_configured: 未配置 entry
   equation_has_zero_coefficient_for_unknown: 未知数的系数为 0

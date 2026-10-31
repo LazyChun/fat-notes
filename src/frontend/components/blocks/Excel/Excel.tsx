@@ -44,6 +44,7 @@ import "@univerjs/sheets-formula-ui/lib/index.css";
 import "@univerjs/sheets-numfmt-ui/lib/index.css";
 import "@univerjs/preset-sheets-core/lib/index.css";
 import "@univerjs/sheets-zen-editor/lib/index.css";
+import useExcelDataSourceSync from "./useExcelDataSourceSync";
 
 interface ExcelProps {
   item: Block.Item;
@@ -442,6 +443,7 @@ const Excel = (props: ExcelProps) => {
   // 源文件读成功后才允许写回，避免用初始空表覆盖粘贴来的 xlsx
   const writableSourceRef = useRef(false);
   const acceptSaveRef = useRef(false);
+  const syncAfterSaveRef = useRef<() => void>(() => {});
   const popupRootId = useMemo(
     () => `univer-popup-portal-${item.id}`,
     [item.id],
@@ -460,6 +462,15 @@ const Excel = (props: ExcelProps) => {
     createDefaultWorkbookData(item.id, workbookName),
   );
   const [isWorkbookReady, setIsWorkbookReady] = useState(false);
+  useExcelDataSourceSync({
+    item,
+    inConfig,
+    univerRef,
+    workbookRef,
+    isWorkbookReady,
+    writableRef: writableSourceRef,
+    syncAfterSaveRef,
+  });
 
   const setLoadedWorkbookData = useCallback(
     (nextWorkbookData: Partial<IWorkbookData>, writable: boolean) => {
@@ -511,6 +522,7 @@ const Excel = (props: ExcelProps) => {
       });
       if (resp.isOk) {
         lastSavedSignatureRef.current = nextSignature;
+        syncAfterSaveRef.current();
         return true;
       }
       message.error(resp.message || "保存失败");

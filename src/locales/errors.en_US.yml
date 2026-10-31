@@ -120,6 +120,8 @@ en_US:
   embedding_request_failed: Embedding request failed
   empty_image_content: empty image content
   empty_numeric_string: Empty numeric string
+  excel_data_source_no_table: The selected range has no header or data to convert
+  excel_data_source_sync_failed: "Failed to convert Excel into a data source: %{detail}"
   entry_function_not_found: "Entry function not found: %{detail}"
   entry_is_not_configured: entry is not configured
   equation_has_zero_coefficient_for_unknown: Equation has zero coefficient for unknown

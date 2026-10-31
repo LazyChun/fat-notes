@@ -179,6 +179,15 @@ async def save_excel_file(request: Request):
         "fileName": os.path.basename(abs_path)
     })
 
+@blockApp.post("/syncExcelDataSource", response_model=Resp)
+async def sync_excel_data_source_api(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        return Resp.fail(i18n_t("errors.invalid_parameters"))
+    from services.blockService.excelDataSource import sync_excel_data_source
+    return sync_excel_data_source(body or {})
+
 def _dump_block(input: BlockInput.Input):
     payload = input.model_dump()
     blockUtils.normalize_block(payload)

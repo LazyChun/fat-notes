@@ -12,6 +12,7 @@ import {
 import FilterDataConfig from "./components/DataConfig/components/FilterDataConfig/FilterDataConfig";
 import TimeFilterDataConfig from "./components/DataConfig/components/TimeFilterDataConfig/TimeFilterDataConfig";
 import VariableDataConfig from "./components/DataConfig/components/VariableDataConfig/VariableDataConfig";
+import ExcelDataSourceConfig from "./components/DataConfig/components/ExcelDataSourceConfig/ExcelDataSourceConfig";
 import { useAppSelector, useAppDispatch } from "reducers/store";
 import { Splitter } from "antd";
 import { TimeContext } from "contexts";
@@ -56,6 +57,7 @@ const BlockConfig = () => {
       ? pluginDataConfig
       : undefined;
   const showDataConfig = blockUtils.needsDataConfigPanel(blockType);
+  const showExcelDataSource = blockType === BlockType.excel;
   return (
     <TimeContext.Provider
       value={{ startTime, endTime, relativeTime, refreshTime, onUpdateTime }}
@@ -71,9 +73,14 @@ const BlockConfig = () => {
                     <Splitter.Panel>
                       <BlockDisplay item={currentBlock} />
                     </Splitter.Panel>
-                    {showDataConfig && (
-                      <Splitter.Panel>
-                        {customDataConfig?.render ? (
+                    {(showDataConfig || showExcelDataSource) && (
+                      <Splitter.Panel
+                        defaultSize={showExcelDataSource ? "32%" : undefined}
+                        min={160}
+                      >
+                        {showExcelDataSource ? (
+                          <ExcelDataSourceConfig />
+                        ) : customDataConfig?.render ? (
                           customDataConfig.render()
                         ) : (
                           <If condition={blockType === BlockType.filter}>
