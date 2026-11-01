@@ -95,6 +95,25 @@ const AbsoluteTimePicker = (props: AbsoluteTimePickerProps) => {
         onChange={hanldeSelectTime}
         // 日历面板必须渲染在 Content 容器内（默认挂到 body 会被 useClickAway 误判为外部点击，选开始日期即关闭整个下拉） - AgentCode
         getPopupContainer={(node) => node.parentElement}
+        // 头部年份/月份是 button，mousedown 会抢走输入框焦点，RangePicker 随 blur 关闭，年份面板来不及打开 - AgentCode
+        panelRender={(panel) => (
+          <div
+            onMouseDown={(event) => {
+              const node = event.target;
+              const element =
+                node instanceof Element
+                  ? node
+                  : node instanceof Node
+                    ? node.parentElement
+                    : null;
+              if (element?.closest("button")) {
+                event.preventDefault();
+              }
+            }}
+          >
+            {panel}
+          </div>
+        )}
       />
     </div>
   );
