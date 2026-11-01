@@ -1,5 +1,7 @@
 from fastapi import APIRouter,WebSocket,BackgroundTasks,WebSocketDisconnect
 from typing import  Dict
+from utils.apiSecurity import is_websocket_authorized
+
 msgApp = APIRouter()
 
 class ConnectionManager:
@@ -26,6 +28,10 @@ manager = ConnectionManager()
 
 @msgApp.websocket("/connect/{clientId}/ws")
 async def websocket_endpoint(websocket:WebSocket,clientId:str):
+    if not is_websocket_authorized(websocket.cookies, websocket.headers):
+        # 未授权连接在接受前关闭，避免暴露消息通道 - By AICode
+        await websocket.close(code=1008)
+        return
     await manager.connect(websocket,clientId)
     try:
         while True:

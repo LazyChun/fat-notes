@@ -31,6 +31,7 @@ from pydantic import BaseModel
 
 from d_types import Resp
 from services import configService
+from utils.apiSecurity import get_api_token
 
 pluginBackendApp = APIRouter()
 
@@ -1619,6 +1620,8 @@ def start_plugin_backend(plugin_id: str) -> bool:
     # Prefer install directory id so hostCall / logs stay aligned with the package
     env["FAT_NOTES_PLUGIN_ID"] = canonical
     env["FAT_NOTES_PLUGIN_HOST_URL"] = f"http://127.0.0.1:{_HOST_API_PORT}"
+    # 插件子进程使用独立环境变量读取宿主 API 令牌 - By AICode
+    env["FAT_NOTES_API_TOKEN"] = get_api_token()
     # 注入工作区路径，避免插件 backend 在 handler 内再 HTTP 回调拿路径 - AgentCode
     try:
         last_closed = str(configService.get_last_closed_folder() or "").strip()

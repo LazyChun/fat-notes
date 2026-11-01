@@ -9,6 +9,9 @@ import { getServerBase } from "./serverInfo";
 
 const LOCALE_STORAGE_KEY = "locale";
 
+// 本机 UI 与 API 使用不同端口，统一允许 axios 携带 HttpOnly 鉴权 Cookie - By AICode
+axios.defaults.withCredentials = true;
+
 export const getRequestLocale = (): string => {
   try {
     return localStorage.getItem(LOCALE_STORAGE_KEY) === "en_US" ? "en_US" : "zh_CN";
@@ -76,6 +79,7 @@ const postStream = (url: string, params?: object | FormData) => {
   const start = async () => {
     const response = await fetch(fullUrl, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         "X-Locale": getRequestLocale(),

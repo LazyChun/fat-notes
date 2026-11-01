@@ -13,8 +13,19 @@ export const getServerPort = (): number => {
   return Number.isFinite(port) && port > 0 ? port : DEFAULT_SERVER_PORT;
 };
 
+// API 使用与当前 UI 相同的本机主机名，确保 HttpOnly Cookie 可跨端口发送 - By AICode
+const getServerHost = (): string => {
+  if (
+    typeof window !== "undefined" &&
+    ["127.0.0.1", "localhost"].includes(window.location.hostname)
+  ) {
+    return window.location.hostname;
+  }
+  return "127.0.0.1";
+};
+
 export const getServerBase = (): string =>
-  `http://localhost:${getServerPort()}`;
+  `http://${getServerHost()}:${getServerPort()}`;
 
 export const getServerWsBase = (): string =>
-  `ws://localhost:${getServerPort()}`;
+  `ws://${getServerHost()}:${getServerPort()}`;

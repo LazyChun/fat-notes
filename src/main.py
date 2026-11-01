@@ -1,5 +1,6 @@
 import sys
 import asyncio
+import secrets
 
 # 确保在导入任何可能初始化事件循环的库之前设置策略
 if sys.platform == "win32":
@@ -30,13 +31,19 @@ import subprocess
 import threading
 import ctypes
 from ctypes import wintypes
-from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,BaseRequest
+from bottle import Bottle,static_file,TEMPLATE_PATH,request as bRequest,response as bResponse,BaseRequest,HTTPResponse
 
 # 整页导出的图片会转成 data URL，超长仪表需要比普通截图更大的请求体
 BaseRequest.MEMFILE_MAX = 256 * 1024 * 1024
 from webview.platforms.winforms import BrowserView
 from utils import winNative
 from utils import fileDropBridge
+from utils.apiSecurity import (
+    API_AUTH_COOKIE,
+    API_TOKEN_ENV,
+    get_allowed_ui_origins,
+    is_http_request_authorized,
+)
 from d_types import Resp
 import socket
 import requests
@@ -80,8 +87,33 @@ from services.assetService.assetService import assetApp, start_asset_watchers, s
 from services.runService.runService import runApp
 #后端fastApi服务器
 app = FastAPI()
-# 允许跨域
-app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+# 仅允许当前本机 UI 服务跨域访问 API - By AICode
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_allowed_ui_origins(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Accept",
+        "Accept-Language",
+        "Content-Language",
+        "Content-Type",
+        "Authorization",
+        "X-Fat-Api-Token",
+        "X-From-Agent",
+        "X-Locale",
+    ],
+)
+
+
+# 拦截除健康检查和预检外的请求并验证进程级令牌 - By AICode
+@app.middleware("http")
+async def api_auth_middleware(request: Request, call_next):
+    if request.method == "OPTIONS" or request.url.path == "/":
+        return await call_next(request)
+    if not is_http_request_authorized(request.cookies, request.headers):
+        return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+    return await call_next(request)
 
 @app.middleware("http")
 async def locale_middleware(request: Request, call_next):
@@ -347,6 +379,16 @@ def serve_index_html():
           window_uid = _sanitize_window_uid(bRequest.query.get("windowUid"))
       except Exception:
           window_uid = "master"
+      api_token = str(os.environ.get(API_TOKEN_ENV) or "").strip()
+      if not api_token:
+          raise RuntimeError("FAT_API_TOKEN is not initialized")
+      bResponse.set_cookie(
+          API_AUTH_COOKIE,
+          api_token,
+          path="/",
+          httponly=True,
+          samesite="strict",
+      )
       inject_script = (
           "<script>"
           f"window.__FAT_SERVER_PORT__ = {runtime_server_port};"
@@ -913,6 +955,8 @@ def start_application():
      # 通过环境变量把实际端口传递给 FastAPI 子进程（供 portInfo 接口读取）
      os.environ["FAT_UI_PORT"] = str(ui_port)
      os.environ["FAT_UI_DESIRED_PORT"] = str(desired_ui_port)
+     # 每次应用启动生成独立令牌，供 UI Cookie 与本地 API 进程共享 - By AICode
+     os.environ[API_TOKEN_ENV] = secrets.token_urlsafe(32)
 
      # 启动fastApi服务
      fastApiProcess = multiprocessing.Process(target=start_fast_api,args=(actual_port,),name=fast_api_process_name)
@@ -968,6 +1012,29 @@ class _LocalePlugin:
                 reset_locale(token)
         return wrapper
 
+
+class _LocalApiAuthPlugin:
+    api = 2
+
+    # 为 UI 服务中的窗口控制与文件对话框路由增加同一套令牌校验 - By AICode
+    def apply(self, callback, route):
+        if route.rule == "/":
+            return callback
+
+        # 在执行敏感 UI 路由前验证 Cookie 或内部请求头 - By AICode
+        def wrapper(*args, **kwargs):
+            if not is_http_request_authorized(bRequest.cookies, bRequest.headers):
+                return HTTPResponse(
+                    status=401,
+                    body='{"detail":"Unauthorized"}',
+                    content_type="application/json",
+                )
+            return callback(*args, **kwargs)
+
+        return wrapper
+
+
+uiServer.install(_LocalApiAuthPlugin())
 uiServer.install(_LocalePlugin())
 
 # 启动应用程序

@@ -22,6 +22,7 @@ from services.flowService.flowService import _load_flow_by_id
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
 from utils import id as idUtils
+from utils.apiSecurity import add_local_api_auth_header
 from locales import t as i18n_t
 
 mcpApp = APIRouter()
@@ -683,6 +684,8 @@ async def call_tool(input: Ai.McpToolCallInput):
                     if k is None:
                         continue
                     headers[str(k)] = "" if v is None else str(v)
+            # 内置 MCP 工具调用当前宿主 API 时附加进程级令牌 - By AICode
+            add_local_api_auth_header(url, headers)
 
             timeout = _request_timeout(tool_conf)
 

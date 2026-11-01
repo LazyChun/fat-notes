@@ -350,6 +350,7 @@ const FatFlowInner = <T extends LogicFlow.Node>(
       const finalInputs = safeRunInputs || inputs;
       const response = await fetch(getServerBase() + "/app/flow/runFlowTest", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           Accept: "text/event-stream",

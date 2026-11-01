@@ -20,6 +20,7 @@ import subprocess
 import sys
 from typing import Any, Dict, List, Optional
 from urllib import request as _urlrequest
+from utils.apiSecurity import API_AUTH_HEADER, get_api_token
 
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
@@ -45,6 +46,8 @@ def _http_call_ui(method: str, path: str, payload: Optional[Dict[str, Any]],
     if method == "POST":
         data = json.dumps(payload or {}, ensure_ascii=False).encode("utf-8")
         headers["Content-Type"] = "application/json"
+    # 子进程回调 UI 服务时携带同一进程级令牌 - By AICode
+    headers[API_AUTH_HEADER] = get_api_token()
     req = _urlrequest.Request(f"{base}{path}", data=data, headers=headers, method=method)
     opener = _urlrequest.build_opener(_urlrequest.ProxyHandler({}))
     with opener.open(req, timeout=timeout) as resp:

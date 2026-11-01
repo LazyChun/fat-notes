@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-09-16 00:22:00
  */
 import React, { useEffect, useMemo, useRef } from "react";
+import axios from "axios";
 import styles from "./App.less";
 import { createRoot } from "react-dom/client";
 import "../index.css";
@@ -35,6 +36,9 @@ import { get } from "lodash";
 import { GlobalModals, AppLoading } from "./components";
 import { fetchSystemDataConf } from "reducers/settings/systemDataSlice";
 import { getServerBase } from "@/utils/serverInfo";
+
+// 本机 UI 与 API 使用不同端口，统一允许 axios 携带 HttpOnly 鉴权 Cookie - By AICode
+axios.defaults.withCredentials = true;
 
 type LocaleMessages = typeof cn;
 
