@@ -219,6 +219,9 @@ async def shutdown_services():
       await asyncio.to_thread(stop_asset_watchers)
       from services.runService.runService import stop_scheduler
       await stop_scheduler()
+      # FastAPI 停止或热重载时一并停止所有插件后端子进程，防止旧子进程残留抢锁 - By AICode
+      from services.extensionService import pluginBackendService as _pbs
+      await asyncio.to_thread(_pbs.stop_all)
   except Exception as e:
       print(f"shutdown_services error: {e}")
 
@@ -989,6 +992,15 @@ def start_application():
        webview.start(reload,window, debug=True)
      else:
        webview.start(args=(window,), debug=False)
+
+     # 主窗口退出后清理 FastAPI 子进程，避免残留后台轮询 - By AICode
+     if fastApiProcess is not None:
+       try:
+         fastApiProcess.terminate()
+         fastApiProcess.join(timeout=5)
+       except Exception:
+         pass
+       fastApiProcess = None
 
 
 def restart_application():

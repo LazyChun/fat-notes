@@ -14,6 +14,7 @@ Directory layout for a plugin with backend:
     └── vendor/              (if depsStrategy="vendor", pre-bundled deps)
 """
 
+import atexit
 import asyncio
 import json
 import os
@@ -1730,6 +1731,10 @@ def stop_all():
         ids = list(_processes.keys())
     for pid in ids:
         stop_plugin_backend(pid)
+
+
+# 进程退出时兜底清理全部插件后端子进程，避免残留后台轮询 - By AICode
+atexit.register(stop_all)
 
 
 # ----------------------- API Endpoints -----------------------
