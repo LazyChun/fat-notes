@@ -59,10 +59,10 @@ default_config = {
     "serverPort": -1,
     # UI服务器启动端口（-1 表示自动：使用默认端口，被占用时自动切换）
     "uiPort": -1,
-    # 版本路径
-    "versionUrl":"https://fatnotes.oss-cn-shanghai.aliyuncs.com/version/version.json",
-    # 安装包地址前缀，后面拼接 {version}.exe
-    "lastAppSetupUrl":"https://fatnotes.oss-cn-shanghai.aliyuncs.com/lastAppSetup/FatNotes-Setup-",
+    # 远程版本文件。version 为不带 v 的版本号，例如 0.1.0
+    "versionUrl": "https://raw.giteeusercontent.com/lazychun/fat-notes/raw/master/version.json",
+    # 安装包地址。{version} 替换为不带 v 的版本号
+    "lastAppSetupUrl": "https://gitee.com/lazychun/fat-notes/releases/download/v{version}/FatNotes-Setup-{version}.exe",
     # 当前打开的工作区文件夹
     "lastClosedFolder": DEFAULT_WORKSPACE_FOLDER,
     # 最近打开过的文件夹
@@ -396,17 +396,21 @@ def get_runtime_ui_port():
     except (TypeError, ValueError):
         return DEFAULT_UI_SERVER_PORT
 
+def _plain_app_version(last_app_version: str) -> str:
+    version = str(last_app_version or "").strip()
+    if version[:1].lower() == "v":
+        version = version[1:]
+    return version
+
 # 获取远程版本url
 def get_remote_version_url():
-    config = get_common_config()
-    version_url = config.get("versionUrl") or default_config["versionUrl"]
+    version_url = default_config["versionUrl"]
     return version_url+f'?refresh={uuid.uuid4().__str__()}' 
 
 # 获取远程安装包路径
 def get_remote_last_app_setup_url(lastAppVersion:str):
-    config = get_common_config()
-    setup_url = config.get("lastAppSetupUrl") or default_config["lastAppSetupUrl"]
-    return setup_url + lastAppVersion + '.exe'
+    version = _plain_app_version(lastAppVersion)
+    return default_config["lastAppSetupUrl"].replace("{version}", version)
 
 # 获取上次关闭的文件路径
 def get_last_closed_folder():
