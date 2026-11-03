@@ -92,6 +92,9 @@
   height: 100%;
   display: flex;
   overflow: hidden;
+  // 与仪表盘内联编辑一致，避免编辑区被卡片内容层挡住点击
+  position: relative;
+  z-index: 2;
 }
 
 .editorPane {
@@ -114,8 +117,17 @@
   min-height: 0;
 }
 
-.editorPane :global(.w-md-editor-text) {
+.editorPane :global(.w-md-editor-input),
+.editorPane :global(.w-md-editor-area) {
   height: 100%;
+}
+
+.editorPane :global(.w-md-editor-text) {
+  min-height: 100%;
+}
+
+.editorPane :global(.w-md-editor-text-input) {
+  z-index: 1;
 }
 
 .previewPane {

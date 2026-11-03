@@ -14,7 +14,7 @@ import { BlockFrame } from "../";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
-import { useAppDispatch } from "reducers/store";
+import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onUpdateEditBlock } from "reducers/block/blockEditSlice";
 import { onUpdateBlock, onSaveBoard } from "reducers/board/boardSlice";
 import { BlockContext } from "contexts";
@@ -318,7 +318,20 @@ const Markdown = (props: MarkdownProps) => {
   const i18n = useI18n();
   const { readonly } = useContext(BlockContext);
   const markdownProperty = item.options?.markdown;
-  const content = markdownProperty?.content || "";
+  const savedContent = markdownProperty?.content || "";
+  // 配置页预览卡片被防抖过，受控 value 若仍读 item，输入会立刻被旧内容盖掉
+  const liveEditContent = useAppSelector((state) => {
+    if (!inConfig) {
+      return undefined;
+    }
+    const current = state.blockEdit.currentBlock;
+    if (!current || current.id !== item.id) {
+      return undefined;
+    }
+    return current.options?.markdown?.content ?? "";
+  });
+  const content =
+    liveEditContent !== undefined ? liveEditContent : savedContent;
   const { inputVars, inputValues } = useBlockInputBindings({ bConfig: item });
 
   // 仪表盘直接编辑模式（非 inConfig、非 readonly）
@@ -329,11 +342,14 @@ const Markdown = (props: MarkdownProps) => {
   const editingRef = useRef(false);
   const blurTimerRef = useRef<number | null>(null);
   useEffect(() => {
+    if (inConfig) {
+      return;
+    }
     if (!isEditing && content !== draftContent) {
       draftRef.current = content;
       setDraftContent(content);
     }
-  }, [content]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, inConfig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Popup logic
   const [showPopup, setShowPopup] = useState(false);
@@ -374,7 +390,7 @@ const Markdown = (props: MarkdownProps) => {
       if (inConfig) {
         dispatch(
           onUpdateEditBlock({
-            path: "properties.markdown.content",
+            path: "options.markdown.content",
             value: value || "",
           }),
         );
@@ -708,7 +724,6 @@ const Markdown = (props: MarkdownProps) => {
             className={styles.editorLayout}
             onMouseDown={(e) => e.stopPropagation()}
             ref={editorRef}
-            style={{ position: "relative" }}
           >
             <div className={styles.editorPane}>
               <MDEditor
