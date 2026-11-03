@@ -17,6 +17,9 @@ AppPublisher=FatNotes
 ; 程序放在 app 子目录，避免盖住同级的 config.json 和 updates
 DefaultDirName={localappdata}\FatNotes\app
 UsePreviousAppDir=yes
+; 默认 auto：注册表里已有安装记录时会跳过目录页，重装就改不了位置
+DisableDirPage=no
+AlwaysShowDirOnReadyPage=yes
 DisableWelcomePage=yes
 DisableProgramGroupPage=yes
 OutputDir=..\dist
@@ -27,7 +30,9 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 ; 装到用户目录，静默更新不弹 UAC
 PrivilegesRequired=lowest
-CloseApplications=yes
+; 主程序和 multiprocessing 拉起的子进程都占用 FatNotes.exe。
+; 只请求关闭时 pywebview 经常不退出，替换 exe 会报 DeleteFile 错误 5（拒绝访问）。
+CloseApplications=force
 RestartApplications=no
 UninstallDisplayIcon={app}\FatNotes.exe
 ; 安装包 exe 在资源管理器里显示的图标
@@ -39,7 +44,9 @@ Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"
 
 ; [Code] 的字符串字面量不能写中文，提示语放这里
 [CustomMessages]
-AppStillRunning=FatNotes 仍在运行，更新已取消。请先退出程序再安装。
+AppStillRunning=FatNotes 仍在运行，安装已取消。请先退出程序再安装。
+CloseAppPrompt=FatNotes 正在运行。继续安装会先关闭它，未保存的内容会丢失。是否立即关闭？
+CloseAppFailed=无法关闭正在运行的 FatNotes，安装已取消。请先退出程序再安装。
 
 [Files]
 Source: "..\dist\FatNotes\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -65,6 +72,8 @@ Filename: "{app}\FatNotes.exe"; Flags: nowait skipifnotsilent; Check: ShouldRela
 const
   SYNCHRONIZE = $00100000;
   WAIT_TIMEOUT = $00000102;
+  { 列出占用目标目录里 FatNotes.exe 的进程号。命令行已按 powershell -Command 转义，且不含花括号 }
+  QueryDestProcs = 'Get-CimInstance Win32_Process -Filter (\"Name=''FatNotes.exe'' and ExecutablePath=''\" + $env:FATNOTES_SETUP_DEST.Replace(''\'',''\\'') + \"''\") | Select-Object -ExpandProperty ProcessId | Set-Content -LiteralPath $env:FATNOTES_SETUP_FLAG -Encoding ascii';
 
 function OpenProcess(dwDesiredAccess: DWORD; bInheritHandle: Boolean; dwProcessId: DWORD): THandle;
   external 'OpenProcess@kernel32.dll stdcall';
@@ -72,29 +81,127 @@ function WaitForSingleObject(hHandle: THandle; dwMilliseconds: DWORD): DWORD;
   external 'WaitForSingleObject@kernel32.dll stdcall';
 function CloseHandle(hObject: THandle): Boolean;
   external 'CloseHandle@kernel32.dll stdcall';
+function SetEnvironmentVariable(lpName, lpValue: String): Boolean;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
 
 function ShouldRelaunch: Boolean;
 begin
   Result := ExpandConstant('{param:NORELAUNCH|0}') <> '1';
 end;
 
-{ 静默更新时先等主程序退出，否则 exe 和 _internal 仍被占用 }
+function ExecPowerShell(const Command: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := Exec(
+    ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -ExecutionPolicy Bypass -Command "' + Command + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+function IsPid(const S: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := S <> '';
+  for I := 1 to Length(S) do
+    if (S[I] < '0') or (S[I] > '9') then
+    begin
+      Result := False;
+      Exit;
+    end;
+end;
+
+{ 目标目录里正在运行的 FatNotes.exe。换了安装目录时不关闭别的副本 }
+function QueryDestPids(var Pids: TArrayOfString): Boolean;
+var
+  ListFile: String;
+  I: Integer;
+begin
+  SetArrayLength(Pids, 0);
+  Result := False;
+  if not FileExists(ExpandConstant('{app}\FatNotes.exe')) then
+    Exit;
+  ListFile := ExpandConstant('{tmp}\fatnotes-pids.txt');
+  SetEnvironmentVariable('FATNOTES_SETUP_DEST', ExpandConstant('{app}\FatNotes.exe'));
+  SetEnvironmentVariable('FATNOTES_SETUP_FLAG', ListFile);
+  DeleteFile(ListFile);
+  if not ExecPowerShell(QueryDestProcs) then
+    Exit;
+  if FileExists(ListFile) then
+    LoadStringsFromFile(ListFile, Pids);
+  DeleteFile(ListFile);
+  for I := 0 to GetArrayLength(Pids) - 1 do
+    if IsPid(Trim(Pids[I])) then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
+
+procedure KillPids(const Pids: TArrayOfString);
+var
+  I, ResultCode: Integer;
+  Pid: String;
+begin
+  for I := 0 to GetArrayLength(Pids) - 1 do
+  begin
+    Pid := Trim(Pids[I]);
+    if not IsPid(Pid) then
+      Continue;
+    { 不用 /T：静默更新时安装包可能仍挂在主进程下面，/T 会把安装包一起杀掉 }
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /PID ' + Pid, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  end;
+end;
+
+{ 静默更新先等主进程自己退出，再清掉仍占用 exe 的子进程。手动安装则询问后关闭 }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Pid: DWORD;
   ProcessHandle: THandle;
+  Pids: TArrayOfString;
+  I: Integer;
+  StillRunning: Boolean;
 begin
   Result := '';
   Pid := StrToIntDef(ExpandConstant('{param:PID|0}'), 0);
-  if Pid = 0 then
-    Exit;
-  ProcessHandle := OpenProcess(SYNCHRONIZE, False, Pid);
-  if ProcessHandle = 0 then
-    Exit;
-  try
-    if WaitForSingleObject(ProcessHandle, 60000) = WAIT_TIMEOUT then
-      Result := CustomMessage('AppStillRunning');
-  finally
-    CloseHandle(ProcessHandle);
+  if Pid <> 0 then
+  begin
+    ProcessHandle := OpenProcess(SYNCHRONIZE, False, Pid);
+    if ProcessHandle <> 0 then
+    begin
+      try
+        if WaitForSingleObject(ProcessHandle, 60000) = WAIT_TIMEOUT then
+        begin
+          Result := CustomMessage('AppStillRunning');
+          Exit;
+        end;
+      finally
+        CloseHandle(ProcessHandle);
+      end;
+    end;
   end;
+
+  if not QueryDestPids(Pids) then
+    Exit;
+  if not WizardSilent then
+  begin
+    if MsgBox(CustomMessage('CloseAppPrompt'), mbConfirmation, MB_YESNO) <> IDYES then
+    begin
+      Result := CustomMessage('AppStillRunning');
+      Exit;
+    end;
+  end;
+
+  StillRunning := True;
+  I := 0;
+  while StillRunning and (I < 10) do
+  begin
+    KillPids(Pids);
+    Sleep(400);
+    StillRunning := QueryDestPids(Pids);
+    I := I + 1;
+  end;
+  if StillRunning then
+    Result := CustomMessage('CloseAppFailed');
 end;
