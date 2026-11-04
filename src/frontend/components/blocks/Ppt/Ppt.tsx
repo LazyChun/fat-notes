@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 import { message } from "antd";
+import {
+  OfficeExportCancelled,
+  OfficeExportError,
+  officeExportFileName,
+  registerOfficeExporter,
+  saveOfficePayload,
+} from "@/utils/officeExport";
 import { ChartEmpty, FatPPT } from "components";
 import { useI18n } from "hooks";
 import { onUpdateBlock } from "reducers/board/boardSlice";
@@ -258,6 +265,7 @@ const Ppt = (props: PptProps) => {
   const savingSignatureRef = useRef("");
   const saveTimerRef = useRef<number | null>(null);
   const isFocusedRef = useRef(false);
+  const exportOfficeRef = useRef<() => Promise<string>>(async () => "");
   const [documentValue, setDocumentValue] = useState<FatPPTDocument>(() => {
     return createInitialDocument(pptConf?.filePath);
   });
@@ -461,6 +469,43 @@ const Ppt = (props: PptProps) => {
       }
     };
   }, []);
+
+  exportOfficeRef.current = async () => {
+    const text = serializeDocument(documentValue);
+    if (!text || text === "{}") {
+      throw new OfficeExportError("empty");
+    }
+    try {
+      return await saveOfficePayload({
+        filename: officeExportFileName(
+          item.title || item.defaultTitle,
+          pptConf?.filePath,
+          "PPT",
+          "pptx",
+        ),
+        format: "pptx",
+        text,
+        encoding: "json",
+      });
+    } catch (error) {
+      if (
+        error instanceof OfficeExportError ||
+        error instanceof OfficeExportCancelled
+      ) {
+        throw error;
+      }
+      console.error("导出PPT失败", error);
+      throw new OfficeExportError("failed");
+    }
+  };
+
+  useEffect(() => {
+    return registerOfficeExporter(
+      item.id,
+      () => exportOfficeRef.current(),
+      inConfig,
+    );
+  }, [inConfig, item.id]);
 
   return (
     <BlockFrame item={item} inConfig={inConfig}>

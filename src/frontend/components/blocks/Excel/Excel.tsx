@@ -45,6 +45,13 @@ import "@univerjs/sheets-numfmt-ui/lib/index.css";
 import "@univerjs/preset-sheets-core/lib/index.css";
 import "@univerjs/sheets-zen-editor/lib/index.css";
 import useExcelDataSourceSync from "./useExcelDataSourceSync";
+import {
+  OfficeExportCancelled,
+  OfficeExportError,
+  officeExportFileName,
+  registerOfficeExporter,
+  saveOfficePayload,
+} from "@/utils/officeExport";
 
 interface ExcelProps {
   item: Block.Item;
@@ -444,6 +451,7 @@ const Excel = (props: ExcelProps) => {
   const writableSourceRef = useRef(false);
   const acceptSaveRef = useRef(false);
   const syncAfterSaveRef = useRef<() => void>(() => {});
+  const exportOfficeRef = useRef<() => Promise<string>>(async () => "");
   const popupRootId = useMemo(
     () => `univer-popup-portal-${item.id}`,
     [item.id],
@@ -836,6 +844,55 @@ const Excel = (props: ExcelProps) => {
       }
     };
   }, [popupRootId, workbookData]);
+
+  exportOfficeRef.current = async () => {
+    const activeElement = document.activeElement;
+    if (
+      activeElement instanceof HTMLElement &&
+      isTargetInsideWorkbook(activeElement, wrapperRef.current, popupRootId)
+    ) {
+      activeElement.blur();
+    }
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 0);
+    });
+    const live = workbookRef.current?.save?.();
+    const snapshot = live || workbookData;
+    try {
+      const bytes = toXlsxWorkbookBytes(snapshot);
+      if (!bytes?.length) {
+        throw new OfficeExportError("empty");
+      }
+      return await saveOfficePayload({
+        filename: officeExportFileName(
+          item.title || item.defaultTitle,
+          excelConf?.filePath,
+          "Excel",
+          "xlsx",
+        ),
+        format: "xlsx",
+        bytes,
+        encoding: "binary",
+      });
+    } catch (error) {
+      if (
+        error instanceof OfficeExportError ||
+        error instanceof OfficeExportCancelled
+      ) {
+        throw error;
+      }
+      console.error("导出Excel失败", error);
+      throw new OfficeExportError("failed");
+    }
+  };
+
+  useEffect(() => {
+    return registerOfficeExporter(
+      item.id,
+      () => exportOfficeRef.current(),
+      inConfig,
+    );
+  }, [inConfig, item.id]);
 
   return (
     <BlockFrame item={item} inConfig={inConfig}>

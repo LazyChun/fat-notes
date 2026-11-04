@@ -12,6 +12,13 @@ import { BlockFrame } from "../";
 import { ChartEmpty } from "components";
 import { message } from "antd";
 import {
+  OfficeExportCancelled,
+  OfficeExportError,
+  officeExportFileName,
+  registerOfficeExporter,
+  saveOfficePayload,
+} from "@/utils/officeExport";
+import {
   LocaleType,
   mergeLocales,
   ThemeService,
@@ -256,6 +263,7 @@ const Word = (props: WordProps) => {
   const savingSignatureRef = useRef("");
   const blurSaveTimerRef = useRef<number | null>(null);
   const isDocumentFocusedRef = useRef(false);
+  const exportOfficeRef = useRef<() => Promise<string>>(async () => "");
   const popupRootId = useMemo(
     () => `univer-popup-portal-${item.id}`,
     [item.id],
@@ -611,6 +619,54 @@ const Word = (props: WordProps) => {
     popupRootId,
     setLoadedDocumentData,
   ]);
+
+  exportOfficeRef.current = async () => {
+    const activeElement = document.activeElement;
+    if (
+      activeElement instanceof HTMLElement &&
+      isTargetInsideDocument(activeElement, wrapperRef.current, popupRootId)
+    ) {
+      activeElement.blur();
+    }
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 0);
+    });
+    const snapshot = documentRef.current?.getSnapshot?.() || documentData;
+    try {
+      const text = JSON.stringify(snapshot);
+      if (!text || text === "{}") {
+        throw new OfficeExportError("empty");
+      }
+      return await saveOfficePayload({
+        filename: officeExportFileName(
+          item.title || item.defaultTitle,
+          wordConf?.filePath,
+          "Word",
+          "docx",
+        ),
+        format: "docx",
+        text,
+        encoding: "json",
+      });
+    } catch (error) {
+      if (
+        error instanceof OfficeExportError ||
+        error instanceof OfficeExportCancelled
+      ) {
+        throw error;
+      }
+      console.error("导出Word失败", error);
+      throw new OfficeExportError("failed");
+    }
+  };
+
+  useEffect(() => {
+    return registerOfficeExporter(
+      item.id,
+      () => exportOfficeRef.current(),
+      inConfig,
+    );
+  }, [inConfig, item.id]);
 
   return (
     <BlockFrame item={item} inConfig={inConfig}>

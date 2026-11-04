@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useContext, useState } from "react";
+import React, { useEffect, useMemo, useContext, useRef, useState } from "react";
 import classNames from "classnames";
 import styles from "./ActionsButton.less";
 import { Icon } from "components";
 import { IconType } from "enums";
-import { Dropdown, MenuProps } from "antd";
+import { Dropdown, MenuProps, message } from "antd";
 import { useI18n } from "hooks";
 import { useAppDispatch } from "reducers/store";
 import {
@@ -15,6 +15,12 @@ import { onDeleteBlock, onCloneBlock } from "reducers/block/blockSlice";
 import { TimeContext } from "contexts";
 import { action as aUtils, block } from "utils";
 import { subscribe } from "@/pluginSdk/registry";
+import {
+  OfficeExportError,
+  isExportCancelled,
+  isOfficeBlockType,
+  requestOfficeExport,
+} from "@/utils/officeExport";
 interface ActionsButtonProps {
   // 组件数据
   item: Block.Item;
@@ -30,6 +36,8 @@ const ActionsButton = (props: ActionsButtonProps) => {
     return block.isLayoutBlock(item.type);
   }, [item.type]);
   const [registryVersion, setRegistryVersion] = useState(0);
+  const exportingRef = useRef(false);
+  const handleExportRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     const disposable = subscribe(() => setRegistryVersion((v) => v + 1));
     return () => disposable.dispose();
@@ -55,13 +63,45 @@ const ActionsButton = (props: ActionsButtonProps) => {
     dispatch(onLoadTriggers());
     dispatch(onShow(item));
   };
+  const handleExport = async () => {
+    if (exportingRef.current) return;
+    exportingRef.current = true;
+    const closeLoading = message.loading(i18n.text("block.office.exporting"), 0);
+    try {
+      const path = await requestOfficeExport(item.id);
+      if (!path) {
+        message.warning(i18n.text("block.office.export.notReady"));
+        return;
+      }
+      const fileName = path.split(/[\\/]/).pop() || path;
+      message.success(i18n.text("block.office.export.success", { fileName }));
+    } catch (error) {
+      if (isExportCancelled(error)) return;
+      if (error instanceof OfficeExportError && error.code === "empty") {
+        message.warning(i18n.text("block.office.export.empty"));
+        return;
+      }
+      const detail = error instanceof Error ? error.message : "";
+      message.error(
+        detail && detail !== "failed"
+          ? detail
+          : i18n.text("block.office.export.failed"),
+      );
+    } finally {
+      closeLoading();
+      exportingRef.current = false;
+    }
+  };
+  handleExportRef.current = () => {
+    void handleExport();
+  };
   // 操作菜单
   const menu = useMemo(() => {
     const menuItems: MenuProps["items"] = [
       {
         key: "edit",
         label: i18n.text("common.edit"),
-        icon: <Icon type={IconType.EDIT} />,
+        icon: <Icon size={16} type={IconType.EDIT} />,
         extra: "e",
         onClick: () => {
           dispatch(onStartEditBlock(item));
@@ -71,7 +111,7 @@ const ActionsButton = (props: ActionsButtonProps) => {
       {
         key: "clone",
         label: i18n.text("common.clone"),
-        icon: <Icon type={IconType.DIFF_ADD} />,
+        icon: <Icon size={16} type={IconType.DIFF_ADD} />,
         extra: "c",
         onClick: () => {
           dispatch(onCloneBlock(item));
@@ -82,10 +122,22 @@ const ActionsButton = (props: ActionsButtonProps) => {
             {
               key: "rel",
               label: i18n.text("block.menu.action"),
-              icon: <Icon type={IconType.ACTION} />,
+              icon: <Icon size={16} type={IconType.ACTION} />,
               extra: "e",
               onClick: () => {
                 hanldeEditAction();
+              },
+            },
+          ]
+        : []),
+      ...(isOfficeBlockType(item.type)
+        ? [
+            {
+              key: "export",
+              label: i18n.text("block.office.export"),
+              icon: <Icon size={12} type={IconType.EXPORT} />,
+              onClick: () => {
+                handleExportRef.current();
               },
             },
           ]
@@ -97,7 +149,7 @@ const ActionsButton = (props: ActionsButtonProps) => {
         onClick: () => {
           handleRemove();
         },
-        icon: <Icon type={IconType.TRASH} />,
+        icon: <Icon size={16} type={IconType.TRASH} />,
         extra: "r",
       },
     ];

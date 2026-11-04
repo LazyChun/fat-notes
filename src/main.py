@@ -726,6 +726,98 @@ def saveFileExport(windowUid: str):
    return {"code": 200, "message": "success", "data": {"path": path}, "isOk": True}
 
 
+_OFFICE_EXPORTS = {
+   "xlsx": ("Excel (*.xlsx)", ".xlsx"),
+   "docx": ("Word (*.docx)", ".docx"),
+   "pptx": ("PowerPoint (*.pptx)", ".pptx"),
+   "pdf": ("PDF (*.pdf)", ".pdf"),
+}
+
+
+def _office_export_name(raw_name, ext):
+   name = os.path.basename(str(raw_name or "").replace("\\", "/")).strip()
+   name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "export"
+   lower = name.lower()
+   for known in (
+      ".xlsx", ".xls", ".xlsm", ".csv",
+      ".docx", ".doc",
+      ".pptx", ".ppt",
+      ".pdf", ".json", ".fatppt", ".pptl",
+   ):
+      if lower.endswith(known):
+         name = name[: -len(known)]
+         break
+   name = name.strip(" .") or "export"
+   return name + ext
+
+
+def _write_office_export(path, fmt, payload, encoding):
+   from utils import office
+   if encoding == "json" and fmt == "docx":
+      if not office.write_docx_from_document_data(path, payload):
+         raise ValueError("invalid docx content")
+      return
+   if encoding == "json" and fmt == "pptx":
+      if not office.write_pptx_from_document_data(path, payload):
+         raise ValueError("invalid pptx content")
+      return
+   with open(path, "wb") as export_file:
+      export_file.write(payload)
+
+
+# 把 Excel / Word / PPT / PDF 卡片导出为对应办公文件
+@uiServer.route('/saveOfficeFile/<windowUid>', method='POST')
+def saveOfficeFile(windowUid: str):
+   win = findWindow(windowUid)
+   if win is None:
+      return Resp.fail("errors.window_not_found")
+   body = bRequest.json or {}
+   fmt = str(body.get("format") or "").strip().lower()
+   spec = _OFFICE_EXPORTS.get(fmt)
+   if spec is None:
+      return Resp.fail("errors.file_export_failed", detail="invalid format")
+   file_label, ext = spec
+   encoding = str(body.get("encoding") or "binary").strip().lower()
+   if encoding not in ("binary", "json"):
+      encoding = "binary"
+   filename = _office_export_name(body.get("filename"), ext)
+   data = str(body.get("data") or "")
+   payload_text = data.split(",", 1)[-1].strip()
+   if not payload_text:
+      return Resp.fail("errors.file_export_failed", detail="empty file")
+   try:
+      payload = base64.b64decode(payload_text)
+   except Exception as exc:
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   if not payload:
+      return Resp.fail("errors.file_export_failed", detail="empty file")
+   save_dir = os.path.expanduser("~")
+   if not os.path.isdir(save_dir):
+      save_dir = os.environ.get("USERPROFILE") or os.getcwd()
+   try:
+      result = win.create_file_dialog(
+         _save_dialog_type(),
+         directory=save_dir,
+         save_filename=filename,
+         file_types=(file_label,),
+      )
+   except Exception as exc:
+      traceback.print_exc()
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   if not result:
+      return {"code": 200, "message": "success", "data": {"cancelled": True}, "isOk": True}
+   path = _ensure_export_path(result[0] if not isinstance(result, str) else result, ext)
+   try:
+      folder = os.path.dirname(path)
+      if folder:
+         os.makedirs(folder, exist_ok=True)
+      _write_office_export(path, fmt, payload, encoding)
+   except Exception as exc:
+      traceback.print_exc()
+      return Resp.fail("errors.file_export_failed", detail=_export_error_detail(exc))
+   return {"code": 200, "message": "success", "data": {"path": path}, "isOk": True}
+
+
 # 扩展插件静态文件（优先于通用捕获路由）
 # 允许浏览器通过 /extensions/<path> 加载高级插件的 remoteEntry.js 及其他 chunk
 @uiServer.route('/extensions/bespokePluginsDev/<plugin_id>/<sub_path:path>')

@@ -6,6 +6,12 @@ import { ChartEmpty } from "components";
 // @ts-ignore
 import EmbedPDF from "@embedpdf/snippet";
 import { message } from "antd";
+import {
+  OfficeExportError,
+  officeExportFileName,
+  registerOfficeExporter,
+  saveOfficePayload,
+} from "@/utils/officeExport";
 
 interface PdfProps {
   item: Block.Item;
@@ -46,6 +52,7 @@ const PdfWidget = (props: PdfProps) => {
   const blobUrlRef = useRef<string>("");
   const isFocusedRef = useRef(false);
   const saveTimerRef = useRef<number | null>(null);
+  const exportOfficeRef = useRef<() => Promise<string>>(async () => "");
 
   const saveDocument = useCallback(async () => {
     const filePath = String(pdfConf?.filePath || "").trim();
@@ -215,6 +222,66 @@ const PdfWidget = (props: PdfProps) => {
       }
     };
   }, [pdfConf?.filePath]);
+
+  exportOfficeRef.current = async () => {
+    let bytes: Uint8Array | null = null;
+    const viewer = embedViewerRef.current;
+    if (viewer) {
+      try {
+        const registry = await viewer.registry;
+        const documentManager = registry
+          .getCapabilityProvider("document-manager")
+          ?.provides();
+        const exportPlugin = registry
+          .getCapabilityProvider("export")
+          ?.provides();
+        const documentId = documentManager?.getActiveDocumentId?.();
+        if (documentId && exportPlugin) {
+          const task = exportPlugin.forDocument(documentId).saveAsCopy();
+          const buffer = await task.toPromise();
+          bytes = new Uint8Array(buffer);
+        }
+      } catch (error) {
+        console.error("导出PDF失败", error);
+      }
+    }
+    if (!bytes?.length) {
+      const filePath = String(pdfConf?.filePath || "").trim();
+      if (!filePath) {
+        throw new OfficeExportError("empty");
+      }
+      const resp = await $.post<PdfFileResp>("app/block/readExcelFile", {
+        filePath,
+      });
+      const base64 = String(resp.data?.base64 || "");
+      if (!resp.isOk || !base64) {
+        throw new OfficeExportError("failed", resp.message || "failed");
+      }
+      bytes = toUint8Array(base64);
+    }
+    if (!bytes.length) {
+      throw new OfficeExportError("empty");
+    }
+    return saveOfficePayload({
+      filename: officeExportFileName(
+        item.title || item.defaultTitle,
+        pdfConf?.filePath,
+        "PDF",
+        "pdf",
+      ),
+      format: "pdf",
+      bytes,
+      encoding: "binary",
+    });
+  };
+
+  useEffect(() => {
+    return registerOfficeExporter(
+      item.id,
+      () => exportOfficeRef.current(),
+      inConfig,
+    );
+  }, [inConfig, item.id]);
 
   return (
     <BlockFrame item={item} inConfig={inConfig}>
