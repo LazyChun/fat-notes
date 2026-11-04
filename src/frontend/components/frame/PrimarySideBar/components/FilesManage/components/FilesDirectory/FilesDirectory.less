@@ -1,6 +1,6 @@
 .container {
-  height: 100%;
-  overflow-y: auto;
+  // 去掉 height:100% + overflow-y:auto，避免与侧栏外层再叠一条内侧滚动条；
+  // 树随内容增高，由 PrimarySideBar 统一滚动。
 
   :global {
     .ant-tree-show-line .ant-tree-indent-unit:before {

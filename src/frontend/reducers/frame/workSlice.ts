@@ -65,30 +65,34 @@ export const onDeleteNew = createAsyncThunk(
   async (_, thunkAPI) => {},
 );
 
-// 关闭页签
-export const onCloseTab = createAsyncThunk(
-  "layout/work/closeTab",
-  async (params: { panelId: string; tabId: string }, thunkAPI) => {
+// 批量关闭页签
+export const onCloseTabs = createAsyncThunk(
+  "layout/work/closeTabs",
+  async (params: { panelId: string; tabIds: string[] }, thunkAPI) => {
+    const removeIds = params.tabIds.filter(Boolean);
+    if (isEmpty(removeIds)) {
+      return;
+    }
     const { frame, workFrame } = thunkAPI.getState() as RootState;
     const panels = cloneDeep(workFrame.splitPanels);
-    const { panelId, tabId } = params;
-    const panel = panels.find((p) => p.id === panelId);
+    const panel = panels.find((p) => p.id === params.panelId);
     if (!panel) {
       console.error("面板未找到");
       return;
     }
 
-    // 如果关闭的是当前激活的tab，则激活最后一个tab
-    if (panel.activeTabId === tabId) {
-      const otherTabs = panel.tabs.filter((t) => t.id !== tabId);
-      if (!isEmpty(otherTabs)) {
-        panel.activeTabId = otherTabs[otherTabs.length - 1].id;
-      } else {
-        panel.activeTabId = "";
-      }
+    const removeSet = new Set(removeIds);
+    const kept = panel.tabs.filter((t) => !removeSet.has(t.id));
+    if (kept.length === panel.tabs.length) {
+      return;
     }
 
-    panel.tabs = panel.tabs.filter((t) => t.id !== tabId);
+    // 若关掉当前激活页签，则改选剩余最后一个
+    if (removeSet.has(panel.activeTabId)) {
+      panel.activeTabId = isEmpty(kept) ? "" : kept[kept.length - 1].id;
+    }
+    panel.tabs = kept;
+
     const newFrame = {
       ...frame,
       splitPanels: panels,
@@ -99,6 +103,16 @@ export const onCloseTab = createAsyncThunk(
       pick(newFrame, layout.getLayoutConfKeys()),
     );
     thunkAPI.dispatch(onInitSplitPanels(panels));
+  },
+);
+
+// 关闭页签
+export const onCloseTab = createAsyncThunk(
+  "layout/work/closeTab",
+  async (params: { panelId: string; tabId: string }, thunkAPI) => {
+    await thunkAPI.dispatch(
+      onCloseTabs({ panelId: params.panelId, tabIds: [params.tabId] }),
+    );
   },
 );
 

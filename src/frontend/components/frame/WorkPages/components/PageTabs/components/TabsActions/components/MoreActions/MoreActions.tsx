@@ -3,10 +3,10 @@ import { Icon } from "components";
 import { IconType } from "enums";
 import { Dropdown, message } from "antd";
 import { useI18n } from "hooks";
-import { useAppSelector } from "reducers/store";
+import { useAppDispatch, useAppSelector } from "reducers/store";
+import { onCloseTabs } from "reducers/frame/workSlice";
 import { pageScreenshot } from "utils";
 import styles from "./MoreActions.less";
-import classNames from "classnames";
 
 interface MoreActionsProps {
   panel: WorkFrameState.SplitPanel;
@@ -16,7 +16,9 @@ interface MoreActionsProps {
 const MoreActions = (props: MoreActionsProps) => {
   const { panel } = props;
   const i18n = useI18n();
+  const dispatch = useAppDispatch();
   const [capturing, setCapturing] = useState(false);
+  const dirtyBoardIds = useAppSelector((state) => state.board.dirtyBoardIds);
   const pageName = useAppSelector((state) => {
     const tab = panel.tabs.find((item) => item.id === panel.activeTabId);
     if (!tab?.boardId) return "";
@@ -51,37 +53,40 @@ const MoreActions = (props: MoreActionsProps) => {
     }
   };
 
-  const screenshotLabel = i18n.text(
-    capturing
-      ? "workbench.tabs.more.screenshot.capturing"
-      : "workbench.tabs.more.screenshot",
-  );
+  const handleCloseAll = () => {
+    dispatch(
+      onCloseTabs({
+        panelId: panel.id,
+        tabIds: panel.tabs.map((item) => item.id),
+      }),
+    );
+  };
+
+  const handleCloseSaved = () => {
+    const savedTabIds = panel.tabs
+      .filter((item) => !dirtyBoardIds.includes(item.boardId))
+      .map((item) => item.id);
+    if (!savedTabIds.length) return;
+    dispatch(onCloseTabs({ panelId: panel.id, tabIds: savedTabIds }));
+  };
 
   return (
     <Dropdown
-      classNames={{ root: classNames(styles.overlay) }}
+      classNames={{ root: styles.overlay }}
       menu={{
         items: [
           {
             key: "screenshot",
             type: "item",
             disabled: capturing,
-            label: (
-              <span
-                className={styles.screenshotItem}
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  void handleScreenshot();
-                }}
-              >
-                {screenshotLabel}
-              </span>
+            label: i18n.text(
+              capturing
+                ? "workbench.tabs.more.screenshot.capturing"
+                : "workbench.tabs.more.screenshot",
             ),
-          },
-          {
-            key: "lock",
-            type: "item",
-            label: i18n.text("workbench.tabs.more.lockPage"),
+            onClick: () => {
+              void handleScreenshot();
+            },
           },
           { type: "divider" },
           {
@@ -89,18 +94,17 @@ const MoreActions = (props: MoreActionsProps) => {
             type: "item",
             label: i18n.text("workbench.tabs.more.closeAll"),
             extra: "Ctrl+K W",
+            onClick: handleCloseAll,
           },
           {
             key: "closeSaved",
             type: "item",
             label: i18n.text("workbench.tabs.more.closeSaved"),
             extra: "Ctrl+K U",
-          },
-          { type: "divider" },
-          {
-            key: "maxGroup",
-            type: "item",
-            label: i18n.text("workbench.tabs.more.maxGroup"),
+            disabled: !panel.tabs.some(
+              (item) => !dirtyBoardIds.includes(item.boardId),
+            ),
+            onClick: handleCloseSaved,
           },
         ],
       }}
