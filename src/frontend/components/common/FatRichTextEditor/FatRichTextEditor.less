@@ -77,10 +77,15 @@
   margin: 0 0 8px;
 }
 
+.mediaEditable {
+  margin: 0 10px 16px 0;
+}
+
 .mediaBody {
   position: relative;
   display: inline-block;
   max-width: 100%;
+  vertical-align: top;
 
   img,
   video {
@@ -98,13 +103,65 @@
     border-radius: 4px;
     background: #111;
   }
+
+  &.sized {
+    max-width: none;
+
+    img,
+    video,
+    iframe {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: fill;
+      border-radius: 4px;
+    }
+  }
+
+  &.editable:hover,
+  &.resizing {
+    outline: 1px solid #1677ff;
+  }
+}
+
+.resizeHandle {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #1677ff;
+  border-radius: 2px;
+  background: #fff;
+  touch-action: none;
+}
+
+.handleE {
+  top: 50%;
+  right: -6px;
+  margin-top: -6px;
+  cursor: ew-resize;
+}
+
+.handleS {
+  left: 50%;
+  bottom: -6px;
+  margin-left: -6px;
+  cursor: ns-resize;
+}
+
+.handleSe {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
 }
 
 .mediaRemove {
   position: absolute;
   top: 4px;
   right: 4px;
-  z-index: 1;
+  z-index: 3;
   width: 22px;
   height: 22px;
   display: flex;

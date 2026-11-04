@@ -11,6 +11,7 @@ import {
   Descendant,
   Editor,
   Element,
+  Node as SlateNode,
   Range,
   Text,
   Transforms,
@@ -62,7 +63,72 @@ interface MediaFields {
   cacheKey?: string;
   ext?: string;
   fileName?: string;
+  width?: number;
+  height?: number;
 }
+
+type MediaResizeDir = "e" | "s" | "se";
+
+interface MediaBox {
+  width: number;
+  height: number;
+}
+
+const MIN_MEDIA_SIZE = 48;
+const MAX_MEDIA_SIZE = 4096;
+
+const RESIZE_CURSOR: Record<MediaResizeDir, string> = {
+  e: "ew-resize",
+  s: "ns-resize",
+  se: "nwse-resize",
+};
+
+const clampMediaSize = (value: number) =>
+  Math.min(MAX_MEDIA_SIZE, Math.max(MIN_MEDIA_SIZE, Math.round(value)));
+
+// 左右拖只改宽度，上下拖只改高度，右下角按当前比例一起缩放 - AgentCode
+const nextMediaSize = (
+  startWidth: number,
+  startHeight: number,
+  dx: number,
+  dy: number,
+  dir: MediaResizeDir,
+): MediaBox => {
+  if (dir === "e") {
+    return {
+      width: clampMediaSize(startWidth + dx),
+      height: clampMediaSize(startHeight),
+    };
+  }
+  if (dir === "s") {
+    return {
+      width: clampMediaSize(startWidth),
+      height: clampMediaSize(startHeight + dy),
+    };
+  }
+  const ratio = startWidth / Math.max(startHeight, 1);
+  if (Math.abs(dx) / startWidth >= Math.abs(dy) / Math.max(startHeight, 1)) {
+    const width = clampMediaSize(startWidth + dx);
+    return { width, height: clampMediaSize(width / ratio) };
+  }
+  const height = clampMediaSize(startHeight + dy);
+  return { width: clampMediaSize(height * ratio), height };
+};
+
+const readMediaBox = (media: MediaFields): MediaBox | null => {
+  const { width, height } = media;
+  if (
+    typeof width !== "number" ||
+    typeof height !== "number" ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return null;
+  }
+  return { width, height };
+};
 
 const EMPTY_VALUE: Descendant[] = [
   { type: "paragraph", children: [{ text: "" }] },
@@ -204,68 +270,273 @@ const toggleBlock = (editor: Editor, format: RichTextBlock) => {
   }
 };
 
-const RenderElement = (
+const MEDIA_HANDLES: { dir: MediaResizeDir; className: string }[] = [
+  { dir: "e", className: styles.handleE },
+  { dir: "s", className: styles.handleS },
+  { dir: "se", className: styles.handleSe },
+];
+
+// void 媒体的 setNodes 会落到内部空文本上，直接写节点才能把宽高存下来 - AgentCode
+const commitMediaBox = (
+  editor: ReactEditor,
+  element: RenderElementProps["element"],
+  size: MediaBox,
+) => {
+  const path = ReactEditor.findPath(editor, element);
+  const node = SlateNode.get(editor, path) as MediaFields;
+  const properties: Record<string, unknown> = {};
+  const newProperties: Record<string, unknown> = {};
+  (["width", "height"] as const).forEach((key) => {
+    if (node[key] !== size[key]) {
+      properties[key] = node[key];
+      newProperties[key] = size[key];
+    }
+  });
+  if (Object.keys(newProperties).length === 0) {
+    return;
+  }
+  editor.apply({
+    type: "set_node",
+    path,
+    properties: properties as unknown as Partial<SlateNode>,
+    newProperties: newProperties as unknown as Partial<SlateNode>,
+  });
+};
+
+const RichTextMedia = (
   props: RenderElementProps & { editor: ReactEditor; readOnly: boolean },
 ) => {
   const { attributes, children, element, editor, readOnly } = props;
   const i18n = useI18n();
   const media = element as unknown as MediaFields;
   const type = media.type;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<MediaBox | null>(null);
+  const dragRef = useRef<(() => MediaBox | null) | null>(null);
+  const editorRef = useRef(editor);
+  const elementRef = useRef(element);
+  editorRef.current = editor;
+  elementRef.current = element;
+
+  const stored = readMediaBox(media);
+  const size = draft ?? stored;
+
+  useEffect(() => {
+    return () => {
+      const pending = dragRef.current?.() ?? null;
+      dragRef.current = null;
+      if (!pending) {
+        return;
+      }
+      try {
+        commitMediaBox(editorRef.current, elementRef.current, pending);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+  }, []);
+
+  const remove = () => {
+    const path = ReactEditor.findPath(editor, element);
+    Transforms.removeNodes(editor, { at: path });
+  };
+
+  const startResize = (
+    event: React.PointerEvent<HTMLDivElement>,
+    dir: MediaResizeDir,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const previous = dragRef.current?.() ?? null;
+    if (previous) {
+      try {
+        commitMediaBox(editor, element, previous);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    const frame = frameRef.current;
+    if (!frame) {
+      return;
+    }
+    const rect = frame.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) {
+      return;
+    }
+    const startWidth = rect.width;
+    const startHeight = rect.height;
+    const originX = event.clientX;
+    const originY = event.clientY;
+    let latest: MediaBox = {
+      width: Math.round(startWidth),
+      height: Math.round(startHeight),
+    };
+    setDraft(latest);
+
+    const shield = document.createElement("div");
+    shield.style.position = "fixed";
+    shield.style.inset = "0";
+    shield.style.zIndex = "10000";
+    shield.style.cursor = RESIZE_CURSOR[dir];
+    shield.style.touchAction = "none";
+    document.body.appendChild(shield);
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = "none";
+
+    const swallowClick = (clickEvent: MouseEvent) => {
+      clickEvent.preventDefault();
+      clickEvent.stopPropagation();
+      window.removeEventListener("click", swallowClick, true);
+    };
+    window.addEventListener("click", swallowClick, true);
+
+    let stopped = false;
+    const stop = () => {
+      if (stopped) {
+        return null;
+      }
+      stopped = true;
+      shield.removeEventListener("pointermove", onMove);
+      shield.removeEventListener("pointerup", finish);
+      shield.removeEventListener("pointercancel", finish);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("blur", finish);
+      shield.remove();
+      document.body.style.userSelect = previousUserSelect;
+      // click 在 pointerup 之后同步发出，下一拍再摘掉，避免误伤下一次点击 - AgentCode
+      window.setTimeout(() => {
+        window.removeEventListener("click", swallowClick, true);
+      }, 0);
+      if (dragRef.current === stop) {
+        dragRef.current = null;
+      }
+      return latest;
+    };
+    const onMove = (moveEvent: PointerEvent) => {
+      moveEvent.preventDefault();
+      latest = nextMediaSize(
+        startWidth,
+        startHeight,
+        moveEvent.clientX - originX,
+        moveEvent.clientY - originY,
+        dir,
+      );
+      setDraft(latest);
+    };
+    const finish = () => {
+      const pending = stop();
+      if (!pending) {
+        return;
+      }
+      const unchanged =
+        pending.width === Math.round(startWidth) &&
+        pending.height === Math.round(startHeight);
+      if (unchanged) {
+        setDraft(null);
+        return;
+      }
+      try {
+        commitMediaBox(editor, element, pending);
+      } catch (error) {
+        console.error(error);
+      }
+      setDraft(null);
+    };
+
+    dragRef.current = stop;
+    shield.addEventListener("pointermove", onMove);
+    shield.addEventListener("pointerup", finish);
+    shield.addEventListener("pointercancel", finish);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    window.addEventListener("blur", finish);
+  };
+
+  const src = mediaSrc(media);
+  const embed = type === "video" && media.url ? parseVideoEmbed(media.url) : null;
+
+  return (
+    <div
+      {...attributes}
+      className={classNames(styles.media, {
+        [styles.mediaEditable]: !readOnly,
+      })}
+    >
+      <div
+        ref={frameRef}
+        contentEditable={false}
+        className={classNames(styles.mediaBody, {
+          [styles.sized]: !!size,
+          [styles.editable]: !readOnly,
+          [styles.resizing]: !!draft,
+        })}
+        style={size ? { width: size.width, height: size.height } : undefined}
+        onMouseDown={(event) => {
+          if (readOnly) {
+            event.stopPropagation();
+          }
+        }}
+      >
+        {type === "image" ? (
+          <img src={src} alt={media.fileName || ""} draggable={false} />
+        ) : embed ? (
+          <iframe
+            src={buildEmbedSrc(embed)}
+            title={media.fileName || "video"}
+            allow="fullscreen; autoplay; encrypted-media"
+            allowFullScreen
+          />
+        ) : (
+          <video src={src} controls playsInline draggable={false} />
+        )}
+        {readOnly
+          ? null
+          : MEDIA_HANDLES.map((handle) => (
+              <div
+                key={handle.dir}
+                className={classNames(styles.resizeHandle, handle.className)}
+                title={i18n.text("block.richText.toolbar.resizeMedia")}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+                onPointerDown={(event) => startResize(event, handle.dir)}
+              />
+            ))}
+        {readOnly ? null : (
+          <button
+            type="button"
+            className={styles.mediaRemove}
+            title={i18n.text("block.richText.toolbar.removeMedia")}
+            contentEditable={false}
+            onMouseDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              remove();
+            }}
+          >
+            <CloseOutlined />
+          </button>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+};
+
+const RenderElement = (
+  props: RenderElementProps & { editor: ReactEditor; readOnly: boolean },
+) => {
+  const { attributes, children, element } = props;
+  const type = (element as unknown as MediaFields).type;
 
   if (type === "image" || type === "video") {
-    const src = mediaSrc(media);
-    const embed = type === "video" && media.url ? parseVideoEmbed(media.url) : null;
-    const remove = () => {
-      const path = ReactEditor.findPath(editor, element);
-      Transforms.removeNodes(editor, { at: path });
-    };
-    return (
-      <div {...attributes} className={styles.media}>
-        <div
-          contentEditable={false}
-          className={styles.mediaBody}
-          onMouseDown={(e) => {
-            // 预览时避免拖卡片；编辑时留给 Slate 选中媒体
-            if (readOnly) {
-              e.stopPropagation();
-            }
-          }}
-        >
-          {type === "image" ? (
-            <img src={src} alt={media.fileName || ""} draggable={false} />
-          ) : embed ? (
-            <iframe
-              src={buildEmbedSrc(embed)}
-              title={media.fileName || "video"}
-              allow="fullscreen; autoplay; encrypted-media"
-              allowFullScreen
-            />
-          ) : (
-            <video src={src} controls playsInline />
-          )}
-          {readOnly ? null : (
-            <button
-              type="button"
-              className={styles.mediaRemove}
-              title={i18n.text("block.richText.toolbar.removeMedia")}
-              contentEditable={false}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                remove();
-              }}
-            >
-              <CloseOutlined />
-            </button>
-          )}
-        </div>
-        {children}
-      </div>
-    );
+    return <RichTextMedia {...props} />;
   }
 
   if (type === "heading-one") return <h1 {...attributes}>{children}</h1>;

@@ -636,6 +636,7 @@ export default {
   "block.richText.toolbar.imageUrl": "Image URL",
   "block.richText.toolbar.videoUrl": "Video URL or link",
   "block.richText.toolbar.removeMedia": "Remove",
+  "block.richText.toolbar.resizeMedia": "Drag to resize",
   "block.richText.inline.doneTitle": "Finish editing",
   "block.richText.inline.edit": "Edit",
   "block.richText.inline.editHint": "Double-click to edit",

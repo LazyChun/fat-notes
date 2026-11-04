@@ -143,6 +143,7 @@ export default {
   "block.richText.toolbar.imageUrl": "图片地址",
   "block.richText.toolbar.videoUrl": "视频地址或链接",
   "block.richText.toolbar.removeMedia": "移除",
+  "block.richText.toolbar.resizeMedia": "拖拽调整大小",
   "block.richText.inline.doneTitle": "完成编辑",
   "block.richText.inline.edit": "编辑",
   "block.richText.inline.editHint": "双击编辑",
