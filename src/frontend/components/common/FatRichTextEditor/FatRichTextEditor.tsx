@@ -15,8 +15,9 @@ import {
   Text,
   Transforms,
 } from "slate";
-import { withHistory } from "slate-history";
-import {} from "@ant-design/icons";
+import { HistoryEditor, withHistory } from "slate-history";
+import { CloseOutlined } from "@ant-design/icons";
+import { message } from "antd";
 import {
   Editable,
   RenderElementProps,
@@ -29,6 +30,18 @@ import styles from "./FatRichTextEditor.less";
 import { RichTextToolbar } from "./components";
 import { VARIABLE_QUERY_RE } from "@/utils/boardVariable";
 import SystemVarMark from "../SystemVarMark/SystemVarMark";
+import { isImageFile, picCacheUrl, uploadImageFile } from "@/utils/picCard";
+import {
+  buildEmbedSrc,
+  isAcceptableVideoUrl,
+  isVideoFile,
+  normalizeVideoUrl,
+  parseVideoEmbed,
+  uploadVideoFile,
+  videoCacheUrl,
+  videoTooLarge,
+} from "@/utils/videoCard";
+import { useI18n } from "hooks";
 
 type RichTextMark = "bold" | "italic" | "underline" | "code";
 type RichTextBlock =
@@ -41,6 +54,52 @@ type RichTextBlock =
   | "list-item";
 
 const LIST_TYPES: RichTextBlock[] = ["numbered-list", "bulleted-list"];
+const MEDIA_TYPES = new Set(["image", "video"]);
+
+interface MediaFields {
+  type?: string;
+  url?: string;
+  cacheKey?: string;
+  ext?: string;
+  fileName?: string;
+}
+
+const EMPTY_VALUE: Descendant[] = [
+  { type: "paragraph", children: [{ text: "" }] },
+] as unknown as Descendant[];
+
+const cloneDescendants = (value: Descendant[]): Descendant[] => {
+  try {
+    const cloned = JSON.parse(JSON.stringify(value)) as Descendant[];
+    if (Array.isArray(cloned) && cloned.length > 0) {
+      return cloned;
+    }
+  } catch {
+    // 无法序列化时退回空段落
+  }
+  return JSON.parse(JSON.stringify(EMPTY_VALUE)) as Descendant[];
+};
+
+const withMedia = <T extends Editor>(editor: T): T => {
+  const { isVoid } = editor;
+  editor.isVoid = (element) => {
+    const type = (element as MediaFields).type;
+    if (type && MEDIA_TYPES.has(type)) {
+      return true;
+    }
+    return isVoid(element);
+  };
+  return editor;
+};
+
+const mediaSrc = (element: MediaFields) => {
+  if (element.cacheKey && element.ext) {
+    return element.type === "video"
+      ? videoCacheUrl(element.cacheKey, element.ext)
+      : picCacheUrl(element.cacheKey, element.ext);
+  }
+  return element.url || "";
+};
 
 interface VariableOption {
   id: string;
@@ -62,6 +121,10 @@ export interface FatRichTextEditorProps {
   stopMouseDownPropagation?: boolean;
   enableVariableInput?: boolean;
   variableOptions?: VariableOption[];
+  enableMedia?: boolean;
+  toolbarClassName?: string;
+  onUploadingChange?: (uploading: boolean) => void;
+  onEscape?: () => void;
   // 失焦回调，用于节点内联编辑结束 - AgentCode
   onBlur?: () => void;
 }
@@ -141,9 +204,69 @@ const toggleBlock = (editor: Editor, format: RichTextBlock) => {
   }
 };
 
-const RenderElement = (props: RenderElementProps) => {
-  const { attributes, children, element } = props;
-  const type = (element as unknown as { type?: string }).type;
+const RenderElement = (
+  props: RenderElementProps & { editor: ReactEditor; readOnly: boolean },
+) => {
+  const { attributes, children, element, editor, readOnly } = props;
+  const i18n = useI18n();
+  const media = element as unknown as MediaFields;
+  const type = media.type;
+
+  if (type === "image" || type === "video") {
+    const src = mediaSrc(media);
+    const embed = type === "video" && media.url ? parseVideoEmbed(media.url) : null;
+    const remove = () => {
+      const path = ReactEditor.findPath(editor, element);
+      Transforms.removeNodes(editor, { at: path });
+    };
+    return (
+      <div {...attributes} className={styles.media}>
+        <div
+          contentEditable={false}
+          className={styles.mediaBody}
+          onMouseDown={(e) => {
+            // 预览时避免拖卡片；编辑时留给 Slate 选中媒体
+            if (readOnly) {
+              e.stopPropagation();
+            }
+          }}
+        >
+          {type === "image" ? (
+            <img src={src} alt={media.fileName || ""} draggable={false} />
+          ) : embed ? (
+            <iframe
+              src={buildEmbedSrc(embed)}
+              title={media.fileName || "video"}
+              allow="fullscreen; autoplay; encrypted-media"
+              allowFullScreen
+            />
+          ) : (
+            <video src={src} controls playsInline />
+          )}
+          {readOnly ? null : (
+            <button
+              type="button"
+              className={styles.mediaRemove}
+              title={i18n.text("block.richText.toolbar.removeMedia")}
+              contentEditable={false}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                remove();
+              }}
+            >
+              <CloseOutlined />
+            </button>
+          )}
+        </div>
+        {children}
+      </div>
+    );
+  }
 
   if (type === "heading-one") return <h1 {...attributes}>{children}</h1>;
   if (type === "heading-two") return <h2 {...attributes}>{children}</h2>;
@@ -194,15 +317,46 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
     stopMouseDownPropagation = true,
     enableVariableInput = false,
     variableOptions,
+    enableMedia = false,
+    toolbarClassName,
+    onUploadingChange,
+    onEscape,
     onBlur,
   } = props;
 
-  const [editor] = useState(() => withHistory(withReact(createEditor())));
+  const i18n = useI18n();
+  const [editor] = useState(() =>
+    withMedia(withHistory(withReact(createEditor()))),
+  );
   const containerRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const selectionRef = useRef<Range | null>(null);
+  const pendingRef = useRef(0);
+  const [uploading, setUploading] = useState(false);
 
-  const renderElement = useCallback((p: RenderElementProps) => {
-    return <RenderElement {...p} />;
-  }, []);
+  const mutableValue = useMemo(
+    () =>
+      cloneDescendants(
+        Array.isArray(value) && value.length ? value : EMPTY_VALUE,
+      ),
+    // 只在切换编辑器时取初始值，输入过程中不能跟着 props 重置
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [slateKey],
+  );
+
+  useEffect(() => {
+    if (HistoryEditor.isHistoryEditor(editor)) {
+      editor.history = { undos: [], redos: [] };
+    }
+  }, [editor, slateKey]);
+
+  const renderElement = useCallback(
+    (p: RenderElementProps) => {
+      return <RenderElement {...p} editor={editor} readOnly={readOnly} />;
+    },
+    [editor, readOnly],
+  );
 
   const renderLeaf = useCallback((p: RenderLeafProps) => {
     return <RenderLeaf {...p} />;
@@ -334,6 +488,13 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
         }
       }
 
+      if (e.key === "Escape" && onEscape) {
+        e.preventDefault();
+        e.stopPropagation();
+        onEscape();
+        return;
+      }
+
       if (readOnly) return;
       if (!(e.ctrlKey || e.metaKey)) return;
 
@@ -358,6 +519,7 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
       enableVariableInput,
       filteredVars,
       insertVariable,
+      onEscape,
       readOnly,
       showPopup,
       updatePopup,
@@ -411,6 +573,172 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
     };
   }, [autoFocus, editor, readOnly, slateKey]);
 
+  const captureSelection = useCallback(() => {
+    const sel = editor.selection;
+    if (!sel) {
+      selectionRef.current = null;
+      return;
+    }
+    selectionRef.current = {
+      anchor: { path: [...sel.anchor.path], offset: sel.anchor.offset },
+      focus: { path: [...sel.focus.path], offset: sel.focus.offset },
+    };
+  }, [editor]);
+
+  const setBusy = useCallback(
+    (delta: number) => {
+      pendingRef.current = Math.max(0, pendingRef.current + delta);
+      const busy = pendingRef.current > 0;
+      setUploading(busy);
+      onUploadingChange?.(busy);
+    },
+    [onUploadingChange],
+  );
+
+  const insertMedia = useCallback(
+    (node: Descendant) => {
+      ReactEditor.focus(editor);
+      const saved = selectionRef.current;
+      if (saved) {
+        try {
+          Transforms.select(editor, saved);
+        } catch {
+          // 选区已失效时改插到文末
+        }
+      }
+      if (!editor.selection) {
+        try {
+          Transforms.select(editor, Editor.end(editor, []));
+        } catch {
+          return;
+        }
+      }
+      try {
+        Transforms.insertNodes(editor, node);
+        const after = editor.selection
+          ? Editor.after(editor, editor.selection)
+          : null;
+        if (!after) {
+          Transforms.insertNodes(editor, {
+            type: "paragraph",
+            children: [{ text: "" }],
+          } as unknown as Descendant);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [editor],
+  );
+
+  const uploadImage = useCallback(
+    async (file: File) => {
+      if (!enableMedia || readOnly) {
+        return;
+      }
+      if (!isImageFile(file)) {
+        message.warning(i18n.text("block.pic.drop.notImage"));
+        return;
+      }
+      setBusy(1);
+      try {
+        const uploaded = await uploadImageFile(file);
+        insertMedia({
+          type: "image",
+          cacheKey: uploaded.cacheKey,
+          ext: uploaded.ext,
+          fileName: file.name,
+          children: [{ text: "" }],
+        } as unknown as Descendant);
+      } catch (error) {
+        console.error(error);
+        message.error(i18n.text("block.pic.config.uploadFailed"));
+      } finally {
+        setBusy(-1);
+      }
+    },
+    [enableMedia, i18n, insertMedia, readOnly, setBusy],
+  );
+
+  const uploadVideo = useCallback(
+    async (file: File) => {
+      if (!enableMedia || readOnly) {
+        return;
+      }
+      if (!isVideoFile(file)) {
+        message.warning(i18n.text("block.video.config.notVideo"));
+        return;
+      }
+      if (videoTooLarge(file)) {
+        message.warning(i18n.text("block.video.config.tooLarge"));
+        return;
+      }
+      setBusy(1);
+      try {
+        const uploaded = await uploadVideoFile(file);
+        insertMedia({
+          type: "video",
+          cacheKey: uploaded.cacheKey,
+          ext: uploaded.ext,
+          fileName: file.name,
+          children: [{ text: "" }],
+        } as unknown as Descendant);
+      } catch (error) {
+        console.error(error);
+        message.error(i18n.text("block.video.config.uploadFailed"));
+      } finally {
+        setBusy(-1);
+      }
+    },
+    [enableMedia, i18n, insertMedia, readOnly, setBusy],
+  );
+
+  const insertImageUrl = useCallback(
+    (url: string) => {
+      const next = url.trim();
+      if (!next) {
+        return;
+      }
+      insertMedia({
+        type: "image",
+        url: next,
+        children: [{ text: "" }],
+      } as unknown as Descendant);
+    },
+    [insertMedia],
+  );
+
+  const insertVideoUrl = useCallback(
+    (url: string) => {
+      const next = url.trim();
+      if (!isAcceptableVideoUrl(next)) {
+        message.error(i18n.text("block.video.config.invalidUrl"));
+        return;
+      }
+      insertMedia({
+        type: "video",
+        url: normalizeVideoUrl(next),
+        children: [{ text: "" }],
+      } as unknown as Descendant);
+    },
+    [i18n, insertMedia],
+  );
+
+  const consumeMediaFiles = useCallback(
+    (files: File[]) => {
+      files.forEach((file) => {
+        if (isImageFile(file)) {
+          void uploadImage(file);
+          return;
+        }
+        if (isVideoFile(file)) {
+          void uploadVideo(file);
+        }
+      });
+    },
+    [uploadImage, uploadVideo],
+  );
+
   return (
     <div
       className={classNames(styles.container, className, {
@@ -418,12 +746,47 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
       })}
       ref={containerRef}
     >
+      {enableMedia ? (
+        <>
+          <input
+            ref={imageInputRef}
+            className={styles.fileInput}
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) {
+                void uploadImage(file);
+              }
+            }}
+          />
+          <input
+            ref={videoInputRef}
+            className={styles.fileInput}
+            type="file"
+            accept="video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogg,.mov,.m4v"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) {
+                void uploadVideo(file);
+              }
+            }}
+          />
+        </>
+      ) : null}
       <Slate
         key={slateKey}
         editor={editor}
-        initialValue={value}
+        initialValue={mutableValue}
         onChange={(v) => {
-          onChange?.(v);
+          const docChanged = editor.operations.some(
+            (op) => op.type !== "set_selection",
+          );
+          if (docChanged) {
+            onChange?.(cloneDescendants(v));
+          }
           updatePopup();
         }}
       >
@@ -444,6 +807,14 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
               setMarkColor={(c) => setMarkColor(editor, c)}
               isBlockActive={(f) => isBlockActive(editor, f)}
               toggleBlock={(f) => toggleBlock(editor, f)}
+              className={toolbarClassName}
+              enableMedia={enableMedia}
+              mediaUploading={uploading}
+              onMediaOpen={captureSelection}
+              onUploadImage={() => imageInputRef.current?.click()}
+              onUploadVideo={() => videoInputRef.current?.click()}
+              onInsertImageUrl={insertImageUrl}
+              onInsertVideoUrl={insertVideoUrl}
             />
           </div>
         ) : null}
@@ -454,6 +825,37 @@ const FatRichTextEditor: React.FC<FatRichTextEditorProps> = (props) => {
           renderElement={renderElement}
           renderLeaf={renderLeaf}
           onKeyDown={handleKeyDown}
+          onPaste={(e) => {
+            if (!enableMedia || readOnly) {
+              return;
+            }
+            const files = Array.from(e.clipboardData?.files || []);
+            if (!files.some((file) => isImageFile(file) || isVideoFile(file))) {
+              return;
+            }
+            e.preventDefault();
+            consumeMediaFiles(files);
+          }}
+          onDragOver={(e) => {
+            if (!enableMedia || readOnly) {
+              return;
+            }
+            if (Array.from(e.dataTransfer?.types || []).includes("Files")) {
+              e.preventDefault();
+            }
+          }}
+          onDrop={(e) => {
+            if (!enableMedia || readOnly) {
+              return;
+            }
+            const files = Array.from(e.dataTransfer?.files || []);
+            if (!files.some((file) => isImageFile(file) || isVideoFile(file))) {
+              return;
+            }
+            e.preventDefault();
+            captureSelection();
+            consumeMediaFiles(files);
+          }}
           onBlur={(e) => {
             // 焦点仍在编辑器容器内（如工具栏）时不触发外部 onBlur - AgentCode
             const next = e.relatedTarget as Node | null;

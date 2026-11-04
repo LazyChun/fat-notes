@@ -689,7 +689,7 @@ const getDefaultBlockConf = (
           content: [
             {
               type: "paragraph",
-              children: [{ text: "This is a Rich Text card." }],
+              children: [{ text: "" }],
             },
           ],
         },
