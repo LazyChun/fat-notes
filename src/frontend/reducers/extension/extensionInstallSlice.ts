@@ -278,6 +278,20 @@ const extensionInstallSlice = createSlice({
       .addCase(getInstallInfo.fulfilled, (state, action) => {
         state.queryingInstallInfo = false;
         const installInfoList = action.payload.installInfoList || [];
+        const targetId = String(action.payload.extensionId || "").trim();
+        // 按单个插件刷新时，后端只返回这一条。不能按类型整表替换，
+        // 否则同类型的其他已安装插件会从状态里消失，卡片变成「未安装」。
+        if (targetId) {
+          const matched = installInfoList.find(
+            (item) => String(item.extensionId || "").trim() === targetId,
+          );
+          if (matched) {
+            state.installInfoByExtensionId[targetId] = matched;
+          } else {
+            delete state.installInfoByExtensionId[targetId];
+          }
+          return;
+        }
         const queriedTypes = new Set(action.payload.extensionTypes || []);
         const nextMap: Record<string, InstallInfoItem> = {};
         Object.entries(state.installInfoByExtensionId).forEach(
@@ -294,12 +308,6 @@ const extensionInstallSlice = createSlice({
           if (!extensionId) return;
           nextMap[extensionId] = item;
         });
-        if (action.payload.extensionId) {
-          const targetId = String(action.payload.extensionId || "").trim();
-          if (!installInfoList.some((item) => item.extensionId === targetId)) {
-            delete nextMap[targetId];
-          }
-        }
         state.installInfoByExtensionId = nextMap;
       })
       .addCase(getInstallInfo.rejected, (state) => {
