@@ -1,6 +1,4 @@
 import React, {
-  Fragment,
-  ReactNode,
   useCallback,
   useContext,
   useMemo,
@@ -30,216 +28,6 @@ interface MarkdownProps {
   item: Block.Item;
   inConfig?: boolean;
 }
-
-type Block =
-  | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; text: string }
-  | { type: "paragraph"; lines: string[] }
-  | { type: "ul"; items: string[] }
-  | { type: "ol"; items: string[] }
-  | { type: "code"; code: string; lang?: string };
-
-const tokenizeInline = (
-  input: string,
-  opts: { openLinksInNewTab?: boolean },
-): ReactNode[] => {
-  if (!input) {
-    return [""];
-  }
-  const out: ReactNode[] = [];
-  let rest = input;
-  const pushText = (text: string) => {
-    if (!text) {
-      return;
-    }
-    out.push(text);
-  };
-
-  while (rest) {
-    const match = rest.match(
-      /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]\n]+\]\([^) \n]+\))/,
-    );
-    if (!match || match.index === undefined) {
-      pushText(rest);
-      break;
-    }
-    const idx = match.index;
-    pushText(rest.slice(0, idx));
-    const token = match[0];
-    rest = rest.slice(idx + token.length);
-
-    if (token.startsWith("**") && token.endsWith("**")) {
-      const text = token.slice(2, -2);
-      out.push(<strong key={out.length}>{text}</strong>);
-      continue;
-    }
-    if (token.startsWith("*") && token.endsWith("*")) {
-      const text = token.slice(1, -1);
-      out.push(<em key={out.length}>{text}</em>);
-      continue;
-    }
-    if (token.startsWith("`") && token.endsWith("`")) {
-      const text = token.slice(1, -1);
-      out.push(
-        <code key={out.length} className={styles.inlineCode}>
-          {text}
-        </code>,
-      );
-      continue;
-    }
-    if (token.startsWith("[") && token.includes("](") && token.endsWith(")")) {
-      const closeIdx = token.indexOf("](");
-      const text = token.slice(1, closeIdx);
-      const href = token.slice(closeIdx + 2, -1);
-      out.push(
-        <a
-          key={out.length}
-          href={href}
-          target={opts.openLinksInNewTab ? "_blank" : undefined}
-          rel={opts.openLinksInNewTab ? "noreferrer" : undefined}
-        >
-          {text}
-        </a>,
-      );
-      continue;
-    }
-    pushText(token);
-  }
-
-  return out.length ? out : [input];
-};
-
-const parseBlocks = (markdown: string): Block[] => {
-  const lines = markdown.split(/\r?\n/);
-  const blocks: Block[] = [];
-  let i = 0;
-
-  const isUl = (line: string) => /^(\s*[-*])\s+/.test(line);
-  const isOl = (line: string) => /^\s*\d+\.\s+/.test(line);
-  const isHeading = (line: string) => /^\s*#{1,6}\s+/.test(line);
-
-  while (i < lines.length) {
-    const line = lines[i];
-
-    const fenceMatch = line.match(/^\s*```(\S+)?\s*$/);
-    if (fenceMatch) {
-      const lang = fenceMatch[1];
-      i += 1;
-      const codeLines: string[] = [];
-      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
-        codeLines.push(lines[i]);
-        i += 1;
-      }
-      if (i < lines.length) {
-        i += 1;
-      }
-      blocks.push({ type: "code", code: codeLines.join("\n"), lang });
-      continue;
-    }
-
-    if (!line.trim()) {
-      i += 1;
-      continue;
-    }
-
-    if (isHeading(line)) {
-      const m = line.match(/^\s*(#{1,6})\s+(.*)$/);
-      if (m) {
-        const level = m[1].length as 1 | 2 | 3 | 4 | 5 | 6;
-        blocks.push({ type: "heading", level, text: m[2] });
-        i += 1;
-        continue;
-      }
-    }
-
-    if (isUl(line)) {
-      const items: string[] = [];
-      while (i < lines.length && isUl(lines[i]) && lines[i].trim()) {
-        items.push(lines[i].replace(/^(\s*[-*])\s+/, ""));
-        i += 1;
-      }
-      blocks.push({ type: "ul", items });
-      continue;
-    }
-
-    if (isOl(line)) {
-      const items: string[] = [];
-      while (i < lines.length && isOl(lines[i]) && lines[i].trim()) {
-        items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
-        i += 1;
-      }
-      blocks.push({ type: "ol", items });
-      continue;
-    }
-
-    const para: string[] = [];
-    while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !/^\s*```/.test(lines[i]) &&
-      !isHeading(lines[i]) &&
-      !isUl(lines[i]) &&
-      !isOl(lines[i])
-    ) {
-      para.push(lines[i]);
-      i += 1;
-    }
-    blocks.push({ type: "paragraph", lines: para });
-  }
-
-  return blocks;
-};
-
-const renderBlock = (
-  block: Block,
-  idx: number,
-  opts: { openLinksInNewTab?: boolean },
-): ReactNode => {
-  if (block.type === "heading") {
-    const children = tokenizeInline(block.text, opts);
-    const props = { key: idx };
-    if (block.level === 1) return <h1 {...props}>{children}</h1>;
-    if (block.level === 2) return <h2 {...props}>{children}</h2>;
-    if (block.level === 3) return <h3 {...props}>{children}</h3>;
-    if (block.level === 4) return <h4 {...props}>{children}</h4>;
-    if (block.level === 5) return <h5 {...props}>{children}</h5>;
-    return <h6 {...props}>{children}</h6>;
-  }
-  if (block.type === "code") {
-    return (
-      <pre key={idx} className={styles.codeBlock}>
-        <code>{block.code}</code>
-      </pre>
-    );
-  }
-  if (block.type === "ul") {
-    return (
-      <ul key={idx}>
-        {block.items.map((it, i) => (
-          <li key={i}>{tokenizeInline(it, opts)}</li>
-        ))}
-      </ul>
-    );
-  }
-  if (block.type === "ol") {
-    return (
-      <ol key={idx}>
-        {block.items.map((it, i) => (
-          <li key={i}>{tokenizeInline(it, opts)}</li>
-        ))}
-      </ol>
-    );
-  }
-  return (
-    <p key={idx}>
-      {block.lines.map((line, i) => (
-        <Fragment key={i}>
-          {tokenizeInline(line, opts)}
-          {i === block.lines.length - 1 ? null : <br />}
-        </Fragment>
-      ))}
-    </p>
-  );
-};
 
 // Helper to get caret coordinates
 const getCaretCoordinates = (
@@ -364,10 +152,6 @@ const Markdown = (props: MarkdownProps) => {
   const substitutedContent = useMemo(() => {
     return replaceDollarTokens(content, inputValues);
   }, [content, inputValues]);
-
-  const blocks = useMemo(() => {
-    return parseBlocks(substitutedContent);
-  }, [substitutedContent]);
 
   const fontStyle = useMemo(() => {
     return {
@@ -707,12 +491,25 @@ const Markdown = (props: MarkdownProps) => {
         ...fontStyle,
         overflowY: markdownProperty?.scroll ? "auto" : "hidden",
       }}
+      data-color-mode="light"
     >
-      {blocks.map((b, i) =>
-        renderBlock(b, i, {
-          openLinksInNewTab: markdownProperty?.openLinksInNewTab,
-        }),
-      )}
+      <MDEditor.Markdown
+        source={substitutedContent}
+        style={fontStyle}
+        rehypeRewrite={(node) => {
+          if (
+            markdownProperty?.openLinksInNewTab &&
+            node.type === "element" &&
+            node.tagName === "a"
+          ) {
+            node.properties = {
+              ...node.properties,
+              target: "_blank",
+              rel: ["noreferrer"],
+            };
+          }
+        }}
+      />
     </div>
   );
 
