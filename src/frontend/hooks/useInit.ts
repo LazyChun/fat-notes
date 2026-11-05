@@ -33,6 +33,7 @@ import {
   OutputLogLevel,
 } from "reducers/frame/outputSlice";
 import { onScheduledFlowEvent } from "reducers/flow/flowSlice";
+import { onFetchBoard } from "reducers/board/boardSlice";
 
 // Patch the global console ONCE so host and plugin-frontend console calls
 // appear in the Output panel's "Application" channel. We keep the originals
@@ -254,6 +255,8 @@ const useInit = (options?: { enabled?: boolean }) => {
             dispatch(loadActiveBespokePlugins());
           } else if (key === "refresh_extension_catalog") {
             dispatch(bumpCatalogRevision({}));
+          } else if (key === "refresh_board" && fontMessage.boardId) {
+            dispatch(onFetchBoard({ id: fontMessage.boardId }));
           }
         });
       } else if (fontMessage.type === "pluginLog") {

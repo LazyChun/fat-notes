@@ -8,6 +8,10 @@
  * render the contents reactively.
  */
 
+import {
+  bindBlockConfigDocSource,
+  notifyBlockConfigDocs,
+} from "./blockConfigDocSync";
 import type {
   ActivityBarItemDef,
   Disposable,
@@ -24,6 +28,7 @@ import type {
   SidebarSlot,
   BlockCategoryDef,
   BlockDisplayConfigDef,
+  BlockConfigDoc,
   BlockTypeDef,
   SettingsPageDef,
   WorkbenchPageDef,
@@ -478,6 +483,25 @@ export function hasSyncedPlugins(): boolean {
   return pluginsSynced;
 }
 
+function readPluginBlockConfigDocs(pluginId: string): BlockConfigDoc[] {
+  const docs: BlockConfigDoc[] = [];
+  for (const item of blockTypes.values()) {
+    if (item.pluginId !== pluginId || !item.def.configDoc) {
+      continue;
+    }
+    const doc = item.def.configDoc;
+    const type = String(doc.type || item.def.type || "").trim();
+    const title = String(doc.title || item.def.title || "").trim();
+    if (!type || !title) {
+      continue;
+    }
+    docs.push({ ...doc, type, title });
+  }
+  return docs;
+}
+
+bindBlockConfigDocSource(readPluginBlockConfigDocs);
+
 export function registerBlockType(
   pluginId: string,
   def: BlockTypeDef,
@@ -490,10 +514,16 @@ export function registerBlockType(
     def: tagDef(def, pluginId, order, def.type),
   });
   notify();
+  notifyBlockConfigDocs(pluginId);
   return {
     dispose() {
+      const current = blockTypes.get(def.type);
+      if (current?.order !== order) {
+        return;
+      }
       blockTypes.delete(def.type);
       notify();
+      notifyBlockConfigDocs(pluginId);
     },
   };
 }
@@ -1175,6 +1205,7 @@ export function disposePlugin(pluginId: string): void {
   filter(footerItems);
   filter(routePages);
   filter(blockTypes);
+  notifyBlockConfigDocs(pluginId);
   filter(blockCategories);
   filter(blockDisplayConfigs);
   filter(flowNodeTypes);

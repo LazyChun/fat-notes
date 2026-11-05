@@ -84,6 +84,13 @@ def refresh_resource(*keys: str):
                             "time": fTime.now(),
                             "keys": list(keys),
                         }
+                        body = kwargs.get("input")
+                        raw_board_id = getattr(body, "boardId", None) if body is not None else None
+                        if raw_board_id is None and isinstance(body, dict):
+                            raw_board_id = body.get("boardId")
+                        board_id = str(raw_board_id or "").strip()
+                        if board_id:
+                            message["boardId"] = board_id
                         await messageService.broadcast(message)
             except Exception as e:
                 print("refresh_resource decorator error:", e)

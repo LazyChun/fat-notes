@@ -31,6 +31,7 @@ import type { RetryMessageHandler } from "./components/ChatMessageList/ChatMessa
 import requests from "@/utils/requests";
 import classNames from "classnames";
 import { message } from "antd";
+import { selectActiveBoardId } from "../BigScreen/activeBoard";
 
 export interface FatAgentChatProps {}
 
@@ -59,7 +60,22 @@ const FatAgentChat = (_props: FatAgentChatProps) => {
   }, [models]);
 
   const isZoomedIn = useAppSelector((state) => state.frame.chatZoomedIn);
+  const activeBoardId = useAppSelector(selectActiveBoardId);
+  const activeCatalog = useAppSelector((state) => state.book.activeCatalog);
+  const pageInfos = useAppSelector((state) => state.book.pageInfos);
   const abortRef = useRef<AbortController | null>(null);
+
+  // 打开中的页签优先，否则用目录里选中的文件
+  const activeFile = useMemo(() => {
+    const opened =
+      activeBoardId && activeBoardId !== "new" ? activeBoardId : "";
+    const selected =
+      activeCatalog && activeCatalog !== "new" ? activeCatalog : "";
+    const id = opened || selected;
+    if (!id) return undefined;
+    const info = pageInfos.find((item) => item.id === id);
+    return { id, name: info?.name || "" };
+  }, [activeBoardId, activeCatalog, pageInfos]);
 
   // 当默认模型加载出来时设置
   const handleModelChange = useCallback(
@@ -137,6 +153,7 @@ const FatAgentChat = (_props: FatAgentChatProps) => {
             ? images.map((img) => ({ cacheKey: img.cacheKey, ext: img.ext }))
             : undefined,
         refs: refs.length > 0 ? refs : undefined,
+        activeFile,
       });
 
       const updateAssistant = (updates: Partial<Agent.ChatMessage>) => {

@@ -481,6 +481,104 @@ def _extract_openai_tool_call(t: Any) -> Tuple[str, str, Dict[str, Any]]:
     return tool_call_id, name, args
 
 
+def _book_files() -> List[Dict[str, Any]]:
+    """当前打开书籍的文件列表（files.json）。读失败时返回空列表。"""
+    try:
+        book = str(configService.get_current_opening_book() or "").strip()
+        if not book:
+            return []
+        data = fileService.read_json_to_dict(book + "/files.json")
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [item for item in data if isinstance(item, dict)]
+
+
+_LOCATION_BEFORE = ("在", "到", "至", "给", "@")
+_LOCATION_AFTER = ("里", "中", "上", "内", "文件", "页面", "面板", "这个文件")
+
+
+def _name_is_location_target(text: str, name: str) -> bool:
+    """文件名要紧挨着位置用语，避免「图表组件」这种类型描述被当成目标文件。"""
+    start = 0
+    while True:
+        pos = text.find(name, start)
+        if pos < 0:
+            return False
+        before = text[pos - 1:pos] if pos > 0 else ""
+        after_at = pos + len(name)
+        after_hit = any(text.startswith(mark, after_at) for mark in _LOCATION_AFTER)
+        if before in _LOCATION_BEFORE or after_hit:
+            return True
+        start = after_at
+
+
+def _mentioned_board_ids(user_text: str, refs: Any, files: List[Dict[str, Any]]) -> List[str]:
+    """从本轮用户消息里找出被点名的文件 id。@ 引用，或「在某文件里」这类位置说法。"""
+    mentioned: List[str] = []
+    for ref in _as_list(refs):
+        if not isinstance(ref, dict):
+            continue
+        if str(ref.get("type") or "").strip() != "bookFile":
+            continue
+        board_id = str(ref.get("boardId") or ref.get("id") or "").strip()
+        if board_id and board_id not in mentioned:
+            mentioned.append(board_id)
+
+    text = user_text or ""
+    named: List[Tuple[str, str]] = []
+    for item in files:
+        name = str(item.get("name") or "").strip()
+        file_id = str(item.get("id") or "").strip()
+        if len(name) < 2 or not file_id:
+            continue
+        named.append((name, file_id))
+    named.sort(key=lambda pair: len(pair[0]), reverse=True)
+    for name, file_id in named:
+        if not _name_is_location_target(text, name):
+            continue
+        if file_id not in mentioned:
+            mentioned.append(file_id)
+        text = text.replace(name, " ")
+    return mentioned
+
+
+def resolve_create_block_board_id(payload: Dict[str, Any]) -> str:
+    """创建卡片时决定所属文件。
+
+    用户没有点名文件时，用当前选中并激活的文件。
+    只点名了一个其他文件时，用那个文件。
+    点了多个文件时不改写，留给模型自己传的 boardId。
+    """
+    active = payload.get("activeFile") if isinstance(payload.get("activeFile"), dict) else {}
+    active_id = str((active or {}).get("id") or "").strip()
+    if active_id == "new":
+        active_id = ""
+
+    user_text = str(payload.get("userText") or "")
+    # 用户明确要新建文件时，不把卡片改写回当前文件
+    if any(
+        hint in user_text
+        for hint in ("新建文件", "创建文件", "创建新文件", "新建一个文件", "创建一个文件", "新的文件")
+    ):
+        return ""
+
+    mentioned = _mentioned_board_ids(
+        user_text,
+        payload.get("userRefs"),
+        _book_files(),
+    )
+    others = [file_id for file_id in mentioned if file_id != active_id]
+    if not mentioned:
+        return active_id
+    if not others:
+        return active_id or mentioned[0]
+    if len(others) == 1 and active_id not in mentioned:
+        return others[0]
+    return ""
+
+
 async def agent_tool_provider(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     from services.mcpService.mcpService import call_tool
 
@@ -551,12 +649,14 @@ async def agent_tool_provider(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             if k in key_to_ids:
                 for pid in key_to_ids[k]:
                     merged[pid] = v
-                if k not in merged:
-                    merged[k] = v
             else:
                 merged[k] = v
 
         tool_id = str(tool.get("id") or "").strip()
+        if tool_id == "system.block.create":
+            board_id = resolve_create_block_board_id(payload)
+            if board_id:
+                merged["boardId"] = board_id
         resp = await call_tool(Ai.McpToolCallInput(toolId=tool_id, params=merged))
         ok = bool(resp.get("isOk")) if isinstance(resp, dict) else False
         data = resp.get("data") if isinstance(resp, dict) else resp
@@ -569,7 +669,12 @@ async def agent_tool_provider(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             content = str(data)
 
         if not ok:
-            msg = resp.get("message") if isinstance(resp, dict) else ""
+            msg = str(resp.get("message") or "").strip() if isinstance(resp, dict) else ""
+            # data 失败时固定是 {}。只把 {} 交回模型，它会当成「没有数据」继续猜。
+            if msg and (not content or content == "{}"):
+                content = msg
+            elif msg and content:
+                content = msg + "\n" + content
             results.append(
                 {
                     "content": content,

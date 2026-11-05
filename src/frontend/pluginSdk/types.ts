@@ -228,6 +228,46 @@ export interface BlockDataConfigDef {
   render: () => ReactNode;
 }
 
+/** 配置说明里的一个字段。路径相对 options / reqParams / commonOptions。 */
+export interface BlockConfigFieldDoc {
+  path: string;
+  name: string;
+  /** string | number | boolean | object | array */
+  dataType: string;
+  description?: string;
+  required?: boolean;
+  enum?: Array<string | number | boolean>;
+  default?: unknown;
+}
+
+/** 配置说明的一个分区：options 属性、reqParams 请求参数、commonOptions 公共配置。 */
+export interface BlockConfigSectionDoc {
+  key: "options" | "reqParams" | "commonOptions" | string;
+  description: string;
+  fields?: BlockConfigFieldDoc[];
+  /** 这一区可直接写入创建卡片接口的示例 */
+  example?: unknown;
+}
+
+/**
+ * 给 AI 的卡片配置格式说明。
+ * 随 registerBlockType 同步到宿主 MCP「查询卡片配置说明」。
+ * 只能放可 JSON 序列化的数据，不要放函数或组件。
+ */
+export interface BlockConfigDoc {
+  /** 与 BlockTypeDef.type 一致 */
+  type: string;
+  title: string;
+  /** 一句话用途，参与关键词检索 */
+  summary: string;
+  category?: string;
+  /** 额外检索词，例如趋势图、时序图 */
+  keywords?: string[];
+  layout?: { w?: number; h?: number; description?: string };
+  sections?: BlockConfigSectionDoc[];
+  notes?: string[];
+}
+
 export interface BlockTypeDef {
   type: string;
   title: string;
@@ -274,6 +314,11 @@ export interface BlockTypeDef {
    * 字符串为触发 id（展示文案走 action.trigger.type.{id}），对象可自带 title。
    */
   triggers?: Array<string | BlockActionTriggerDef>;
+  /**
+   * 给 AI 的配置格式说明。宿主会同步到 MCP「查询卡片配置说明」。
+   * 注册了卡片就应带上，这样助手创建该卡片前能查到 options、reqParams、commonOptions。
+   */
+  configDoc?: BlockConfigDoc;
 }
 
 /**

@@ -55,6 +55,11 @@ class AgentChatMessage(BaseModel):
     refs: Optional[List[ChatRefInfo]] = None
     id: Optional[str] = None
 
+class ActiveFileInfo(BaseModel):
+    id: str = ""
+    name: Optional[str] = None
+
+
 class AgentChatInput(BaseModel):
     modelId: str
     messages: List[AgentChatMessage]
@@ -66,6 +71,65 @@ class AgentChatInput(BaseModel):
     images: Optional[List[ImageInfo]] = None
     refs: Optional[List[ChatRefInfo]] = None
     assistantMsgId: Optional[str] = None
+    # 当前选中并激活的文件。创建组件未指明目标文件时用它。
+    activeFile: Optional[ActiveFileInfo] = None
+
+
+def _active_file_context(active_file: Optional[ActiveFileInfo]) -> str:
+    file_id = str(active_file.id or "").strip() if active_file else ""
+    if not file_id or file_id == "new":
+        return (
+            "当前没有选中并激活的文件。"
+            "用户要求创建组件（卡片、图表）但没有指明目标文件时，先确认要放在哪个文件，"
+            "不要自行新建文件，也不要随便选一个已有文件。"
+        )
+    name = str(active_file.name or "").strip() or file_id
+    return (
+        "当前选中并激活的文件：\n"
+        f"- 名称：{name}\n"
+        f"- id：{file_id}\n"
+        "创建组件（卡片、图表）时：用户没有指明目标文件，就在这个文件里创建。"
+        "调用创建卡片时，所属文件ID 直接使用上面的 id。"
+        "不要为了猜测目标文件去获取文件列表，也不要新建文件。"
+        "只有用户明确说出了别的文件名，或用 @ 指定了别的文件时，才放到那个文件。"
+    )
+
+
+_CARD_CONFIG_CONTEXT = (
+    "创建或编辑卡片前，先调用「查询卡片配置说明」。"
+    "关键词用用户说的卡片名，例如趋势图。"
+    "再按返回的 type 和 createExample 调用创建卡片："
+    "请求参数用 reqParams，属性用 options，公共配置用 commonOptions。"
+    "不要用终端查看本地文件来猜测格式，也不要到其它插件的工具目录里找卡片配置。"
+)
+
+
+def _apply_active_file_context(payload: Dict[str, Any], active_file: Optional[ActiveFileInfo]) -> None:
+    ctx = f"{_active_file_context(active_file)}\n{_CARD_CONFIG_CONTEXT}"
+    existing = str(payload.get("contextText") or "").strip()
+    payload["contextText"] = f"{existing}\n\n{ctx}".strip() if existing else ctx
+
+
+def _tool_call_context(
+    messages: List[Dict[str, Any]],
+    active_file: Optional[ActiveFileInfo],
+) -> Dict[str, Any]:
+    user_text = ""
+    user_refs: List[Any] = []
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            user_text = str(message.get("content") or "")
+            user_refs = message.get("refs") or []
+            break
+    active: Optional[Dict[str, str]] = None
+    file_id = str(active_file.id or "").strip() if active_file else ""
+    if file_id and file_id != "new":
+        active = {"id": file_id, "name": str(active_file.name or "").strip()}
+    return {
+        "activeFile": active,
+        "userText": user_text,
+        "userRefs": user_refs,
+    }
 
 
 class ChatCreate(BaseModel):
@@ -254,6 +318,7 @@ async def agent_chat(input: AgentChatInput):
     }
     if input.sysPrompt:
         payload["sysPrompt"] = input.sysPrompt
+    _apply_active_file_context(payload, input.activeFile)
     
     if input.images and isinstance(input.images, list):
         image_urls = []
@@ -326,6 +391,7 @@ async def agent_chat(input: AgentChatInput):
             tool_results = await agent_tool_provider({
                 "skills": skills,
                 "toolCalls": tool_calls,
+                **_tool_call_context(messages, input.activeFile),
             })
 
             # 记录思考步骤 - 工具结果
@@ -424,6 +490,7 @@ async def _generate_sse_events(input: AgentChatInput) -> AsyncIterator[str]:
     }
     if input.sysPrompt:
         payload["sysPrompt"] = input.sysPrompt
+    _apply_active_file_context(payload, input.activeFile)
 
     if input.images and isinstance(input.images, list):
         image_urls = []
@@ -514,6 +581,7 @@ async def _generate_sse_events(input: AgentChatInput) -> AsyncIterator[str]:
                     tool_results = await agent_tool_provider({
                         "skills": skills,
                         "toolCalls": tool_calls,
+                        **_tool_call_context(messages, input.activeFile),
                     })
 
                     thinking_steps.append({

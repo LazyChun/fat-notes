@@ -70,7 +70,15 @@ def _build_default_tools() -> List[Dict[str, Any]]:
         {
             "id": "system.block.create",
             "name": "创建卡片",
-            "description": "创建新的卡片",
+            "description": (
+                "在文件中创建卡片（组件、图表）。"
+                "调用前先用「查询卡片配置说明」拿到该卡片的 type、layout、请求参数、属性和公共配置，再按 createExample 填写。"
+                "请求参数对应 reqParams，属性对应 options，公共配置对应 commonOptions。"
+                "不要用终端读本地文件，也不要到别的插件里搜索卡片格式。"
+                "用户没有指明放在哪个文件时，所属文件ID 使用系统提示里「当前选中并激活的文件」的 id，"
+                "直接创建，不要先获取文件列表来猜测目标文件，也不要新建文件。"
+                "用户明确说出了别的文件名，或用 @ 指定了文件时，才使用那个文件的 id。"
+            ),
             "type": "requestUrl",
             "enable": True,
             "isSystem": True,
@@ -85,12 +93,54 @@ def _build_default_tools() -> List[Dict[str, Any]]:
                     {"id": "layout", "name": "位置", "dataType": "object", "required": True},
                     {"id": "type", "name": "卡片类型", "dataType": "string", "required": True},
                     {"id": "defaultTitle", "name": "默认标题", "dataType": "string"},
-                    {"id": "boardId", "name": "所属文件ID", "dataType": "string", "required": True},
+                    {
+                        "id": "boardId",
+                        "name": "所属文件ID",
+                        "description": "卡片所在文件的 id。用户未指明文件时，填当前选中并激活的文件 id。",
+                        "dataType": "string",
+                        "required": True,
+                    },
                     {"id": "parentId", "name": "父卡片ID", "dataType": "string"},
                     {"id": "reqParams", "name": "请求参数", "dataType": "object", "value": "{}", "required": True},
                     {"id": "options", "name": "属性", "dataType": "object", "value": "{}", "required": True},
                     {"id": "commonOptions", "name": "公共配置", "dataType": "object", "value": "{}"},
                     {"id": "aiMarks", "name": "AI标记", "dataType": "object"},
+                ],
+            },
+        },
+        {
+            "id": "system.block.configDoc",
+            "name": "查询卡片配置说明",
+            "description": (
+                "查询一张卡片的配置格式，供创建或编辑时填写卡片类型、位置、请求参数、属性和公共配置。"
+                "用户要某种图或组件时先调用本工具：关键词填用户说的名字，例如趋势图、饼图、文本。"
+                "知道 type 时传卡片类型，例如 fat-charts.trend 或 line。"
+                "不传参数时只返回目录（类型、标题、简介）。"
+                "传入卡片类型或关键词且只命中少量卡片时，返回字段说明和 createExample。"
+                "趋势图、时序图用关键词「趋势图」，对应插件卡片 fat-charts.trend，不是内置折线图 line。"
+                "插件注册的卡片也会出现在这里。不要用终端，也不要调用别的插件的搜索工具来猜格式。"
+            ),
+            "type": "requestUrl",
+            "enable": True,
+            "isSystem": True,
+            "editable": False,
+            "tags": ["system", "fat-notes", "block"],
+            "conf": {
+                "url": f"{DEFAULT_MCP_API_BASE_URL}/app/block/getConfigDoc",
+                "method": "post",
+                "inParams": [
+                    {
+                        "id": "type",
+                        "name": "卡片类型",
+                        "description": "卡片 type。例如 fat-charts.trend、line、text。知道类型时优先传这个。",
+                        "dataType": "string",
+                    },
+                    {
+                        "id": "keyword",
+                        "name": "关键词",
+                        "description": "按标题、用途、别名搜索。例如趋势图、饼图、文本。未传卡片类型时使用。",
+                        "dataType": "string",
+                    },
                 ],
             },
         },

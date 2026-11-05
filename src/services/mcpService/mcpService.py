@@ -22,7 +22,10 @@ from services.flowService.flowService import _load_flow_by_id
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
 from utils import id as idUtils
-from utils.apiSecurity import add_local_api_auth_header
+from utils.apiSecurity import install_requests_local_api_auth, prepare_local_api_request
+
+# 插件 pyFunc 在本进程里用 requests 回调宿主 API，这里统一补上令牌。 - By AICode
+install_requests_local_api_auth()
 from locales import t as i18n_t
 
 mcpApp = APIRouter()
@@ -672,6 +675,9 @@ async def call_tool(input: Ai.McpToolCallInput):
             default_inputs = _build_inputs_from_in_params(in_params)
             merged: Dict[str, Any] = dict(default_inputs)
             merged.update(params)
+            # 未填写的可选参数是 None。原样传给接口会被当成显式 null，
+            # 覆盖掉 Pydantic 默认值并触发 422。
+            merged = {key: value for key, value in merged.items() if value is not None}
 
             headers: Dict[str, str] = {
                 "Content-Type": "application/json",
@@ -684,17 +690,19 @@ async def call_tool(input: Ai.McpToolCallInput):
                     if k is None:
                         continue
                     headers[str(k)] = "" if v is None else str(v)
-            # 内置 MCP 工具调用当前宿主 API 时附加进程级令牌 - By AICode
-            add_local_api_auth_header(url, headers)
+            # 本机 API 附加令牌，并绕过系统代理直连 - By AICode
+            bypass_proxy = prepare_local_api_request(url, headers)
 
             timeout = _request_timeout(tool_conf)
 
             def _do_request() -> requests.Response:
+                session = requests.Session()
+                session.trust_env = not bypass_proxy
                 if method in {"get", "head", "delete"}:
-                    return requests.request(
+                    return session.request(
                         method, url, params=merged, headers=headers, timeout=timeout
                     )
-                return requests.request(method, url, json=merged, headers=headers, timeout=timeout)
+                return session.request(method, url, json=merged, headers=headers, timeout=timeout)
 
             resp = await asyncio.to_thread(_do_request)
             content_type = (resp.headers.get("Content-Type") or "").lower()

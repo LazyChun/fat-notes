@@ -11,6 +11,7 @@ from ..core.models import NodeExecutionResult, ExecutionStatus
 from ..context.execution_context import ExecutionContext
 from ..context.scope import Scope
 from locales import t as i18n_t
+from utils.apiSecurity import prepare_local_api_request
 
 if TYPE_CHECKING:
     from c_types.Flow import HttpNode, OutParam
@@ -303,11 +304,13 @@ class HttpExecutor(BaseNodeExecutor):
         loop = asyncio.get_running_loop()
 
         def _do_request() -> Response:
+            request_headers = dict(headers or {})
+            bypass_proxy = prepare_local_api_request(url, request_headers)
             kwargs: Dict[str, Any] = {
                 "method": method,
                 "url": url,
                 "params": query or None,
-                "headers": headers or None,
+                "headers": request_headers,
                 "timeout": timeout_s,
             }
 
@@ -326,7 +329,9 @@ class HttpExecutor(BaseNodeExecutor):
             else:
                 kwargs["data"] = "" if body_content is None else str(body_content)
 
-            return requests.request(**kwargs)
+            session = requests.Session()
+            session.trust_env = not bypass_proxy
+            return session.request(**kwargs)
 
         return await loop.run_in_executor(None, _do_request)
 

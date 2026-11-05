@@ -52,6 +52,8 @@ namespace EventAction {
     items?: EventItem[];
     // refreshResource 消息携带的资源 key 列表，如 refresh_catalogs
     keys?: string[];
+    // refresh_board 时要重新加载的文件 id
+    boardId?: string;
     // pluginLog 消息携带的单条日志
     entry?: PluginLogEntry;
   }

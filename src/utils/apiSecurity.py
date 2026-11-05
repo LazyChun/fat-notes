@@ -108,6 +108,21 @@ def is_websocket_authorized(
     return is_http_request_authorized(cookies, headers)
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _loopback_hostname(url: str) -> str:
+    hostname = (urlparse(url).hostname or "").strip().lower()
+    if hostname.startswith("[") and hostname.endswith("]"):
+        hostname = hostname[1:-1]
+    return hostname
+
+
+# 判断地址是否指向本机回环，这类请求不能走系统代理 - By AICode
+def is_loopback_url(url: str) -> bool:
+    return _loopback_hostname(url) in _LOOPBACK_HOSTS
+
+
 # 仅为发往当前本地 API 的服务端请求附加令牌，避免向外部地址泄露 - By AICode
 def add_local_api_auth_header(
     url: str,
@@ -115,8 +130,60 @@ def add_local_api_auth_header(
 ) -> None:
     parsed = urlparse(url)
     server_port = str(os.environ.get("FAT_SERVER_PORT") or "8022").strip()
-    is_local_host = parsed.hostname in {"127.0.0.1", "localhost"}
+    is_local_host = _loopback_hostname(url) in {"127.0.0.1", "localhost"}
     is_current_port = str(parsed.port or "") == server_port
     token = get_api_token()
     if is_local_host and is_current_port and token:
         headers[API_AUTH_HEADER] = token
+
+
+# 给当前本机 API 附加令牌，并指出该请求必须直连、不能走环境代理。
+# Windows 的「对本地地址不使用代理」在 Python 里只匹配不含点的主机名，
+# 127.0.0.1 仍会被送到系统代理，令牌到不了本机接口。 - By AICode
+def prepare_local_api_request(
+    url: str,
+    headers: MutableMapping[str, str],
+) -> bool:
+    add_local_api_auth_header(url, headers)
+    return is_loopback_url(url)
+
+
+_requests_auth_installed = False
+
+
+# 让进程内 requests 访问当前本机 API 时自动带上令牌并直连。
+# 插件 pyFunc 工具会自己 new Session 调 /app/pluginBackend/invoke，
+# 旧代码没有令牌，直连后会得到 401。 - By AICode
+def install_requests_local_api_auth() -> None:
+    global _requests_auth_installed
+    if _requests_auth_installed:
+        return
+    import requests
+
+    original = requests.Session.request
+
+    def request(self, method, url, *args, **kwargs):
+        headers = kwargs.get("headers")
+        header_map: dict[str, str] = {}
+        if isinstance(headers, Mapping):
+            header_map = {str(key): "" if value is None else str(value) for key, value in headers.items()}
+        bypass = prepare_local_api_request(str(url), header_map)
+        if headers is not None or bypass:
+            kwargs["headers"] = header_map
+        if bypass:
+            proxies = kwargs.get("proxies")
+            proxy_map = dict(proxies) if isinstance(proxies, Mapping) else {}
+            # None 会在 requests 合并环境代理时占住键，随后被去掉，从而不走系统代理。
+            try:
+                from urllib.request import getproxies
+
+                proxy_keys = list(getproxies())
+            except Exception:
+                proxy_keys = []
+            for key in ["http", "https", "all", *proxy_keys]:
+                proxy_map[key] = None
+            kwargs["proxies"] = proxy_map
+        return original(self, method, url, *args, **kwargs)
+
+    requests.Session.request = request
+    _requests_auth_installed = True

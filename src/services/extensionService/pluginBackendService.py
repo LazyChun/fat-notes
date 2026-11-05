@@ -349,6 +349,39 @@ def _find_backend_dir(plugin_root: str) -> Optional[str]:
     return None
 
 
+def _index_dev_path(plugin_id: str) -> Optional[str]:
+    """从工作区插件索引取出 devPath。未安装时也用它定位项目里的 backend。"""
+    src_index_path = os.path.join(configService.get_bespoke_plugins_path(), "bespokePlugins.json")
+    if not os.path.isfile(src_index_path):
+        return None
+    try:
+        with open(src_index_path, "r", encoding="utf-8") as f:
+            src_items = json.load(f)
+    except Exception:
+        return None
+    if not isinstance(src_items, list):
+        return None
+    for item in src_items:
+        if not isinstance(item, dict):
+            continue
+        dev_path = str(item.get("devPath") or "").strip()
+        if not dev_path or not os.path.isdir(dev_path):
+            continue
+        if _dev_index_entry_matches(item, plugin_id, dev_path):
+            return dev_path
+    return None
+
+
+def _backend_dir_from_dev_path(dev_path: str) -> Optional[str]:
+    trimmed = dev_path.rstrip(os.sep + ("/" if os.sep != "/" else ""))
+    parent = os.path.dirname(trimmed)
+    for root in (parent, dev_path):
+        found = _find_backend_dir(root)
+        if found:
+            return found
+    return None
+
+
 def _enrich_backend_manifest(
     manifest: Optional[Dict[str, Any]], plugin_root: str
 ) -> Dict[str, Any]:
@@ -479,6 +512,9 @@ def _get_plugin_backend_dir(plugin_id: str) -> Optional[str]:
     resolved = _resolve_installed_plugin(plugin_id)
     if resolved:
         return _find_backend_dir(resolved[1])
+    dev_path = _index_dev_path(plugin_id)
+    if dev_path:
+        return _backend_dir_from_dev_path(dev_path)
     return None
 
 
@@ -508,6 +544,12 @@ def _get_plugin_manifest(plugin_id: str) -> Optional[Dict[str, Any]]:
     resolved = _resolve_installed_plugin(plugin_id)
     if resolved:
         return resolved[2]
+    dev_path = _index_dev_path(plugin_id)
+    if dev_path:
+        for mp in _dev_plugin_json_candidates(dev_path):
+            data = _read_json_object(mp)
+            if data is not None:
+                return data
     return None
 
 

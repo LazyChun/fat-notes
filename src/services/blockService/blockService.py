@@ -1,8 +1,11 @@
-from fastapi import APIRouter,Request
-from d_types import Resp,BlockInput
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, Field
+from d_types import Resp, BlockInput
 from services import configService,updateService,fileService,dsService,flowService
 from services.extensionService import bespokePluginService
-from utils import arr,fTime,office,block as blockUtils
+from utils import arr,fTime,office,block as blockUtils,agentHooks
 from pydash import collections,clone_deep
 import uuid
 import os
@@ -201,7 +204,8 @@ def _dump_block(input: BlockInput.Input):
 
 # 保存组件
 @blockApp.post("/addBlock",response_model=Resp)
-async def add_block(input:BlockInput.Input):
+@agentHooks.refresh_resource("refresh_board")
+async def add_block(input:BlockInput.Input, request: Request):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
         return Resp.fail(i18n_t("errors.board_file_not_found"))
@@ -245,7 +249,8 @@ async def add_block(input:BlockInput.Input):
 
 # 编辑组件
 @blockApp.post("/editBlock",response_model=Resp)
-async def edit_block(input:BlockInput.Input):
+@agentHooks.refresh_resource("refresh_board")
+async def edit_block(input:BlockInput.Input, request: Request):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
         return Resp.fail(i18n_t("errors.board_file_not_found"))
@@ -399,7 +404,8 @@ async def clone_block(clonedInput:BlockInput.Clone):
 
 # 删除组件
 @blockApp.post("/deleteBlock",response_model=Resp)
-async def remove_block(input:BlockInput.Delete):
+@agentHooks.refresh_resource("refresh_board")
+async def remove_block(input:BlockInput.Delete, request: Request):
     boardFile, filePath, store_board_id, plugin_id = _read_board_file(input.boardId)
     if not boardFile:
         return Resp.fail(i18n_t("errors.board_file_not_found"))
@@ -428,6 +434,35 @@ async def remove_block(input:BlockInput.Delete):
        print("error",e)
        return Resp.fail(i18n_t("errors.delete_failed")) 
     return Resp.ok(newBlocks)
+
+
+class ConfigDocSyncInput(BaseModel):
+    pluginId: str = ""
+    docs: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+class ConfigDocQueryInput(BaseModel):
+    # 模型只填其中一个时，另一个会以 null 进来。None 按没传处理。
+    type: Optional[str] = None
+    keyword: Optional[str] = None
+
+
+@blockApp.post("/syncConfigDocs", response_model=Resp)
+def sync_config_docs(input: ConfigDocSyncInput):
+    """插件注册或卸载卡片时，同步该插件的配置说明。"""
+    from services.blockService.blockConfigDocService import replace_plugin_config_docs
+    result = replace_plugin_config_docs(input.pluginId, input.docs)
+    if result.get("error"):
+        return Resp.fail(str(result.get("error")))
+    return Resp.ok(result)
+
+
+@blockApp.post("/getConfigDoc", response_model=Resp)
+def get_config_doc(input: ConfigDocQueryInput):
+    """按卡片类型或关键词返回配置说明。都不传时返回目录。"""
+    from services.blockService.blockConfigDocService import query_config_docs
+    return Resp.ok(query_config_docs(input.type, input.keyword))
+
 
 # 同步卡片配置信息到一些提取的公共文件
 def sync_blocks(blocks):

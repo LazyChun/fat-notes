@@ -15,7 +15,8 @@ class WPosition(BaseModel):
 # 块 input
 class Input(BaseModel):
     model_config = ConfigDict(extra="allow")
-    id: str
+    # 新建时由服务端生成。编辑、删除仍要带已有 id。
+    id: Optional[str] = None
     title: Union[str, None] = None
     showTitle: Union[bool, None] = None
     layout: Union[WPosition, None] = None

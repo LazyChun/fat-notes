@@ -9,6 +9,7 @@
 import React from "react";
 import { IntlShape } from "react-intl";
 import requests from "@/utils/requests";
+import { installBlockConfigDocSync } from "./blockConfigDocSync";
 import {
   isComponentMissingMessage,
   isFlowNotFoundMessage,
@@ -1567,3 +1568,5 @@ export function createSdk(
     router: buildRouterApi(pluginId),
   };
 }
+
+installBlockConfigDocSync();
