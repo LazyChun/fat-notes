@@ -7,6 +7,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -18,9 +19,11 @@ from utils.apiSecurity import (  # noqa: E402
     API_AUTH_COOKIE,
     API_AUTH_HEADER,
     add_local_api_auth_header,
+    get_api_token_file,
     get_allowed_ui_origins,
     is_http_request_authorized,
     is_websocket_authorized,
+    publish_api_token_file,
 )
 
 
@@ -105,6 +108,22 @@ class ApiSecurityTest(unittest.TestCase):
                 external_headers,
             )
             self.assertNotIn(API_AUTH_HEADER, external_headers)
+
+    # 验证运行时令牌按端口原子发布，且支持显式路径覆盖 - By AICode
+    def test_publish_api_token_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            token_file = Path(temp_dir) / "api.token"
+            with patch.dict(
+                os.environ,
+                {
+                    "FAT_API_TOKEN": "runtime-token",
+                    "FAT_API_TOKEN_FILE": str(token_file),
+                },
+            ):
+                published = publish_api_token_file(8022)
+                self.assertEqual(published, token_file)
+                self.assertEqual(token_file.read_text(encoding="utf-8"), "runtime-token")
+                self.assertEqual(get_api_token_file(8022), token_file)
 
 
 if __name__ == "__main__":

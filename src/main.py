@@ -43,6 +43,7 @@ from utils.apiSecurity import (
     API_TOKEN_ENV,
     get_allowed_ui_origins,
     is_http_request_authorized,
+    publish_api_token_file,
 )
 from d_types import Resp
 import socket
@@ -1052,6 +1053,8 @@ def start_application():
      os.environ["FAT_UI_DESIRED_PORT"] = str(desired_ui_port)
      # 每次应用启动生成独立令牌，供 UI Cookie 与本地 API 进程共享 - By AICode
      os.environ[API_TOKEN_ENV] = secrets.token_urlsafe(32)
+     # 发布端口隔离的运行时令牌，供独立启动的本机 MCP 桥鉴权 - By AICode
+     publish_api_token_file(actual_port)
 
      # 启动fastApi服务
      fastApiProcess = multiprocessing.Process(target=start_fast_api,args=(actual_port,),name=fast_api_process_name)

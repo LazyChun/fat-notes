@@ -7,17 +7,59 @@ FatNotes 本地 API 的进程级鉴权与来源校验工具。
 
 import hmac
 import os
+import tempfile
+from pathlib import Path
 from typing import Mapping, MutableMapping
 from urllib.parse import urlparse
 
 API_AUTH_COOKIE = "fat_api_token"
 API_AUTH_HEADER = "x-fat-api-token"
 API_TOKEN_ENV = "FAT_API_TOKEN"
+API_TOKEN_FILE_ENV = "FAT_API_TOKEN_FILE"
 
 
 # 获取当前进程继承的本地 API 令牌 - By AICode
 def get_api_token() -> str:
     return str(os.environ.get(API_TOKEN_ENV) or "").strip()
+
+
+# 返回指定服务端口对应的运行时令牌文件路径 - By AICode
+def get_api_token_file(server_port: int | str | None = None) -> Path:
+    override = str(os.environ.get(API_TOKEN_FILE_ENV) or "").strip()
+    if override:
+        return Path(override).expanduser()
+    port = str(server_port or os.environ.get("FAT_SERVER_PORT") or "8022").strip()
+    safe_port = port if port.isdigit() else "8022"
+    return Path(tempfile.gettempdir()) / f"fat-notes-api-{safe_port}.token"
+
+
+# 原子发布当前本机 API 令牌，供独立 MCP 进程读取 - By AICode
+def publish_api_token_file(server_port: int | str | None = None) -> Path:
+    token = get_api_token()
+    if not token:
+        raise RuntimeError("FAT_API_TOKEN is not initialized")
+    token_file = get_api_token_file(server_port)
+    token_file.parent.mkdir(parents=True, exist_ok=True)
+    file_descriptor, temp_name = tempfile.mkstemp(
+        prefix=f".{token_file.name}.",
+        suffix=".tmp",
+        dir=str(token_file.parent),
+    )
+    temp_file = Path(temp_name)
+    try:
+        with os.fdopen(file_descriptor, "w", encoding="utf-8") as file:
+            file.write(token)
+        os.replace(temp_file, token_file)
+        try:
+            token_file.chmod(0o600)
+        except OSError:
+            pass
+        return token_file
+    finally:
+        try:
+            temp_file.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 # 返回当前 UI 服务允许使用的精确来源列表 - By AICode
