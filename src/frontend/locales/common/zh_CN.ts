@@ -239,6 +239,7 @@ export default {
   "common.header.menu.settings.icons": "图标管理",
   "common.header.menu.output": "输出",
   "common.header.menu.help": "帮助",
+  "common.header.menu.docs": "文档",
   "common.header.menu.checkUpdate": "检查更新...",
   "common.header.menu.checkingUpdate": "正在检查更新...",
   "common.header.menu.downloadingUpdate": "正在下载更新...",

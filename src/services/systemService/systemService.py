@@ -17,7 +17,7 @@ from d_types import Resp
 from services import configService
 from utils.extensionCatalog.repoPageUrl import RepoPageUrlError, canonical_repo_page_url
 from services.updateService import get_update_status, start_manual_check
-from locales import t as i18n_t
+from locales import get_locale, t as i18n_t
 
 # 系统级 API
 systemApp = APIRouter()
@@ -117,6 +117,26 @@ def get_port_info():
 
 class OpenExternalUrlReq(BaseModel):
     url: str = ""
+
+
+# 帮助菜单「文档」只打开这两个地址，不接受调用方传入的链接。
+_DOCS_URLS = {
+    "zh_CN": "https://lazychun.github.io/fat-notes-home/docs/guides/features",
+    "en_US": "https://lazychun.github.io/fat-notes-home/en/docs/guides/features",
+}
+
+
+@systemApp.post("/openDocs")
+def open_docs():
+    """用系统浏览器打开当前语言的使用文档。"""
+    url = _DOCS_URLS.get(get_locale(), _DOCS_URLS["zh_CN"])
+    try:
+        opened = webbrowser.open(url, new=2)
+    except Exception:
+        opened = False
+    if not opened:
+        return Resp.fail(i18n_t("errors.docs_open_failed"))
+    return Resp.ok({"url": url})
 
 
 @systemApp.post("/openExternalUrl")

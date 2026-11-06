@@ -230,6 +230,18 @@ export const onDoMenuConstAction = createAsyncThunk(
         thunkAPI.dispatch(onActivePanelTab("__output"));
         break;
       }
+      case "menu_const_openDocs": {
+        // 语言由请求头 X-Locale 决定，后端只打开写死的文档地址
+        try {
+          const result = await $.post("app/system/openDocs");
+          if (!result.isOk) {
+            console.error("Failed to open docs:", result.message);
+          }
+        } catch (error) {
+          console.error("Failed to open docs:", error);
+        }
+        break;
+      }
       case "menu_const_checkUpdate": {
         const update = getState().appUpdate;
         if (update.state === "checking" || update.state === "downloading") {

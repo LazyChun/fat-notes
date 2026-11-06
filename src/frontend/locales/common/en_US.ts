@@ -175,6 +175,7 @@ export default {
   "common.header.menu.settings.icons": "Icon Management",
   "common.header.menu.output": "Output",
   "common.header.menu.help": "Help",
+  "common.header.menu.docs": "Documentation",
   "common.header.menu.checkUpdate": "Check for Updates...",
   "common.header.menu.checkingUpdate": "Checking for Updates...",
   "common.header.menu.downloadingUpdate": "Downloading Update...",

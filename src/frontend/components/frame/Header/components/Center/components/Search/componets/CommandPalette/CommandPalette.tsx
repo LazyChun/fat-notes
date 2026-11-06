@@ -24,6 +24,7 @@ import {
   NumberOutlined,
   PictureOutlined,
   PlayCircleOutlined,
+  ReadOutlined,
   RobotOutlined,
   ShrinkOutlined,
   SyncOutlined,
@@ -164,6 +165,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
         title: i18n.text("common.header.menu.view.unit"),
         category: categoryGeneral,
         run: menuAction("menu_const_showUnits"),
+      },
+      {
+        id: "openDocs",
+        icon: <ReadOutlined />,
+        title: i18n.text("common.header.menu.docs"),
+        category: categoryGeneral,
+        run: menuAction("menu_const_openDocs"),
       },
       {
         id: "checkUpdate",

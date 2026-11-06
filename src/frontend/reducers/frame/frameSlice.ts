@@ -317,6 +317,13 @@ export const frameSlice = createSlice<
         sortingWeight: 70,
         items: [
           {
+            name: "common.header.menu.docs",
+            type: "item",
+            sortingWeight: 140,
+            action: "menu_const_openDocs",
+          },
+          { type: "divider", sortingWeight: 130 },
+          {
             name: "common.header.menu.checkUpdate",
             type: "item",
             sortingWeight: 120,
