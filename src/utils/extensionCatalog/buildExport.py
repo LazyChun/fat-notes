@@ -127,11 +127,56 @@ def _read_funcs_text(path: str) -> Optional[str]:
     return text + "\n"
 
 
+def _sync_mirrored_features(
+    data: Dict[str, Any],
+    previous_name: str,
+    previous_description: str,
+    name: str,
+    description: str,
+) -> None:
+    """生成 funcs.json 时，能力条目会照抄插件名称和描述。
+
+    只改仍然和旧名称、旧描述一致的条目，手写过的能力说明保留。
+    """
+    features = data.get("features")
+    if not isinstance(features, list) or not previous_name:
+        return
+    old_matches = {previous_name, re.escape(previous_name)[:256]}
+    next_match = re.escape(name)[:256] or "extension"
+    for feature in features:
+        if not isinstance(feature, dict):
+            continue
+        if str(feature.get("name") or "").strip() != previous_name:
+            continue
+        if str(feature.get("description") or "").strip() != previous_description:
+            continue
+        feature["name"] = name
+        feature["description"] = description
+        match = str(feature.get("match") or "").strip()
+        if not match or match in old_matches:
+            feature["match"] = next_match
+
+
+def _apply_display_fields(data: Dict[str, Any], name: str, description: str) -> None:
+    """用这次构建的名称和描述覆盖导出清单。名称空着时不动已有文案。"""
+    title = (name or "").strip()[:80]
+    if not title:
+        return
+    desc = (description or "").strip()[:2000]
+    previous_name = str(data.get("name") or "").strip()
+    previous_description = str(data.get("description") or "").strip()
+    data["name"] = title
+    data["description"] = desc
+    _sync_mirrored_features(data, previous_name, previous_description, title, desc)
+
+
 def _stamp_package(
     funcs_text: str,
     version: str,
     package_file: str,
     code: str = "",
+    name: str = "",
+    description: str = "",
 ) -> str:
     data = json.loads(funcs_text)
     if not isinstance(data, dict):
@@ -141,6 +186,7 @@ def _stamp_package(
     build_code = (code or "").strip()
     if build_code:
         data["code"] = build_code
+    _apply_display_fields(data, name, description)
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -244,6 +290,8 @@ def export_build_package(
         version_text,
         zip_name,
         code,
+        name,
+        description,
     )
     try:
         with open(funcs_path, "w", encoding="utf-8", newline="\n") as handle:
