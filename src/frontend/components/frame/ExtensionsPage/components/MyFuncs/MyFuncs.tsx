@@ -61,17 +61,23 @@ const MyFuncs: React.FC = () => {
 
     return (
       <div
-        style={{ ...style, display: "flex", gap: GAP, padding: `0 ${GAP}px` }}
+        style={{
+          ...style,
+          padding: `0 ${GAP}px`,
+          boxSizing: "border-box",
+        }}
       >
-        {rowItems.map((item) => (
-          <MyFuncCard
-            key={item.funcId}
-            item={item}
-            style={{
-              width: `calc(${100 / columns}% - ${((columns - 1) * GAP) / columns}px)`,
-            }}
-          />
-        ))}
+        <div style={{ display: "flex", gap: GAP, height: CARD_HEIGHT }}>
+          {rowItems.map((item) => (
+            <MyFuncCard
+              key={item.funcId}
+              item={item}
+              style={{
+                width: `calc(${100 / columns}% - ${((columns - 1) * GAP) / columns}px)`,
+              }}
+            />
+          ))}
+        </div>
       </div>
     );
   };

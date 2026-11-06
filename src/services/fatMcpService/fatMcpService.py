@@ -109,7 +109,7 @@ def _build_default_tools() -> List[Dict[str, Any]]:
             },
         },
         {
-            "id": "system.block.configDoc",
+            "id": "system.block.configDoc",             
             "name": "查询卡片配置说明",
             "description": (
                 "查询一张卡片的配置格式，供创建或编辑时填写卡片类型、位置、请求参数、属性和公共配置。"
