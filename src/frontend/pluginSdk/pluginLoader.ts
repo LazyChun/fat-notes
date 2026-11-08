@@ -23,6 +23,7 @@ import {
   disposePlugin,
   markPluginsSynced,
   rememberPluginName,
+  setPluginReloading,
 } from "./registry";
 import requests from "@/utils/requests";
 
@@ -208,6 +209,22 @@ interface LoadedEntry {
   mod: PluginModule;
   mfName: string;
   pluginId: string;
+  /** Identity of the package currently running. A change means reload. */
+  signature: string;
+}
+
+/**
+ * FatHub 更新只换磁盘上的包，插件 id 不变。同步时用这份签名判断要不要
+ * 卸掉再加载，否则已在内存里的旧模块会一直留着，直到用户禁用再启用。
+ */
+function pluginSignature(plugin: ActiveBespokePlugin): string {
+  return [
+    plugin.version || "",
+    plugin.entryUrl || "",
+    plugin.mfName || "",
+    plugin.exposeKey || "",
+    plugin.hasBackend ? "1" : "0",
+  ].join("\0");
 }
 
 const loaded = new Map<string, LoadedEntry>();
@@ -490,6 +507,7 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
         mod: null as unknown as PluginModule,
         mfName: plugin.mfName,
         pluginId: plugin.id,
+        signature: pluginSignature(plugin),
       });
       // eslint-disable-next-line no-console
       console.log(
@@ -606,6 +624,7 @@ export async function loadPlugin(plugin: ActiveBespokePlugin): Promise<void> {
       mod,
       mfName: plugin.mfName,
       pluginId: plugin.id,
+      signature: pluginSignature(plugin),
     });
     // Fingerprint the activate() function source so we can verify in DevTools
     // whether each hot-reload actually swapped in a freshly-evaluated module
@@ -676,6 +695,26 @@ export function isPluginLoaded(pluginId: string): boolean {
   return loaded.has(pluginId);
 }
 
+async function loadPluginRetrying(
+  plugin: ActiveBespokePlugin,
+  attempts: number,
+): Promise<void> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await loadPlugin(plugin);
+      return;
+    } catch (e) {
+      if (attempt >= attempts) throw e;
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[fatNotes] syncPlugins load attempt ${attempt} failed for ${plugin.id}, retrying in 1s...`,
+        e,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+}
+
 /** Apply a fresh list of active plugins: load missing ones, unload stale ones. */
 export async function syncPlugins(
   plugins: ActiveBespokePlugin[],
@@ -695,16 +734,46 @@ export async function syncPlugins(
       }
     }
 
-    // Load active plugins that aren't yet loaded
+    // Already-loaded plugins keep running until their package identity changes.
+    // FatHub update keeps the same id and only replaces files on disk, so a
+    // version / entry change must unload and load again. Otherwise the page
+    // keeps the previous bundle until the user disables and re-enables it.
+    const toLoad: Array<{ plugin: ActiveBespokePlugin; reload: boolean }> = [];
+    for (const plugin of plugins) {
+      if (!plugin.active) continue;
+      const current = loaded.get(plugin.id);
+      if (!current) {
+        toLoad.push({ plugin, reload: false });
+        continue;
+      }
+      const nextSignature = pluginSignature(plugin);
+      if (current.signature === nextSignature) continue;
+      // eslint-disable-next-line no-console
+      console.log(
+        `[fatNotes] plugin ${plugin.id} package changed, reloading`,
+      );
+      setPluginReloading(plugin.id, true);
+      try {
+        await unloadPlugin(plugin.id);
+        toLoad.push({ plugin, reload: true });
+      } catch (e) {
+        setPluginReloading(plugin.id, false);
+        // eslint-disable-next-line no-console
+        console.error(`[fatNotes] syncPlugins unload failed for ${plugin.id}:`, e);
+      }
+    }
+
     await Promise.all(
-      plugins
-        .filter((p) => p.active && !loaded.has(p.id))
-        .map((p) =>
-          loadPlugin(p).catch((e) => {
-            // eslint-disable-next-line no-console
-            console.error(`[fatNotes] syncPlugins failed for ${p.id}:`, e);
-          }),
-        ),
+      toLoad.map(async ({ plugin, reload }) => {
+        try {
+          await loadPluginRetrying(plugin, reload ? 3 : 1);
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          console.error(`[fatNotes] syncPlugins failed for ${plugin.id}:`, e);
+        } finally {
+          if (reload) setPluginReloading(plugin.id, false);
+        }
+      }),
     );
   } finally {
     markPluginsSynced();
