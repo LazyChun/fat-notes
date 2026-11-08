@@ -35,9 +35,10 @@ const Install: React.FC<InstallProps> = ({ item }) => {
   const i18n = useI18n();
   const dispatch = useAppDispatch();
   const extensionId = String(item.bespokePluginId || "").trim();
-  const operationLoading = useAppSelector(
-    (state) => !!state.extensionInstall.operatingByExtensionId[extensionId],
+  const operation = useAppSelector(
+    (state) => state.extensionInstall.operatingByExtensionId[extensionId],
   );
+  const operationLoading = !!operation;
   const installInfo = useAppSelector(
     (state) => state.extensionInstall.installInfoByExtensionId[extensionId],
   );
@@ -241,7 +242,8 @@ const Install: React.FC<InstallProps> = ({ item }) => {
                 <Button
                   type="primary"
                   size="small"
-                  loading={operationLoading}
+                  loading={operation === "update"}
+                  disabled={operationLoading && operation !== "update"}
                   onClick={handleUpdate}
                 >
                   {i18n.text("extensions.fatHub.bespokePlugins.update.button")}
@@ -249,7 +251,8 @@ const Install: React.FC<InstallProps> = ({ item }) => {
               ) : null}
               <Button
                 size="small"
-                loading={operationLoading}
+                loading={operation === "toggle"}
+                disabled={operationLoading && operation !== "toggle"}
                 onClick={handleToggleActive}
               >
                 {isActive
@@ -263,7 +266,8 @@ const Install: React.FC<InstallProps> = ({ item }) => {
               <Button
                 danger
                 size="small"
-                loading={operationLoading}
+                loading={operation === "uninstall"}
+                disabled={operationLoading && operation !== "uninstall"}
                 onClick={handleUninstall}
               >
                 {i18n.text("extensions.fatHub.bespokePlugins.uninstall.button")}

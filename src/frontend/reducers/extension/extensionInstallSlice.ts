@@ -45,8 +45,10 @@ interface InstallInfoItem {
   active?: boolean;
 }
 
+type ExtensionOperation = "install" | "uninstall" | "update" | "toggle";
+
 interface ExtensionInstallState {
-  operatingByExtensionId: Record<string, boolean>;
+  operatingByExtensionId: Record<string, ExtensionOperation | false>;
   queryingInstallInfo: boolean;
   installInfoByExtensionId: Record<string, InstallInfoItem>;
   errorByExtensionId: Record<string, string>;
@@ -234,7 +236,7 @@ const extensionInstallSlice = createSlice({
       .addCase(installExtension.pending, (state, action) => {
         const extensionId = String(action.meta.arg.extensionId || "").trim();
         if (!extensionId) return;
-        state.operatingByExtensionId[extensionId] = true;
+        state.operatingByExtensionId[extensionId] = "install";
         state.errorByExtensionId[extensionId] = "";
       })
       .addCase(installExtension.fulfilled, (state, action) => {
@@ -256,7 +258,7 @@ const extensionInstallSlice = createSlice({
       .addCase(uninstallExtension.pending, (state, action) => {
         const extensionId = String(action.meta.arg.extensionId || "").trim();
         if (!extensionId) return;
-        state.operatingByExtensionId[extensionId] = true;
+        state.operatingByExtensionId[extensionId] = "uninstall";
         state.errorByExtensionId[extensionId] = "";
       })
       .addCase(uninstallExtension.fulfilled, (state, action) => {
@@ -316,7 +318,7 @@ const extensionInstallSlice = createSlice({
       .addCase(updateExtension.pending, (state, action) => {
         const extensionId = String(action.meta.arg.extensionId || "").trim();
         if (!extensionId) return;
-        state.operatingByExtensionId[extensionId] = true;
+        state.operatingByExtensionId[extensionId] = "update";
         state.errorByExtensionId[extensionId] = "";
       })
       .addCase(updateExtension.fulfilled, (state, action) => {
@@ -338,7 +340,7 @@ const extensionInstallSlice = createSlice({
       .addCase(toggleExtensionActive.pending, (state, action) => {
         const extensionId = String(action.meta.arg.extensionId || "").trim();
         if (!extensionId) return;
-        state.operatingByExtensionId[extensionId] = true;
+        state.operatingByExtensionId[extensionId] = "toggle";
         state.errorByExtensionId[extensionId] = "";
       })
       .addCase(toggleExtensionActive.fulfilled, (state, action) => {
