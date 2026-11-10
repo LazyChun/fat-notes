@@ -48,8 +48,8 @@ interface FatFlowProps<T> {
   ) => React.ReactNode;
   // 更新zoom
   onUpdateZoom?: (zoom: number) => void;
-  // 更新zoomType
-  onUpdateZoomType?: (zoomType: string) => void;
+  // 更新zoomType。切到自定义缩放时带上当前画面比例，避免两次写入互相覆盖
+  onUpdateZoomType?: (zoomType: string, zoom?: number) => void;
   // 添加节点
   onAddNode?: (
     clickPos: UI.Position,
@@ -275,6 +275,10 @@ const FatFlowInner = <T extends LogicFlow.Node>(
   const runningStartAtRef = useRef<Map<string, number>>(new Map());
   const runningEndTimerRef = useRef<Map<string, any>>(new Map());
   const onUpdateZoomRef = useRef(onUpdateZoom);
+  const zoomTypeRef = useRef(zoomType);
+  const viewZoomRef = useRef(zoom);
+  // 工具栏显示的比例。自适应缩放只改这里，不写回流程配置
+  const [viewZoom, setViewZoom] = useSafeState(zoom);
   const renderNodeContentRef = useRef(renderNodeContent);
   const onAddNodeRef = useRef(onAddNode);
   const onUpdateNodePosRef = useRef(onUpdateNodePos);
@@ -1045,6 +1049,7 @@ const FatFlowInner = <T extends LogicFlow.Node>(
   const [autoFitRefresh, setAutoFitRefresh] = useSafeState(0);
   useEffect(() => {
     onUpdateZoomRef.current = onUpdateZoom;
+    zoomTypeRef.current = zoomType;
     renderNodeContentRef.current = renderNodeContent;
     onAddNodeRef.current = onAddNode;
     onUpdateNodePosRef.current = onUpdateNodePos;
@@ -1060,6 +1065,7 @@ const FatFlowInner = <T extends LogicFlow.Node>(
     flowIdRef.current = flowId;
   }, [
     onUpdateZoom,
+    zoomType,
     renderNodeContent,
     onAddNode,
     onDeleteNode,
@@ -1510,7 +1516,13 @@ const FatFlowInner = <T extends LogicFlow.Node>(
     });
 
     graph.on("scale", ({ sx }) => {
-      onUpdateZoomRef.current?.(Math.round(sx * 100));
+      const nextZoom = Math.round(sx * 100);
+      viewZoomRef.current = nextZoom;
+      setViewZoom(nextZoom);
+      // 自适应缩放随容器计算，打开文件时不算用户修改
+      if (zoomTypeRef.current === "custom") {
+        onUpdateZoomRef.current?.(nextZoom);
+      }
     });
 
     graphRef.current = graph;
@@ -1971,12 +1983,13 @@ const FatFlowInner = <T extends LogicFlow.Node>(
   useEffect(() => {
     const graph = graphRef.current;
     if (!graph) return;
+    if (zoomType === "auto") return;
     const currentZoom = graph.zoom();
     const targetZoom = zoom / 100;
     if (Math.abs(targetZoom - currentZoom) > 0.001) {
       graph.zoomTo(targetZoom);
     }
-  }, [zoom, graphInstance]);
+  }, [zoom, zoomType, graphInstance]);
 
   useEffect(() => {
     const graph = graphRef.current;
@@ -2477,11 +2490,11 @@ const FatFlowInner = <T extends LogicFlow.Node>(
     const graph = graphRef.current;
     if (!graph) return;
 
-    // 如果zoomType为auto, 则自动缩放到合适的大小，让所有节点都能显示在视图中
-    if (zoomType === "auto") {
+    // 自适应缩放只调整视图。容器尺寸未稳定时跳过，避免用 0 尺寸算出错误比例
+    if (zoomType === "auto" && width > 1 && height > 1) {
       graph.zoomToFit({ padding: 20, maxScale: 1 });
     }
-  }, [zoomType, autoFitRefresh]);
+  }, [zoomType, autoFitRefresh, width, height, graphInstance]);
   useEffect(() => {
     const graph = graphRef.current;
     if (graph) {
@@ -2538,10 +2551,16 @@ const FatFlowInner = <T extends LogicFlow.Node>(
       {showToolbar && (
         <FlowToolbar
           className={styles.toolbar}
-          zoom={zoom}
+          zoom={viewZoom}
           zoomType={zoomType}
           onUpdateZoom={onUpdateZoom}
-          onUpdateZoomType={onUpdateZoomType}
+          onUpdateZoomType={(next) => {
+            if (next === "custom") {
+              onUpdateZoomType?.(next, viewZoomRef.current);
+              return;
+            }
+            onUpdateZoomType?.(next);
+          }}
           flowToolbar={flowToolbar}
           onAddNode={(pos) => onAddNode(pos, getGraphPos(pos.x, pos.y - 200))}
           onAutoFit={() => setAutoFitRefresh(Math.random())}

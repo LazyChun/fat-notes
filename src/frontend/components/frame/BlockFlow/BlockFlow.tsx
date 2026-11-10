@@ -461,14 +461,25 @@ const BlockFlow = (props: BlockFlowProps) => {
     onUpdateFlow(newFlow);
   };
 
-  // 更新缩放值
+  // 更新缩放值。自适应缩放的比例由视图计算，不写入流程
   const handleUpdateZoom = (zoom: number) => {
+    if (flowConf.zoomType !== "custom" || zoom === flowConf.zoom) {
+      return;
+    }
     onUpdateFlow({ ...flowConf, zoom });
   };
 
-  // 更新缩放类型
-  const handleUpdateZoomType = (zoomType: string) => {
-    onUpdateFlow({ ...flowConf, zoomType });
+  // 更新缩放类型。切到自定义时带上当前画面比例，一次写入
+  const handleUpdateZoomType = (zoomType: string, zoom?: number) => {
+    const zoomUnchanged = zoom === undefined || zoom === flowConf.zoom;
+    if (zoomType === flowConf.zoomType && zoomUnchanged) {
+      return;
+    }
+    onUpdateFlow({
+      ...flowConf,
+      zoomType,
+      ...(typeof zoom === "number" ? { zoom } : {}),
+    });
   };
 
   // 更新节点名称
@@ -494,17 +505,22 @@ const BlockFlow = (props: BlockFlowProps) => {
     h: number,
   ) => {
     const uNode = flowConf.nodes.find((n) => n.id === nodeId);
-    if (uNode) {
-      onUpdateFlow({
-        ...flowConf,
-        nodes: flowConf.nodes.map((item) => {
-          if (item.id === uNode.id) {
-            return { ...item, pos: { x, y, w, h } };
-          }
-          return item;
-        }),
-      });
+    if (!uNode) {
+      return;
     }
+    const pos = uNode.pos;
+    if (pos?.x === x && pos?.y === y && pos?.w === w && pos?.h === h) {
+      return;
+    }
+    onUpdateFlow({
+      ...flowConf,
+      nodes: flowConf.nodes.map((item) => {
+        if (item.id === uNode.id) {
+          return { ...item, pos: { x, y, w, h } };
+        }
+        return item;
+      }),
+    });
   };
 
   const handleUpdateNode = (newNode: LogicFlow.Node) => {
