@@ -1,13 +1,14 @@
-import React, { ReactNode, useContext, useMemo } from "react";
+import React, { ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { ErrorFallBack, FrameTitle, EventTags, Slots } from "./components";
 import styles from "./BlockFrame.less";
 import classNames from "classnames";
 import { ErrorBoundary } from "react-error-boundary";
 import { block } from "utils";
 import { BlockType } from "enums";
-import { BlockFrameContext, BlockContext } from "contexts";
+import { BlockFrameContext, BlockContext, TimeContext } from "contexts";
 import { useSafeState } from "ahooks";
 import { When } from "react-if";
+import { bindBlockHoverEdit } from "./blockHoverEdit";
 
 interface BlockFrameProps {
   children: ReactNode;
@@ -57,6 +58,16 @@ const BlockFrame = (props: BlockFrameProps) => {
   }, [item.type]);
   const [loading, setLoading] = useSafeState(false);
   const { readonly } = useContext(BlockContext);
+  const time = useContext(TimeContext);
+  const canHoverEdit = !inConfig && !readonly;
+  const hoverPayloadRef = useRef({ item, time });
+  hoverPayloadRef.current = { item, time };
+  useEffect(() => {
+    if (!canHoverEdit) {
+      return;
+    }
+    return bindBlockHoverEdit(item.id, () => hoverPayloadRef.current);
+  }, [canHoverEdit, item.id]);
   const unmovable = useMemo(() => {
     if (propUnmovable) {
       return propUnmovable;
@@ -67,7 +78,10 @@ const BlockFrame = (props: BlockFrameProps) => {
     <BlockFrameContext.Provider
       value={{ panelBg: panelStyle.backgroundColor, setLoading, loading }}
     >
-      <div className={styles.shell}>
+      <div
+        className={styles.shell}
+        data-block-hover-edit={canHoverEdit ? item.id : undefined}
+      >
         <div
           key={item.id}
           className={classNames(styles.container, {

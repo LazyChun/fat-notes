@@ -112,7 +112,6 @@ const ActionsButton = (props: ActionsButtonProps) => {
         key: "clone",
         label: i18n.text("common.clone"),
         icon: <Icon size={16} type={IconType.DIFF_ADD} />,
-        extra: "c",
         onClick: () => {
           dispatch(onCloneBlock(item));
         },
@@ -123,7 +122,6 @@ const ActionsButton = (props: ActionsButtonProps) => {
               key: "rel",
               label: i18n.text("block.menu.action"),
               icon: <Icon size={16} type={IconType.ACTION} />,
-              extra: "e",
               onClick: () => {
                 hanldeEditAction();
               },
@@ -150,7 +148,6 @@ const ActionsButton = (props: ActionsButtonProps) => {
           handleRemove();
         },
         icon: <Icon size={16} type={IconType.TRASH} />,
-        extra: "r",
       },
     ];
     return menuItems;
