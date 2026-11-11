@@ -1,5 +1,6 @@
 import store from "reducers/store";
 import {
+  onClose,
   onStartEditBlock,
   onUpdateConfigTime,
 } from "reducers/block/blockEditSlice";
@@ -19,6 +20,8 @@ const payloads = new Map<string, () => HoverPayload>();
 let pointerX = -1;
 let pointerY = -1;
 let listening = false;
+// 用 e 打开编辑页后，下一次 e 直接退出。点进正文或按下其它键后取消，避免抢输入。
+let closeOnNextE = false;
 
 const EDITING_SELECTOR = [
   "input",
@@ -53,16 +56,39 @@ const onPointerMove = (event: PointerEvent) => {
   pointerY = event.clientY;
 };
 
+const onPointerDown = () => {
+  closeOnNextE = false;
+};
+
 const onKeyDown = (event: KeyboardEvent) => {
-  if (event.defaultPrevented || event.repeat || event.isComposing) {
+  if (event.isComposing) {
+    closeOnNextE = false;
+    return;
+  }
+  if (event.defaultPrevented || event.repeat) {
     return;
   }
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
     return;
   }
   if (event.key !== "e" && event.key !== "E") {
+    closeOnNextE = false;
     return;
   }
+  // 编辑页已打开时 e 退出。正文或属性框有焦点时留给输入；
+  // 刚用 e 打开、还没点进输入框时，再按一次 e 直接退出。
+  if (store.getState().blockEdit.currentBlock) {
+    const shouldClose = closeOnNextE || !isEditingText(event);
+    closeOnNextE = false;
+    if (!shouldClose) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    store.dispatch(onClose({}));
+    return;
+  }
+  closeOnNextE = false;
   if (isEditingText(event)) {
     return;
   }
@@ -80,6 +106,7 @@ const onKeyDown = (event: KeyboardEvent) => {
   const { item, time } = getPayload();
   event.preventDefault();
   event.stopPropagation();
+  closeOnNextE = true;
   store.dispatch(onStartEditBlock(item));
   store.dispatch(
     onUpdateConfigTime({
@@ -96,6 +123,7 @@ const ensureListening = () => {
   }
   listening = true;
   window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerdown", onPointerDown, true);
   window.addEventListener("keydown", onKeyDown, true);
 };
 
