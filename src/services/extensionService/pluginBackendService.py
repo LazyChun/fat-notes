@@ -1094,6 +1094,8 @@ def _build_host_context(plugin_id: str) -> Dict[str, Any]:
             "flow.get": True,
             "ai.chat": True,
             "ai.getModels": True,
+            "ai.getSkills": True,
+            "ai.getKnowledgeBases": True,
             "dataSource.register": True,
         },
     }
@@ -1163,6 +1165,10 @@ async def _invoke_host_api(plugin_id: str, method: str, params: Optional[Dict[st
         return await _invoke_ai_chat(payload)
     if method_name == "ai.getModels":
         return _invoke_ai_get_models()
+    if method_name == "ai.getSkills":
+        return _invoke_ai_get_skills()
+    if method_name == "ai.getKnowledgeBases":
+        return _invoke_ai_get_knowledge_bases()
     if method_name == "dataSource.register":
         return _invoke_data_source_register(payload)
     raise RuntimeError(i18n_t("errors.unsupported_host_api", detail=method_name))
@@ -1220,6 +1226,56 @@ def _invoke_ai_get_models() -> List[Dict[str, Any]]:
                 "customParams": m.get("customParams")
                 if isinstance(m.get("customParams"), dict)
                 else None,
+            }
+        )
+    return sanitized
+
+
+def _invoke_ai_get_skills() -> List[Dict[str, Any]]:
+    """宿主侧列出 AI Skills（脱敏）— 供插件后端通过 hostCall 获取技能清单。"""
+    from services.aiService import aiService as _ai
+
+    conf = _ai._load_conf()
+    skills = _ai._with_effective_skill_path(conf.get("skills", []) or [])
+    sanitized: List[Dict[str, Any]] = []
+    for s in skills:
+        if not isinstance(s, dict):
+            continue
+        sanitized.append(
+            {
+                "id": str(s.get("id") or ""),
+                "name": s.get("name"),
+                "description": s.get("description"),
+                "icon": s.get("icon"),
+                "tags": s.get("tags"),
+                "langs": s.get("langs"),
+                "enable": s.get("enable"),
+                "createdAt": s.get("createdAt"),
+                "updatedAt": s.get("updatedAt"),
+            }
+        )
+    return sanitized
+
+
+def _invoke_ai_get_knowledge_bases() -> List[Dict[str, Any]]:
+    """宿主侧列出知识库摘要（脱敏）— 不返回 embedding apiKey / 内部路径细节。"""
+    from services.knowledgeBaseService.knowledgeBaseService import _load_conf as _kb_load_conf
+
+    conf = _kb_load_conf()
+    sanitized: List[Dict[str, Any]] = []
+    for item in conf.get("knowledgeBases", []) or []:
+        if not isinstance(item, dict):
+            continue
+        sanitized.append(
+            {
+                "id": str(item.get("id") or ""),
+                "name": item.get("name"),
+                "description": item.get("description"),
+                "visibility": item.get("visibility"),
+                "status": item.get("status"),
+                "tags": item.get("tags"),
+                "createdAt": item.get("createdAt"),
+                "updatedAt": item.get("updatedAt"),
             }
         )
     return sanitized
