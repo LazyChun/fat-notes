@@ -1095,32 +1095,48 @@ export function emitEvent(name: string, payload?: unknown): void {
   });
 }
 
-/* ------------------- Router (in-memory) ------------------- */
+/* ------------------- Router (in-memory, per plugin) ------------------- */
 //
-// A single in-memory router shared across all bespoke plugins. Plugins
-// register route pages via `registerRoutePage` (informational — gives the
-// host visibility for breadcrumbs / global nav). Navigation goes through
-// `navigate`/`replace`/`back`, which mutate a history stack and notify
-// subscribers. Each plugin's WorkbenchPage reads `getCurrent()` to decide
-// which of its own route pages to render.
+// Each bespoke plugin owns an independent history stack. Sharing one global
+// stack caused plugins to clobber each other on activate (e.g. fat-tools
+// writing `/tools/text-diff` made fat-stock show a 404 on first open).
+// `registerRoutePage` remains host-wide (breadcrumbs / global nav). Each
+// plugin's WorkbenchPage still reads `getCurrent()` / `onChange()` against
+// its own stack.
 
 interface HistoryEntry extends RouteSnapshot {
-  /** PluginId that pushed the entry, for diagnostics only. */
-  pluginId?: string;
+  /** PluginId that owns this history entry. */
+  pluginId: string;
 }
 
-const routeHistory: HistoryEntry[] = [
-  { path: "", params: {}, pluginId: undefined },
-];
-const routeChangeListeners = new Set<(snapshot: RouteSnapshot) => void>();
+const routeHistoryByPlugin = new Map<string, HistoryEntry[]>();
+const routeChangeListenersByPlugin = new Map<
+  string,
+  Set<(snapshot: RouteSnapshot) => void>
+>();
 
-function currentRouteEntry(): HistoryEntry {
-  return routeHistory[routeHistory.length - 1];
+function emptyRouteEntry(pluginId: string): HistoryEntry {
+  return { path: "", params: {}, pluginId };
 }
 
-function emitRouteChange(entry: HistoryEntry): void {
+function getRouteHistory(pluginId: string): HistoryEntry[] {
+  let history = routeHistoryByPlugin.get(pluginId);
+  if (!history) {
+    history = [emptyRouteEntry(pluginId)];
+    routeHistoryByPlugin.set(pluginId, history);
+  }
+  return history;
+}
+
+function currentRouteEntry(pluginId: string): HistoryEntry {
+  const history = getRouteHistory(pluginId);
+  return history[history.length - 1];
+}
+
+function emitRouteChange(pluginId: string, entry: HistoryEntry): void {
   const snapshot: RouteSnapshot = { path: entry.path, params: entry.params };
-  routeChangeListeners.forEach((cb) => {
+  const listeners = routeChangeListenersByPlugin.get(pluginId);
+  listeners?.forEach((cb) => {
     try {
       cb(snapshot);
     } catch {
@@ -1137,6 +1153,7 @@ export function routerNavigate(
   path: string,
   params?: Record<string, unknown>,
 ): void {
+  const history = getRouteHistory(pluginId);
   const next: HistoryEntry = {
     path: String(path || ""),
     params: params && typeof params === "object" ? { ...params } : {},
@@ -1144,15 +1161,14 @@ export function routerNavigate(
   };
   // If the new entry matches the current top, just replace params to avoid
   // growing the stack with duplicate nav calls.
-  const top = currentRouteEntry();
+  const top = history[history.length - 1];
   if (top.path === next.path) {
     top.params = next.params;
-    top.pluginId = pluginId;
-    emitRouteChange(top);
+    emitRouteChange(pluginId, top);
     return;
   }
-  routeHistory.push(next);
-  emitRouteChange(next);
+  history.push(next);
+  emitRouteChange(pluginId, next);
 }
 
 export function routerReplace(
@@ -1160,33 +1176,45 @@ export function routerReplace(
   path: string,
   params?: Record<string, unknown>,
 ): void {
+  const history = getRouteHistory(pluginId);
   const next: HistoryEntry = {
     path: String(path || ""),
     params: params && typeof params === "object" ? { ...params } : {},
     pluginId,
   };
-  routeHistory[routeHistory.length - 1] = next;
-  emitRouteChange(next);
+  history[history.length - 1] = next;
+  emitRouteChange(pluginId, next);
 }
 
-export function routerBack(): void {
-  if (routeHistory.length <= 1) return;
-  routeHistory.pop();
-  emitRouteChange(currentRouteEntry());
+export function routerBack(pluginId: string): void {
+  const history = getRouteHistory(pluginId);
+  if (history.length <= 1) return;
+  history.pop();
+  emitRouteChange(pluginId, history[history.length - 1]);
 }
 
-export function routerGetCurrent(): RouteSnapshot {
-  const entry = currentRouteEntry();
+export function routerGetCurrent(pluginId: string): RouteSnapshot {
+  const entry = currentRouteEntry(pluginId);
   return { path: entry.path, params: entry.params };
 }
 
 export function routerSubscribe(
+  pluginId: string,
   cb: (snapshot: RouteSnapshot) => void,
 ): Disposable {
-  routeChangeListeners.add(cb);
+  let listeners = routeChangeListenersByPlugin.get(pluginId);
+  if (!listeners) {
+    listeners = new Set();
+    routeChangeListenersByPlugin.set(pluginId, listeners);
+  }
+  listeners.add(cb);
   return {
     dispose() {
-      routeChangeListeners.delete(cb);
+      const curr = routeChangeListenersByPlugin.get(pluginId);
+      curr?.delete(cb);
+      if (curr && curr.size === 0) {
+        routeChangeListenersByPlugin.delete(pluginId);
+      }
     },
   };
 }
@@ -1241,5 +1269,8 @@ export function disposePlugin(pluginId: string): void {
       hidePanelRequests.delete(key);
     }
   }
+  // Drop this plugin's private router history and listeners.
+  routeHistoryByPlugin.delete(pluginId);
+  routeChangeListenersByPlugin.delete(pluginId);
   notify();
 }

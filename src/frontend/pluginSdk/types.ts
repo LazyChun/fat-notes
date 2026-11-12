@@ -1423,8 +1423,8 @@ export interface TimeApi {
  * Plugins register route pages through `sdk.contributions.registerRoutePage()`
  * (which stores them in the host registry so the host can build breadcrumbs,
  * global navigation, etc.). Navigation itself goes through `sdk.router` —
- * the host maintains a single in-memory history stack and notifies
- * subscribers on every change.
+ * the host maintains a per-plugin in-memory history stack and notifies that
+ * plugin's subscribers on every change.
  *
  * `params` is an arbitrary JSON-serializable object the navigating plugin
  * passed to `navigate()`; route pages read it via `getCurrent()` / the
@@ -1475,7 +1475,7 @@ export interface FatNotesPluginSDK {
   ai: AiApi;
   /** Host asset repository (categories + files). */
   asset: AssetApi;
-  /** In-memory router shared across bespoke plugins. */
+  /** Per-plugin in-memory router (history is isolated between plugins). */
   router: RouterApi;
 }
 

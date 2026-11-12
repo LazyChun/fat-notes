@@ -16,6 +16,7 @@ Directory layout for a plugin with backend:
 
 import atexit
 import asyncio
+import ctypes
 import json
 import os
 import shutil
@@ -842,14 +843,19 @@ def retry_plugin_deps_install(plugin_id: str) -> Dict[str, Any]:
 
 
 def _frozen_runtime_roots() -> List[str]:
-    """打包进程自己的目录。不能传给系统 Python，否则会加载宿主的 DLL。"""
+    """PyInstaller 运行时目录。不能传给系统 Python，否则会加载宿主的 DLL。
+
+    只包含 `_MEIPASS` / `_internal`。安装根目录下还有 `extensions/`
+    （插件 backend 与 vendor）。把整个安装目录从 PYTHONPATH 剥掉后，
+    系统 Python 导入不到 vendor 里的 apscheduler，调度器会静默停用，
+    定时任务不再触发。 - By AICode
+    """
     roots: List[str] = []
     meipass = os.environ.get("_MEIPASS2") or getattr(sys, "_MEIPASS", None)
     if meipass:
         roots.append(str(meipass))
     if getattr(sys, "frozen", False):
         exe_dir = os.path.dirname(os.path.abspath(sys.executable))
-        roots.append(exe_dir)
         roots.append(os.path.join(exe_dir, "_internal"))
     unique: List[str] = []
     seen = set()
@@ -862,24 +868,81 @@ def _frozen_runtime_roots() -> List[str]:
     return unique
 
 
+def _frozen_path_exact_drops() -> List[str]:
+    """只从 PATH 去掉安装根目录本身，保留其下的 extensions。 - By AICode"""
+    if not getattr(sys, "frozen", False):
+        return []
+    return [os.path.dirname(os.path.abspath(sys.executable))]
+
+
 def _path_is_under(path: str, root: str) -> bool:
     path_n = os.path.normcase(os.path.normpath(path))
     root_n = os.path.normcase(os.path.normpath(root))
     return path_n == root_n or path_n.startswith(root_n + os.sep)
 
 
-def _strip_frozen_path_entries(value: str, roots: List[str]) -> str:
-    if not value or not roots:
+def _strip_frozen_path_entries(
+    value: str,
+    roots: List[str],
+    exact: Optional[List[str]] = None,
+) -> str:
+    if not value:
+        return value
+    exact_keys = {
+        os.path.normcase(os.path.normpath(item))
+        for item in (exact or [])
+        if item
+    }
+    if not roots and not exact_keys:
         return value
     kept: List[str] = []
     for part in value.split(os.pathsep):
-        text = part.strip()
+        text = part.strip().strip('"')
         if not text:
+            continue
+        path_key = os.path.normcase(os.path.normpath(text))
+        if path_key in exact_keys:
             continue
         if any(_path_is_under(text, root) for root in roots):
             continue
         kept.append(text)
     return os.pathsep.join(kept)
+
+
+def _disable_process_timer_throttling(process_handle: int) -> None:
+    """关掉插件子进程的 Windows 计时器节流。
+
+    打包程序没有控制台，CREATE_NO_WINDOW 的插件进程会被当成后台进程，
+    sleep / wait 可以晚几十分钟，cron 就过点不跑。64 位句柄必须按指针传递。 - By AICode
+    """
+    if sys.platform != "win32" or not process_handle:
+        return
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+        class _ProcessPowerThrottlingState(ctypes.Structure):
+            _fields_ = [
+                ("Version", ctypes.c_ulong),
+                ("ControlMask", ctypes.c_ulong),
+                ("StateMask", ctypes.c_ulong),
+            ]
+
+        kernel32.SetProcessInformation.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            ctypes.c_ulong,
+        ]
+        kernel32.SetProcessInformation.restype = ctypes.c_int
+        state = _ProcessPowerThrottlingState(1, 0x1 | 0x4, 0)
+        kernel32.SetProcessInformation(
+            ctypes.c_void_p(process_handle),
+            4,
+            ctypes.byref(state),
+            ctypes.sizeof(state),
+        )
+    except Exception:
+        pass
 
 
 def _prepare_plugin_python_env(env: Dict[str, str]) -> Dict[str, str]:
@@ -893,14 +956,17 @@ def _prepare_plugin_python_env(env: Dict[str, str]) -> Dict[str, str]:
     """
     prepared = dict(env)
     roots = _frozen_runtime_roots()
+    exact = _frozen_path_exact_drops()
     for key in list(prepared):
         if key in {"_MEIPASS2", "PYTHONHOME"} or key.startswith("_PYI_"):
             prepared.pop(key, None)
-    if roots:
-        prepared["PATH"] = _strip_frozen_path_entries(prepared.get("PATH", ""), roots)
+    if roots or exact:
+        prepared["PATH"] = _strip_frozen_path_entries(
+            prepared.get("PATH", ""), roots, exact
+        )
         if prepared.get("PYTHONPATH"):
             prepared["PYTHONPATH"] = _strip_frozen_path_entries(
-                prepared.get("PYTHONPATH", ""), roots
+                prepared.get("PYTHONPATH", ""), roots, exact
             )
     prepared["PYTHONUTF8"] = "1"
     prepared["PYTHONIOENCODING"] = "utf-8"
@@ -1698,6 +1764,8 @@ def start_plugin_backend(plugin_id: str) -> bool:
     except Exception as e:
         print(f"[pluginBackend] Failed to start backend for {plugin_id}: {e}", file=sys.stderr)
         return False
+
+    _disable_process_timer_throttling(int(getattr(process, "_handle", 0) or 0))
 
     proc = PluginBackendProcess(canonical, process, backend_dir)
 

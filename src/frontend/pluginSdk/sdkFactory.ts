@@ -1515,11 +1515,11 @@ function buildTimeApi(): TimeApi {
 
 // ── Router API ────────────────────────────────────────────────────────────
 //
-// The host exposes a single in-memory router to bespoke plugins. Plugins
+// The host exposes a per-plugin in-memory router to bespoke plugins. Plugins
 // register route pages through `sdk.contributions.registerRoutePage()` for
 // host-side visibility (breadcrumbs, global navigation). Navigation itself
-// goes through this API: the host keeps a history stack and notifies
-// subscribers on every change. Each plugin's WorkbenchPage reads
+// goes through this API: each plugin keeps its own history stack and only
+// its subscribers are notified. Each plugin's WorkbenchPage reads
 // `getCurrent()` (or subscribes via `onChange()`) to decide which of its
 // own route pages to render.
 function buildRouterApi(pluginId: string): RouterApi {
@@ -1531,13 +1531,13 @@ function buildRouterApi(pluginId: string): RouterApi {
       routerReplace(pluginId, path, params);
     },
     back(): void {
-      routerBack();
+      routerBack(pluginId);
     },
     getCurrent() {
-      return routerGetCurrent();
+      return routerGetCurrent(pluginId);
     },
     onChange(cb) {
-      return routerSubscribe(cb);
+      return routerSubscribe(pluginId, cb);
     },
   };
 }
