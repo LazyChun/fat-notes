@@ -125,8 +125,8 @@ const matchPluginItems = (query: string): PluginGlobalSearchItem[] => {
             providerId: provider.id,
             itemId: item.id,
             activityId: item.activityId || "",
-            // 触发本次命中的搜索文本：随历史记录落库，recent 重放时还原（inputPattern 自动填入用）
-            query: query.trim(),
+            // 仅 inputPattern 命中时落库 query（自动填入用）；名称/描述/关键词命中只打开不填入
+            ...(matched.field === "input" ? { query: query.trim() } : {}),
           },
         },
         match: { field: matched.field, ranges: [], score: matched.score },
@@ -266,9 +266,9 @@ const SearchPanel: React.FC<SearchPanelProps> = (props) => {
         if (activityId) {
           dispatch(onActiveMenu(`bespoke:${activityId}`));
         }
-        // 优先用 payload 里落库的触发文本（recent 重放场景），否则用当前输入
+        // 仅 inputPattern 命中时 payload 带 query；名称/描述命中不传，避免把「计算器」等塞进输入框
         const triggerQuery =
-          String(actionPayload.query || "") || query.trim() || undefined;
+          String(actionPayload.query || "").trim() || undefined;
         resolved.item.onSelect?.(triggerQuery);
       } else {
         if (item.type === "collection") {
