@@ -584,6 +584,47 @@ def pickFilesDialog(windowUid:str):
    return {"code": 200, "message": "success", "data": {"paths": paths, "cancelled": not paths}, "isOk": True}
 
 
+# 通用另存为对话框（仅选路径，不写文件）—— FastAPI 子进程回调 UI 进程使用。
+# 见 dialogService.pick_save_path / save_file。
+@uiServer.route('/saveFileDialog/<windowUid>', method='POST')
+def saveFileDialog(windowUid: str):
+   win = findWindow(windowUid)
+   if win is None:
+      return {"code": 300, "message": i18n_t("errors.window_not_found"), "data": {}, "isOk": False}
+   try:
+      body = bRequest.json or {}
+   except Exception:
+      body = {}
+   from services.dialogService import dialogService as _dlgService
+   filename = _dlgService._sanitize_save_filename(body.get("filename"))
+   filters = body.get("filters")
+   file_types = _dlgService._build_filter_string(filters)
+   save_dir = _dlgService._default_save_directory()
+   try:
+      kwargs = {
+         "directory": save_dir,
+         "save_filename": filename,
+      }
+      if file_types:
+         kwargs["file_types"] = file_types
+      result = win.create_file_dialog(_dlgService._save_dialog_type(), **kwargs)
+   except TypeError:
+      try:
+         result = win.create_file_dialog(
+            _dlgService._save_dialog_type(),
+            save_filename=filename,
+         )
+      except Exception as e:
+         return {"code": 500, "message": str(e), "data": {}, "isOk": False}
+   except Exception as e:
+      return {"code": 500, "message": str(e), "data": {}, "isOk": False}
+   if not result:
+      return {"code": 200, "message": "success", "data": {"path": None, "cancelled": True}, "isOk": True}
+   path = result[0] if not isinstance(result, str) else result
+   path = _dlgService._ensure_save_extension(os.path.normpath(str(path)), filters)
+   return {"code": 200, "message": "success", "data": {"path": path, "cancelled": False}, "isOk": True}
+
+
 def _png_save_name(raw_name):
    name = os.path.basename(str(raw_name or "").replace("\\", "/")).strip()
    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .") or "screenshot"

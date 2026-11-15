@@ -1084,6 +1084,7 @@ def _build_host_context(plugin_id: str) -> Dict[str, Any]:
             "system.pickFiles": True,
             "system.pickFolder": True,
             "system.openPath": True,
+            "system.saveFile": True,
             "ffmpeg.getPaths": True,
             "ffmpeg.probe": True,
             "ffmpeg.convert": True,
@@ -1135,6 +1136,16 @@ async def _invoke_host_api(plugin_id: str, method: str, params: Optional[Dict[st
 
         return await asyncio.to_thread(
             _dlg.open_path, payload.get("path"), bool(payload.get("select", False))
+        )
+    if method_name == "system.saveFile":
+        from services.dialogService import dialogService as _dlg
+
+        return await asyncio.to_thread(
+            _dlg.save_file,
+            payload.get("filename") or "export.txt",
+            payload.get("content") or "",
+            str(payload.get("encoding") or "utf-8"),
+            payload.get("filters"),
         )
     if method_name == "ffmpeg.getPaths":
         from services.ffmpegService import ffmpegService as _ff
