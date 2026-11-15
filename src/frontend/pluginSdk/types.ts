@@ -470,7 +470,10 @@ export interface PluginSearchItemDef {
   inputPattern?: RegExp;
   /** 点击后需激活的活动栏/工作台页共用 id（如 fat-tools.main）；缺省不切换视图 */
   activityId?: string;
-  /** 点击回调（宿主切换视图后执行）；query 为触发本次命中的搜索文本（inputPattern 场景自动填入用） */
+  /**
+   * 点击回调（宿主切换视图后执行）。
+   * query 仅在 inputPattern 命中时传入（自动填入用）；名称/描述/关键词命中时不传。
+   */
   onSelect?: (query?: string) => void;
 }
 
