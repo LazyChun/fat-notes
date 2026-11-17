@@ -4,11 +4,12 @@
  * @author AgentCode
  * @date 2026-08-17
  */
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import classNames from "classnames";
 import styles from "./CalendarPicker.less";
 import { Calendar } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
+import { useSafeState } from "ahooks";
 import { useI18n } from "hooks";
 import { TIME_FORMAT } from "@/utils/time";
 
@@ -48,8 +49,8 @@ const CalendarPicker = (props: CalendarPickerProps) => {
 
   const disabledDate = (current: Dayjs) => current.isAfter(maxDate, "day");
 
-  // 当前选中天（绝对时间还原；相对时间时不高亮、面板回到当月） - AgentCode
-  const value = useMemo(() => {
+  // 已提交选中天（绝对时间还原；相对时间时无选中高亮） - AgentCode
+  const selectedDate = useMemo(() => {
     if (!relativeTime && startTime && endTime) {
       const d = dayjs(startTime);
       if (d.isValid()) return d;
@@ -57,10 +58,21 @@ const CalendarPicker = (props: CalendarPickerProps) => {
     return null;
   }, [relativeTime, startTime, endTime]);
 
-  // 选中某天 → 该天 00:00:00 ~ 23:59:59 - AgentCode
-  // antd Calendar 头部翻月/切年也会触发 onSelect（source 为 undefined），
-  // 仅点击具体日期（source === "date"）才提交并关闭 - AgentCode
+  // 面板定位与选中值分离：受控 value 不随切月更新时，头部年月下拉会切不过去 - AgentCode
+  const [panelValue, setPanelValue] = useSafeState<Dayjs>(
+    () => selectedDate ?? dayjs(),
+  );
+
+  // 外部选中变化（最近使用/父级回填）时，面板跟到该月 - AgentCode
+  useEffect(() => {
+    if (selectedDate) {
+      setPanelValue(selectedDate);
+    }
+  }, [selectedDate, setPanelValue]);
+
+  // 头部翻月/切年：只挪面板，不提交；点具体日期才提交并关闭 - AgentCode
   const handleSelect = (d: Dayjs, info: { source?: string }) => {
+    setPanelValue(d);
     if (info.source !== "date") return;
     if (d.isAfter(maxDate, "day")) return;
     onUpdateTime(
@@ -69,6 +81,11 @@ const CalendarPicker = (props: CalendarPickerProps) => {
       d.endOf("day").format(TIME_FORMAT),
     );
     onClose();
+  };
+
+  // 面板跨越月/年时同步定位（与 onSelect 互补，保证受控 value 跟上） - AgentCode
+  const handlePanelChange = (d: Dayjs) => {
+    setPanelValue(d);
   };
 
   // 染色索引：YYYY-MM-DD → mark - AgentCode
@@ -84,7 +101,7 @@ const CalendarPicker = (props: CalendarPickerProps) => {
   }, [dateMarks]);
 
   // 日期格渲染：复刻 antd mini 日历默认结构，命中染色的日期叠加自定义颜色 - AgentCode
-  // 选中态/禁用态优先保持 antd 默认样式（避免内联色覆盖高亮与置灰） - AgentCode
+  // 选中态以已提交 selectedDate 为准（面板翻月时 value 会变，不能跟 panelValue） - AgentCode
   const fullCellRender = (
     current: Dayjs,
     info: { type?: string },
@@ -92,15 +109,19 @@ const CalendarPicker = (props: CalendarPickerProps) => {
     if (info.type !== "date") return undefined;
     const key = current.format("YYYY-MM-DD");
     const mark = markMap.get(key);
+    const isSelected = Boolean(
+      selectedDate && current.isSame(selectedDate, "day"),
+    );
     const marked =
       mark &&
       !disabledDate(current) &&
-      !(value && current.isSame(value, "day")) &&
+      !isSelected &&
       Boolean(mark.color || mark.background);
     return (
       <div
         className={classNames("ant-picker-cell-inner", "ant-calendar-date", {
           [`${styles.markedCell}`]: Boolean(marked),
+          [`${styles.selectedCell}`]: isSelected,
         })}
         style={
           marked
@@ -125,9 +146,10 @@ const CalendarPicker = (props: CalendarPickerProps) => {
       <div className={classNames(styles.calendar)}>
         <Calendar
           fullscreen={false}
-          value={value ?? undefined}
+          value={panelValue}
           disabledDate={disabledDate}
           onSelect={handleSelect}
+          onPanelChange={handlePanelChange}
           fullCellRender={fullCellRender}
         />
       </div>

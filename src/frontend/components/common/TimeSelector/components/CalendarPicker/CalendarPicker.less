@@ -36,10 +36,22 @@
     :global(.ant-picker-calendar-mode-switch) {
       display: none;
     }
+
+    // 翻月时 value 跟面板走，antd 会把「同日号」标成选中；清掉后改由 .selectedCell 标记已提交日 - AgentCode
+    :global(.ant-picker-cell-selected .ant-picker-cell-inner) {
+      background: transparent;
+      color: inherit;
+    }
   }
 }
 
 // 染色日期格：颜色由内联 style 提供（color/background），此处补充字重强调 - AgentCode
 .markedCell {
   font-weight: 600;
+}
+
+// 已提交选中日：对齐 antd mini 日历选中态（提高优先级盖过上面的清除规则） - AgentCode
+.selectedCell {
+  background: var(--ant-color-primary, #1677ff) !important;
+  color: #fff !important;
 }
