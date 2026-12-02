@@ -1096,6 +1096,13 @@ def start_application():
      os.environ[API_TOKEN_ENV] = secrets.token_urlsafe(32)
      # 发布端口隔离的运行时令牌，供独立启动的本机 MCP 桥鉴权 - By AICode
      publish_api_token_file(actual_port)
+     # 写出通用 MCP 客户端配置。打包后指向 FatNotesMcp.exe，开发时指向当前 Python。
+     try:
+         from mcp_stdio_server import publish_mcp_client_config
+         published = publish_mcp_client_config(f"http://127.0.0.1:{actual_port}")
+         print(f"[mcp] 客户端配置已写入 {published}")
+     except Exception as exc:
+         print(f"[mcp] 写入客户端配置失败: {exc}")
 
      # 启动fastApi服务
      fastApiProcess = multiprocessing.Process(target=start_fast_api,args=(actual_port,),name=fast_api_process_name)

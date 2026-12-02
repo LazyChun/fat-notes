@@ -18,6 +18,7 @@ from d_types import Resp
 from engine.BlockFlowEngine import BlockFlowEngine
 from services import configService, fileService
 from services.fatMcpService import fatMcpService
+from services.mcpService.mcpCatalog import list_categories, list_tools
 from services.flowService.flowService import _load_flow_by_id
 from services.llmService.llmService import llm_provider
 from services.agentService.agentService import agent_tool_provider
@@ -154,6 +155,11 @@ class ToolRenamePathInput(BaseModel):
     id: str
     oldRelPath: str
     newRelPath: str
+
+
+class McpCatalogInput(BaseModel):
+    category: Optional[str] = None
+    keyword: Optional[str] = None
 
 
 def _list_dir_tree(root: str, rel: str = "") -> List[Dict[str, Any]]:
@@ -547,7 +553,34 @@ def _pick_tool(conf: Dict[str, Any], tool_id: str) -> Optional[Dict[str, Any]]:
     tools = conf.get("mcpTools", [])
     if not isinstance(tools, list):
         return None
-    return next((t for t in tools if isinstance(t, dict) and t.get("id") == tool_id), None)
+    tid = str(tool_id or "").strip()
+    if not tid:
+        return None
+    by_id = next((t for t in tools if isinstance(t, dict) and t.get("id") == tid), None)
+    if by_id:
+        return by_id
+    return next(
+        (t for t in tools if isinstance(t, dict) and str(t.get("name") or "").strip() == tid),
+        None,
+    )
+
+
+@mcpApp.post("/listCategories", response_model=Resp)
+def list_mcp_categories():
+    """返回已启用 MCP 工具的分类摘要，供外部 agent 先发现再调用。"""
+    conf = _load_conf()
+    return Resp.ok(list_categories(conf.get("mcpTools") or []))
+
+
+@mcpApp.post("/listTools", response_model=Resp)
+def list_mcp_tools(input: McpCatalogInput):
+    """返回工具入参说明。不包含源码、地址和请求头。"""
+    conf = _load_conf()
+    try:
+        data = list_tools(conf.get("mcpTools") or [], input.category, input.keyword)
+    except ValueError as exc:
+        return Resp.fail(str(exc))
+    return Resp.ok(data)
 
 
 def _resolve_flow_conf(tool: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:

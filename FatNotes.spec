@@ -37,6 +37,40 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
+# 主程序是无控制台窗口。stdio MCP 必须用单独的控制台程序，否则打包后没有标准输入输出。
+mcp_a = Analysis(
+    ['src/mcp_stdio_server.py'],
+    pathex=[],
+    binaries=[],
+    datas=[],
+    hiddenimports=[],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=EXCLUDES,
+    noarchive=False,
+    optimize=0,
+)
+mcp_pyz = PYZ(mcp_a.pure)
+mcp_exe = EXE(
+    mcp_pyz,
+    mcp_a.scripts,
+    [],
+    exclude_binaries=True,
+    name='FatNotesMcp',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    console=True,
+    disable_windowed_traceback=False,
+    icon='src/assets/app-icon.ico',
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+)
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -61,6 +95,9 @@ coll = COLLECT(
     exe,
     a.binaries,
     a.datas,
+    mcp_exe,
+    mcp_a.binaries,
+    mcp_a.datas,
     strip=False,
     upx=True,
     # UPX 压缩 Tcl/Tk 动态库后，打包程序里 tkinter 会无法初始化。
