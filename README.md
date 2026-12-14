@@ -1,187 +1,231 @@
 # FatNotes
 
-本地优先的块级笔记与低代码工作台 —— 笔记、仪表盘、自动化流程、AI 助手，全部集成在一个 Windows 桌面应用中。
+[English](./README.en.md) · [官网](https://lazychun.github.io/fat-notes-home) · [功能总览](https://lazychun.github.io/fat-notes-home/docs/guides/features) · [下载 Windows 版](https://lazychun.github.io/fat-notes-home/download)
 
-## 核心特性
+**让知识真正流动起来。** FatNotes（肥宅笔记）是本地优先的 Windows 桌面工作台。侧栏里的 Agent 看得到当前笔记、看板和知识库：它会自己思考、调用工具，并直接改页面上的块和查询。
 
-### 块级画布
+本地优先 · 无需注册 · 数据留在你的电脑 · Windows 10+
 
-以「块（Block）」为基本单位自由搭建页面，基于 GridStack 拖拽布局，内置 60+ 块类型：
+<p align="center">
+  <img src="docs/images/readme/ai-assistant.png" alt="侧栏 Agent 停在流量看板旁，展开思考步骤，并创建图表卡片" width="920">
+</p>
 
-- **文档**：文本、Markdown、富文本（Slate）、代码（Monaco）、Excel（Univer）、Word、PPT、PDF
-- **图表**：折线、饼图、雷达、热力、K 线、树图、矩形树图、桑基、漏斗、象形柱、主题河流（ECharts）
-- **媒体**：图片、视频、音频、走马灯、IFrame、二维码
-- **表单与控件**：输入框、日期、开关、单选、多选、下拉、滑块、颜色选择器、上传、穿梭框、级联选择
-- **布局**：分组、面板、页签、分割面板、主面板 / 侧栏 / 状态栏 / 菜单栏
-- **数据**：数据源、表格、过滤器、时间过滤器、爬虫、ETL DAG
-- **其他**：终端（xterm）、拓扑图、流程图、泳道图、思维卡片、屏幕任务、时钟任务、变量、弹框 / 抽屉 / 通知
+<p align="center"><i>侧栏 Agent 对着当前看板说话：展开思考步骤，创建图表，再按你的补充去绑数据。</i></p>
 
-### 流程引擎
+## 它把这些事放在一起做
 
-`BlockFlowEngine`（Python）配合画布编排，把块、动作、事件、定时任务串成可执行的自动化工作流，流程图与 ETL DAG 均为内置块类型。
+| 分开做的时候 | 在 FatNotes 里 |
+| --- | --- |
+| 笔记写完就沉下去，数字还在 Excel 里 | 笔记、表格、图表、表单放在**同一页**，改一处，相关联的块一起变 |
+| 做张报表要开数据库客户端、再截图贴回文档 | 直连 SQLite / MySQL / PostgreSQL 等，查询结果直接变成看板 |
+| 重复的整理、转换、提醒靠手工 | 可视化流程把「查询 → 转换 → 通知 → 写入」串成可执行工作流 |
+| AI 只是一个聊天气泡，碰不到你的页面 | Agent 读当前看板和知识库，创建图表、补 SQL，并调用 MCP 和技能 |
 
-### AI 能力
+五件事撑起整个工作台：
 
-- LLM 聊天（次级侧栏为聊天块保留位）、Agent、技能与记忆
-- 知识库（RAG 检索）
-- OCR / TTS / ASR
-- MCP（Model Context Protocol）服务接入
+- **Agent** — 看得到当前页面；策略、技能、MCP；多轮调用工具并改工作台
+- **块级画布** — 60+ 种块，拖拽布局
+- **数据看板** — 多数据源、筛选联动
+- **流程自动化** — 条件、循环、定时；Agent 也可以作为一个节点接进去
+- **插件** — 运行时加载，重能力按需安装，宿主保持轻
 
-### 数据能力
+---
 
-多数据源管理、查询 / 变更（Query / Mutation）、SQLite 存储、Excel / Word / PPT / PDF 解析（pandas、openpyxl、python-docx、python-pptx、pypdf）。
+## Agent：看得到页面，也能动手
 
-### 插件系统
+它停在工作台右侧，`Ctrl + K` →「打开 Chat」即可唤起。思考步骤可以展开。你让它建一张流量折线图，它会创建块并说明类型、位置和数据绑定；接着可以补 SQL、改图表，或调用已经接入的 MCP 工具和技能。
 
-基于 **Module Federation** 在运行时加载 bespoke 插件，插件可贡献块类型、流程节点、活动栏图标、侧边栏、面板页签、路由页、搜索提供者、AI 设置页、右键菜单等。宿主保持零重型依赖，chromadb / PaddleOCR / Playwright 等重量级能力均由插件按需安装。
+策略在 AI 设置里保存，对话里直接选用：
 
-### 体验细节
+- **工具选择**：顺序执行、选最匹配的一个，或并行调用
+- **任务拆解**：整段执行，或自动拆成子任务
+- **结果处理**：直接返回，或再汇总成一段
+- **停止条件**，以及最大迭代次数（1–50）
 
-- 全局搜索（内置 ripgrep）
-- 中英双语（react-intl + python-i18n，zh_CN / en_US）
-- Frameless 自定义窗口（WebView2 + Win32 原生边框方案）
-- 应用内自动更新（独立 updater 进程）
-- 首次启动自动按需下载 ffmpeg 二进制（供媒体播放 / 转码节点使用）
+同一套 Agent 也能拖进流程画布，和 LLM、问题分类、知识检索串成一条思维流程，结果写回页面上的块。向量库和 OCR 由 [AI 基座](https://lazychun.github.io/fat-notes-home/docs/plugins/fat-ai-base) 按需安装。
 
-## 架构
+## 笔记和看板在同一页
 
-```
-┌─────────────────────────────────────────────┐
-│              pywebview (WebView2)           │  桌面窗口壳
-├─────────────────────────────────────────────┤
-│  React 18 + antd 6 + Redux Toolkit          │  前端（Bottle 伺服，默认 :8888）
-│  pluginSdk: Module Federation 插件加载        │
-├─────────────────────────────────────────────┤
-│  FastAPI（默认 :8022）+ 40+ Python services  │  业务后端
-│  engine/BlockFlowEngine                     │  流程执行引擎
-├─────────────────────────────────────────────┤
-│  extensions/                                 │  运行时插件目录
-│  ├── bespokePlugins/{local,remote}/<id>/    │  高级插件
-│  ├── collections/ · queries/                 │  扩展集合
-└─────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/images/readme/notebook.png" alt="笔记页：Markdown、富文本卡片、周报模板和配色笔记排在同一块画布上" width="920">
+</p>
 
-- 前后端通过 HTTP（axios）通信，实际后端端口在启动时注入 `window.__FAT_SERVER_PORT__`
-- 端口被占用时自动切换可用端口
-- 后端服务包括：block / blocksboard / flow / ai / llm / agent / knowledgeBase / mcp / ocr / tts / asr / db / ds / spider / search / terminal / extension / plugin / update 等 40+ 个
+<p align="center"><i>同一页里：Markdown、富文本卡片、周报模板。页面由可拖拽的「块」拼出来，Agent 的修改直接落在这些块上。</i></p>
 
-## 技术栈
+## 数据看板：查询结果直接长成图
 
-| 层          | 技术                                                       |
-| ----------- | ---------------------------------------------------------- |
-| 桌面壳      | pywebview 6（WebView2）、Win32 API（ctypes）               |
-| 后端        | Python 3.12、FastAPI、Uvicorn、Bottle、SQLite（aiosqlite） |
-| 前端框架    | React 18、Redux Toolkit、react-intl                        |
-| UI 组件     | antd 6.x、@ant-design/icons、lucide-react                  |
-| 编辑器      | Monaco Editor、Slate（富文本）、@uiw/react-md-editor       |
-| 电子表格    | Univer（@univerjs/preset-sheets-core）                     |
-| 图表        | ECharts 6、echarts-for-react                               |
-| 画布 / 图形 | AntV X6、GridStack、@dnd-kit                               |
-| 终端        | @xterm/xterm                                               |
-| 插件        | @module-federation/runtime                                 |
-| 打包        | Webpack 5、PyInstaller                                     |
+同一份数据可以同时驱动数字卡、趋势、排行、蜂群、仪表盘、饼图和明细表。下面这页展廊里的图，都由同一份销售订单查询驱动。
 
-## Windows SmartScreen 提示
+<p align="center">
+  <img src="docs/images/readme/charts-display.png" alt="图表展廊：数字卡、折线、柱状、面积、排行、蜂群、仪表盘、饼图和数据表" width="920">
+</p>
 
-FatNotes 安装包目前由个人开发者发布，暂未购买商业代码签名证书，首次运行安装包时 Windows 可能弹出「Windows 已保护你的电脑」蓝色警告。这是 SmartScreen 对未签名新软件的标准提示，不影响正常安装，两种方式均可继续：
+时间范围一改，整页图表一起刷新。快捷区间（今天 / 最近 N 分钟 / 最近 N 小时）和绝对时间可以随时切换。
 
-**方式一：安装时直接放行**
+<p align="center">
+  <img src="docs/images/readme/time-filter.gif" alt="时间过滤器联动：切换时间范围后，页面上的图表一起刷新" width="920">
+</p>
 
-1. 在警告弹窗中点击「更多信息」
-2. 点击「仍要运行」
+数据库和表格也不用另开软件。左侧是内置的库管理（SQLite、MySQL、PostgreSQL、MariaDB、TimescaleDB），右侧是嵌在笔记里的电子表格，公式和多页签可以直接维护业务表。
 
-**方式二：提前解除锁定（推荐，之后运行不再弹窗）**
+<p align="center">
+  <img src="docs/images/readme/db-manager.png" alt="数据库管理器：浏览已连接数据源的表结构与数据" width="48%">
+  <img src="docs/images/readme/univer-sheet.png" alt="电子表格块：在笔记页里维护带公式的费用明细" width="48%">
+</p>
 
-1. 右键安装包 →「属性」
-2. 勾选「解除锁定」（General 选项卡底部）→「确定」
+Excel / Word / PPT / PDF 也能解析成结构化数据，再交给看板或 AI。
 
-后续版本接入代码签名后，该提示会自动消失。
+## 流程：拖成一条会自己跑的线
 
-## 快速开始
+流程画布把任务拆成节点。条件、循环、查库、HTTP、代码、屏幕操作、定时任务都可以连在一起，Agent 也可以作为一个节点接进去。跑完的结果写回页面上的块，并可以弹出通知。
 
-### 环境要求
+<p align="center">
+  <img src="docs/images/readme/flow.png" alt="流程画布：异常告警处理流程，从分支判断连到 HTTP、代码执行和结果通知" width="920">
+</p>
 
-- Windows 10+（需 WebView2 运行时）
-- Python **3.12.3**（请勿使用 3.13+，`cgi` 模块已被移除会报错）
+下面这条演示：填入 Unix 时间戳，点一次运行，转换结果回填到文本块。同样的接法可以套到日志清洗、定时抓取和超期提醒上。
+
+<p align="center">
+  <img src="docs/images/readme/flow-run.gif" alt="流程运行：输入时间戳后，结果自动回填到页面上的文本块" width="920">
+</p>
+
+ETL DAG 本身也是画布上的一种块，可以和输入框、图表放在同一页，做成「输入 → 处理 → 可视化」的小应用。
+
+## 图，和能把工作台变成另一款软件的插件
+
+流程图、思维导图、关系图直接画在块里，双击即可编辑，适合把系统结构、业务流程和知识关联留在笔记旁边。
+
+<p align="center">
+  <img src="docs/images/readme/diagrams.png" alt="同一页上的流程图、思维导图和关系图" width="920">
+</p>
+
+插件按 VS Code 式的贡献点接入：活动栏、侧栏、自定义块、流程节点、命令和设置页。宿主保持零重型依赖，chromadb、Playwright 等都随插件安装。装上之后，FatNotes 可以是小说工作台、面试题库、工具箱、剪辑台或图片编辑器。
+
+<p align="center">
+  <img src="docs/images/readme/plugin-pen.png" alt="肥笔插件：小说项目的事件时间线与世界观侧栏" width="48%">
+  <img src="docs/images/readme/plugin-interview.png" alt="IT 面试题库插件：按方向刷题，算法题可逐步演示" width="48%">
+</p>
+
+| 插件 | 装上之后 |
+| --- | --- |
+| [肥笔 FatPen](https://lazychun.github.io/fat-notes-home/docs/plugins/fat-pen) | 卷 / 章 / 大纲、世界观、地图工坊、取名与风格设定 |
+| [IT 面试题库](https://lazychun.github.io/fat-notes-home/docs/plugins/fat-it-interview) | 按方向刷题，算法逐步演示，部分代码块可直接运行 |
+| [工具箱 FatTools](https://lazychun.github.io/fat-notes-home/docs/plugins/fat-tools) | 126 个本地小工具，文本、编码、开发、文件 |
+| [肥图表 / 关系与流程图](https://lazychun.github.io/fat-notes-home/docs/plugins) | 趋势与仪表盘等图表块；流程图、思维导图、关系图 |
+| [肥剪 / 肥图 / 肥音](https://lazychun.github.io/fat-notes-home/docs/plugins) | 多轨剪辑、图层修图、五线谱与钢琴卷帘 |
+| [AI 基座 / 浏览器控制](https://lazychun.github.io/fat-notes-home/docs/plugins) | 知识库、知识检索节点与 OCR；Playwright 浏览器自动化节点 |
+
+更多插件见 [插件总览](https://lazychun.github.io/fat-notes-home/docs/plugins)。
+
+## 块类型一览
+
+| 分类 | 代表块 |
+| --- | --- |
+| 文档 | 文本、Markdown、富文本、代码（Monaco）、Excel、Word、PPT、PDF |
+| 图表 | 折线、饼图、雷达、热力、K 线、树图、桑基、漏斗等（ECharts） |
+| 媒体 | 图片、视频、音频、走马灯、IFrame、二维码 |
+| 表单 | 输入、日期、开关、选择、滑块、颜色、上传、穿梭框、级联 |
+| 布局 | 分组、面板、页签、分割、主面板 / 侧栏 / 状态栏 / 菜单栏 |
+| 数据 | 数据源、表格、过滤器、时间过滤器、爬虫、ETL DAG |
+| 其他 | 终端、拓扑、流程图、泳道、思维卡片、屏幕任务、定时、变量、弹框 |
+
+另外还有：全局搜索（内置 ripgrep）、中英界面、应用内更新、自定义无边框窗口。首次需要媒体转码时，会按需下载 ffmpeg。
+
+截图来自当前版本的演示工作空间，界面会随版本略有变化。完整导览见 [功能总览](https://lazychun.github.io/fat-notes-home/docs/guides/features)。
+
+## 安装
+
+前往 [下载页](https://lazychun.github.io/fat-notes-home/download) 获取当前 Windows 安装包。系统要求：Windows 10 及以上，需 WebView2 运行时（Win10 / 11 一般已自带）。安装后选一个本地目录作为工作空间，笔记、附件和配置都写在这个目录里。
+
+安装包由个人开发者发布，暂未购买商业代码签名证书。首次运行时 Windows SmartScreen 可能提示「Windows 已保护你的电脑」，可以这样继续：
+
+1. 在警告里点「更多信息」→「仍要运行」
+2. 或先右键安装包 →「属性」→ 勾选「解除锁定」→「确定」，之后再运行
+
+## 从源码运行
+
+适合改 FatNotes 本身。只用软件的话，安装包即可，不必配这套环境。
+
+- Windows 10+（WebView2）
+- Python **3.12.3**（不要用 3.13+，`cgi` 模块已移除）
 - Node.js ≥ 18
 
-### 安装依赖
-
 ```bash
-# 前端依赖
 npm install
-
-# Python 依赖
 pip install -r requirements.txt
 ```
 
-### 开发运行
-
-需要两个终端：
+两个终端：
 
 ```bash
-# 终端 1：前端 watch 构建（输出到 dist/static/web）
+# 终端 1：前端 watch，输出到 dist/static/web
 npm run dev
 
-# 终端 2：以开发模式启动桌面应用（PowerShell）
+# 终端 2：开发模式启动桌面应用（PowerShell）
 $env:PY_MODE='dev'; python src/main.py
 ```
 
-开发模式下：
+开发模式下 FastAPI 热重载，webpack 增量构建，Bottle（默认 `:8888`）直接伺服前端。CMD 请用 `set PY_MODE=dev && python src/main.py`。端口被占用时会自动换一个可用端口，实际后端端口写入 `window.__FAT_SERVER_PORT__`。
 
-- FastAPI 以 `reload=True` 启动，后端代码改动自动重载
-- webpack watch 增量重建前端，Bottle UI 服务（默认 :8888）直接伺服 `dist/static/web`
-- CMD 下请用 `set PY_MODE=dev && python src/main.py`
-
-### 生产打包
+生产打包：
 
 ```bash
 pack.bat
 ```
 
-一键完成：前端 `npm run build` → 版本号写入（`scripts/pack_version.py`）→ PyInstaller 打包主程序（`FatNotes.spec`）→ Inno Setup 6 打出安装包 `dist/FatNotes-Setup-<appVersion>.exe`（`installer/FatNotes.iss`）。打包机需安装 [Inno Setup 6](https://jrsoftware.org/isdl.php)。
+依次完成前端构建、版本号写入、PyInstaller 打包、Inno Setup 6 生成 `dist/FatNotes-Setup-<版本>.exe`。打包机需要安装 [Inno Setup 6](https://jrsoftware.org/isdl.php)。
 
-## 目录结构
+### 架构
+
+```
+┌─────────────────────────────────────────────┐
+│              pywebview (WebView2)           │  桌面窗口
+├─────────────────────────────────────────────┤
+│  React 18 + antd 6 + Redux Toolkit          │  前端（Bottle，默认 :8888）
+│  pluginSdk：Module Federation 运行时加载     │
+├─────────────────────────────────────────────┤
+│  FastAPI（默认 :8022）+ 40+ Python services  │  业务后端
+│  engine/BlockFlowEngine                     │  流程执行
+├─────────────────────────────────────────────┤
+│  extensions/                                 │  运行时插件
+│  ├── bespokePlugins/{local,remote}/<id>/    │
+│  └── collections/ · queries/                │
+└─────────────────────────────────────────────┘
+```
+
+| 层 | 技术 |
+| --- | --- |
+| 桌面壳 | pywebview 6（WebView2）、Win32 API |
+| 后端 | Python 3.12、FastAPI、Uvicorn、Bottle、SQLite |
+| 前端 | React 18、Redux Toolkit、react-intl、antd 6 |
+| 编辑与表格 | Monaco、Slate、Univer |
+| 图表与画布 | ECharts 6、AntV X6、GridStack |
+| 插件 | @module-federation/runtime |
+| 打包 | Webpack 5、PyInstaller、Inno Setup |
+
+### 目录
 
 ```
 fat-notes/
 ├── src/
-│   ├── main.py               # 应用入口：pywebview 窗口 + FastAPI + Bottle UI 服务
-│   ├── engine/               # BlockFlowEngine 流程执行引擎
-│   ├── services/             # Python 后端服务（40+）
-│   ├── frontend/             # React 前端
-│   │   ├── components/       # blocks（60+ 块组件）/ frame / common / plugin
-│   │   ├── pluginSdk/        # 插件加载与 SDK（Module Federation）
-│   │   ├── reducers/         # Redux
-│   │   └── locales/          # 前端 i18n（zh_CN / en_US）
-│   ├── locales/              # 后端 i18n
-│   └── utils/
-├── extensions/               # 运行时扩展目录（bespokePlugins / collections / queries）
-├── installer/                # Inno Setup 安装脚本（FatNotes.iss）
-├── scripts/                  # 打包辅助脚本
-├── docs/                     # 文档（打包、Python 安装、插件设计）
-├── webpack.*.ts              # webpack 配置（common / dev watch / prod）
-├── FatNotes.spec             # PyInstaller 主程序打包配置
-├── pack.bat                  # 一键打包脚本
-└── requirements.txt
+│   ├── main.py            # 入口：窗口 + FastAPI + Bottle
+│   ├── engine/            # BlockFlowEngine
+│   ├── services/          # 后端服务
+│   └── frontend/          # React：块组件、插件 SDK、i18n
+├── extensions/            # 运行时插件与查询
+├── installer/             # Inno Setup 脚本
+├── docs/images/readme/    # 本 README 使用的界面截图
+├── FatNotes.spec
+└── pack.bat
 ```
 
-## 插件开发
-
-使用 [fat-notes-extension-cli](../fat-notes-extension-cli/) 脚手架开发 bespoke 插件：
+### 写一个插件
 
 ```bash
 npx fat-notes-extension-cli create my-plugin
 ```
 
-插件通过 `activate(sdk)` 获得 `FatNotesPluginSDK`，可注册块类型、流程节点、UI 贡献点等；构建产物 `release/<code>_v<version>.zip` 可直接在应用内「扩展 → 高级定制插件」中安装。详见脚手架仓库 README。
-
-官方插件：
-
-| 仓库            | 说明                                         |
-| --------------- | -------------------------------------------- |
-| fat-ai-base     | AI 重型能力（chromadb / PaddleOCR / OpenCV） |
-| fat-browser-use | 浏览器自动化（Playwright）                   |
+插件在 `activate(sdk)` 里拿到 `FatNotesPluginSDK`，可以注册块类型、流程节点和界面贡献点。`fn-ext pack` 产出的 zip 在应用内「扩展 → 高级定制插件」中安装。说明见 [插件开发文档](https://lazychun.github.io/fat-notes-home/docs/plugin-dev)。
 
 ## License
 
