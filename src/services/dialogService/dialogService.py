@@ -38,7 +38,7 @@ def _ui_base_url() -> str:
     return f"http://127.0.0.1:{port}" if port else ""
 
 
-def _http_call_ui(method: str, path: str, payload: Optional[Dict[str, Any]],
+def _http_call_ui(method: str, path: str, payload: Optional[Dict[str, Any]] = None,
                   timeout: float = _DIALOG_TIMEOUT_S) -> Dict[str, Any]:
     """跨进程回调 UI 进程路由。显式禁用系统代理（127.0.0.1 必须直连）。"""
     base = _ui_base_url()
@@ -170,7 +170,7 @@ def pick_folder() -> Dict[str, Any]:
         return {"path": os.path.normpath(str(result[0])), "cancelled": False}
 
     try:
-        resp = _http_call_ui("GET", f"/selectFolder/{_WINDOW_UID}")
+        resp = _http_call_ui("GET", f"/selectFolder/{_WINDOW_UID}", None)
     except Exception as e:
         return {"path": None, "cancelled": False, "error": f"宿主对话框回调失败: {e}"}
     if not resp.get("isOk"):

@@ -2,7 +2,7 @@
 import asyncio
 import codecs
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import requests
 from locales import t as i18n_t
@@ -179,7 +179,7 @@ async def invoke_ark_responses(
     user_prompt: str,
     images: Any,
     tools: List[Dict[str, Any]],
-    timeout_s: int = 60,
+    timeout_s: Union[int, Tuple[float, float]] = (15, 300),
     messages: Any = None,
 ) -> Dict[str, Any]:
     endpoint = _build_ark_responses_endpoint(base_url)
@@ -233,7 +233,7 @@ async def invoke_ark_responses_stream(
     user_prompt: str,
     images: Any,
     tools: List[Dict[str, Any]],
-    timeout_s: int = 120,
+    timeout_s: Union[int, Tuple[float, float]] = (15, 300),
     messages: Any = None,
 ):
     endpoint = _build_ark_responses_endpoint(base_url)

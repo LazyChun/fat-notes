@@ -20,6 +20,9 @@ from services.llmService.llmDoubao import (
 )
 from locales import t as i18n_t
 
+# 思考模型会先推理再吐出长结果。连不上应尽快失败，读响应则多等一会儿。
+_LLM_HTTP_TIMEOUT = (15, 300)
+
 
 def _read_ai_conf() -> Dict[str, Any]:
     path = configService.get_ai_conf_path()
@@ -203,6 +206,180 @@ def _normalize_openai_messages(messages: Any) -> List[Dict[str, Any]]:
     return out
 
 
+def _is_premature_response(exc: BaseException) -> bool:
+    """对端在正文传完前关掉了连接。读超时不算，重试也等不回来。"""
+    if isinstance(exc, requests.exceptions.Timeout):
+        return False
+    if isinstance(exc, (requests.exceptions.ChunkedEncodingError, requests.exceptions.ConnectionError)):
+        return True
+    try:
+        from urllib3.exceptions import ProtocolError
+
+        if isinstance(exc, ProtocolError):
+            return True
+    except Exception:
+        pass
+    msg = str(exc).lower()
+    return "ended prematurely" in msg or "incompleteread" in msg or "connection broken" in msg
+
+
+def _accumulate_openai_sse(resp: requests.Response, model_name: str) -> Dict[str, Any]:
+    """把 chat/completions 的 SSE 收成和非流式一样的结果。"""
+    accumulated_content = ""
+    accumulated_thinking = ""
+    tool_calls_buffer: List[Dict[str, Any]] = []
+    current_tool_call_index = -1
+    current_tool_call_id = ""
+    current_tool_call_name = ""
+    current_tool_call_args = ""
+    usage: Any = None
+    seen_model = model_name
+
+    def _flush_current_tool_call() -> None:
+        nonlocal current_tool_call_index, current_tool_call_id, current_tool_call_name, current_tool_call_args
+        if current_tool_call_index < 0 or not current_tool_call_name:
+            return
+        tc_id = current_tool_call_id or f"call_{current_tool_call_index}"
+        tool_calls_buffer.append({
+            "id": tc_id,
+            "type": "function",
+            "function": {
+                "name": current_tool_call_name,
+                "arguments": current_tool_call_args,
+            },
+        })
+        current_tool_call_index = -1
+        current_tool_call_id = ""
+        current_tool_call_name = ""
+        current_tool_call_args = ""
+
+    def _consume_line(line: str) -> bool:
+        nonlocal accumulated_content, accumulated_thinking, usage, seen_model
+        nonlocal current_tool_call_index, current_tool_call_id, current_tool_call_name, current_tool_call_args
+        line = line.strip()
+        if not line.startswith("data:"):
+            return False
+        data_str = line[5:].strip()
+        if data_str == "[DONE]":
+            return True
+        try:
+            data = json.loads(data_str)
+        except json.JSONDecodeError:
+            return False
+        if not isinstance(data, dict):
+            return False
+        if data.get("model"):
+            seen_model = str(data.get("model"))
+        if data.get("usage"):
+            usage = data.get("usage")
+        choices = data.get("choices") or []
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            return False
+        delta = choices[0].get("delta") or {}
+        if not isinstance(delta, dict):
+            delta = {}
+        content_chunk = delta.get("content")
+        if content_chunk:
+            accumulated_content += str(content_chunk)
+        reasoning_chunk = delta.get("reasoning_content")
+        if reasoning_chunk is None:
+            reasoning_chunk = delta.get("reasoning")
+        if reasoning_chunk:
+            accumulated_thinking += str(reasoning_chunk)
+        for tc_delta in delta.get("tool_calls") or []:
+            if not isinstance(tc_delta, dict):
+                continue
+            index = tc_delta.get("index", 0)
+            if index != current_tool_call_index:
+                _flush_current_tool_call()
+                current_tool_call_index = index
+            tc_id = tc_delta.get("id")
+            if tc_id and not current_tool_call_id:
+                current_tool_call_id = str(tc_id)
+            fn_delta = tc_delta.get("function") or {}
+            if isinstance(fn_delta, dict):
+                if fn_delta.get("name"):
+                    current_tool_call_name += str(fn_delta.get("name"))
+                if fn_delta.get("arguments"):
+                    current_tool_call_args += str(fn_delta.get("arguments"))
+        return False
+
+    buffer = ""
+    utf8_decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    done = False
+    for chunk in resp.iter_content(chunk_size=1024):
+        if not chunk or done:
+            continue
+        buffer += utf8_decoder.decode(chunk)
+        while "\n" in buffer:
+            line, buffer = buffer.split("\n", 1)
+            if _consume_line(line):
+                done = True
+                break
+    if not done and buffer.strip():
+        _consume_line(buffer)
+    _flush_current_tool_call()
+
+    message: Dict[str, Any] = {"content": accumulated_content}
+    if accumulated_thinking:
+        message["reasoning_content"] = accumulated_thinking
+    if tool_calls_buffer:
+        message["tool_calls"] = tool_calls_buffer
+    out: Dict[str, Any] = {
+        "content": accumulated_content,
+        "raw": {"choices": [{"message": message}], "usage": usage, "model": seen_model},
+        "usage": usage,
+        "model": seen_model or model_name,
+    }
+    if accumulated_thinking:
+        out["thinking"] = accumulated_thinking
+    if tool_calls_buffer:
+        out["toolCalls"] = tool_calls_buffer
+    return out
+
+
+def _openai_chat_via_stream(
+    endpoint: str,
+    body: Dict[str, Any],
+    headers: Dict[str, str],
+    timeout_s: Any,
+    model_name: str,
+) -> Dict[str, Any]:
+    """用流式收完整回复。思考模型非流式时连接会空等很久，容易被中途掐断。"""
+    stream_body = dict(body)
+    stream_body["stream"] = True
+    if "stream_options" not in stream_body:
+        stream_body["stream_options"] = {"include_usage": True}
+
+    last_exc: Optional[BaseException] = None
+    for attempt in range(2):
+        resp: Optional[requests.Response] = None
+        try:
+            resp = requests.post(endpoint, json=stream_body, headers=headers, timeout=timeout_s, stream=True)
+            content_type = resp.headers.get("Content-Type", "")
+            if resp.status_code < 200 or resp.status_code >= 300:
+                text = resp.text
+                try:
+                    if "application/json" in content_type.lower():
+                        text = json.dumps(resp.json(), ensure_ascii=False)
+                except Exception:
+                    pass
+                raise RuntimeError(i18n_t("errors.llm_request_failed_http", detail=resp.status_code, extra=text))
+            return _accumulate_openai_sse(resp, model_name)
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0 and _is_premature_response(exc):
+                print(f"[llmService] stream cut off, retrying: {exc}")
+                continue
+            raise
+        finally:
+            if resp is not None:
+                resp.close()
+    raise RuntimeError(str(last_exc) if last_exc else "llm stream failed")
+
+
 async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
     model_id = str(payload.get("modelId") or "").strip()
     model_conf = _find_model_conf(model_id)
@@ -242,7 +419,7 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    timeout_s = 60
+    timeout_s = _LLM_HTTP_TIMEOUT
 
     if use_ark_responses:
         effective_tools = ark_mcp_tools if ark_mcp_tools else tools
@@ -304,6 +481,13 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
         f"messages={len(messages)} tool_choice={body.get('tool_choice')}"
     )
 
+    # DeepSeek 开了思考模式后，非流式要等整包推理结果，连接中途会被掐断
+    # （Response ended prematurely）。流式边生成边收，再拼回原来的结果。
+    if is_deepseek_base_url(base_url):
+        return await asyncio.to_thread(
+            _openai_chat_via_stream, endpoint, body, headers, timeout_s, model_name
+        )
+
     def _post() -> requests.Response:
         return requests.post(endpoint, json=body, headers=headers, timeout=timeout_s)
 
@@ -319,10 +503,19 @@ async def llm_provider(payload: Dict[str, Any]) -> Dict[str, Any]:
         raise RuntimeError(i18n_t("errors.llm_request_failed_http", detail=resp.status_code, extra=text))
 
     data: Any
-    if "application/json" in content_type.lower():
-        data = resp.json()
-    else:
-        data = {"content": resp.text}
+    try:
+        if "application/json" in content_type.lower():
+            data = resp.json()
+        else:
+            data = {"content": resp.text}
+    except Exception as exc:
+        resp.close()
+        if not _is_premature_response(exc):
+            raise
+        print(f"[llmService] non-stream body cut off, falling back to stream: {exc}")
+        return await asyncio.to_thread(
+            _openai_chat_via_stream, endpoint, body, headers, timeout_s, model_name
+        )
 
     raw = data if isinstance(data, dict) else {"data": data}
     content = _extract_openai_content(raw)
@@ -386,7 +579,7 @@ async def llm_provider_stream(payload: Dict[str, Any]):
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    timeout_s = 120
+    timeout_s = _LLM_HTTP_TIMEOUT
 
     if use_ark_responses:
         effective_tools = ark_mcp_tools if ark_mcp_tools else tools
