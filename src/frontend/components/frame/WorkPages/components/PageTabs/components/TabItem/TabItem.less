@@ -96,9 +96,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    &.inEdit {
-      color: #005fb8;
-    }
   }
   .tabAction {
     position: relative;
@@ -130,6 +127,9 @@
     border-top: 1px solid #005fb8;
     border-bottom-color: transparent;
     background: white;
+    .tabName {
+      color: #005fb8;
+    }
     :global {
       .tabCloseBtn {
         visibility: visible;

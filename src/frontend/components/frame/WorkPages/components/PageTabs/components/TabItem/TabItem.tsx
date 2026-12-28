@@ -57,10 +57,7 @@ const TabItem = (props: TabItemProps) => {
     dispatch(onActiveTab({ panelId, tabId }));
   };
 
-  const inEditTabs = useAppSelector((state) => state.board.inEditTabs);
   const dirtyBoardIds = useAppSelector((state) => state.board.dirtyBoardIds);
-  // 是否是处于编辑状态
-  const inEdit = inEditTabs.includes(page?.id);
   // 文件内容相对上次加载或保存有未提交修改
   const isDirty = Boolean(
     page?.boardId && dirtyBoardIds.includes(page.boardId),
@@ -69,9 +66,7 @@ const TabItem = (props: TabItemProps) => {
   const isActive = panel.activeTabId === page?.id;
   const tabTip = isDirty
     ? i18n.text("frame.tab.unsaved", { tabName: tab?.name || "" })
-    : inEdit
-      ? i18n.text("frame.tab.name", { tabName: tab?.name || "" })
-      : tab?.name;
+    : tab?.name;
 
   const tabIndex = panel.tabs.findIndex((item) => item.id === page.id);
   const hasOthers = panel.tabs.length > 1;
@@ -159,7 +154,7 @@ const TabItem = (props: TabItemProps) => {
           [styles.dirty]: isDirty,
         })}
       >
-        <div className={classnames(styles.tabName, { [styles.inEdit]: inEdit })}>
+        <div className={styles.tabName}>
           <Tip
             placement={"bottom"}
             text={tabTip}
