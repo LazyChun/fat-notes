@@ -1814,7 +1814,7 @@ export default {
   "block.add.selector.data": "数据",
   "block.add.selector.filter": "过滤",
   "block.add.selector.form": "表单",
-  "block.add.selector.office": "办公",
+  "block.add.selector.office": "文档",
   "block.add.selector.other": "其他",
   "block.add.selector.ai": "AI",
   "block.add.selector.plugin": "插件",

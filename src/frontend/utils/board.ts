@@ -339,20 +339,12 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     category: "modal",
   },
   {
-    id: "text",
-    type: BlockType.text,
-    name: "block.name.text",
-    iconUrl: "",
-    iconType: IconType.BLOCK_TEXT,
-    category: "other",
-  },
-  {
     id: "markdown",
     type: BlockType.markdown,
     name: "block.name.markdown",
     iconUrl: "",
     iconType: IconType.BLOCK_MARKDOWN,
-    category: "other",
+    category: "office",
   },
   {
     id: "richText",
@@ -360,7 +352,15 @@ const SYS_BLOCK_TYPES: Block.BlockTypeItem[] = [
     name: "block.name.richText",
     iconUrl: "",
     iconType: IconType.BLOCK_RICH_TEXT,
-    category: "other",
+    category: "office",
+  },
+  {
+    id: "text",
+    type: BlockType.text,
+    name: "block.name.text",
+    iconUrl: "",
+    iconType: IconType.BLOCK_TEXT,
+    category: "office",
   },
   {
     id: "pic",

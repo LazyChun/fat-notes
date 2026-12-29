@@ -433,6 +433,7 @@ BUILTIN_BLOCK_CONFIG_DOCS: List[Dict[str, Any]] = [
         {"content": "", "fontColor": "#172634", "hAlign": "center", "vAlign": "middle", "autoNewline": True},
         keywords=["文本", "文字", "标题"],
         layout={"w": 4, "h": 8, "description": "网格单位。"},
+        category="office",
     ),
     _content(
         "markdown",
@@ -449,6 +450,7 @@ BUILTIN_BLOCK_CONFIG_DOCS: List[Dict[str, Any]] = [
         {"content": "", "lineHeight": 1.6, "scroll": True, "openLinksInNewTab": True},
         keywords=["markdown", "文档"],
         layout={"w": 12, "h": 32, "description": "网格单位。"},
+        category="office",
     ),
     _content(
         "richText",
@@ -461,6 +463,7 @@ BUILTIN_BLOCK_CONFIG_DOCS: List[Dict[str, Any]] = [
         {"content": [{"type": "paragraph", "children": [{"text": ""}]}]},
         keywords=["富文本", "富文本编辑"],
         layout={"w": 12, "h": 32, "description": "网格单位。"},
+        category="office",
     ),
     _content(
         "pic",

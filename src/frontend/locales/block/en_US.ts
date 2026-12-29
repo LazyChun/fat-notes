@@ -1902,7 +1902,7 @@ export default {
   "block.add.selector.data": "Data",
   "block.add.selector.filter": "Filter",
   "block.add.selector.form": "Form",
-  "block.add.selector.office": "Office",
+  "block.add.selector.office": "Document",
   "block.add.selector.other": "Other",
   "block.add.selector.ai": "AI",
   "block.add.selector.plugin": "Plugin",
