@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { Menu } from "./componets";
 import UpdateNotifier from "./UpdateNotifier";
+import FfmpegNotifier from "./FfmpegNotifier";
 import { cloneDeep } from "lodash";
 import { onFetchWorkspace } from "reducers/frame/workspaceSlice";
 import { onDoAction } from "reducers/frame/actionSlice";
@@ -186,6 +187,7 @@ const Menus = () => {
       }}
     >
       <UpdateNotifier />
+      <FfmpegNotifier />
       {menus.map((menu, index) => {
         return <Menu key={menu.name + index} menu={menu}></Menu>;
       })}

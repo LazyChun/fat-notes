@@ -169,6 +169,14 @@ def get_app_update_status():
     return Resp.ok(get_update_status())
 
 
+@systemApp.get("/ffmpeg/status")
+def get_ffmpeg_prepare_status():
+    """ffmpeg 准备状态：idle / resolving / downloading / extracting / ready / error"""
+    from services import pluginService
+
+    return Resp.ok(pluginService.get_ffmpeg_status())
+
+
 @systemApp.post("/update/check")
 def check_app_update():
     """手动检查更新。有新版本时后台下载安装包，装好后等重启。"""

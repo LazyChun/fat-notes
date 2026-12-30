@@ -34,6 +34,7 @@ import useAppLayout from "./useAppLayout";
 import useWorkbench from "./useWorkbench";
 import usePluginRegistryVersion from "./usePluginRegistryVersion";
 import useDistinctValues from "./useDistinctValues";
+import useFfmpegOutputFormats from "./useFfmpegOutputFormats";
 import useBlockQueryTime from "./useBlockQueryTime";
 import useBoardVariables, {
   useBoardVariableMentions,
@@ -70,6 +71,7 @@ export {
   useWorkbench,
   usePluginRegistryVersion,
   useDistinctValues,
+  useFfmpegOutputFormats,
   useBlockQueryTime,
   useBoardVariables,
   useBoardVariableMentions,

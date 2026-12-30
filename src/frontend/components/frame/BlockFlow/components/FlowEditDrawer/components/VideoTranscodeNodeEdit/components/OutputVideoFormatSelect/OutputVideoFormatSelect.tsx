@@ -1,28 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./OutputVideoFormatSelect.less";
-import { useFlowNode, useI18n } from "hooks";
+import { useFfmpegOutputFormats, useFlowNode, useI18n } from "hooks";
 import { FatForm } from "components";
 import { Select } from "antd";
-import requests from "@/utils/requests";
 
 const OutputVideoFormatSelect = () => {
   const i18n = useI18n();
   const { node, onUpdateNode } = useFlowNode<LogicFlow.VideoTranscodeNode>();
-
-  const fetchedRef = useRef(false);
-  const [formats, setFormats] = useState<string[]>([]);
+  const { formats, loading } = useFfmpegOutputFormats(
+    "/app/flow/ffmpegVideoFormats",
+  );
   const [search, setSearch] = useState<string>("");
-
-  useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-    (async () => {
-      const resp = await requests.get<string[]>("/app/flow/ffmpegVideoFormats");
-      if (resp?.isOk && Array.isArray(resp.data)) {
-        setFormats(resp.data.filter((x) => typeof x === "string" && x.trim()));
-      }
-    })().catch(() => {});
-  }, []);
 
   const options = useMemo(() => {
     const base = ["mp4", "mkv", "mov", "webm", "avi"];
@@ -45,6 +33,7 @@ const OutputVideoFormatSelect = () => {
         size="small"
         showSearch
         allowClear
+        loading={loading}
         value={(node.outputVideoFormat || "mp4").trim() || "mp4"}
         options={options}
         onSearch={(v) => setSearch(String(v || ""))}
@@ -61,4 +50,3 @@ const OutputVideoFormatSelect = () => {
 };
 
 export default OutputVideoFormatSelect;
-

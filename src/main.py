@@ -192,7 +192,9 @@ async def init_services_on_startup():
       loop = asyncio.get_running_loop()
       loop.run_in_executor(None, init_ocr_engines)
       init_ai_conf()
-      await asyncio.to_thread(pluginService.ensure_ffmpeg_installed)
+      # ffmpeg 首次准备可能下载数十 MB，放到后台；播放/转码仍走
+      # ensure_ffmpeg_installed 按需等待同一次安装，不阻塞 GET / 就绪
+      loop.run_in_executor(None, pluginService.warmup_ffmpeg)
       await asyncio.to_thread(start_asset_watchers)
       # 异步启动更新检查，不阻塞主线程
       # Register the running loop with the plugin backend service so plugin

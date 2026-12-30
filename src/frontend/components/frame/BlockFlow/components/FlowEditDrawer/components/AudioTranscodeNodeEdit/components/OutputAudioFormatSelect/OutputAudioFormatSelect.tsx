@@ -1,28 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./OutputAudioFormatSelect.less";
-import { useFlowNode, useI18n } from "hooks";
+import { useFfmpegOutputFormats, useFlowNode, useI18n } from "hooks";
 import { FatForm } from "components";
 import { Select } from "antd";
-import requests from "@/utils/requests";
 
 const OutputAudioFormatSelect = () => {
   const i18n = useI18n();
   const { node, onUpdateNode } = useFlowNode<LogicFlow.AudioTranscodeNode>();
-
-  const fetchedRef = useRef(false);
-  const [formats, setFormats] = useState<string[]>([]);
+  const { formats, loading } = useFfmpegOutputFormats(
+    "/app/flow/ffmpegAudioFormats",
+  );
   const [search, setSearch] = useState<string>("");
-
-  useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-    (async () => {
-      const resp = await requests.get<string[]>("/app/flow/ffmpegAudioFormats");
-      if (resp?.isOk && Array.isArray(resp.data)) {
-        setFormats(resp.data.filter((x) => typeof x === "string" && x.trim()));
-      }
-    })().catch(() => {});
-  }, []);
 
   const options = useMemo(() => {
     const base = ["mp3", "aac", "flac", "wav", "ogg", "opus", "m4a", "alac"];
@@ -45,6 +33,7 @@ const OutputAudioFormatSelect = () => {
         size="small"
         showSearch
         allowClear
+        loading={loading}
         value={(node.outputAudioFormat || "mp3").trim() || "mp3"}
         options={options}
         onSearch={(v) => setSearch(String(v || ""))}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./ImageTranscodeNodeEdit.less";
 import {
   ActionsAfterDone,
@@ -8,7 +8,7 @@ import {
   VarsInputs,
   VarsOutputs,
 } from "../base";
-import { useFlowNode, useI18n } from "hooks";
+import { useFfmpegOutputFormats, useFlowNode, useI18n } from "hooks";
 import { EasyVarInput, FatForm, Tip } from "components";
 import {
   AutoComplete,
@@ -22,7 +22,6 @@ import {
   Tooltip,
 } from "antd";
 import { FolderOpenOutlined, InfoCircleOutlined } from "@ant-design/icons";
-import requests from "@/utils/requests";
 
 const ImageTranscodeNodeEdit = () => {
   const i18n = useI18n();
@@ -49,20 +48,10 @@ const ImageTranscodeNodeEdit = () => {
     } catch (error) {}
   };
 
-  const fetchedRef = useRef(false);
-  const [formats, setFormats] = useState<string[]>([]);
+  const { formats, loading: formatsLoading } = useFfmpegOutputFormats(
+    "/app/flow/ffmpegImageFormats",
+  );
   const [search, setSearch] = useState<string>("");
-
-  useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-    (async () => {
-      const resp = await requests.get<string[]>("/app/flow/ffmpegImageFormats");
-      if (resp?.isOk && Array.isArray(resp.data)) {
-        setFormats(resp.data.filter((x) => typeof x === "string" && x.trim()));
-      }
-    })().catch(() => {});
-  }, []);
 
   const outputFormatOptions = useMemo(() => {
     const base = ["jpg", "png", "webp", "bmp", "tiff"];
@@ -213,6 +202,7 @@ const ImageTranscodeNodeEdit = () => {
               size="small"
               showSearch
               allowClear
+              loading={formatsLoading}
               value={(node.outputImageFormat || "jpg").trim() || "jpg"}
               options={outputFormatOptions}
               onSearch={(v) => setSearch(String(v || ""))}
