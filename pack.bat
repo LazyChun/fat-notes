@@ -33,6 +33,13 @@ if %ERRORLEVEL% neq 0 (
 )
 echo pack FatNotes success!!
 
+@REM 把许可证放到安装目录根上，方便用户直接看到
+copy /Y LICENSE dist\FatNotes\LICENSE >nul
+if %ERRORLEVEL% neq 0 (
+     echo copy LICENSE fail!!
+     exit /b 1
+)
+
 @REM Wrap dist\FatNotes into a single setup exe (manual install / silent update)
 echo pack setup start
 set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"

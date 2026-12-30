@@ -205,7 +205,12 @@ export default {
   "common.about.tagline": "Empower Your Knowledge",
   "common.about.version": "Version",
   "common.about.serverVersion": "Server Version",
-  "common.about.copyright": "© {year} FatNotes Team. All Rights Reserved.",
+  "common.about.copyright": "© {year} lazychun",
+  "common.about.license":
+    "This program is free software under the GNU Affero General Public License version 3. You may redistribute and modify it under that license. There is NO WARRANTY.",
+  "common.about.source": "Source code",
+  "common.about.viewLicense": "View license",
+  "common.about.open.failed": "Could not open the link. Please try again later",
   "common.header.menu.newWindow": "New Window",
   "common.header.menu.exit": "Exit",
   "common.header.menu.terminal": "Terminal",

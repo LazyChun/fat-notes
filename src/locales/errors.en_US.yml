@@ -99,6 +99,8 @@ en_US:
   document_not_found: Document not found
   documentpath_is_required: documentPath is required
   docs_open_failed: Could not open the documentation. Please try again later
+  source_open_failed: Could not open the source page. Please try again later
+  license_open_failed: Could not open the license. Please try again later
   collection_not_found: Plugin collection not found
   collection_name_cannot_be_empty: Plugin collection name cannot be empty
   collection_item_invalid: "Invalid plugin collection member: %{detail}"

@@ -269,7 +269,12 @@ export default {
   "common.about.tagline": "让知识更有力量",
   "common.about.version": "版本",
   "common.about.serverVersion": "服务版本",
-  "common.about.copyright": "© {year} FatNotes Team. All Rights Reserved.",
+  "common.about.copyright": "© {year} lazychun",
+  "common.about.license":
+    "本软件依据 GNU Affero 通用公共许可证第 3 版发布。你可以按该许可证再分发和修改。本软件不提供任何担保。",
+  "common.about.source": "源代码",
+  "common.about.viewLicense": "查看许可证",
+  "common.about.open.failed": "无法打开链接，请稍后重试",
   "common.header.menu.newWindow": "新建窗口",
   "common.header.menu.exit": "退出",
   "common.header.menu.terminal": "终端",

@@ -41,7 +41,7 @@ const AppLoading: React.FC = () => {
       </div>
 
       <div className={styles.footer}>
-        © {new Date().getFullYear()} FatNotes Team. All Rights Reserved.
+        © {new Date().getFullYear()} lazychun · AGPLv3
       </div>
     </div>
   );

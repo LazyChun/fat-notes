@@ -8,6 +8,7 @@ import threading
 import queue
 import webbrowser
 from ctypes import wintypes
+from pathlib import Path
 from typing import Optional, Dict, Any, Callable
 
 from fastapi import APIRouter
@@ -157,9 +158,67 @@ def open_external_url(req: OpenExternalUrlReq):
     return Resp.ok({"url": url})
 
 
+def _open_fixed_url(url: str, error_key: str):
+    try:
+        opened = webbrowser.open(url, new=2)
+    except Exception:
+        opened = False
+    if not opened:
+        return Resp.fail(i18n_t(error_key))
+    return Resp.ok({"url": url})
+
+
+def find_license_file() -> Optional[str]:
+    """定位随分发提供的 LICENSE。开发环境读仓库根目录，安装包读 exe 旁或 _internal。"""
+    candidates = []
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(sys.executable)
+        candidates.append(os.path.join(exe_dir, "LICENSE"))
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(os.path.join(meipass, "LICENSE"))
+        candidates.append(os.path.join(exe_dir, "_internal", "LICENSE"))
+    else:
+        repo_root = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..")
+        )
+        candidates.append(os.path.join(repo_root, "LICENSE"))
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return os.path.normpath(path)
+    return None
+
+
+@systemApp.post("/openSource")
+def open_source():
+    """用系统浏览器打开 FatNotes 源代码仓库。地址写死，不接受调用方传入。"""
+    return _open_fixed_url(
+        configService.SOURCE_REPO_URL, "errors.source_open_failed"
+    )
+
+
+@systemApp.post("/openLicense")
+def open_license():
+    """打开本地 LICENSE；找不到文件时回退到 GNU AGPL 页面。"""
+    license_path = find_license_file()
+    if license_path:
+        try:
+            if sys.platform == "win32":
+                os.startfile(license_path)  # type: ignore[attr-defined]
+                return Resp.ok({"path": license_path})
+            opened = webbrowser.open(Path(license_path).as_uri(), new=2)
+            if opened:
+                return Resp.ok({"path": license_path})
+        except Exception:
+            pass
+    return _open_fixed_url(
+        configService.AGPL_LICENSE_URL, "errors.license_open_failed"
+    )
+
+
 @systemApp.get("/about")
 def get_about():
-    """关于信息（应用名、版本等）"""
+    """关于信息（应用名、版本、许可证与源代码地址）"""
     return Resp.ok(configService.get_about_info())
 
 

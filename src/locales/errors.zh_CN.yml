@@ -99,6 +99,8 @@ zh_CN:
   document_not_found: 文档不存在
   documentpath_is_required: 必须提供文档路径
   docs_open_failed: 无法打开文档，请稍后重试
+  source_open_failed: 无法打开源代码页面，请稍后重试
+  license_open_failed: 无法打开许可证，请稍后重试
   collection_not_found: 插件集合不存在
   collection_name_cannot_be_empty: 插件集合名称不能为空
   collection_item_invalid: 插件集合成员不合法：%{detail}

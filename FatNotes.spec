@@ -21,6 +21,8 @@ a = Analysis(
         ('src/locales', 'locales'),
         # 窗口 / 任务栏图标（winNative 从 _internal 里加载）
         ('src/assets/app-icon.ico', 'src/assets'),
+        # AGPL 要求随分发提供许可证副本
+        ('LICENSE', '.'),
     ],
     # 视频播放节点用 tkinter 设置窗口透明度。显式引入后，PyInstaller 才会执行
     # hook-_tkinter，把 init.tcl / tk.tcl 以及 tcl86t.dll、tk86t.dll 打进安装包。

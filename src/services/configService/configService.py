@@ -1189,6 +1189,13 @@ def get_app_version() -> str:
     return _package_version(_read_package_info())
 
 
+# 关于窗口与 AGPL 源码获取入口。仓库公开后应保持可访问。
+SOURCE_REPO_URL = "https://github.com/LazyChun/fat-notes"
+AGPL_LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
+APP_LICENSE_ID = "AGPL-3.0-or-later"
+APP_COPYRIGHT_HOLDER = "lazychun"
+
+
 def get_about_info() -> dict:
     """关于弹窗所需的应用元信息。"""
     package_info = _read_package_info()
@@ -1201,6 +1208,10 @@ def get_about_info() -> dict:
         "version": app_version,
         "serverVersion": app_version,
         "description": str(package_info.get("description") or "").strip(),
+        "license": APP_LICENSE_ID,
+        "copyrightHolder": APP_COPYRIGHT_HOLDER,
+        "sourceUrl": SOURCE_REPO_URL,
+        "licenseUrl": AGPL_LICENSE_URL,
     }
 
 

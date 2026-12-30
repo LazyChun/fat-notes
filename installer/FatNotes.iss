@@ -14,6 +14,8 @@ AppId={{A7B3E1C4-9F2D-4C6A-8E15-2D4F6A8B0C31}}
 AppName=FatNotes
 AppVersion={#AppVersion}
 AppPublisher=FatNotes
+AppCopyright=Copyright (C) 2026 lazychun
+LicenseFile=..\LICENSE
 ; 程序放在 app 子目录，避免盖住同级的 config.json 和 updates
 DefaultDirName={localappdata}\FatNotes\app
 UsePreviousAppDir=yes

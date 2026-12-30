@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Spin } from "antd";
+import { Modal, Spin, message } from "antd";
 import { useI18n } from "hooks";
 import { useAppDispatch, useAppSelector } from "reducers/store";
 import { onShowAbout } from "reducers/frame/aboutSlice";
@@ -13,6 +13,10 @@ interface AboutInfo {
   version: string;
   serverVersion: string;
   description: string;
+  license?: string;
+  copyrightHolder?: string;
+  sourceUrl?: string;
+  licenseUrl?: string;
 }
 
 const AboutModal = () => {
@@ -50,6 +54,17 @@ const AboutModal = () => {
     dispatch(onShowAbout(false));
   };
 
+  const openAboutLink = async (path: string) => {
+    try {
+      const resp = await $.post(path);
+      if (!resp.isOk) {
+        message.error(resp.message || i18n.text("common.about.open.failed"));
+      }
+    } catch {
+      message.error(i18n.text("common.about.open.failed"));
+    }
+  };
+
   const displayName = i18n.text("common.about.appName");
   const version = info?.appVersion || info?.version || "--";
   const year = new Date().getFullYear();
@@ -62,7 +77,7 @@ const AboutModal = () => {
       footer={null}
       destroyOnHidden
       centered
-      width={420}
+      width={460}
       className={styles.container}
     >
       <Spin spinning={loading}>
@@ -90,6 +105,30 @@ const AboutModal = () => {
           </div>
           <div className={styles.copyright}>
             {i18n.text("common.about.copyright", { year: String(year) })}
+          </div>
+          <div className={styles.license}>{i18n.text("common.about.license")}</div>
+          <div className={styles.links}>
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => {
+                void openAboutLink("app/system/openSource");
+              }}
+            >
+              {i18n.text("common.about.source")}
+            </button>
+            <span className={styles.linkSep} aria-hidden="true">
+              ·
+            </span>
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => {
+                void openAboutLink("app/system/openLicense");
+              }}
+            >
+              {i18n.text("common.about.viewLicense")}
+            </button>
           </div>
         </div>
       </Spin>
