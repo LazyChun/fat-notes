@@ -96,19 +96,18 @@ class FlowScheduler:
         predecessors = graph.reverse_edges.get(node_id, [])
         if not predecessors:
             return False
-            
+
+        # 汇合节点只要有一条已执行且选中自己的前驱，就继续跑。
+        # 条件分支里未走到的那一侧会被跳过，不能因此把汇合点也跳过。
         for pred_id in predecessors:
-            # 1. Check if predecessor was skipped
             pred_output = context.get_node_output(pred_id)
-            if pred_output and pred_output.status == ExecutionStatus.SKIPPED:
-                return True
-                
-            # 2. Check if predecessor selected this node (for conditional nodes)
+            if not pred_output or pred_output.status == ExecutionStatus.SKIPPED:
+                continue
             selected_successors = self.get_successors(pred_id, graph, context)
-            if node_id not in selected_successors:
-                return True
-                
-        return False
+            if node_id in selected_successors:
+                return False
+
+        return True
 
     def can_execute(
         self,

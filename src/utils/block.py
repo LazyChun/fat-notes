@@ -254,7 +254,7 @@ def get_all_descendant_block_ids(all_blocks: list, block: dict) -> list:
     direct_children_ids = get_child_block_ids(block)
     all_ids = list(direct_children_ids)
     for child_id in direct_children_ids:
-        child = arr.find(all_blocks, lambda w, cid=child_id: w.get("id") == cid)
+        child = arr.find(all_blocks, lambda w, *_args, cid=child_id: w.get("id") == cid)
         if child:
             all_ids.extend(get_all_descendant_block_ids(all_blocks, child))
     return all_ids

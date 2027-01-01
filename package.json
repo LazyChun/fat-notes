@@ -7,7 +7,8 @@
     "start": "npm run dev",
     "dev": "node --loader ts-node/esm ./node_modules/webpack/bin/webpack.js --config ./webpack.dev.ts",
     "build": "node --loader ts-node/esm ./node_modules/webpack/bin/webpack.js --config ./webpack.prod.ts",
-    "lint": "eslint --ext .ts,.tsx ."
+    "lint": "eslint --ext .ts,.tsx .",
+    "test": "python -m unittest discover -s tests -v"
   },
   "type": "module",
   "devDependencies": {
